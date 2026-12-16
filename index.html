@@ -1,0 +1,40 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>AI 수업 도구 모음</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Jua&family=Gowun+Dodum&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#ffd23f,#1e1f3a);--card:light-dark(#fff,#2a2c4d);--ink:light-dark(#1d1b16,#f5f1e6);--sub:light-dark(#5b564a,#bdbad0);--sh:light-dark(#e0b52a,#12132a)}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:17px/1.6 "Gowun Dodum","Malgun Gothic",sans-serif}
+.wrap{max-width:1100px;margin:0 auto;padding:clamp(28px,5vw,60px) max(5vw,16px)}
+h1,h2{font-family:Jua,"Malgun Gothic",sans-serif;font-weight:400;margin:0}
+h1{font-size:clamp(34px,5vw,52px);line-height:1.05}
+.lead{margin:10px 0 28px;color:var(--sub);max-width:36em}
+.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,240px),1fr));gap:20px}
+a.card{display:block;background:var(--card);color:var(--ink);text-decoration:none;border-radius:26px;padding:24px;box-shadow:0 6px 0 var(--sh);border-top:12px solid var(--c)}
+a.card:hover{transform:translateY(-3px)}
+a.card:focus-visible{outline:3px solid #e8435b;outline-offset:3px}
+h2{font-size:26px;line-height:1.15;margin-bottom:8px}
+a.card p{margin:0;color:var(--sub);font-size:15px}
+footer{margin-top:32px;font-size:14px;color:var(--sub)}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <h1>AI 수업 도구 모음</h1>
+  <p class="lead">초등학생이 AI에게 그림과 영상을 부탁하는 방법을 배우는 수업용 웹사이트예요. 하나를 골라 시작해 보세요.</p>
+  <div class="grid">
+    <a class="card" style="--c:#2b59c3" href="goods-prompt/"><h2>굿즈 프롬프트 만들기</h2><p>질문에 답하며 스티커·키링 같은 굿즈 그림 프롬프트를 완성해요.</p></a>
+    <a class="card" style="--c:#2f55d4" href="prompt-practice/"><h2>그림 프롬프트 연습장</h2><p>그림을 보고 AI가 똑같이 그릴 수 있게 설명하는 연습을 해요.</p></a>
+    <a class="card" style="--c:#e8435b" href="hidden-picture-prompt/"><h2>숨은그림 프롬프트 탐정단</h2><p>숨은그림찾기 그림을 만드는 프롬프트를 짜요.</p></a>
+    <a class="card" style="--c:#ff6058" href="shorts-maker/"><h2>4컷 숏츠 만들기</h2><p>네 장면으로 이야기를 짜고 그림 네 장으로 세로 영상을 만들어요.</p></a>
+  </div>
+  <footer>만든 사람: 유지영 선생님 · 다른 선생님도 수업에 자유롭게 쓰셔도 돼요.</footer>
+</div>
+</body>
+</html>

@@ -1,0 +1,506 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>4컷 숏츠 만들기</title>
+<meta name="claude:search" content="네 장면짜리 세로 숏츠 영상을 만드는 수업용 웹 도구입니다. 시작·사건·반전·마무리 순서로 이야기와 자막을 쓰고, 장면마다 ChatGPT에 보낼 9:16 그림 프롬프트를 복사한 뒤, 만든 그림 네 장을 넣으면 자막과 장면 전환이 들어간 세로 영상(mp4 또는 webm)이 만들어집니다. 빨간 바탕에 휴대폰 모양 미리보기가 있고, 선생님용 안내 페이지가 함께 있습니다.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Jua&family=Gowun+Dodum&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light dark;
+--bg:light-dark(#ff6058,#26131c);--card:light-dark(#fff,#3a1f2b);--ink:light-dark(#1b1416,#fbeff0);--sub:light-dark(#6b5a5e,#cdb7bd);
+--hot:light-dark(#e8323e,#ff8a90);--sun:#ffd23f;--line:light-dark(#f1dde0,#5a3443);--chip:light-dark(#fff4f3,#4a2836);
+--btn:light-dark(#1b1416,#ffd23f);--onbtn:light-dark(#fff,#1b1416);--shadow:light-dark(#c9363a,#120a0e);--head:light-dark(#1b1416,#fbeff0)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+html,body{margin:0}
+body{background:var(--bg);color:var(--ink);font:17px/1.6 "Gowun Dodum","Malgun Gothic","Apple SD Gothic Neo",sans-serif;overflow-x:clip}
+h1,h2,h3,button,.chip,label.k,.tab{font-family:Jua,"Malgun Gothic",sans-serif;font-weight:400}
+.band{padding-block:clamp(20px,3.5vw,44px);padding-left:max(5vw,16px);padding-right:max(5vw,16px)}
+.wrap{max-width:1240px;margin:0 auto}
+header{color:var(--head)}
+header .wrap{display:flex;align-items:center;justify-content:space-between;gap:24px}
+h1{font-size:clamp(32px,5vw,52px);line-height:1.05;margin:0 0 8px}
+header p{margin:0;max-width:36em}
+.deco{display:flex;gap:8px;flex:none}
+.deco span{width:clamp(34px,4.5vw,52px);aspect-ratio:9/16;border-radius:10px;background:var(--card);box-shadow:0 5px 0 var(--shadow);display:grid;place-items:center;font:clamp(18px,2.4vw,26px) Jua,sans-serif;color:var(--hot)}
+.deco span:nth-child(2){transform:translateY(-8px) rotate(4deg)}.deco span:nth-child(3){transform:rotate(-3deg)}.deco span:nth-child(4){transform:translateY(-4px) rotate(5deg)}
+@media(max-width:700px){.deco{display:none}}
+main.band{padding-top:0}
+.grid{display:grid;grid-template-columns:minmax(0,1.5fr) minmax(0,1fr);gap:24px;align-items:start}
+@media(max-width:860px){.grid{grid-template-columns:minmax(0,1fr)}}
+.card{background:var(--card);border-radius:28px;padding:clamp(18px,3.2vw,36px);box-shadow:0 6px 0 var(--shadow)}
+.tabs{display:flex;flex-wrap:wrap;gap:8px;margin-bottom:20px;align-items:center}
+.tab{min-height:44px;padding:0 16px;border-radius:999px;border:2px solid var(--line);background:var(--card);color:var(--sub);font-size:17px;cursor:pointer;display:inline-flex;align-items:center;gap:8px}
+.tab i{font-style:normal;width:26px;height:26px;border-radius:50%;background:var(--chip);display:grid;place-items:center;font-size:15px}
+.tab[aria-current=true]{background:var(--btn);border-color:var(--btn);color:var(--onbtn)}
+.tab[aria-current=true] i{background:var(--sun);color:#1b1416}
+.reset{margin-left:auto;min-height:44px;padding:0 16px;border-radius:999px;border:2px solid var(--line);background:var(--card);color:var(--sub);font:16px Jua,sans-serif;cursor:pointer}
+.reset.armed{background:var(--hot);border-color:var(--hot);color:#fff}
+h2{font-size:clamp(26px,3.6vw,36px);line-height:1.15;margin:4px 0 6px}
+.help{color:var(--sub);margin:0 0 18px}
+label.k{display:block;font-size:18px;margin:18px 0 6px}
+input[type=text],textarea{width:100%;font:16px/1.5 "Gowun Dodum",sans-serif;padding:12px 14px;border-radius:14px;border:2px solid var(--line);background:var(--chip);color:var(--ink);min-height:48px}
+textarea{resize:vertical}
+input:focus,textarea:focus{border-color:var(--hot);outline:none}
+:focus-visible{outline:3px solid var(--sun);outline-offset:2px}
+.chips{display:flex;flex-wrap:wrap;gap:8px}
+.chip{min-height:44px;padding:6px 16px;border-radius:16px;border:2px solid var(--line);background:var(--chip);color:var(--ink);font-size:17px;cursor:pointer}
+.chip[aria-pressed=true]{background:var(--sun);border-color:var(--sun);color:#1b1416}
+.chip:hover{border-color:var(--hot)}
+.note{font-size:14px;color:var(--sub);margin:8px 0 0}
+.cuts{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,260px),1fr));gap:14px;margin-top:18px}
+.cut{border:2px solid var(--line);border-radius:20px;padding:14px 16px 16px;background:var(--card)}
+.cut.on{border-color:var(--hot)}
+.cut h3{margin:0;font-size:21px;display:flex;align-items:center;gap:8px}
+.cut h3 b{font-weight:400;width:30px;height:30px;border-radius:50%;background:var(--hot);color:#fff;display:grid;place-items:center;font-size:17px;flex:none}
+.cut p{margin:2px 0 8px;font-size:14px;color:var(--sub)}
+.cut textarea{min-height:92px;font-size:16px}
+.cut input{margin-top:8px}
+.cnt{font-size:13px;color:var(--sub);text-align:right;margin-top:2px}
+.cnt.over{color:var(--hot)}
+.nav{display:flex;justify-content:space-between;gap:12px;margin-top:26px;flex-wrap:wrap}
+button.b{min-height:52px;padding:0 26px;border-radius:999px;border:0;font-size:20px;cursor:pointer;background:var(--btn);color:var(--onbtn)}
+button.b.ghost{background:transparent;color:var(--ink);border:2px solid var(--line)}
+button.b.hot{background:var(--hot);color:#fff}
+button.b:disabled{opacity:.4;cursor:not-allowed}
+.pbox{border:2px solid var(--line);border-radius:18px;padding:12px 14px;margin-top:12px}
+.pbox header{display:flex;justify-content:space-between;align-items:center;gap:10px;color:var(--ink)}
+.pbox h3{margin:0;font-size:20px}
+.pbox textarea{margin-top:8px;min-height:170px;font-size:15px}
+.copy{min-height:44px;padding:0 18px;border-radius:999px;border:0;background:var(--hot);color:#fff;font-size:17px;cursor:pointer}
+.slots{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px;margin-top:6px}
+@media(min-width:1000px){.slots{grid-template-columns:repeat(4,minmax(0,1fr))}}
+.slot{position:relative;aspect-ratio:9/16;border-radius:18px;border:3px dashed var(--line);background:var(--chip);display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;gap:6px;padding:10px;cursor:pointer;overflow:hidden;font-size:14px;color:var(--sub)}
+.slot.drag{border-color:var(--hot)}
+.slot b{font:22px Jua,sans-serif;color:var(--ink)}
+.slot img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
+.slot .num{position:absolute;left:8px;top:8px;width:30px;height:30px;border-radius:50%;background:var(--hot);color:#fff;font:17px/30px Jua,sans-serif;z-index:1}
+.slot input{position:absolute;width:1px;height:1px;opacity:0}
+.slot:focus-within{outline:3px solid var(--sun);outline-offset:2px}
+.del{position:absolute;right:6px;top:6px;z-index:2;min-height:36px;padding:0 12px;border-radius:999px;border:0;background:#1b1416;color:#fff;font-size:15px;cursor:pointer}
+.opts{display:grid;gap:4px}
+.bar{height:14px;border-radius:99px;background:var(--line);overflow:hidden;margin-top:14px}
+.bar i{display:block;height:100%;width:0;background:var(--hot)}
+.toast{min-height:1.6em;color:var(--hot);font-family:Jua,sans-serif;margin:10px 0 0}
+.result{margin-top:18px;display:grid;grid-template-columns:minmax(0,180px) minmax(0,1fr);gap:18px;align-items:start}
+.result video{width:100%;border-radius:16px;background:#000;aspect-ratio:9/16}
+@media(max-width:520px){.result{grid-template-columns:minmax(0,1fr)}.result video{max-width:220px}}
+aside.side{position:sticky;top:16px;display:flex;flex-direction:column;align-items:center;gap:14px}
+@media(max-width:860px){aside.side{position:static}}
+.phone{width:min(100%,330px);background:#141012;border-radius:44px;padding:14px;box-shadow:0 8px 0 var(--shadow),inset 0 0 0 2px #3b3236}
+.phone canvas{display:block;width:100%;aspect-ratio:9/16;border-radius:32px;background:#000}
+.ctrl{display:flex;gap:8px;flex-wrap:wrap;justify-content:center}
+.dot{width:44px;height:44px;border-radius:50%;border:2px solid var(--card);background:transparent;color:var(--head);font-size:18px;cursor:pointer}
+.dot[aria-pressed=true]{background:var(--card);color:var(--hot)}
+.play{min-height:48px;padding:0 24px;border-radius:999px;border:0;background:var(--sun);color:#1b1416;font-size:19px;cursor:pointer}
+.cap{color:var(--head);font-size:14px;text-align:center;margin:0;max-width:22em}
+footer{color:var(--head);font-size:14px;text-align:center;padding-bottom:28px}
+footer p{margin:0 auto 4px;max-width:42em}
+.tlink{display:inline-flex;align-items:center;min-height:44px;margin-top:8px;padding:0 18px;border-radius:999px;background:var(--card);color:var(--hot);font:18px Jua,sans-serif;text-decoration:none}
+.maker b{font-family:Jua,sans-serif;font-weight:400;font-size:19px}
+.age{display:inline-block;background:var(--card);color:var(--ink);border-radius:14px;padding:8px 14px;margin:6px 0 10px}
+#guide{padding-top:0;color:var(--head)}
+.back{display:inline-flex;align-items:center;min-height:44px;color:var(--head);font:18px Jua,sans-serif;margin:6px 0 10px}
+.gt{font-size:clamp(30px,4.5vw,44px);margin:6px 0 8px}
+.lead{font-size:18px;max-width:46em;margin:0 0 20px}
+.gcards{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,360px),1fr));gap:20px}
+.gcard{background:var(--card);color:var(--ink);border-radius:24px;padding:clamp(18px,3vw,30px);box-shadow:0 6px 0 var(--shadow)}
+.gcard h3{font-size:24px;margin:0 0 12px;color:var(--hot)}
+.gcard ul{margin:0;padding-left:1.2em}.gcard li{margin-bottom:8px}
+.flow{list-style:none;margin:0;padding:0;counter-reset:f}
+.flow li{counter-increment:f;position:relative;padding:0 0 14px 48px}
+.flow li::before{content:counter(f);position:absolute;left:0;top:0;width:34px;height:34px;border-radius:50%;background:var(--hot);color:#fff;font:18px/34px Jua,sans-serif;text-align:center}
+.flow b{display:block;font-family:Jua,sans-serif;font-weight:400;font-size:18px}
+@media(prefers-reduced-motion:no-preference){.chip,button.b,.tab{transition:transform .12s,background .12s}.chip:active,button.b:active{transform:scale(.96)}}
+</style>
+</head>
+<body>
+<header class="band">
+  <div class="wrap">
+    <div>
+      <h1>4컷 숏츠 만들기</h1>
+      <p>네 장면으로 이야기를 짜고, AI에게 그림을 부탁한 다음, 그림 네 장을 넣으면 자막이 들어간 세로 영상이 완성돼요.</p>
+    </div>
+    <div class="deco" aria-hidden="true"><span>1</span><span>2</span><span>3</span><span>4</span></div>
+  </div>
+</header>
+
+<main class="band" id="app">
+  <div class="wrap grid">
+    <section class="card">
+      <div class="tabs" role="tablist" id="tabs"></div>
+      <div id="panel" aria-live="polite"></div>
+    </section>
+    <aside class="side" aria-label="영상 미리보기">
+      <div class="phone"><canvas id="cv" width="720" height="1280" aria-label="숏츠 미리보기 화면"></canvas></div>
+      <div class="ctrl" id="dots"></div>
+      <button class="play" id="play" type="button">▶ 처음부터 재생</button>
+      <p class="cap" id="pcap">그림을 아직 안 넣은 장면은 색깔 화면으로 보여요.</p>
+    </aside>
+  </div>
+</main>
+
+<section id="guide" class="band" hidden>
+  <div class="wrap">
+    <a class="back" href="#">← 4컷 숏츠 만들기로 돌아가기</a>
+    <h2 class="gt">선생님용 안내</h2>
+    <p class="lead">학생이 네 장면짜리 이야기를 짜고, 장면별 그림 프롬프트를 만들어, 그림 네 장으로 세로 숏츠 영상을 완성하는 도구예요. 초등학생은 ChatGPT에 직접 가입할 수 없으니 <b>학생은 이야기와 프롬프트를 만들고, 그림은 선생님 계정으로 만드는</b> 방식으로 수업해 주세요.</p>
+    <div class="gcards">
+      <div class="gcard">
+        <h3>수업 전에 확인해요</h3>
+        <ul>
+          <li>크롬이나 엣지 브라우저에서 열어 주세요. 영상 만들기는 다른 브라우저에서 안 될 수 있어요.</li>
+          <li>선생님 계정으로 그림을 한 장 만들어 보고, 무료 계정으로 반 전체 그림(학생 수 × 4장)을 만들 수 있는지 확인해요. 부족하면 모둠별로 한 편씩 만들어요.</li>
+          <li>그림을 학생 컴퓨터로 옮길 방법(패들렛, 학급 드라이브 등)을 정해 둬요.</li>
+          <li>영상을 만드는 동안(장면당 3초면 약 12초) 화면을 다른 창으로 바꾸면 영상이 멈출 수 있어요.</li>
+          <li>그림을 안 넣어도 색깔 화면에 장면 글이 들어간 영상이 만들어져요. 그림 만들 시간이 없을 때 써 보세요.</li>
+        </ul>
+      </div>
+      <div class="gcard">
+        <h3>수업 순서 (2차시 예시)</h3>
+        <ol class="flow">
+          <li><b>1차시 · 이야기 짜기</b>숏츠 예시를 보고 시작·사건·반전·마무리 구조를 이야기해요. 학생이 ①번 화면에서 장면과 자막을 써요.</li>
+          <li><b>1차시 · 프롬프트 만들기</b>②번 화면의 프롬프트를 복사해 패들렛에 올려요. "4장 모두 같은 주인공"을 왜 써야 하는지 함께 생각해 봐요.</li>
+          <li><b>2차시 · 그림 만들기</b>선생님이 학생 프롬프트로 그림을 만들어 나눠 줘요. 한 대화창에서 1번부터 차례로 그리면 주인공 모습이 잘 유지돼요.</li>
+          <li><b>2차시 · 영상 완성과 감상</b>③번에서 그림을 넣고 ④번에서 영상을 만들어요. 친구 작품을 보며 가장 재미있는 반전을 골라요.</li>
+        </ol>
+      </div>
+      <div class="gcard">
+        <h3>영상을 올릴 때 주의해요</h3>
+        <ul>
+          <li>학생 얼굴, 실명, 학교 이름이 영상에 나오지 않게 해요.</li>
+          <li>유튜브에 올린다면 학생 계정이 아닌 학급·선생님 채널에, 학교 지침과 보호자 동의를 확인한 뒤 올려요.</li>
+          <li>AI로 만든 그림이 들어간 영상이라는 것을 설명란에 적어 주세요.</li>
+          <li>이 사이트의 영상에는 소리가 없어요. 음악은 유튜브 숏츠 편집 화면에서 저작권 걱정 없는 음악으로 넣어요.</li>
+        </ul>
+      </div>
+      <div class="gcard">
+        <h3>자주 묻는 질문</h3>
+        <ul>
+          <li><b>저장 버튼이 안 돼요.</b> 링크로 연 사람에게는 저장이 막힐 수 있어요. 완성된 영상 위에서 마우스 오른쪽 버튼을 눌러 "동영상을 다른 이름으로 저장"을 골라 보세요.</li>
+          <li><b>파일이 webm으로 저장돼요.</b> 브라우저에 따라 mp4 대신 webm으로 만들어져요. 유튜브에는 webm도 그대로 올릴 수 있어요.</li>
+          <li><b>새로고침했더니 그림이 없어졌어요.</b> 글은 이 컴퓨터에 저장되지만 그림은 저장되지 않아요. 다시 넣어 주세요.</li>
+        </ul>
+      </div>
+    </div>
+  </div>
+</section>
+
+<footer>
+  <p><a class="tlink" href="#teacher">선생님용 안내 보기</a></p>
+  <p class="maker">만든 사람: <b>유지영 선생님</b></p>
+  <p class="age">ChatGPT는 만 13세 이상만 가입할 수 있어요. 혼자 가입하지 말고 선생님 계정으로 함께 사용해요.</p>
+  <p>이 사이트는 이름이나 그림을 따로 모으지 않아요. 쓴 글은 이 컴퓨터에만 잠시 저장되고, 처음부터를 누르면 지워져요.</p>
+  <p>다른 선생님도 수업에 자유롭게 쓰셔도 돼요.</p>
+  <p>마지막 수정: 2026년 12월 16일</p>
+</footer>
+
+<script>
+{
+const $=s=>document.querySelector(s);
+const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const ROLES=[['시작','누가, 어디에서, 무엇을 하고 있나요?'],['사건','어떤 일이 생겼나요?'],['반전','깜짝 놀랄 일이나 위기가 와요!'],['마무리','어떻게 끝나나요? 웃음이나 깨달음으로!']];
+const PRESETS={
+'고양이의 첫 등교':{hero:'노란 줄무늬 아기 고양이, 빨간 책가방을 멘 모습',cuts:[
+ ['아침, 아기 고양이가 빨간 책가방을 메고 학교 정문 앞에 서 있어요. 조금 긴장한 얼굴이에요.','오늘은 내 첫 등교 날!'],
+ ['교실 문을 열었더니 친구들이 모두 강아지예요. 고양이가 깜짝 놀라 털이 쭈뼛 섰어요.','어? 다들 강아지잖아?!'],
+ ['강아지 친구 한 명이 꼬리를 흔들며 다가와 생선 모양 과자를 내밀어요.','이거… 나 주는 거야?'],
+ ['고양이와 강아지들이 둘러앉아 웃으며 과자를 나눠 먹어요. 교실에 하트가 떠다녀요.','달라도 우린 친구!']]},
+'급식 시간 대소동':{hero:'동그란 안경을 쓰고 파란 후드티를 입은 초등학생 아이',cuts:[
+ ['급식실에서 아이가 식판을 들고 오늘의 메뉴판을 보며 눈을 반짝여요.','오늘 메뉴는… 카레다!'],
+ ['카레를 받으려는 순간, 바로 앞에서 카레 냄비가 텅 비었어요.','내 앞에서 끝났다고?'],
+ ['아이가 털썩 주저앉아 슬퍼하는데, 조리사 선생님이 커다란 새 냄비를 들고 나타나요.','잠깐! 새 냄비 나왔어요~'],
+ ['아이가 카레를 산처럼 받아 들고 활짝 웃어요.','기다린 보람이 있다!']]},
+'로봇과 숙제':{hero:'네모난 은색 꼬마 로봇, 머리에 동그란 안테나가 있는 모습',cuts:[
+ ['책상 앞에서 아이가 숙제를 보며 한숨을 쉬고, 옆에 꼬마 로봇이 서 있어요.','숙제 대신 해 줄 사람~?'],
+ ['로봇이 눈을 반짝이며 엄청 빠르게 연필을 움직여요. 연필에서 불꽃이 튀어요.','삐빅! 3초면 끝!'],
+ ['공책을 보니 글씨 대신 0과 1만 빼곡하게 적혀 있어요. 아이가 입을 쩍 벌려요.','이게… 무슨 글자야?'],
+ ['아이와 로봇이 나란히 앉아 함께 숙제를 해요. 로봇이 지우개를 건네줘요.','역시 숙제는 내 손으로!']]}
+};
+const STYLES={'귀여운 만화':'굵은 선과 밝은 색을 쓴 귀여운 어린이 만화','웹툰':'깔끔한 선과 선명한 색의 한국 웹툰','수채화 동화':'부드러운 수채화 그림책','3D 애니메이션':'말랑말랑한 3D 애니메이션 영화','크레파스':'어린이가 크레파스로 그린 듯한 그림','종이 오리기':'색종이를 오려 붙인 듯한 종이 공예'};
+const DEF={dur:3,tr:'fade',pos:'bottom',look:'box',title:1,zoom:1};
+const KEY='shorts4-v1';
+const fromPreset=n=>{const p=PRESETS[n];return{preset:n,title:n,hero:p.hero,style:'귀여운 만화',cuts:p.cuts.map(c=>({scene:c[0],cap:c[1]})),set:{...DEF}}};
+const blank=()=>({preset:'직접 쓰기',title:'',hero:'',style:'귀여운 만화',cuts:[0,1,2,3].map(()=>({scene:'',cap:''})),set:{...DEF}});
+let S;
+try{S=JSON.parse(localStorage.getItem(KEY))}catch(e){}
+if(!S||!Array.isArray(S.cuts)||S.cuts.length!==4)S=fromPreset('고양이의 첫 등교');
+S.set={...DEF,...S.set};
+const save=()=>{try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}};
+const imgs=[null,null,null,null];
+let tab=0,cur=0,playing=false,raf=0,recording=false,blob=null,ext='webm',vurl='',dl=null,armTimer=0;
+const TABS=['이야기 짜기','그림 프롬프트','그림 넣기','영상 만들기'];
+const cv=$('#cv'),cx=cv.getContext('2d'),W=720,H=1280;
+const BG=[['#ffd1c9','#ff6f61'],['#ffe9a8','#ffb22e'],['#c9e4ff','#5b8ff0'],['#ffd3ea','#f06bb0']];
+const fontsReady=document.fonts?Promise.all([document.fonts.load('64px Jua'),document.fonts.load('40px "Gowun Dodum"')]).catch(()=>{}):Promise.resolve();
+
+function prompt1(i){
+  const c=S.cuts[i];
+  const lines=['세로로 긴 9:16 비율(1080×1920) 그림을 한 장 그려 주세요.',
+  `4컷 숏츠 영상의 ${i+1}번째 장면(${ROLES[i][0]})이에요.`,
+  `그림 스타일: ${STYLES[S.style]||S.style} 스타일.`,
+  `주인공: ${S.hero||'(주인공 모습을 적어 주세요)'}. 4장 모두 주인공의 생김새, 옷, 색을 똑같이 그려 주세요.`,
+  `장면: ${c.scene||'(장면을 적어 주세요)'}`];
+  lines.push(S.set.pos==='bottom'?'화면 아래쪽 4분의 1에는 자막이 들어가니 중요한 것을 그리지 말고 단순하게 비워 두세요.':'화면 가운데에 자막이 들어가니 주인공은 화면 위쪽이나 아래쪽에 크게 그려 주세요.');
+  lines.push('그림 안에 글자, 말풍선, 숫자는 넣지 마세요.');
+  return lines.join('\n');
+}
+function promptAll(){
+  return [`"${S.title||'나의 4컷 숏츠'}"라는 4컷 숏츠 영상에 쓸 그림 4장을 부탁해요.`,
+  '모두 세로로 긴 9:16 비율(1080×1920)로, 한 번에 한 장씩 그려 주세요. 먼저 1번 그림만 그리고, 제가 "다음"이라고 하면 다음 장면을 그려 주세요.',
+  `그림 스타일: ${STYLES[S.style]||S.style} 스타일.`,
+  `주인공: ${S.hero||'(주인공 모습을 적어 주세요)'}. 4장 모두 주인공의 생김새, 옷, 색을 똑같이 그려 주세요.`,
+  ...S.cuts.map((c,i)=>`${i+1}번(${ROLES[i][0]}): ${c.scene||'(장면을 적어 주세요)'}`),
+  S.set.pos==='bottom'?'모든 그림의 아래쪽 4분의 1은 자막 자리라서 단순하게 비워 두세요.':'모든 그림의 가운데에 자막이 들어가니 주인공은 위쪽이나 아래쪽에 그려 주세요.',
+  '그림 안에 글자, 말풍선, 숫자는 넣지 마세요.'].join('\n');
+}
+
+function renderTabs(){
+  $('#tabs').innerHTML=TABS.map((t,i)=>`<button class="tab" type="button" role="tab" data-tab="${i}" aria-current="${i===tab}"><i>${i+1}</i>${t}</button>`).join('')+`<button class="reset" type="button" id="reset">처음부터</button>`;
+}
+const chips=(k,list)=>`<div class="chips">${list.map(([v,l])=>`<button class="chip" type="button" data-k="${k}" data-v="${v}" aria-pressed="${String(S.set[k])===String(v)}">${l}</button>`).join('')}</div>`;
+function renderPanel(){
+  let h='';
+  if(tab===0){
+    h=`<h2>네 장면으로 이야기를 짜요</h2><p class="help">시작 → 사건 → 반전 → 마무리 순서로 쓰면 짧아도 재미있는 이야기가 돼요. 예시를 골라 바꿔 써도 좋아요.</p>
+    <div class="chips">${[...Object.keys(PRESETS),'직접 쓰기'].map(n=>`<button class="chip" type="button" data-preset="${esc(n)}" aria-pressed="${S.preset===n}">${esc(n)}</button>`).join('')}</div>
+    ${S.preset!=='직접 쓰기'?'<p class="note">지금 보이는 글은 예시 이야기예요. 마음대로 고쳐 써 보세요.</p>':''}
+    <label class="k" for="ttl">영상 제목</label><input type="text" id="ttl" maxlength="24" value="${esc(S.title)}" placeholder="예: 고양이의 첫 등교">
+    <label class="k" for="hero">주인공은 어떻게 생겼나요?</label><input type="text" id="hero" maxlength="60" value="${esc(S.hero)}" placeholder="예: 노란 줄무늬 아기 고양이, 빨간 책가방">
+    <div class="cuts">${S.cuts.map((c,i)=>`<div class="cut${i===cur?' on':''}" data-cut="${i}"><h3><b>${i+1}</b>${ROLES[i][0]}</h3><p>${ROLES[i][1]}</p>
+      <textarea id="sc${i}" data-f="scene" data-i="${i}" maxlength="140" aria-label="${i+1}번 장면 설명" placeholder="그림에 나올 장면을 써요">${esc(c.scene)}</textarea>
+      <input type="text" id="cp${i}" data-f="cap" data-i="${i}" maxlength="40" value="${esc(c.cap)}" aria-label="${i+1}번 자막" placeholder="영상에 나올 자막 (짧게!)">
+      <div class="cnt${c.cap.length>18?' over':''}" id="cn${i}">${c.cap.length}/18자 ${c.cap.length>18?'· 조금 길어요':''}</div></div>`).join('')}</div>`;
+  }else if(tab===1){
+    h=`<h2>그림 프롬프트를 복사해요</h2><p class="help">그림 스타일을 고르면 프롬프트가 바뀌어요. 복사해서 ChatGPT에 붙여 넣으세요.</p>
+    <div class="chips">${Object.keys(STYLES).map(n=>`<button class="chip" type="button" data-style="${esc(n)}" aria-pressed="${S.style===n}">${esc(n)}</button>`).join('')}</div>
+    <div class="pbox"><header><h3>한 대화에서 4장 차례로 (추천)</h3><button class="copy" type="button" data-copy="all">복사</button></header><textarea readonly id="pall" aria-label="4장 한꺼번에 프롬프트">${esc(promptAll())}</textarea>
+    <p class="toast" id="mall" aria-live="polite"></p>
+    <p class="note">한 대화창에서 이어서 그려야 4장의 주인공 모습이 비슷하게 나와요.</p></div>
+    ${S.cuts.map((c,i)=>`<div class="pbox"><header><h3>${i+1}번 그림 · ${ROLES[i][0]}</h3><button class="copy" type="button" data-copy="${i}">복사</button></header><textarea readonly id="p${i}" aria-label="${i+1}번 그림 프롬프트">${esc(prompt1(i))}</textarea><p class="toast" id="m${i}" aria-live="polite"></p></div>`).join('')}`;
+  }else if(tab===2){
+    h=`<h2>만든 그림 네 장을 넣어요</h2><p class="help">칸을 눌러 그림을 고르거나, 그림 파일을 칸 위로 끌어다 놓으세요. 그림이 없는 장면은 색깔 화면에 장면 글이 나와요.</p>
+    <div class="slots">${imgs.map((im,i)=>`<label class="slot" data-slot="${i}"><span class="num">${i+1}</span>
+      ${im?`<img src="${im.src}" alt="${i+1}번 장면 그림"><button class="del" type="button" data-del="${i}">빼기</button>`:`<b>${ROLES[i][0]}</b>그림 고르기<br>또는 끌어다 놓기`}
+      <input type="file" accept="image/*" data-file="${i}" aria-label="${i+1}번 장면 그림 고르기"></label>`).join('')}</div>
+    <p class="note">그림은 이 컴퓨터 밖으로 보내지 않아요. 새로고침하면 그림은 다시 넣어야 해요.</p>`;
+  }else{
+    h=`<h2>영상을 만들어요</h2><p class="help">꾸미기를 고르고 미리보기로 확인한 다음, 영상 만들기를 누르세요.</p>
+    <div class="opts">
+    <label class="k">장면 하나의 길이</label>${chips('dur',[[2,'2초'],[3,'3초'],[4,'4초'],[5,'5초']])}
+    <label class="k">장면 넘어가는 방법</label>${chips('tr',[['fade','스르륵'],['slide','옆으로 밀기'],['none','바로 바뀌기']])}
+    <label class="k">자막 자리</label>${chips('pos',[['bottom','아래'],['center','가운데']])}
+    <label class="k">자막 모양</label>${chips('look',[['box','흰 상자'],['stroke','노란 테두리 글씨']])}
+    <label class="k">더 꾸미기</label>${chips('title',[[1,'제목 보이기'],[0,'제목 숨기기']])}<div style="height:8px"></div>${chips('zoom',[[1,'천천히 확대'],[0,'움직임 없음']])}
+    </div>
+    <div class="nav"><span class="note">영상 길이: 약 ${S.set.dur*4}초 · 만드는 동안 이 화면을 그대로 두세요.</span><button class="b hot" type="button" id="make">영상 만들기</button></div>
+    <div class="bar" aria-hidden="true"><i id="prog"></i></div>
+    <p class="toast" id="toast"></p>
+    <div id="out"></div>`;
+  }
+  h+=`<div class="nav"><button class="b ghost" type="button" data-go="-1" ${tab===0?'disabled':''}>← 이전</button>${tab<3?`<button class="b" type="button" data-go="1">다음: ${TABS[tab+1]} →</button>`:''}</div>`;
+  $('#panel').innerHTML=h;
+  if(tab===3&&blob)showResult();
+}
+function renderDots(){
+  $('#dots').innerHTML=[0,1,2,3].map(i=>`<button class="dot" type="button" data-dot="${i}" aria-pressed="${i===cur}" aria-label="${i+1}번 장면 보기">${i+1}</button>`).join('');
+}
+const toast=t=>{const e=$('#toast');if(e)e.textContent=t};
+
+/* drawing */
+function rr(x,y,w,h,r){cx.beginPath();cx.moveTo(x+r,y);cx.arcTo(x+w,y,x+w,y+h,r);cx.arcTo(x+w,y+h,x,y+h,r);cx.arcTo(x,y+h,x,y,r);cx.arcTo(x,y,x+w,y,r);cx.closePath()}
+function wrap(text,maxW){
+  const out=[];let line='';
+  for(const ch of String(text)){
+    const t=line+ch;
+    if(cx.measureText(t).width>maxW&&line){
+      const sp=line.lastIndexOf(' ');
+      if(sp>0&&ch!==' '){out.push(line.slice(0,sp));line=line.slice(sp+1)+ch}else{out.push(line);line=ch===' '?'':ch}
+    }else line=t;
+  }
+  if(line.trim())out.push(line);
+  return out;
+}
+function cover(img,k){const r=Math.max(W/img.naturalWidth,H/img.naturalHeight)*k,w=img.naturalWidth*r,h=img.naturalHeight*r;cx.drawImage(img,(W-w)/2,(H-h)/2,w,h)}
+function placeholder(i,k){
+  const g=cx.createLinearGradient(0,0,0,H);g.addColorStop(0,BG[i][0]);g.addColorStop(1,BG[i][1]);cx.fillStyle=g;cx.fillRect(0,0,W,H);
+  cx.save();cx.translate(W/2,H*0.42);cx.scale(k,k);
+  cx.fillStyle='rgba(255,255,255,.35)';cx.beginPath();cx.arc(0,-40,250,0,Math.PI*2);cx.fill();
+  cx.fillStyle='#1b1416';cx.textAlign='center';cx.textBaseline='middle';
+  cx.font='120px Jua, sans-serif';cx.fillText(String(i+1),0,-170);
+  cx.font='44px Jua, sans-serif';cx.fillText(ROLES[i][0],0,-80);
+  cx.font='38px "Gowun Dodum", sans-serif';
+  const ls=wrap(S.cuts[i].scene||'장면을 적어 주세요',W-160).slice(0,6);
+  ls.forEach((l,j)=>cx.fillText(l,0,10+j*54));
+  cx.restore();
+  if(!recording&&!imgs[i]){cx.font='28px "Gowun Dodum", sans-serif';cx.fillStyle='rgba(27,20,22,.6)';cx.textAlign='center';cx.fillText('③번에서 그림을 넣으면 여기에 보여요',W/2,110)}
+}
+function caption(i){
+  const t=(S.cuts[i].cap||'').trim();if(!t)return;
+  cx.font='60px Jua, sans-serif';cx.textAlign='center';cx.textBaseline='middle';
+  const ls=wrap(t,W-140).slice(0,3),lh=76,bh=ls.length*lh+44;
+  const cy=S.set.pos==='bottom'?H*0.82:H*0.5,y0=cy-bh/2;
+  if(S.set.look==='box'){
+    const bw=Math.min(W-60,Math.max(...ls.map(l=>cx.measureText(l).width))+80);
+    cx.fillStyle='rgba(0,0,0,.18)';rr((W-bw)/2,y0+8,bw,bh,28);cx.fill();
+    cx.fillStyle='rgba(255,255,255,.96)';rr((W-bw)/2,y0,bw,bh,28);cx.fill();
+    cx.fillStyle='#1b1416';ls.forEach((l,j)=>cx.fillText(l,W/2,y0+22+lh/2+j*lh));
+  }else{
+    cx.lineJoin='round';cx.lineWidth=16;cx.strokeStyle='#1b1416';cx.fillStyle='#ffd23f';
+    ls.forEach((l,j)=>{const y=y0+22+lh/2+j*lh;cx.strokeText(l,W/2,y);cx.fillText(l,W/2,y)});
+  }
+}
+function drawCut(i,lt,ox,al){
+  cx.save();cx.globalAlpha=al;cx.translate(ox,0);cx.beginPath();cx.rect(0,0,W,H);cx.clip();
+  const k=S.set.zoom?1+0.08*Math.min(lt/S.set.dur,1):1;
+  if(imgs[i])cover(imgs[i],k);else placeholder(i,k);
+  if(S.set.title&&S.title.trim()){
+    cx.font='42px Jua, sans-serif';cx.textAlign='center';cx.textBaseline='middle';
+    const t=S.title.trim(),w=Math.min(W-80,cx.measureText(t).width+60);
+    cx.fillStyle='#e8323e';rr((W-w)/2,150,w,72,36);cx.fill();cx.fillStyle='#fff';cx.fillText(t,W/2,187,W-120);
+  }
+  caption(i);
+  cx.restore();
+}
+const ease=p=>p<.5?2*p*p:1-((-2*p+2)**2)/2;
+function frame(t){
+  const D=S.set.dur,T=S.set.tr==='none'?0:0.5;
+  t=Math.max(0,Math.min(t,4*D-0.001));
+  const i=Math.min(3,Math.floor(t/D)),lt=t-i*D;
+  cx.fillStyle='#000';cx.fillRect(0,0,W,H);
+  if(i>0&&lt<T){const p=ease(lt/T);
+    if(S.set.tr==='fade'){drawCut(i-1,lt+D,0,1);drawCut(i,lt,0,p)}
+    else{drawCut(i-1,lt+D,-p*W,1);drawCut(i,lt,(1-p)*W,1)}
+  }else drawCut(i,lt,0,1);
+  const sw=(W-48-24)/4;
+  for(let j=0;j<4;j++){const x=24+j*(sw+8),f=Math.max(0,Math.min(1,(t-j*D)/D));
+    cx.fillStyle='rgba(255,255,255,.4)';rr(x,40,sw,10,5);cx.fill();
+    if(f>0){cx.fillStyle='#fff';rr(x,40,Math.max(10,sw*f),10,5);cx.fill()}}
+}
+const still=()=>frame(cur*S.set.dur+S.set.dur*0.6);
+function stopPlay(){playing=false;cancelAnimationFrame(raf);$('#play').textContent='▶ 처음부터 재생'}
+function play(){
+  if(recording)return;
+  if(playing){stopPlay();still();return}
+  playing=true;$('#play').textContent='■ 멈추기';
+  const t0=performance.now(),tot=4*S.set.dur;
+  const step=now=>{if(!playing)return;const t=Math.max(0,(now-t0)/1000);
+    if(t>=tot){stopPlay();cur=3;renderDots();still();return}
+    const c=Math.min(3,Math.floor(t/S.set.dur));if(c!==cur){cur=c;renderDots()}
+    frame(t);raf=requestAnimationFrame(step)};
+  raf=requestAnimationFrame(step);
+}
+const refresh=()=>{if(!playing&&!recording)still()};
+
+/* video */
+const MIMES=['video/mp4;codecs=avc1.42E01E','video/mp4;codecs=avc1','video/mp4','video/webm;codecs=vp9','video/webm;codecs=vp8','video/webm'];
+async function make(){
+  if(recording)return;
+  if(!window.MediaRecorder||!cv.captureStream){toast('이 브라우저에서는 영상을 만들 수 없어요. 크롬이나 엣지에서 열어 주세요.');return}
+  stopPlay();await fontsReady;
+  const mime=MIMES.find(m=>MediaRecorder.isTypeSupported(m))||'';
+  let mr;const stream=cv.captureStream(30);
+  try{mr=new MediaRecorder(stream,mime?{mimeType:mime,videoBitsPerSecond:6000000}:{})}catch(e){toast('영상 만들기를 시작하지 못했어요. 브라우저를 바꿔 보세요.');return}
+  const chunks=[];mr.ondataavailable=e=>{if(e.data&&e.data.size)chunks.push(e.data)};
+  const stopped=new Promise(r=>mr.onstop=r);
+  recording=true;$('#make').disabled=true;$('#play').disabled=true;toast('영상을 만들고 있어요… 화면을 그대로 두세요.');
+  frame(0);mr.start(250);
+  const tot=4*S.set.dur,t0=performance.now();
+  await new Promise(res=>{const step=now=>{const t=Math.max(0,(now-t0)/1000);frame(Math.min(t,tot-0.001));
+    const p=$('#prog');if(p)p.style.width=Math.min(100,t/tot*100)+'%';
+    const c=Math.min(3,Math.floor(Math.min(t,tot-0.001)/S.set.dur));if(c!==cur){cur=c;renderDots()}
+    if(t<tot+0.3)requestAnimationFrame(step);else res()};requestAnimationFrame(step)});
+  mr.stop();await stopped;stream.getTracks().forEach(t=>t.stop());
+  const type=(mr.mimeType||mime||'video/webm').split(';')[0];
+  blob=new Blob(chunks,{type});ext=type.includes('mp4')?'mp4':'webm';
+  if(vurl)URL.revokeObjectURL(vurl);vurl=URL.createObjectURL(blob);
+  recording=false;const m=$('#make');if(m)m.disabled=false;$('#play').disabled=false;
+  toast(`완성! 약 ${Math.round(blob.size/1024/102.4)/10}MB ${ext.toUpperCase()} 영상이에요.`);
+  showResult();still();
+}
+function showResult(){
+  const o=$('#out');if(!o||!blob)return;
+  o.innerHTML=`<div class="result"><video src="${vurl}" controls playsinline loop aria-label="완성된 숏츠 영상"></video>
+  <div><h3 style="margin:0 0 6px;font-size:22px">완성된 영상</h3><p class="note" style="margin:0 0 12px">영상에는 소리가 없어요. 음악은 유튜브 숏츠 편집 화면에서 넣을 수 있어요.</p>
+  <button class="b" type="button" id="save">영상 저장하기</button>
+  <p class="note">저장이 안 되면 영상 위에서 마우스 오른쪽 버튼 → "동영상을 다른 이름으로 저장"을 눌러요.</p></div></div>`;
+}
+async function saveVideo(){
+  const name=((S.title||'').replace(/[\\/:*?"<>|]/g,'').trim()||'4컷숏츠')+'.'+ext;
+  if(dl){
+    try{await dl.save({filename:name,data:blob});toast('저장했어요! 다운로드 폴더를 확인해 보세요.')}
+    catch(e){const c=e&&e.code;toast(c==='declined'?'저장을 취소했어요.':c==='rate_limited'?'잠시 뒤에 다시 눌러 주세요.':'여기서는 저장이 안 돼요. 영상 위에서 마우스 오른쪽 버튼으로 저장해 보세요.')}
+  }else{
+    const a=document.createElement('a');a.href=vurl;a.download=name;document.body.appendChild(a);a.click();a.remove();
+    toast('저장이 안 되면 영상 위에서 마우스 오른쪽 버튼으로 저장해 보세요.');
+  }
+}
+function loadImg(i,file){
+  if(!file||!file.type.startsWith('image/'))return;
+  const im=new Image();im.onload=()=>{if(imgs[i]&&imgs[i].src.startsWith('blob:'))URL.revokeObjectURL(imgs[i].src);imgs[i]=im;cur=i;renderPanel();renderDots();refresh()};
+  im.src=URL.createObjectURL(file);
+}
+
+function copyText(id,b){
+  const ta=id==='all'?$('#pall'):$('#p'+id),msg=$('#m'+id);
+  const done=ok=>{
+    b.textContent=ok?'복사됨!':'Ctrl+C';
+    if(msg)msg.textContent=ok?'복사했어요! ChatGPT에 붙여 넣으세요.':'글이 선택됐어요. 키보드에서 Ctrl+C를 눌러 복사하세요.';
+    setTimeout(()=>{b.textContent='복사'},2000);
+  };
+  ta.focus();ta.select();ta.setSelectionRange(0,ta.value.length);
+  let ok=false;try{ok=document.execCommand('copy')}catch(e){}
+  if(ok){done(true);return}
+  if(navigator.clipboard&&navigator.clipboard.writeText)navigator.clipboard.writeText(ta.value).then(()=>done(true),()=>{ta.select();done(false)});
+  else done(false);
+}
+
+/* events */
+document.addEventListener('click',e=>{
+  const b=e.target.closest('button');if(!b)return;
+  const d=b.dataset;
+  if(d.tab!=null){tab=+d.tab;renderTabs();renderPanel()}
+  else if(d.go){tab=Math.max(0,Math.min(3,tab+ +d.go));renderTabs();renderPanel();$('#panel').scrollIntoView({block:'nearest'})}
+  else if(d.preset){const n=d.preset;S=n==='직접 쓰기'?blank():fromPreset(n);save();renderPanel();refresh()}
+  else if(d.style){S.style=d.style;save();renderPanel()}
+  else if(d.k){S.set[d.k]=isNaN(+d.v)?d.v:+d.v;save();renderPanel();refresh()}
+  else if(d.dot!=null){stopPlay();cur=+d.dot;renderDots();still();document.querySelectorAll('.cut').forEach(c=>c.classList.toggle('on',+c.dataset.cut===cur))}
+  else if(d.del!=null){e.preventDefault();const i=+d.del;if(imgs[i])URL.revokeObjectURL(imgs[i].src);imgs[i]=null;renderPanel();refresh()}
+  else if(d.copy!=null)copyText(d.copy,b);
+  else if(b.id==='play')play();
+  else if(b.id==='make')make();
+  else if(b.id==='save')saveVideo();
+  else if(b.id==='reset'){
+    if(!b.classList.contains('armed')){b.classList.add('armed');b.textContent='정말 지울까요?';clearTimeout(armTimer);armTimer=setTimeout(()=>{b.classList.remove('armed');b.textContent='처음부터'},3000);return}
+    clearTimeout(armTimer);S=blank();save();imgs.fill(null);blob=null;cur=0;tab=0;renderTabs();renderPanel();renderDots();refresh();
+  }
+});
+document.addEventListener('input',e=>{
+  const t=e.target;
+  if(t.id==='ttl'){S.title=t.value}
+  else if(t.id==='hero'){S.hero=t.value}
+  else if(t.dataset.f){const i=+t.dataset.i;S.cuts[i][t.dataset.f]=t.value;
+    if(t.dataset.f==='cap'){const n=$('#cn'+i),l=t.value.length;n.textContent=`${l}/18자 ${l>18?'· 조금 길어요':''}`;n.classList.toggle('over',l>18)}
+    if(cur!==i){cur=i;renderDots();document.querySelectorAll('.cut').forEach(c=>c.classList.toggle('on',+c.dataset.cut===i))}}
+  else return;
+  save();refresh();
+});
+document.addEventListener('focusin',e=>{const t=e.target;if(t.dataset&&t.dataset.f){const i=+t.dataset.i;if(cur!==i&&!playing){cur=i;renderDots();refresh();document.querySelectorAll('.cut').forEach(c=>c.classList.toggle('on',+c.dataset.cut===i))}}});
+document.addEventListener('change',e=>{const t=e.target;if(t.dataset.file!=null){loadImg(+t.dataset.file,t.files[0]);t.value=''}});
+document.addEventListener('dragover',e=>{const s=e.target.closest&&e.target.closest('.slot');if(s){e.preventDefault();s.classList.add('drag')}});
+document.addEventListener('dragleave',e=>{const s=e.target.closest&&e.target.closest('.slot');if(s)s.classList.remove('drag')});
+document.addEventListener('drop',e=>{const s=e.target.closest&&e.target.closest('.slot');if(s){e.preventDefault();s.classList.remove('drag');loadImg(+s.dataset.slot,e.dataTransfer.files[0])}});
+
+function route(){const g=location.hash==='#teacher';$('#guide').hidden=!g;$('#app').hidden=g;if(g)window.scrollTo(0,0)}
+window.addEventListener('hashchange',route);
+
+renderTabs();renderPanel();renderDots();route();still();
+fontsReady.then(refresh);
+if(window.claude&&window.claude.use)window.claude.use('downloads').then(d=>{dl=d}).catch(()=>{});
+}
+</script>
+</body>
+</html>

@@ -1,0 +1,447 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>굿즈 프롬프트 만들기</title>
+<meta name="claude:search" content="초등학생이 ChatGPT로 굿즈 이미지를 만들 때 쓸 프롬프트를 질문에 답하며 완성하는 수업용 웹 도구입니다. 누구를 위한 굿즈인지, 스티커·키링·머그컵 같은 굿즈 종류, 동물·사람 같은 주인공, 몸 색과 옷차림, 표정과 동작, 손에 든 물건, 그림 구성과 만화 효과, 성격과 장면, 재료 느낌과 숨은 그림, 글자 위치와 글씨체, 그림 스타일, 색깔, 배경, 글자를 차례로 고르면 실물 목업이 아닌 인쇄용 원본 그림을 요청하는 완성된 프롬프트 글과, 굿즈 크기에 맞춰 600dpi 인쇄용으로 키우는 업스케일 프롬프트가 나오고 복사할 수 있습니다. 노란 바탕에 주문서 모양의 미리보기가 있는 단계별 질문지 형태이고, 수업 준비와 순서를 담은 선생님용 안내 페이지가 함께 있습니다.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Jua&family=Gowun+Dodum&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light dark;
+--bg:light-dark(#ffd23f,#1e1f3a);--card:light-dark(#fff,#2a2c4d);--ink:light-dark(#1d1b16,#f5f1e6);--sub:light-dark(#5b564a,#bdbad0);
+--blue:light-dark(#2b59c3,#8fb0ff);--onblue:light-dark(#fff,#10122a);--coral:light-dark(#e8435b,#ff7d90);
+--line:light-dark(#ece5cc,#41446e);--chip:light-dark(#fff8dc,#33365c);--slip:light-dark(#fffdf5,#25274a)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+html,body{margin:0}
+body{background:var(--bg);color:var(--ink);font:17px/1.6 "Gowun Dodum","Malgun Gothic","Apple SD Gothic Neo",sans-serif;overflow-x:clip}
+h1,h2,h3,.chip,button,.step{font-family:Jua,"Malgun Gothic",sans-serif;font-weight:400}
+.band{padding-block:clamp(20px,3.5vw,44px);padding-left:max(5vw,16px);padding-right:max(5vw,16px)}
+.wrap{max-width:1240px;margin:0 auto}
+header .wrap{display:flex;align-items:center;justify-content:space-between;gap:24px}
+h1{font-size:clamp(32px,5vw,52px);line-height:1.05;margin:0 0 8px}
+header p{margin:0;color:var(--sub);max-width:34em}
+.deco{display:flex;gap:10px;flex:none}
+.deco svg{width:clamp(54px,7vw,82px);height:auto}
+@media(max-width:700px){.deco{display:none}}
+main.band{padding-top:0}
+.grid{display:grid;grid-template-columns:minmax(0,1.5fr) minmax(0,1fr);gap:24px;align-items:start}
+@media(max-width:860px){.grid{grid-template-columns:minmax(0,1fr)}}
+.card{background:var(--card);border-radius:28px;padding:clamp(20px,3.5vw,40px);box-shadow:0 6px 0 light-dark(#e0b52a,#12132a)}
+.steps{display:flex;flex-wrap:wrap;gap:6px;margin-bottom:22px}
+.step{width:36px;height:36px;border-radius:50%;border:2px solid var(--line);background:var(--card);color:var(--sub);font-size:16px;cursor:pointer;padding:0}
+.step.done{background:var(--chip);color:var(--ink);border-color:var(--blue)}
+.step.now{background:var(--blue);color:var(--onblue);border-color:var(--blue)}
+.step:disabled{cursor:default;opacity:.6}
+.reset{margin-left:auto;min-height:36px;padding:0 16px;border-radius:999px;border:2px solid var(--line);background:var(--card);color:var(--sub);font:16px Jua,sans-serif;cursor:pointer}
+.reset:hover{border-color:var(--coral);color:var(--coral)}
+.armed,.reset.armed{background:var(--coral)!important;border-color:var(--coral)!important;color:#fff!important}
+.count{color:var(--coral);font-family:Jua,sans-serif;font-size:18px;margin:0}
+h2{font-size:clamp(28px,4vw,40px);line-height:1.15;margin:4px 0 6px}
+.help{color:var(--sub);margin:0 0 20px}
+.chips{display:grid;grid-template-columns:repeat(auto-fill,minmax(120px,1fr));gap:10px}
+.chip{min-height:56px;padding:10px 14px;border-radius:18px;border:2px solid var(--line);background:var(--chip);color:var(--ink);font-size:19px;cursor:pointer;text-align:center;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:4px}
+.chip small{font-family:"Gowun Dodum",sans-serif;font-size:13px;color:var(--sub)}
+.chip svg{width:40px;height:40px;stroke:currentColor;fill:none;stroke-width:3;stroke-linejoin:round;stroke-linecap:round}
+.chip[aria-pressed=true]{background:var(--blue);color:var(--onblue);border-color:var(--blue)}
+.chip[aria-pressed=true] small{color:var(--onblue)}
+.chip:hover{border-color:var(--blue)}
+:focus-visible{outline:3px solid var(--coral);outline-offset:2px}
+label{display:block;font-family:Jua,sans-serif;font-size:18px;margin:22px 0 6px}
+input,textarea{width:100%;font:16px/1.5 "Gowun Dodum",sans-serif;padding:12px 14px;border-radius:14px;border:2px solid var(--line);background:var(--slip);color:var(--ink);min-height:48px}
+textarea{resize:vertical}
+input:focus,textarea:focus{border-color:var(--blue);outline:none}
+.nav{display:flex;justify-content:space-between;gap:12px;margin-top:28px;flex-wrap:wrap}
+button.b{min-height:52px;padding:0 26px;border-radius:999px;border:0;font-size:20px;cursor:pointer;background:var(--blue);color:var(--onblue)}
+button.b.ghost{background:transparent;color:var(--ink);border:2px solid var(--line)}
+button.b.hot{background:var(--coral);color:#fff}
+button.b:disabled{opacity:.4;cursor:not-allowed}
+.slip{background:var(--slip);border-radius:6px;padding:26px 24px 30px;position:relative;box-shadow:0 6px 0 light-dark(#e0b52a,#12132a);border-top:10px dotted var(--bg)}
+.slip h3{font-size:24px;margin:0 0 4px;text-align:center}
+.slip .sub{text-align:center;color:var(--sub);font-size:14px;margin:0 0 14px}
+.slip dl{margin:0;border-top:2px dashed var(--line)}
+.slip .row{display:grid;grid-template-columns:6.5em minmax(0,1fr);gap:8px;padding:8px 0;border-bottom:2px dashed var(--line);font-size:15px}
+.slip dt{color:var(--sub)}
+.slip dd{margin:0;font-family:Jua,sans-serif;font-size:17px}
+.slip dd.empty{color:var(--line)}
+.slip .row.now dt{color:var(--coral)}
+.result h2{margin-bottom:12px}
+.prompt{width:100%;min-height:320px;font-size:17px;line-height:1.7;background:var(--chip)}
+.tips{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:12px;margin-top:22px}
+.tips div{background:var(--chip);border-radius:18px;padding:14px 16px;font-size:15px}
+.tips b{display:block;font-family:Jua,sans-serif;font-weight:400;font-size:18px;color:var(--blue)}
+.toast{min-height:1.6em;color:var(--coral);font-family:Jua,sans-serif;margin:10px 0 0}
+footer{color:var(--sub);font-size:14px;text-align:center;padding-bottom:28px}
+footer p{margin:0 auto 4px;max-width:40em}
+.tlink{display:inline-flex;align-items:center;min-height:44px;margin-top:8px;padding:0 18px;border-radius:999px;background:var(--card);color:var(--blue);font:18px Jua,sans-serif;text-decoration:none;border:2px solid var(--blue)}
+.tlink:hover{background:var(--blue);color:var(--onblue)}
+#guide{padding-top:0}
+.back{display:inline-flex;align-items:center;min-height:44px;color:var(--ink);font:18px Jua,sans-serif;margin:6px 0 10px}
+.gt{font-size:clamp(30px,4.5vw,44px);margin:6px 0 8px}
+.lead{font-size:18px;max-width:46em;margin:0 0 20px}
+.gcards{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,360px),1fr));gap:20px;margin-bottom:20px}
+.gcard{background:var(--card);border-radius:24px;padding:clamp(18px,3vw,30px);box-shadow:0 6px 0 light-dark(#e0b52a,#12132a)}
+.gcard.wide{margin-bottom:20px}
+.gcard h3{font-family:Jua,sans-serif;font-weight:400;font-size:24px;margin:0 0 12px;color:var(--blue)}
+.gcard p{margin:0}
+.check{margin:0;padding-left:1.2em}.check li{margin-bottom:8px}
+.flow{list-style:none;margin:0;padding:0;counter-reset:f}
+.flow li{counter-increment:f;position:relative;padding:0 0 14px 48px}
+.flow li::before{content:counter(f);position:absolute;left:0;top:0;width:34px;height:34px;border-radius:50%;background:var(--coral);color:#fff;font:18px/34px Jua,sans-serif;text-align:center}
+.flow b{display:block;font-family:Jua,sans-serif;font-weight:400;font-size:18px}
+.qa{display:grid;grid-template-columns:minmax(0,13em) minmax(0,1fr);gap:10px 20px;margin:0}
+.qa dt{font-family:Jua,sans-serif;font-size:18px}
+.qa dd{margin:0}
+@media(max-width:600px){.qa{grid-template-columns:minmax(0,1fr)}.qa dd{margin-bottom:8px}}
+.maker{margin:0 0 4px;font-size:17px;color:var(--ink)}
+.age{display:inline-block;background:var(--card);color:var(--ink);border-radius:14px;padding:8px 14px;margin:6px 0 10px}
+.maker b{font-family:Jua,sans-serif;font-weight:400;font-size:19px}
+@media(prefers-reduced-motion:no-preference){.chip,button.b{transition:transform .12s,background .12s}.chip:active,button.b:active{transform:scale(.96)}}
+</style>
+</head>
+<body>
+<header class="band">
+  <div class="wrap">
+    <div>
+      <h1>나만의 굿즈 프롬프트 만들기</h1>
+      <p>질문에 하나씩 답하면 ChatGPT에게 보낼 그림 주문서가 완성돼요. 완성된 글을 복사해서 ChatGPT에 붙여 넣어 보세요.</p>    </div>
+    <div class="deco" aria-hidden="true">
+      <svg viewBox="0 0 80 100"><circle cx="40" cy="14" r="9" fill="none" stroke="#2b59c3" stroke-width="5"/><rect x="10" y="26" width="60" height="68" rx="20" fill="#ff5d73"/><circle cx="30" cy="56" r="5" fill="#1d1b16"/><circle cx="50" cy="56" r="5" fill="#1d1b16"/><path d="M32 70q8 7 16 0" stroke="#1d1b16" stroke-width="4" fill="none" stroke-linecap="round"/></svg>
+      <svg viewBox="0 0 90 100"><path d="M14 20h52v58a14 14 0 0 1-14 14H28a14 14 0 0 1-14-14z" fill="#fff"/><path d="M66 34h8a12 12 0 0 1 0 24h-8" fill="none" stroke="#fff" stroke-width="7"/><circle cx="40" cy="54" r="14" fill="#2b59c3"/><path d="M33 52l5 5 9-10" stroke="#fff" stroke-width="4" fill="none" stroke-linecap="round"/></svg>
+      <svg viewBox="0 0 80 100"><circle cx="40" cy="54" r="36" fill="#2b59c3"/><circle cx="40" cy="54" r="26" fill="#fff"/><path d="M40 38l5 10 11 1-8 8 2 11-10-6-10 6 2-11-8-8 11-1z" fill="#ff5d73"/></svg>
+    </div>
+  </div>
+</header>
+
+<main class="band">
+  <div class="wrap grid">
+    <section class="card" id="q" aria-live="polite"></section>
+    <aside class="slip" aria-label="그림 주문서">
+      <h3>그림 주문서</h3>
+      <p class="sub">고른 내용이 여기에 차곡차곡 적혀요</p>
+      <dl id="slip"></dl>
+    </aside>
+  </div>
+</main>
+<section id="guide" class="band" hidden>
+  <div class="wrap">
+    <a class="back" href="#">← 굿즈 프롬프트 만들기로 돌아가기</a>
+    <h2 class="gt">선생님용 안내</h2>
+    <p class="lead">이 사이트는 학생이 질문에 답하며 ChatGPT용 그림 프롬프트를 만드는 도구예요. 초등학생은 ChatGPT에 직접 가입할 수 없으니, <b>학생은 프롬프트를 만들고 선생님 계정으로 그림을 만드는</b> 방식으로 수업해 주세요.</p>
+
+    <div class="gcards">
+      <div class="gcard">
+        <h3>수업 전에 확인해요</h3>
+        <ul class="check">
+          <li>교실 컴퓨터에서 이 사이트, chatgpt.com, padlet.com이 열리는지 확인해요. 학교망에서 막혀 있는 경우가 있어요.</li>
+          <li>선생님 ChatGPT 계정으로 로그인해서 그림을 한 장 만들어 봐요.</li>
+          <li>무료 계정은 하루에 만들 수 있는 그림 수가 적어요. 반 전체 그림을 만들 수 있는지 미리 시험해 봐요. 부족하면 모둠별로 하나씩 만들어요.</li>
+          <li>그림을 모을 패들렛 게시판을 만들고 <b>게시물 승인</b>을 켜 둬요.</li>
+          <li>학교의 생성형 AI 활용 지침을 확인해요.</li>        </ul>
+      </div>
+      <div class="gcard">
+        <h3>수업 순서 (2차시 예시)</h3>
+        <ol class="flow">
+          <li><b>1차시 · 생각하기</b>굿즈 예시를 보고, "토끼 그려 줘"와 자세한 프롬프트로 만든 그림을 비교하며 프롬프트가 왜 중요한지 이야기해요.</li>
+          <li><b>1차시 · 프롬프트 만들기</b>학생이 이 사이트에서 질문에 답해요(15~20분). 완성된 프롬프트를 복사해서 패들렛에 글로 올려요.</li>
+          <li><b>2차시 · 그림 만들기</b>선생님이 학생 프롬프트를 ChatGPT에 보내 그림을 만들어요. 결과를 함께 보며 "더 귀엽게 바꿔 줘"처럼 고쳐 달라고 해 봐요.</li>
+          <li><b>2차시 · 나누기</b>완성된 그림을 패들렛에 올리고, 친구 작품에서 숨은 그림을 찾거나 좋은 점을 댓글로 남겨요.</li>
+        </ol>
+      </div>
+    </div>
+
+    <div class="gcard wide">
+      <h3>알아 두면 좋아요</h3>
+      <dl class="qa">
+        <dt>질문이 너무 많아요</dt><dd>성격, 장면, 재료 느낌, 숨은 그림, 만화 효과, 꾸미기, 넣을 글자는 건너뛰어도 돼요. 저학년은 건너뛰기를 안내해 주세요.</dd>
+        <dt>그림 속 한글이 틀려요</dt><dd>AI는 한글 글자를 틀리게 쓰는 경우가 많아요. 글자는 짧게 쓰거나, 굿즈를 만들 때 따로 넣어 주세요.</dd>
+        <dt>600dpi 파일이 안 나와요</dt><dd>완성 화면의 "업스케일만 복사하기" 글을 같은 대화창에 다시 보내요.</dd>
+        <dt>배경이 투명하지 않아요</dt><dd>"배경을 진짜 투명하게 해서 PNG로 다시 줘"라고 이어서 보내요.</dd>
+        <dt>이상한 그림이 나왔어요</dt><dd>학생에게 보여 주기 전에 선생님이 먼저 확인해 주세요. 패들렛 승인 기능을 쓰면 안전해요.</dd>
+        <dt>복사 버튼이 안 돼요</dt><dd>글이 선택되면 Ctrl + C를 눌러 복사해요.</dd>
+        <dt>다음 학생이 같은 컴퓨터를 써요</dt><dd>번호 줄 오른쪽의 초기화 버튼을 두 번 누르면 모든 답이 지워져요.</dd>
+      </dl>
+    </div>
+
+    <div class="gcard wide">
+      <h3>학생과 함께 지킬 약속</h3>
+      <ul class="check">
+        <li>ChatGPT는 만 13세 이상만 가입할 수 있어요. 학생은 혼자 가입하지 않아요.</li>
+        <li>친구 얼굴 사진, 이름, 주소 같은 개인정보는 프롬프트에 넣지 않아요. 패들렛에는 번호나 이름 한 글자만 써요.</li>
+        <li>포켓몬, 뽀로로처럼 유명한 캐릭터는 그려 달라고 하지 않아요.</li>
+        <li>AI로 만든 그림에는 "AI로 만든 그림"이라고 표시해요.</li>
+      </ul>
+    </div>
+
+    <div class="gcard wide">
+      <h3>다른 선생님과 나누기</h3>
+      <p>이 사이트 주소를 그대로 알려 주시면 돼요. 이 사이트는 학생 이름이나 답을 따로 모으지 않아요. 고른 답은 학생 컴퓨터에만 잠시 저장돼요.</p>
+    </div>
+    <a class="back" href="#">← 굿즈 프롬프트 만들기로 돌아가기</a>
+  </div>
+</section>
+
+<footer>
+  <p><a class="tlink" href="#teacher">선생님용 안내 보기</a></p>
+  <p class="maker">만든 사람: <b>유지영 선생님</b></p>
+  <p class="age">ChatGPT는 만 13세 이상만 가입할 수 있어요. 혼자 가입하지 말고 선생님 계정으로 함께 사용해요.</p>
+  <p>이 사이트는 이름이나 답을 따로 모으지 않아요. 고른 답은 이 컴퓨터에만 잠시 저장되고, 초기화를 누르면 지워져요.</p>
+  <p>다른 선생님도 수업에 자유롭게 쓰셔도 돼요.</p>
+  <p>마지막 수정: 2026년 12월 14일</p>
+</footer>
+
+<script>
+{
+const ICON={
+'스티커':'<path d="M10 8h22l8 8v22a2 2 0 0 1-2 2H10a2 2 0 0 1-2-2V10a2 2 0 0 1 2-2z"/><path d="M32 8v8h8"/>',
+'키링':'<circle cx="24" cy="9" r="5"/><rect x="12" y="16" width="24" height="26" rx="8"/>',
+'머그컵':'<path d="M9 12h24v22a6 6 0 0 1-6 6H15a6 6 0 0 1-6-6z"/><path d="M33 18h4a5 5 0 0 1 0 10h-4"/>',
+'티셔츠':'<path d="M17 8l-9 6 4 8 4-2v20h16V20l4 2 4-8-9-6c-1 3-4 5-7 5s-6-2-7-5z"/>',
+'에코백':'<path d="M10 18h28l-2 22H12z"/><path d="M18 18v-4a6 6 0 0 1 12 0v4"/>',
+'배지':'<circle cx="24" cy="24" r="16"/><circle cx="24" cy="24" r="8"/>',
+'엽서':'<rect x="6" y="12" width="36" height="24" rx="2"/><path d="M26 16v16M30 18h7v6h-7"/>',
+'휴대폰 케이스':'<rect x="13" y="5" width="22" height="38" rx="5"/><circle cx="19" cy="12" r="2.5"/>',
+'책갈피':'<path d="M15 6h18v36l-9-7-9 7z"/>'
+};
+const HINT={
+'스티커':'오려 내기 좋게 그림 둘레에 두꺼운 흰색 테두리를 두른 스티커용 그림으로',
+'키링':'주인공과 주변의 작은 그림(꽃잎, 별, 효과 등)을 모두 하나의 덩어리로 묶고, 그 바깥 모양을 따라 흰 여백을 조금 둔 다음, 그 바깥을 끊긴 곳 없이 하나로 이어진 두껍고 진한 검은색 선으로 한 바퀴 감싸 주세요(키링 모양대로 자르는 선이에요). 검은 선 바깥에는 아무것도 그리지 말고, 위쪽 가운데에는 검은 선과 이어진 고리 구멍을 넣은 키링용 그림으로',
+'머그컵':'컵 옆면에 둘러 인쇄할 수 있는 가로로 긴 그림으로, 양쪽 끝 2cm는 중요한 내용 없이 비워 두고',
+'티셔츠':'티셔츠 가슴에 인쇄할 그림으로, 주인공이 가운데 오도록',
+'에코백':'에코백에 인쇄할 정사각형 그림으로, 주인공이 가운데 오도록',
+'배지':'동그란 배지 안을 꽉 채우는 원형 그림으로, 중요한 내용은 가장자리에서 조금 안쪽에',
+'엽서':'엽서 앞면에 들어갈 가로로 긴 그림으로, 종이 끝까지 꽉 차게',
+'휴대폰 케이스':'휴대폰 케이스 뒷면에 인쇄할 세로로 긴 그림으로, 왼쪽 위 카메라 자리는 중요한 내용 없이 비워 두고',
+'책갈피':'세로로 길쭉한 책갈피 그림으로, 위쪽에 끈 구멍 자리를 조금 비워 두고'
+};
+const SIZE={'스티커':[5,5],'키링':[6,6],'머그컵':[20,9],'티셔츠':[25,30],'에코백':[25,25],'배지':[5.8,5.8],'엽서':[14.8,10],'휴대폰 케이스':[7.5,15.5],'책갈피':[5,15]};
+const DETAIL={
+'동물':{q:'어떤 동물인가요?',o:['강아지','고양이','토끼','햄스터','판다','펭귄','공룡','여우'],ph:'예: 귀가 축 처진 하얀 강아지'},
+'사람':{q:'어떤 사람인가요?',o:['나','친구들','우리 가족','선생님','운동선수','요리사'],ph:'예: 단발머리에 안경을 쓴 여자아이'},
+'상상 캐릭터':{q:'어떤 캐릭터인가요?',o:['유니콘','용','로봇','요정','외계인','슈퍼히어로'],ph:'예: 날개가 달린 분홍 고양이'},
+'음식':{q:'어떤 음식인가요?',o:['딸기','아이스크림','떡볶이','컵케이크','수박','김밥'],ph:'예: 얼굴이 있는 웃는 김밥'},
+'자연·식물':{q:'어떤 자연인가요?',o:['해바라기','무지개','구름','나무','선인장','별과 달'],ph:'예: 무지개 위에 떠 있는 구름'},
+'탈것':{q:'어떤 탈것인가요?',o:['자동차','기차','로켓','비행기','자전거','배'],ph:'예: 하늘을 나는 빨간 기차'}
+};
+const hasT=()=>hasText();
+const THING={
+'음식':{c:['빨간색','분홍색','노란색','주황색','초콜릿 갈색','우유 하얀색','말차 초록색','알록달록'],f:['토핑이 듬뿍','반짝이는 시럽','크림이 소복','김이 모락모락','한 입 베어 문 자국','알록달록 스프링클','과일 조각 장식','동글동글 통통한 모양'],cp:'예: 빨간 딸기에 초록 꼭지',fp:'예: 위에 생크림과 체리가 올라가 있어요'},
+'자연·식물':{c:['노란색','초록색','분홍색','하늘색','하얀색','보라색','무지개색','금빛'],f:['반짝이는 이슬','동글동글한 모양','작은 꽃 장식','무지개빛 반짝임','폭신폭신한 모양','잎사귀 장식','별가루 반짝임','통통한 모양'],cp:'예: 노란 꽃잎에 갈색 가운데',fp:'예: 꽃잎 끝이 하트 모양이에요'},
+'탈것':{c:['빨간색','파란색','노란색','초록색','하얀색','은색','분홍색','알록달록'],f:['반짝이는 창문','동글동글 통통한 모양','하트 모양 바퀴','뭉게뭉게 연기','작은 날개','줄무늬 장식','별 스티커 장식','깃발 장식'],cp:'예: 빨간 몸에 하얀 줄무늬',fp:'예: 창문마다 동물 친구가 타고 있어요'}
+};
+const LOOK={...THING,
+'사람':{bq:'머리카락은 무슨 색인가요?',bh:'머리카락 색을 골라요. 피부색이나 눈 색도 쓰고 싶으면 아래에 직접 써요.',c:['검은색','갈색','밤색','노란색','빨간색','분홍색','하늘색','보라색'],cp:'예: 갈색 머리, 까만 눈',fq:'어떤 생김새 특징이 있나요?',fh:'머리 모양이나 얼굴 특징을 여러 개 골라요.',f:['양갈래 머리','포니테일','곱슬머리','단발머리','짧은 머리','주근깨','보조개','크고 반짝이는 눈','발그레한 볼','머리가 큰 2등신'],fp:'예: 앞머리에 노란 별 머리핀'},
+'상상 캐릭터':{bq:'주인공의 몸은 무슨 색인가요?',bh:'상상 캐릭터는 어떤 색이든 될 수 있어요. 여러 색이면 직접 써요.',c:['하얀색','분홍색','하늘색','보라색','민트색','무지개색','금빛','은빛 반짝이'],cp:'예: 보라색 몸에 분홍 갈기',fq:'주인공만의 특별한 생김새가 있나요?',fh:'상상 캐릭터라서 신기한 모습도 괜찮아요. 여러 개 골라요.',f:['작은 날개','반짝이는 뿔','별 모양 꼬리','빛나는 눈','구름 같은 털','머리 위 안테나','크고 반짝이는 눈','발그레한 볼','머리가 큰 2등신','동글동글한 몸'],fp:'예: 꼬리 끝에서 작은 불꽃이 반짝여요'}};
+const isThing=()=>!!THING[val('kind')];
+const per=()=>val('persona')||'';
+const real=()=>isThing()&&per().startsWith('진짜');
+const limbs=()=>!isThing()||per().startsWith('얼굴과 팔다리');
+const S=[
+{id:'who',k:'받는 사람',q:'누구를 위한 굿즈인가요?',h:'이 굿즈를 누구에게 주고 싶은지 골라 보세요.',o:['나 자신','친구','엄마·아빠','할머니·할아버지','형제자매','선생님','우리 반'],ph:'예: 이사 간 짝꿍'},
+{id:'why',k:'선물하는 이유',q:'어떤 마음을 담은 굿즈인가요?',h:'왜 이 굿즈를 만드는지 생각해 보세요. 마음에 따라 그림 분위기가 달라져요.',o:['생일 축하','고마운 마음','힘내라는 응원','미안한 마음','졸업·입학 축하','크리스마스 선물','어린이날 선물','그냥 내가 좋아서'],ph:'예: 전학 가는 친구에게 잊지 말자는 마음'},
+{id:'likes',k:'좋아하는 것',q:'받는 사람은 무엇을 좋아하나요?',h:'받는 사람이 좋아하는 색, 음식, 놀이를 떠올려 써 보세요. 그림 속 작은 소품이나 색으로 들어가요. 모르면 비워 두고 다음으로 가요.',free:1,lab:'받는 사람이 좋아하는 것',ph:'예: 보라색, 딸기, 축구'},
+{id:'item',k:'굿즈 종류',q:'어떤 굿즈를 만들까요?',h:'그림이 들어갈 물건을 골라요.',o:Object.keys(ICON),ph:'예: 필통, 컵받침'},
+{id:'kind',k:'주인공 종류',q:'그림의 주인공은 무엇인가요?',h:'그림 가운데에 들어갈 주인공을 골라요.',o:Object.keys(DETAIL),ph:'예: 내가 좋아하는 장난감'},
+{id:'detail',k:'주인공',q:'',h:'더 자세히 쓸수록 GPT가 더 잘 그려요. 생김새를 직접 써도 좋아요.',o:[],ph:''},
+{id:'persona',k:'캐릭터로 만들기',q:'주인공을 어떻게 그릴까요?',h:'음식이나 탈것, 자연에 얼굴을 그려 넣으면 귀여운 캐릭터가 돼요.',when:()=>isThing(),o:['얼굴과 팔다리가 있는 캐릭터','얼굴만 있는 캐릭터','진짜 모습 그대로 (얼굴 없이)'],ph:'예: 얼굴과 작은 날개가 있는 캐릭터'},
+{id:'body',k:'몸 색',q:'주인공의 몸은 무슨 색인가요?',h:'털, 피부, 껍질처럼 몸 전체의 색을 골라요. 사람이면 머리카락 색과 피부색을 직접 써 주세요.',o:['하얀색','크림색','갈색','검은색','회색','노란색','주황색','분홍색','하늘색','연두색','보라색','두 가지 색 얼룩무늬'],ph:'예: 갈색 털에 배만 하얀색'},
+{id:'feat',k:'생김새 특징',q:'주인공만의 생김새 특징이 있나요?',h:'주인공을 알아볼 수 있는 특징을 여러 개 골라요. 특징이 있으면 나만의 캐릭터가 돼요.',multi:1,lab:'자세히 쓰기 (어떤 모양인지)',o:['크고 반짝이는 눈','발그레한 볼','동글동글한 몸','머리가 큰 2등신','짧고 통통한 팔다리','길쭉한 귀','복슬복슬한 털','작은 날개','동그란 꼬리','이마의 별 모양 점'],ph:'예: 한쪽 귀만 접혀 있어요'},
+{id:'outfit',k:'옷',q:'주인공은 어떤 옷을 입고 있나요?',h:'옷을 안 입었으면 "옷을 입지 않았어요"를 골라요.',o:['옷을 입지 않았어요','티셔츠와 반바지','원피스','멜빵바지','후드티','한복','우비','잠옷','운동복','공주 드레스','우주복','요리사 옷'],ph:'예: 셔츠와 청바지'},
+{id:'outfitColor',k:'옷 색과 무늬',q:'옷은 무슨 색이고, 어떤 무늬인가요?',h:'색과 무늬를 여러 개 골라도 돼요. 옷을 안 입었으면 그냥 다음으로 가요.',multi:1,lab:'자세히 쓰기 (어디가 무슨 색인지)',o:['빨간색','주황색','노란색','초록색','파란색','보라색','분홍색','하얀색','검은색','줄무늬','물방울무늬','체크무늬','꽃무늬','별무늬'],ph:'예: 하늘색 바탕에 하얀 물방울무늬, 소매는 노란색'},
+{id:'acc',k:'꾸미기',q:'모자나 장신구로 꾸며 볼까요?',h:'여러 개 골라도 돼요. 꾸미지 않으려면 그냥 다음으로 가요.',multi:1,lab:'자세히 쓰기 (색깔, 모양)',o:['모자','리본','머리띠','안경','목도리','나비넥타이','가방','왕관','망토','운동화','장화','목걸이'],ph:'예: 빨간 리본이 달린 밀짚모자'},
+{id:'trait',k:'성격',q:'주인공은 어떤 성격일까요?',h:'성격을 정하면 GPT가 표정과 몸짓을 그 성격에 맞게 그려 줘요. 건너뛰어도 돼요.',opt:1,o:['장난꾸러기','수줍음쟁이','용감한 탐험가','잠꾸러기','먹보','똑똑한 박사님','다정한 친구','엉뚱한 발명가'],ph:'예: 겁이 많지만 친구를 위해서는 용감해져요'},
+{id:'face',k:'표정',q:'주인공은 어떤 표정인가요?',h:'얼굴 표정을 골라요. 표정이 굿즈의 느낌을 크게 바꿔요.',o:['활짝 웃는 얼굴','윙크하는 얼굴','깜짝 놀란 얼굴','수줍게 볼이 빨개진 얼굴','씩씩하고 자신 있는 얼굴','졸린 얼굴','혀를 쏙 내민 장난스러운 얼굴'],ph:'예: 눈을 감고 행복하게 웃는 얼굴'},
+{id:'act',k:'동작',q:'주인공은 어떤 동작을 하고 있나요?',h:'몸을 어떻게 움직이고 있는지 골라요. 팔, 다리 모양까지 써 주면 더 좋아요.',o:['손을 흔드는 모습','신나게 점프하는 모습','달려가는 모습','얌전히 앉아 있는 모습','새근새근 자는 모습','춤추는 모습','두 팔을 번쩍 든 만세 모습','손가락으로 브이를 하는 모습','두 손으로 하트를 만드는 모습','하늘을 나는 모습'],ph:'예: 한쪽 다리를 들고 축구공을 차는 모습'},
+{id:'frame',k:'보이는 범위',q:'주인공이 어디까지 보이면 좋을까요?',h:'굿즈가 작을수록 얼굴을 크게 그리면 잘 보여요.',o:['온몸이 다 보이게','허리 위 상반신만','얼굴만 크게'],ph:'예: 온몸이 보이고 조금 옆을 본 모습'},
+{id:'hold',k:'손에 든 물건',q:'주인공이 손에 무언가를 들고 있나요?',h:'들고 있는 물건을 골라요. 어떻게 들고 있는지(한 손, 두 손으로 꼭 안고)도 직접 써 보세요. 손이 없는 주인공이면 "들고 있지 않아요"를 골라요.',o:['들고 있지 않아요','꽃다발','풍선','선물 상자','큰 하트','아이스크림','책','축구공','붓과 물감','깃발'],ph:'예: 두 손으로 커다란 수박을 꼭 안고 있어요'},
+{id:'pal',k:'함께 있는 친구',q:'주인공 옆에 함께 있는 친구가 있나요?',h:'작은 친구가 있으면 그림이 더 이야기처럼 보여요. 굿즈가 작으면 혼자인 게 더 잘 보여요.',o:['혼자예요','작은 새','나비','아기 병아리','작은 강아지','작은 고양이','꼭 닮은 친구 하나 더','작은 구름 친구'],ph:'예: 주인공 어깨 위에 앉은 무당벌레'},
+{id:'moment',k:'장면',q:'이 그림은 어떤 순간일까요?',h:'그림을 이야기의 한 장면이라고 생각해 보세요. 순간을 정하면 그림에 이야기가 생겨요. 건너뛰어도 돼요.',opt:1,o:['선물을 막 열어 본 순간','생일 촛불을 불기 직전','비가 그치고 무지개가 뜬 순간','친구를 처음 만난 순간','모험을 떠나는 순간','잠들기 직전 꿈꾸는 순간'],ph:'예: 잃어버린 장갑을 찾은 순간'},
+{id:'comp',k:'그림 구성',q:'그림을 어떻게 구성할까요?',h:'스티커는 여러 포즈 세트, 에코백이나 폰케이스는 반복 무늬도 잘 어울려요.',o:['주인공 하나만 크게','여러 포즈 세트','반복되는 무늬'],ph:'예: 주인공 두 마리가 마주 보게'},
+{id:'style',k:'그림 스타일',q:'어떤 그림 스타일이 좋아요?',h:'같은 주인공도 그림체에 따라 느낌이 달라져요.',o:['귀여운 만화','크레파스 그림','수채화','픽셀 게임 그림','말랑한 3D 인형','굵은 선 일러스트'],ph:'예: 동화책 그림'},
+{id:'touch',k:'만지면 느낌',q:'그림을 만지면 어떤 느낌일 것 같나요?',h:'같은 그림도 재료 느낌에 따라 완전히 달라 보여요. 건너뛰어도 돼요.',opt:1,o:['말랑말랑한 젤리','폭신폭신한 털실 인형','반짝이는 유리구슬','동글동글 찰흙 인형','바스락 종이 오리기','매끈매끈 장난감'],ph:'예: 보송보송한 솜사탕'},
+{id:'color',k:'색깔',q:'어떤 색깔로 칠할까요?',h:'전체적인 색깔 느낌을 골라요.',o:['부드러운 파스텔','알록달록 무지개','따뜻한 빨강·주황·노랑','시원한 파랑·초록','반짝이는 금색·은색','깔끔한 흑백'],ph:'예: 보라색과 하늘색'},
+{id:'bg',k:'배경',q:'배경은 어떻게 할까요?',h:'굿즈로 만들 때는 배경이 없는 그림이 깔끔해요. 투명 배경을 고르면 그림만 남아서 스티커나 키링으로 오려 쓰기 좋아요.',o:['투명 배경','배경 없이 흰색','파란 하늘과 구름','꽃밭','바닷속','우주와 별','교실','하트와 별 무늬'],ph:'예: 눈 내리는 마을'},
+{id:'fx',k:'만화 효과',q:'만화 효과를 넣어 볼까요?',h:'주인공 둘레에 들어가는 작은 효과예요. 여러 개 골라도 되고, 안 넣으려면 그냥 다음으로 가요.',multi:1,lab:'자세히 쓰기',o:['반짝반짝 별','하트 뿅뿅','음표','땀방울','느낌표','움직임 선','꽃잎 날림','반짝이는 무지개 빛'],ph:'예: 머리 위에 작은 전구 반짝'},
+{id:'secret',k:'숨은 그림',q:'그림 속에 몰래 숨겨 둘 비밀이 있나요?',h:'받는 사람이 자세히 봐야 찾을 수 있는 아주 작은 그림이에요. 찾는 재미가 생겨요. 건너뛰어도 돼요.',opt:1,o:['작은 무당벌레','네잎클로버','하트 모양 구름','작은 열쇠','웃는 얼굴 조약돌','별 모양 점'],ph:'예: 주인공 신발 밑에 작은 달팽이'},
+{id:'text',k:'넣을 글자',q:'굿즈에 넣고 싶은 글자가 있나요?',h:'짧을수록 정확하게 그려져요. 없으면 비워 두고 다음으로 가요.',free:1,lab:'넣고 싶은 글자',ph:'예: 사랑해요 할머니'},
+{id:'tpos',k:'글자 위치',q:'글자는 어디에 넣을까요?',h:'작은 굿즈는 글자가 주인공을 가리지 않게 위치를 정해 주는 게 좋아요.',when:hasT,o:['그림 위쪽','그림 아래쪽','주인공 옆 말풍선 안','주인공이 든 작은 팻말 위'],ph:'예: 그림 둘레를 따라 동그랗게'},
+{id:'tfont',k:'글씨체',q:'어떤 글씨체가 좋아요?',h:'글씨 모양을 골라요.',when:hasT,o:['동글동글 손글씨','굵고 또렷한 글씨','무지개색 글씨','반짝이는 테두리 글씨','연필로 쓴 듯한 글씨'],ph:'예: 분홍색 풍선 글씨'},
+{id:'mood',k:'분위기',q:'마지막! 어떤 느낌이면 좋을까요?',h:'여러 개 골라도 돼요. 더 바라는 점은 아래에 써요.',multi:1,o:['행복한','신나는','포근한','용감한','신비로운','장난스러운'],lab:'더 바라는 점 (선택)',ph:'예: 전체적으로 동그랗고 말랑말랑한 느낌이면 좋겠어요'}
+];
+const W={trait:()=>!real(),outfit:limbs,outfitColor:limbs,acc:()=>!real(),face:()=>!real(),act:limbs,hold:limbs,frame:()=>!isThing()};
+S.forEach(s=>{if(W[s.id])s.when=W[s.id]});
+const KEY='goodsPrompt.v1';
+let st={i:0,a:{}};
+try{const s=JSON.parse(localStorage.getItem(KEY)||'null');if(s&&s.a)st=s}catch(e){}
+const save=()=>{try{localStorage.setItem(KEY,JSON.stringify(st))}catch(e){}};
+const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const M=new Set(S.filter(s=>s.multi).map(s=>s.id));
+const ans=id=>{let a=st.a[id];if(!a||M.has(id)!==Array.isArray(a.v))a=st.a[id]={v:M.has(id)?[]:'',c:''};return a};
+const val=id=>{const a=st.a[id];if(!a)return'';const c=(a.c||'').trim();if(M.has(id))return Array.isArray(a.v)?a.v.join(', '):'';return c||a.v};
+const all=id=>{const a=st.a[id];return[val(id),id==='mood'?'':(a&&a.c||'').trim()].filter(Boolean).join(', ')};
+const on=s=>!s.when||s.when();
+const done=s=>!on(s)||s.free||s.multi||s.opt||!!val(s.id);
+const hasText=()=>!!(st.a.text&&st.a.text.c||'').trim();
+const tp=()=>val('bg')==='투명 배경';
+const clearKind=()=>['detail','persona','body','feat'].forEach(k=>delete st.a[k]);
+function move(d){let j=st.i+d;while(j>=0&&j<S.length&&!on(S[j]))j+=d;go(j)}
+const step=i=>{const s={...S[i]};if(s.id==='detail'){const d=DETAIL[val('kind')]||{q:'주인공을 자세히 알려 주세요.',o:[],ph:'예: 노란 우비를 입은 아이'};s.q=d.q;s.o=d.o;s.ph=d.ph}
+  const T=LOOK[val('kind')];
+  if(T&&s.id==='body'){s.q=T.bq||'주인공은 무슨 색인가요?';s.h=T.bh||'주인공 겉모습의 색을 골라요. 여러 색이면 직접 써 주세요.';s.o=T.c;s.ph=T.cp}
+  if(T&&s.id==='feat'){s.q=T.fq||'주인공만의 특징이 있나요?';s.h=T.fh||'주인공을 알아볼 수 있는 특징을 여러 개 골라요.';s.o=T.f;s.ph=T.fp}
+  if(isThing()&&s.id==='face')s.h='음식이나 물건에 그려 넣을 얼굴 표정을 골라요.';
+  if(val('kind')==='사람'&&s.id==='outfit'){s.o=s.o.filter(x=>x!=='옷을 입지 않았어요');s.h='어떤 옷을 입었는지 골라요.'}
+  return s};
+const jong=w=>{const c=w.charCodeAt(w.length-1);return c>=0xAC00&&c<=0xD7A3?(c-0xAC00)%28>0:null};
+const ul=w=>{const j=jong(w);return w+(j===null?'을(를)':j?'을':'를')};
+
+function prompt(){
+  const B=x=>val(x)||'____';
+  const g=val('item'),t=(st.a.text&&st.a.text.c||'').trim(),m=st.a.mood||{v:[],c:''};
+  const L=[];
+  L.push(`${ul(B('who'))} 위한 ${B('item')} 디자인 그림을 그려 주세요.`);
+  L.push('');
+  L.push(`- 담고 싶은 마음: ${B('why')} (이 마음이 그림에서 잘 느껴지게 해 주세요)`);
+  const lk=(st.a.likes&&st.a.likes.c||'').trim();
+  if(lk)L.push(`- 받는 사람이 좋아하는 것: ${lk} (그림 속 작은 소품이나 색으로 살짝 넣어 주세요)`);
+  const th=isThing(),pr=per(),has=id=>on(S.find(s=>s.id===id));
+  const how=!th?'':!pr?' — ____':pr.startsWith('얼굴과 팔다리')?' — 귀여운 얼굴과 작고 통통한 팔다리가 있는 캐릭터로 그려 주세요.':pr.startsWith('얼굴만')?' — 팔다리 없이, 몸에 귀여운 얼굴만 그려 넣은 캐릭터로 그려 주세요.':pr.startsWith('진짜')?` — 얼굴이나 팔다리 없이 진짜 ${B('detail')}의 모습 그대로, ${val('kind')==='음식'?'먹음직스럽고 귀엽게':'예쁘고 귀엽게'} 그려 주세요.`:` — ${pr}`;
+  L.push(`- 주인공: ${B('detail')}${val('kind')?` (${val('kind')})`:''}${how}`);
+  L.push(`- ${th?'색':val('kind')==='사람'?'머리카락 색':'몸 색'}: ${B('body')}`);
+  const ft=all('feat');if(ft)L.push(`- ${th?'특징':'생김새 특징'}: ${ft}`);
+  const o=val('outfit'),oc=all('outfitColor'),ac=all('acc');
+  if(has('outfit'))L.push(!o?'- 옷차림: ____':o==='옷을 입지 않았어요'?'- 옷차림: 옷은 입지 않았어요.':`- 옷차림: ${o}${oc?` (색과 무늬: ${oc})`:''}`);
+  if(ac&&has('acc'))L.push(`- 꾸미기: ${ac}`);
+  if(has('trait')&&val('trait'))L.push(`- 성격: ${val('trait')} (표정과 몸짓에서 이 성격이 느껴지게 해 주세요)`);
+  if(has('face'))L.push(`- 표정: ${B('face')}`);
+  if(has('act'))L.push(`- 동작: ${B('act')}`);
+  if(has('frame'))L.push(`- 보이는 범위: ${B('frame')}`);
+  const h=st.a.hold||{},hc=(h.c||'').trim();
+  if(has('hold'))L.push(`- 손에 든 물건: ${hc||(!h.v?'____':h.v==='들고 있지 않아요'?'손에는 아무것도 들고 있지 않아요.':`${ul(h.v)} 손에 들고 있어요.`)}`);
+  const p=st.a.pal||{},pc=(p.c||'').trim(),ig=w=>w+(jong(w)===null?'이(가)':jong(w)?'이':'가');
+  L.push(`- 함께 있는 친구: ${pc||(!p.v?'____':p.v==='혼자예요'?'주인공 혼자만 그려 주세요.':`주인공 옆에 ${ig(p.v)} 함께 있어요. 주인공보다 작게 그려 주세요.`)}`);
+  if(val('moment'))L.push(`- 장면: ${val('moment')}의 모습이에요. 이야기의 한 장면처럼 느껴지게 그려 주세요.`);
+  const cp=st.a.comp||{},cc=(cp.c||'').trim();
+  L.push(`- 구성: ${cc||({'주인공 하나만 크게':'주인공 하나를 가운데에 크게 그려 주세요.','여러 포즈 세트':has('act')?'같은 주인공의 서로 다른 포즈 4개를 한 장에 세트로, 서로 겹치지 않게 떨어뜨려 그려 주세요. 위에서 고른 동작도 그중 하나로 넣어 주세요.':`같은 주인공의 서로 다른 모습 4개(${real()?'방향이나 모양':'표정이나 방향, 모양'}을 조금씩 다르게)를 한 장에 세트로, 서로 겹치지 않게 떨어뜨려 그려 주세요.`,'반복되는 무늬':'주인공을 작게 여러 번 반복해서, 빈틈없이 이어지는 무늬처럼 그려 주세요.'}[cp.v]||'____')}`);
+  L.push(`- 그림 스타일: ${B('style')} 스타일`);
+  if(val('touch'))L.push(`- 재료 느낌: 만지면 ${val('touch')}처럼 느껴지도록, 그 재료의 질감과 빛을 살려 그려 주세요.`);
+  L.push(`- 색깔: ${B('color')} 느낌`);
+  L.push(tp()?'- 배경: 투명 배경으로 해 주세요. 그림 바깥에는 흰색이나 다른 색을 칠하지 말고, 투명 PNG 파일로 만들어 주세요.':`- 배경: ${B('bg')}`);
+  const fx=all('fx');if(fx)L.push(`- 만화 효과: ${fx} (주인공 둘레에 살짝 넣어 주세요)`);
+  if(val('secret'))L.push(`- 숨은 그림: 그림 어딘가에 ${ul(val('secret'))} 아주 작게 숨겨 주세요. 자세히 봐야 찾을 수 있게요.`);
+  L.push(t?`- 글자: "${t}"라는 글자를 ${val('tfont')||'읽기 쉽고 귀여운 글씨'}로, ${val('tpos')?val('tpos')+'에':'알맞은 곳에'} 맞춤법 그대로 정확하게 넣어 주세요. 글자가 주인공을 가리지 않게 해 주세요.`:'- 글자: 그림에 글자는 넣지 말아 주세요.');
+  if(m.v.length)L.push(`- 분위기: ${m.v.join(', ')} 느낌`);
+  if((m.c||'').trim())L.push(`- 더 바라는 점: ${m.c.trim()}`);
+  L.push('- 화질: 600dpi 인쇄용으로 키울 수 있도록 가장 큰 크기의 고해상도로, 선과 색을 또렷하고 깨끗하게, 흐릿하거나 깨진 부분 없이 그려 주세요.');
+  L.push('');
+  const z=SIZE[g];
+  L.push(`이 그림은 ${g||'굿즈'}에 인쇄할 원본 그림이에요. ${HINT[g]||'굿즈에 바로 인쇄할 수 있는 깔끔한 그림으로'} 그려 주세요.${z?` 그림 비율은 가로 ${z[0]}cm × 세로 ${z[1]}cm에 맞춰 주세요.`:''}`);
+  L.push('머그컵, 티셔츠, 에코백 같은 굿즈 실물이나 그것을 든 사람 손, 책상, 그림자는 그리지 말고, 그림만 평평하게 정면에서 본 모습으로 그려 주세요.');
+  L.push('초등학생이 보기 좋은 밝고 따뜻한 그림으로, 한 장만 그려 주세요.');
+  L.push('');
+  L.push('그림을 다 그리면, 이어서 그 그림을 인쇄용으로 업스케일해 주세요.');
+  return L.join('\n')+'\n'+upList();
+}
+
+function upList(){
+  const g=val('item'),z=SIZE[g]||[10,10],px=c=>Math.round(c/2.54*600),n=x=>x.toLocaleString('ko-KR');
+  return [
+  `- 인쇄 크기: 가로 ${z[0]}cm × 세로 ${z[1]}cm`,
+  `- 해상도: 600dpi (가로 ${n(px(z[0]))}px × 세로 ${n(px(z[1]))}px 이상)`,
+  '- 그림 내용, 색깔, 글자는 바꾸지 말고 그대로 크게 키워 주세요.',
+  '- 키울 때 선이 계단처럼 깨지거나 흐려지지 않게 또렷하게 다듬어 주세요.',
+  '- 파일 정보의 해상도(DPI)를 600으로 설정한 PNG 파일로 내려받을 수 있게 해 주세요.'
+  ].concat(tp()?['- 투명 배경은 그대로 투명하게 남겨 주세요. 흰 배경으로 바꾸지 마세요.']:[]).join('\n');
+}
+const up=()=>`방금 만든 ${val('item')||'굿즈'} 그림을 인쇄용으로 업스케일해 주세요.\n\n`+upList();
+
+const Q=document.getElementById('q'),SL=document.getElementById('slip');
+function dots(){
+  return '<div class="steps" role="group" aria-label="질문 단계">'+S.map((s,i)=>{
+    const ok=on(s)&&(i<=st.i||S.slice(0,i).every(done));
+    return `<button class="step ${i===st.i?'now':done(s)&&val(s.id)?'done':''}" data-go="${i}" ${ok?'':'disabled'} ${on(s)?'':'style="opacity:.25"'} aria-label="${i+1}번 질문: ${s.k}">${i+1}</button>`}).join('')+
+    `<button class="step ${st.i===S.length?'now':''}" data-go="${S.length}" ${S.every(done)?'':'disabled'} aria-label="완성">✓</button><button class="reset" data-reset>초기화</button></div>`;
+}
+function render(){
+  if(st.i>=S.length)return result();
+  const s=step(st.i),a=ans(s.id),sel=v=>s.multi?a.v.includes(v):a.v===v&&!(a.c||'').trim();
+  Q.innerHTML=dots()+
+  `<p class="count">질문 ${st.i+1} / ${S.length}</p><h2>${esc(s.q)}</h2><p class="help">${esc(s.h)}</p>`+
+  (s.o&&s.o.length?'<div class="chips">'+s.o.map(o=>`<button class="chip" data-pick="${esc(o)}" aria-pressed="${sel(o)}">${ICON[o]&&s.id==='item'?`<svg viewBox="0 0 48 48" aria-hidden="true">${ICON[o]}</svg>`:''}${esc(o)}</button>`).join('')+'</div>':'')+
+  `<label for="own">${s.lab||'마음에 드는 게 없으면 직접 써요'}</label>`+
+  (s.multi?`<textarea id="own" rows="3" placeholder="${esc(s.ph)}">${esc(a.c)}</textarea>`:`<input id="own" type="text" maxlength="60" placeholder="${esc(s.ph)}" value="${esc(a.c)}">`)+
+  `<div class="nav"><button class="b ghost" data-nav="-1" ${st.i?'':'disabled'}>이전</button><button class="b" id="next" data-nav="1" ${done(s)?'':'disabled'}>${st.i===S.length-1?'프롬프트 완성!':'다음'}</button></div>`;
+  slip();
+}
+function result(){
+  Q.innerHTML=dots()+
+  `<div class="result"><p class="count">완성!</p><h2>나만의 굿즈 프롬프트</h2><p class="help">그림 그리기부터 600dpi 인쇄용 파일까지 한 번에 부탁하는 글이에요. 글을 고쳐도 괜찮아요. 다 됐으면 복사해서 ChatGPT에 붙여 넣으세요.</p>
+  <textarea class="prompt" id="out" aria-label="완성된 프롬프트">${esc(prompt())}</textarea>
+  <p class="toast" id="toast-out" role="status"></p>
+  <div class="nav"><button class="b ghost" data-nav="-1">이전으로</button><span style="display:flex;gap:10px;flex-wrap:wrap"><button class="b ghost" data-reset>처음부터</button><button class="b hot" data-copy="out">프롬프트 복사하기</button></span></div>
+  <h2 style="margin-top:36px">600dpi 파일이 안 나왔다면</h2><p class="help">그림만 나오고 파일이 안 나왔거나, 그림을 고친 뒤 다시 키우고 싶을 때 같은 대화창에 이어서 이 글을 보내요.</p>
+  <textarea class="prompt" id="up" style="min-height:220px" aria-label="업스케일 프롬프트">${esc(up())}</textarea>
+  <p class="toast" id="toast-up" role="status"></p>
+  <div class="nav" style="justify-content:flex-end"><button class="b hot" data-copy="up">업스케일만 복사하기</button></div>
+  <div class="tips"><div><b>보내는 방법</b>ChatGPT 입력창에 붙여 넣고 보내기를 눌러요.</div><div><b>한 번에</b>한 번 보내면 그림과 600dpi 파일이 함께 나와요. 그림을 고쳤다면 업스케일만 다시 보내요.</div><div><b>다시 고치기</b>마음에 안 들면 "더 귀엽게 바꿔 줘"처럼 이어서 말해요.</div><div><b>약속</b>친구 얼굴 사진, 이름, 주소 같은 개인정보는 넣지 않아요.</div><div><b>AI 그림 약속</b>포켓몬, 뽀로로처럼 유명한 캐릭터는 그려 달라고 하지 않아요. 저작권이 있어서 굿즈로 만들면 안 돼요.</div><div><b>AI 그림 표시</b>굿즈 뒷면이나 패들렛에 올릴 때 "AI로 만든 그림"이라고 적어요.</div></div></div>`;
+  slip();
+}
+function slip(){
+  SL.innerHTML=S.map((s,i)=>{if(!on(s))return'';const v=s.id==='mood'?[val('mood'),(st.a.mood&&st.a.mood.c||'').trim()].filter(Boolean).join(' / '):s.multi?all(s.id):s.free?(st.a[s.id]&&st.a[s.id].c||'').trim():val(s.id);
+    return `<div class="row ${i===st.i?'now':''}"><dt>${esc(s.k)}</dt><dd class="${v?'':'empty'}">${v?esc(v):'······'}</dd></div>`}).join('');
+}
+function go(i){st.i=Math.max(0,Math.min(S.length,i));save();render();Q.querySelector('h2')?.focus?.();window.innerWidth<860&&Q.scrollIntoView({block:'start',behavior:'smooth'})}
+
+Q.addEventListener('click',e=>{
+  const b=e.target.closest('button');if(!b||b.disabled)return;
+  if(b.dataset.go!==undefined)return go(+b.dataset.go);
+  if(b.dataset.nav)return move(+b.dataset.nav);
+  if(b.dataset.pick!==undefined){
+    const s=step(st.i),a=ans(s.id),v=b.dataset.pick;
+    if(s.multi){a.v=a.v.includes(v)?a.v.filter(x=>x!==v):[...a.v,v]}
+    else if(s.opt&&a.v===v&&!(a.c||'').trim())a.v='';
+    else{if(s.id==='kind'&&a.v!==v)clearKind();a.v=v;a.c=''}
+    save();render();
+    if(!s.multi)Q.querySelector('#next')?.focus();
+    return;
+  }
+  if(b.dataset.copy){
+    const t=document.getElementById(b.dataset.copy),T=document.getElementById('toast-'+b.dataset.copy);
+    const ok=()=>T.textContent='복사했어요! ChatGPT에 붙여 넣으세요.';
+    const no=()=>{t.select();T.textContent='글이 선택됐어요. Ctrl+C를 눌러 복사하세요.'};
+    t.focus();t.select();t.setSelectionRange(0,t.value.length);
+    let c=false;try{c=document.execCommand('copy')}catch(e){}
+    c?ok():navigator.clipboard?navigator.clipboard.writeText(t.value).then(ok,no):no();
+  }
+  if(b.dataset.reset!==undefined){
+    if(b.dataset.armed){
+      st={i:0,a:{}};try{localStorage.removeItem(KEY)}catch(e){}
+      render();window.scrollTo({top:0});
+      const f=Q.querySelector('.chip');if(f)f.focus({preventScroll:true});
+      const c=Q.querySelector('.count');if(c)c.textContent='모두 지웠어요! 질문 1부터 다시 시작해요';
+      return}
+    b.dataset.armed='1';b.dataset.label=b.textContent;b.textContent='정말 다 지울까요? 한 번 더 누르세요';b.classList.add('armed');
+    setTimeout(()=>{if(b.isConnected){delete b.dataset.armed;b.textContent=b.dataset.label;b.classList.remove('armed')}},4000);
+  }
+});
+Q.addEventListener('input',e=>{
+  if(e.target.id!=='own')return;
+  const s=step(st.i),a=ans(s.id);a.c=e.target.value;
+  if(s.id==='kind')clearKind();
+  save();slip();
+  const n=document.getElementById('next');if(n)n.disabled=!done(s);
+  if(!s.multi)Q.querySelectorAll('.chip').forEach(c=>c.setAttribute('aria-pressed',String(!a.c.trim()&&a.v===c.dataset.pick)));
+});
+Q.addEventListener('keydown',e=>{
+  if(e.key==='Enter'&&e.target.id==='own'&&e.target.tagName==='INPUT'){const n=document.getElementById('next');if(n&&!n.disabled)n.click()}
+});
+render();
+const G=document.getElementById('guide'),MN=document.querySelector('main');
+function route(){const t=location.hash==='#teacher';G.hidden=!t;MN.hidden=t;window.scrollTo({top:0})}
+window.addEventListener('hashchange',route);route();
+}
+</script>
+</body>
+</html>

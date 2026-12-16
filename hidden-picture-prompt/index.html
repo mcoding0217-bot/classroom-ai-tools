@@ -1,0 +1,418 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>숨은그림 프롬프트 탐정단</title>
+<meta name="claude:search" content="학생들이 배경, 시간과 날씨, 장면을 채울 것들, 그림 스타일, 숨길 물건 5개, 난이도를 차례로 답하면 숨은그림찾기 그림을 만드는 AI 이미지 생성 프롬프트를 한국어와 영어로 만들어 주는 수업용 도구입니다. 노란 탐정 수첩 느낌의 단계별 질문 카드와 실시간 사건 파일 미리보기, 복사 버튼, 물건별 숨기기 좋은 곳 추천, 그림이 마음에 안 들 때 붙여 넣을 고치기 요청 버튼, 친구에게 낼 정답 체크리스트가 있습니다. 숨은그림찾기 만들기, 이미지 프롬프트 생성기, 그림 설명 수업 활동지라고도 합니다.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Jua&family=Gowun+Dodum&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light dark;
+--bg:light-dark(#ffd84d,#1d1810);--ink:light-dark(#1d1a16,#f7efe0);--card:light-dark(#fffdf6,#2a2318);
+--soft:light-dark(#fff3c4,#3a3020);--line:light-dark(#e8d9a8,#4a3e2a);--red:light-dark(#d7362b,#ff6b5c);
+--brown:light-dark(#5a3d22,#e3c48f);--mut:light-dark(#6b5d48,#bfb39c);--yel:#ffd84d}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+html,body{margin:0}
+body{background:var(--bg);color:var(--ink);font:17px/1.6 "Gowun Dodum",system-ui,sans-serif;overflow-x:clip}
+h1,h2,h3,.jua{font-family:Jua,"Gowun Dodum",sans-serif;font-weight:400;line-height:1.1;margin:0}
+.band{padding-block:clamp(20px,3vw,40px);padding-left:max(4vw,16px);padding-right:max(4vw,16px)}
+.wrap{max-width:1240px;margin:0 auto}
+header .wrap{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:20px;align-items:center}
+h1{font-size:clamp(34px,5vw,52px)}
+header p{margin:10px 0 0;max-width:60ch;color:var(--brown)}
+header svg{width:clamp(110px,16vw,190px);height:auto}
+main .wrap{display:grid;grid-template-columns:minmax(0,1.05fr) minmax(0,1fr);gap:24px;align-items:start}
+@media(max-width:860px){main .wrap{grid-template-columns:minmax(0,1fr)}header svg{display:none}}
+.card{background:var(--card);border-radius:22px;padding:clamp(18px,3vw,30px);box-shadow:0 6px 0 var(--brown)}
+.dots{display:flex;flex-wrap:wrap;gap:6px;margin-bottom:18px}
+.dots button{flex:1 1 34px;height:44px;border:2px solid var(--line);background:var(--soft);border-radius:12px;font:16px Jua,sans-serif;color:var(--mut);cursor:pointer}
+.dots button.on{background:var(--ink);color:var(--card);border-color:var(--ink)}
+.dots button.done{color:var(--ink);border-color:var(--brown)}
+.step{display:none}.step.on{display:block}
+.step h2{font-size:clamp(28px,3.4vw,38px);margin-bottom:6px}
+.q{color:var(--mut);margin:0 0 16px}
+label.l{display:block;font-weight:700;margin:16px 0 8px}
+.chips{display:flex;flex-wrap:wrap;gap:8px}
+.chip{min-height:44px;padding:8px 14px;border-radius:999px;border:2px solid var(--line);background:var(--card);color:var(--ink);font:16px "Gowun Dodum",sans-serif;cursor:pointer}
+.chip:hover{border-color:var(--brown)}
+.chip.on{background:var(--yel);border-color:var(--ink);color:#1d1a16;font-weight:700}
+input[type=text],textarea{width:100%;font:16px "Gowun Dodum",sans-serif;color:var(--ink);background:var(--soft);border:2px solid var(--line);border-radius:14px;padding:11px 14px;min-height:46px}
+textarea{min-height:90px;resize:vertical}
+input:focus,textarea:focus,button:focus-visible{outline:3px solid var(--red);outline-offset:2px}
+.tip{background:var(--soft);border-radius:14px;padding:12px 16px;margin-top:18px;font-size:16px;color:var(--brown)}
+.tip b{color:var(--red)}
+.items{display:grid;gap:10px;margin-top:6px}
+.item{display:grid;grid-template-columns:38px minmax(0,1fr) minmax(0,1.3fr);gap:8px;align-items:center}
+.hint{grid-column:2/-1;display:flex;flex-wrap:wrap;gap:6px;align-items:center;font-size:15px;color:var(--brown)}
+.hint:empty{display:none}
+.hint .chip{min-height:36px;padding:4px 12px;font-size:15px}
+.hint.bad{color:var(--red)}
+.fix{margin-top:22px;border-top:2px solid var(--line);padding-top:18px}
+.fix h3{font-size:24px;margin-bottom:6px}
+#fixout{margin-top:14px}
+#fixout:empty,#fixacts.off{display:none}
+.item .n{width:38px;height:38px;border-radius:50%;background:var(--red);color:#fff;display:grid;place-items:center;font:18px Jua,sans-serif}
+@media(max-width:520px){.item{grid-template-columns:38px minmax(0,1fr)}.item input[data-k=w]{grid-column:2}}
+.nav{display:flex;gap:10px;justify-content:space-between;margin-top:24px;flex-wrap:wrap}
+.btn{min-height:48px;padding:10px 22px;border-radius:14px;border:2px solid var(--ink);background:var(--card);color:var(--ink);font:18px Jua,sans-serif;cursor:pointer}
+.btn.p{background:var(--ink);color:var(--card)}
+.btn.r{background:var(--red);border-color:var(--red);color:#fff}
+.btn:disabled{opacity:.35;cursor:default}
+.file{position:sticky;top:16px}
+@media(max-width:860px){.file{position:static}}
+.file h2{font-size:30px}
+.ftop{display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap;margin-bottom:12px}
+.tabs{display:flex;gap:6px}
+.tabs button{min-height:44px;padding:6px 14px;border-radius:12px;border:2px solid var(--line);background:var(--soft);color:var(--ink);font:16px Jua,sans-serif;cursor:pointer}
+.tabs button.on{background:var(--ink);color:var(--card);border-color:var(--ink)}
+pre{white-space:pre-wrap;word-break:keep-all;overflow-wrap:anywhere;background:var(--soft);border:2px dashed var(--brown);border-radius:16px;padding:16px;margin:0;font:16px/1.7 "Gowun Dodum",sans-serif;max-height:460px;overflow:auto}
+.warn{margin:12px 0 0;padding:0;list-style:none;font-size:15px;color:var(--red)}
+.warn li::before{content:"• "}
+.acts{display:flex;gap:8px;flex-wrap:wrap;margin-top:14px}
+.ok{color:var(--brown);font-size:15px;align-self:center}
+.answer{margin-top:22px;border-top:2px solid var(--line);padding-top:16px}
+.answer h3{font-size:22px;margin-bottom:8px}
+.answer ol{margin:0;padding-left:0;list-style:none;display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:8px}
+.answer li{background:var(--soft);border-radius:12px;padding:8px 12px;display:flex;gap:8px;align-items:center}
+.answer li span{width:22px;height:22px;border:2px solid var(--brown);border-radius:6px;flex:none}
+.small{font-size:14px;color:var(--mut);margin:10px 0 0}
+footer{color:var(--brown);font-size:15px}
+footer ol{margin:6px 0 0;padding-left:20px}
+@media(prefers-reduced-motion:no-preference){.step.on{animation:in .25s ease}@keyframes in{from{opacity:0;transform:translateY(6px)}}}
+</style>
+</head>
+<body>
+<header class="band">
+ <div class="wrap">
+  <div>
+   <h1>숨은그림 프롬프트 탐정단</h1>
+   <p>그림 설명 탐정단에서 배운 대로 장면을 자세히 설명해 볼까요? 질문에 하나씩 답하면 숨은그림찾기 그림을 만드는 이미지 생성 프롬프트가 완성돼요.</p>
+  </div>
+  <svg viewBox="0 0 200 200" aria-hidden="true">
+   <rect x="18" y="30" width="150" height="140" rx="14" fill="#fffdf6" stroke="#5a3d22" stroke-width="5"/>
+   <path d="M30 140 q20-30 40 0 t40 0 t40 0" fill="none" stroke="#7cb342" stroke-width="5"/>
+   <circle cx="52" cy="70" r="13" fill="#ffb300"/>
+   <path d="M95 62 l8 16 18 2-13 12 4 18-17-9-16 9 4-18-13-12 18-2z" fill="#d7362b" opacity=".9"/>
+   <path d="M120 120 h24 v-18 h-24z M132 102 v-10" fill="#64b5f6" stroke="#5a3d22" stroke-width="3"/>
+   <circle cx="112" cy="92" r="40" fill="#bfe3ee" fill-opacity=".45" stroke="#1d1a16" stroke-width="9"/>
+   <circle cx="98" cy="78" r="9" fill="#fff" opacity=".7"/>
+   <path d="M141 121 l38 38" stroke="#1d1a16" stroke-width="16" stroke-linecap="round"/>
+   <path d="M141 121 l38 38" stroke="#5a3d22" stroke-width="8" stroke-linecap="round"/>
+  </svg>
+ </div>
+</header>
+
+<main class="band" style="padding-top:0">
+ <div class="wrap">
+  <section class="card" aria-label="질문">
+   <div class="dots" id="dots"></div>
+
+   <div class="step" data-s="0">
+    <h2>탐정 등록</h2>
+    <p class="q">사건 파일에 들어갈 탐정 이름을 적어 주세요.</p>
+    <label class="l" for="name">탐정 이름</label>
+    <input type="text" id="name" placeholder="예: 반짝반짝 김민지 탐정" autocomplete="off">
+    <div class="tip"><b>오늘의 임무</b> · 배경 → 시간·날씨 → 장면을 채울 것들 → 그림 스타일 → 숨길 물건 5개 → 난이도 순서로 답해요. 오른쪽 사건 파일이 답할 때마다 바로 바뀌어요.</div>
+   </div>
+
+   <div class="step" data-s="1">
+    <h2>어디에서 벌어진 일일까?</h2>
+    <p class="q">숨은그림찾기 그림의 배경 장소를 골라요. 하나만 골라요.</p>
+    <div class="chips" id="c-place"></div>
+    <label class="l" for="placeC">목록에 없거나 더 자세히 쓰고 싶으면 직접 쓰기 (쓰면 위에서 고른 것 대신 들어가요)</label>
+    <input type="text" id="placeC" placeholder="예: 회전목마와 솜사탕 가게가 있는 놀이공원" autocomplete="off">
+    <div class="tip"><b>탐정 팁</b> · 그냥 "공원"보다 "분수대와 자전거 길이 있는 공원"처럼 무엇이 있는지 함께 쓰면 그림이 훨씬 정확해져요.</div>
+   </div>
+
+   <div class="step" data-s="2">
+    <h2>언제, 어떤 날씨였을까?</h2>
+    <p class="q">시간과 날씨는 그림의 빛과 색을 바꿔요.</p>
+    <div class="chips" id="c-time"></div>
+   </div>
+
+   <div class="step" data-s="3">
+    <h2>장면에 무엇이 가득할까?</h2>
+    <p class="q">숨은그림찾기는 그림이 복잡할수록 재미있어요. 장면을 채울 것들을 여러 개 골라요.</p>
+    <div class="chips" id="c-fill"></div>
+    <label class="l" for="fillC">더 넣고 싶은 것 (쉼표로 나눠 쓰기)</label>
+    <input type="text" id="fillC" placeholder="예: 솜사탕을 든 아이들, 비눗방울, 깃발" autocomplete="off">
+    <div class="tip"><b>탐정 팁</b> · 무늬가 많은 것(나뭇잎, 풍선, 깃발, 물결)이 많을수록 물건을 숨기기 좋아요.</div>
+   </div>
+
+   <div class="step" data-s="4">
+    <h2>어떤 그림체로 그릴까?</h2>
+    <p class="q">그림 스타일과 분위기를 하나씩 골라요.</p>
+    <label class="l">그림 스타일</label>
+    <div class="chips" id="c-style"></div>
+    <label class="l">분위기와 색감</label>
+    <div class="chips" id="c-mood"></div>
+   </div>
+
+   <div class="step" data-s="5">
+    <h2>숨길 물건 5개</h2>
+    <p class="q">무엇을, 어디에 숨길지 적어요. 아래 추천 물건을 누르면 빈칸에 들어가요.</p>
+    <div class="chips" id="c-sug"></div>
+    <div class="tip"><b>탐정 팁</b> · 숨길 곳은 물건과 모양이 비슷한 곳이 좋아요. 물건을 적으면 숨기기 좋은 곳을 추천해 줘요. 숨길 곳을 비워 두면 AI가 알아서 정해요.</div>
+    <div class="items" id="items" style="margin-top:16px"></div>
+   </div>
+
+   <div class="step" data-s="6">
+    <h2>얼마나 어렵게 숨길까?</h2>
+    <p class="q">난이도와 그림 모양을 골라요.</p>
+    <label class="l">난이도</label>
+    <div class="chips" id="c-level"></div>
+    <label class="l">그림 모양</label>
+    <div class="chips" id="c-ratio"></div>
+   </div>
+
+   <div class="step" data-s="7">
+    <h2>사건 파일 완성!</h2>
+    <p class="q">사건 파일의 프롬프트를 복사해서 이미지 생성 AI에 붙여 넣어요.</p>
+    <div class="tip"><b>다음 순서</b><br>1. 사건 파일에서 한국어나 영어 프롬프트를 복사해요.<br>2. 선생님이 알려 주신 이미지 생성 AI에 붙여 넣어요.<br>3. 그림이 나오면 물건 5개가 정말 숨어 있는지, 맨 아래 한글 이름이 바르게 써졌는지 확인해요.<br>4. 친구와 그림을 바꿔서 숨은 물건을 찾아요!</div>
+    <div class="fix">
+     <h3>그림이 마음에 안 들면? 고칠 점을 골라요</h3>
+     <p class="q">여러 개 골라도 돼요. 만들어진 고치기 요청을 그림을 만든 AI 대화창에 그대로 붙여 넣어요.</p>
+     <div class="chips" id="c-fix"></div>
+     <pre id="fixout"></pre>
+     <div class="acts" id="fixacts">
+      <button class="btn r" id="fixcopy" type="button">고치기 요청 복사</button>
+      <span class="ok" id="fixok" aria-live="polite"></span>
+     </div>
+     <p class="small">고치기 요청은 사건 파일에서 고른 언어(한국어/영어)로 만들어져요. 여러 번 고쳐도 안 되면 질문으로 돌아가 설명을 바꾸거나 난이도를 바꿔 새로 만들어 봐요.</p>
+    </div>
+   </div>
+
+   <div class="nav">
+    <button class="btn" id="prev" type="button">이전</button>
+    <button class="btn" id="reset" type="button">새 사건 시작</button>
+    <button class="btn p" id="next" type="button">다음</button>
+   </div>
+  </section>
+
+  <aside class="card file" aria-label="사건 파일">
+   <div class="ftop">
+    <h2 id="ftitle">사건 파일</h2>
+    <div class="tabs" role="tablist">
+     <button type="button" id="t-ko" class="on" role="tab">한국어</button>
+     <button type="button" id="t-en" role="tab">영어</button>
+    </div>
+   </div>
+   <pre id="out"></pre>
+   <ul class="warn" id="warn"></ul>
+   <div class="acts">
+    <button class="btn r" id="copy" type="button">프롬프트 복사</button>
+    <span class="ok" id="ok" aria-live="polite"></span>
+   </div>
+   <p class="small" id="note">영어 프롬프트에서 직접 쓴 말은 한국어 그대로 들어가요. 대부분의 AI는 섞여 있어도 잘 알아들어요.</p>
+   <div class="answer">
+    <h3>친구에게 낼 문제: 이 물건을 찾아라!</h3>
+    <ol id="ans"></ol>
+   </div>
+  </aside>
+ </div>
+</main>
+
+<footer class="band" style="padding-top:0">
+ <div class="wrap">
+  <b>선생님께</b> · 처음 열면 예시 답이 채워져 있어요. "새 사건 시작"을 누르면 모두 지워져요. 입력한 내용은 이 브라우저에만 저장돼요.
+ </div>
+</footer>
+
+<script>
+{
+const P=[["놀이공원","a busy amusement park with rides and food stalls"],["학교 교실","a lively elementary school classroom"],["바닷속","an underwater coral reef"],["우주정거장","a space station full of gadgets"],["숲속 캠핑장","a forest campsite"],["전통시장","a crowded traditional Korean market"],["도서관","a cozy library with tall bookshelves"],["동물원","a zoo with many animal enclosures"],["눈 덮인 마을","a snowy village"],["정글","a dense jungle"],["해변","a sunny beach"],["장난감 가게","a toy store packed with toys"]];
+const T=[["맑은 낮","on a bright sunny day"],["눈 오는 날","on a snowy day"],["비 오는 날","on a rainy day"],["벚꽃 피는 봄","in spring with cherry blossoms"],["단풍 든 가을","in autumn with colorful leaves"]];
+const F=[["사람들","lots of people"],["아이들","children playing"],["강아지","dogs"],["고양이","cats"],["새","birds"],["물고기","fish"],["풍선","balloons"],["나무와 꽃","trees and flowers"],["간판과 깃발","signs and flags"],["자동차","cars"],["로봇","robots"],["음식","food"],["책","books"],["구름","clouds"]];
+const ST=[["밝은 만화","bright cartoon illustration with bold outlines"],["흑백 선화 (색칠 가능)","black and white line art like a coloring book page, no shading"]];
+const MO=[["알록달록 신나는","colorful and cheerful","cheerful and lively","신나는"],["포근하고 따뜻한","cozy and warm","cozy and warm","포근하고 따뜻한"]];
+const SUG=[["열쇠","key"],["연필","pencil"],["숟가락","spoon"],["별","star"],["하트","heart"],["우산","umbrella"],["양말","sock"],["바나나","banana"],["안경","glasses"],["종","bell"],["달팽이","snail"],["왕관","crown"],["컵","cup"],["나비","butterfly"],["물고기","fish"],["달","crescent moon"],["나뭇잎","leaf"],["당근","carrot"]];
+const HIDE={"열쇠":["울타리 무늬 속","나뭇가지 사이","창문 창살"],"연필":["울타리 기둥","굴뚝","나무 기둥 무늬"],"숟가락":["거울 손잡이","나뭇잎 모양","가로등"],"별":["꽃 모양","불꽃놀이 속","옷 무늬"],"하트":["풍선 모양","나뭇잎 모양","구름 모양"],"우산":["버섯 모양","지붕 모양","파라솔 사이"],"양말":["장화 모양","빨랫줄 깃발 사이","굴뚝 모양"],"바나나":["웃는 입","초승달","작은 배 모양"],"안경":["자전거 바퀴","구름 무늬","나비 날개"],"종":["꽃 모양","전등갓","지붕 끝"],"달팽이":["소용돌이 무늬","막대사탕","돌멩이 무늬"],"왕관":["산봉우리","울타리 끝","꽃잎 모양"],"컵":["화분","모자 모양","굴뚝"],"나비":["리본","꽃잎","연 모양"],"물고기":["나뭇잎","구름 모양","물결 무늬"],"달":["웃는 입","그네 의자","바나나 모양"],"나뭇잎":["물고기 모양","깃털","작은 배 모양"],"당근":["고깔모자","나무 기둥","손가락 모양"]};
+const FIX=[
+ ["너무 잘 보여요",c=>`숨긴 물건(${c.n})이 너무 쉽게 보여요. 장면은 그대로 두고, 숨긴 물건을 조금 더 작게 그리고 주변 ${c.bw?"선과 무늬":"색과 무늬"}에 더 섞이게 다시 그려 주세요. 첫눈에 보이면 안 돼요.`,c=>`The hidden objects (${c.e}) are too easy to see. Keep the same scene, but redraw them a little smaller and blend them more into the surrounding ${c.bw?"lines and patterns":"colors and patterns"}. They must not be visible at first glance.`],
+ ["물건이 안 보이거나 빠졌어요",c=>`숨긴 물건(${c.n}) 중에 그림에 없거나 알아볼 수 없는 것이 있어요. 장면은 그대로 두고, 5개가 모두 딱 한 번씩, 자세히 보면 모양을 알아볼 수 있게 들어가도록 다시 그려 주세요.`,c=>`Some hidden objects (${c.e}) are missing or impossible to recognize. Keep the same scene, but make sure all 5 appear exactly once, with shapes that can be recognized on a careful look.`],
+ ["숨은그림만 색이나 그림체가 달라요",c=>`숨긴 물건만 색이나 그림체가 달라서 바로 보여요. 숨긴 물건도 그림 전체와 똑같이 ${c.bw?"검은 선과 흰 바탕으로만(색칠과 회색 없이)":c.s+" 스타일과 같은 색감으로"} 다시 그려 주세요.`,c=>`The hidden objects have different colors or a different style, so they stand out. Redraw them exactly like the rest of the picture${c.bw?": black lines on white only, no color or gray":`, in the same ${c.se} style and color palette`}.`],
+ ["흑백인데 색이 들어갔어요",c=>`그림에 색이나 회색이 들어갔어요. 숨긴 물건을 포함해 그림 전체를 검은 선과 흰 바탕으로만 다시 그려 주세요. 색칠, 회색 음영, 그림자는 넣지 마세요.`,c=>`Color or gray appeared in the picture. Redraw the ENTIRE picture, including the hidden objects, as black lines on a white background only. No color, gray shading or shadows.`],
+ ["아래 한글이 틀렸어요",c=>`맨 아래 띠의 한글이 틀렸어요. 그림은 그대로 두고, 아래 띠의 글자만 정확히 고쳐 주세요: ${c.n}. 계속 틀리면 아래 띠를 지워 주세요.`,c=>`The Korean words in the bottom strip are wrong. Keep the picture and fix only the strip text, exactly: ${c.n}. If it is still wrong, remove the bottom strip.`],
+ ["장면 속에 글자나 표시가 있어요",c=>`장면 속에 글자, 숫자, 화살표나 동그라미 표시가 있어요. 맨 아래 띠만 남기고, 장면 속 글자와 표시를 모두 지워 주세요.`,c=>`There is text, numbers, arrows or circles inside the scene. Keep only the bottom strip and remove all other text and marks from the scene.`],
+ ["그림이 흐리거나 어두워요",c=>`그림이 흐리거나 어두워서 찾기 어려워요. 장면은 그대로 두고, 더 밝고 선명하게, 테두리를 또렷하게 다시 그려 주세요.`,c=>`The picture is blurry or dark, which makes searching hard. Keep the same scene, but redraw it brighter and sharper with clear outlines.`]];
+const LV=[["쉬움","쉬움","저학년이 잠깐 찾아보면 발견할 수 있을 정도로 숨겨 주세요. 물건은 보통 크기로, 모양이 온전히 보이게 그리되 눈에 확 띄지 않도록 주변과 비슷한 색을 쓰고 다른 사물 사이에 섞어 놓아 주세요. 첫눈에 바로 보이면 안 돼요. 물건 5개는 그림 여기저기에 골고루 떨어뜨려 놓아 주세요.","Make it easy for young children but still a real search: they should need a short, careful look to find each one. Draw each object at a normal size with its whole shape visible, but use colors similar to its surroundings and tuck it among other things so it does not stand out at first glance. Spread the 5 objects across different parts of the picture."],["보통","보통","주변 무늬와 색에 섞이도록 숨겨 주세요.","Blend them into the patterns and colors around them."],["어려움","어려움","아주 작게, 주변과 같은 색으로, 다른 사물의 일부처럼 교묘하게 숨겨 주세요.","Make them small, the same color as their surroundings, and cleverly disguised as parts of other objects."]];
+const RA=[["정사각형","정사각형 1:1","square (1:1)"],["4:3 가로 (800x600 화면용)","가로 4:3 (800x600 화면용)","landscape 4:3 (for an 800x600 screen)"],["가로로 넓게","가로로 긴 16:9","wide landscape (16:9)"],["세로로 길게","세로로 긴 3:4 (학습지용)","portrait (3:4) worksheet"]];
+const EX={name:"반짝반짝 탐정",place:"놀이공원",placeC:"",time:"맑은 낮",timeC:"",fill:["사람들","풍선","간판과 깃발"],fillC:"솜사탕을 든 아이들, 비눗방울",style:"밝은 만화",mood:"알록달록 신나는",items:[{n:"열쇠",w:"회전목마 지붕 무늬 속"},{n:"바나나",w:"웃고 있는 광대의 입"},{n:"연필",w:"매표소 울타리 기둥"},{n:"양말",w:"줄에 걸린 깃발 사이"},{n:"달팽이",w:"솜사탕 소용돌이 안"}],level:"보통",ratio:"정사각형",fix:[],step:0,lang:"ko"};
+const blank=()=>({name:"",place:"",placeC:"",time:"",timeC:"",fill:[],fillC:"",style:"",mood:"",items:Array.from({length:5},()=>({n:"",w:""})),level:"보통",ratio:"정사각형",fix:[],step:0,lang:"ko"});
+const KEY="hpp-v1",$=id=>document.getElementById(id);
+let S;
+const save=()=>{try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}};
+const esc=s=>String(s).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+const bat=w=>{const c=(w||"").trim().slice(-1).charCodeAt(0);return c>=0xAC00&&c<=0xD7A3&&(c-0xAC00)%28!==0};
+const js=(w,a,b)=>w+(bat(w)?a:b);
+const en=(arr,k)=>{const f=arr.find(x=>x[0]===k);return f?f[1]:k?`"${k}"`:""};
+const STEPS=8;
+
+function chips(id,arr,key,multi){
+ $(id).innerHTML=arr.map(x=>`<button type="button" class="chip" data-v="${esc(x[0])}">${esc(x[0])}</button>`).join("");
+ $(id).addEventListener("click",e=>{const b=e.target.closest(".chip");if(!b)return;const v=b.dataset.v;
+  if(multi){S[key]=S[key].includes(v)?S[key].filter(x=>x!==v):[...S[key],v]}else{S[key]=S[key]===v?"":v}
+  sync();});
+}
+function mark(){
+ const m=[["c-place","place"],["c-time","time"],["c-style","style"],["c-mood","mood"],["c-level","level"],["c-ratio","ratio"]];
+ for(const [id,k] of m)for(const b of $(id).children)b.classList.toggle("on",S[k]===b.dataset.v);
+ for(const b of $("c-fill").children)b.classList.toggle("on",S.fill.includes(b.dataset.v));
+ for(const b of $("c-fix").children)b.classList.toggle("on",S.fix.includes(b.dataset.v));
+ const used=S.items.map(i=>i.n.trim());
+ for(const b of $("c-sug").children)b.classList.toggle("on",used.includes(b.dataset.v));
+}
+function itemsUI(){
+ $("items").innerHTML=S.items.map((it,i)=>`<div class="item"><span class="n">${i+1}</span><input type="text" id="in${i}" data-i="${i}" data-k="n" placeholder="숨길 물건" autocomplete="off"><input type="text" id="iw${i}" data-i="${i}" data-k="w" placeholder="어디에? (비우면 AI가 정해요)" autocomplete="off"><div class="hint" id="ih${i}"></div></div>`).join("");
+ S.items.forEach((it,i)=>{$("in"+i).value=it.n;$("iw"+i).value=it.w});
+}
+function hints(){
+ S.items.forEach((it,i)=>{
+  const n=it.n.trim(),h=$("ih"+i);h.className="hint";
+  if(!n){h.innerHTML="";return}
+  if(S.items.findIndex(x=>x.n.trim()===n)<i){h.classList.add("bad");h.textContent="위에 같은 물건이 이미 있어요. 다른 물건으로 바꿔 주세요.";return}
+  const sp=HIDE[n];
+  h.innerHTML=sp?`숨기기 좋은 곳: `+sp.map(w=>`<button type="button" class="chip${it.w.trim()===w?" on":""}" data-i="${i}" data-w="${esc(w)}">${esc(w)}</button>`).join(""):`${esc(js(n,"과","와"))} 모양이 비슷한 것을 떠올려 봐요. 그 속에 숨기면 좋아요.`;
+ });
+}
+const nE=n=>{const f=SUG.find(x=>x[0]===n);return f?f[1]:`"${n}"`};
+function fixText(){
+ if(!S.fix.length)return "";
+ const names=S.items.map(i=>i.n.trim()).filter(Boolean);
+ const bw=(S.style||"").startsWith("흑백");
+ const c={n:names.join(", ")||"숨긴 물건",e:names.map(nE).join(", ")||"hidden objects",bw,s:S.style||"밝은 만화",se:en(ST,S.style||"밝은 만화")};
+ const ko=S.lang==="ko",sel=FIX.filter(f=>S.fix.includes(f[0]));
+ const body=sel.map((f,i)=>`${sel.length>1?i+1+". ":""}${ko?f[1](c):f[2](c)}`).join("\n\n");
+ return (ko?"방금 그린 숨은그림찾기 그림을 이렇게 고쳐 주세요.\n\n":"Please fix the hidden-objects picture you just made:\n\n")+body;
+}
+function list(a){return a.length<2?a.join(""):a.slice(0,-1).join(", ")+", "+a[a.length-1]}
+
+function build(){
+ const place=S.placeC.trim()||S.place, time=S.time;
+ const extraF=S.fillC.split(/[,，、]/).map(s=>s.trim()).filter(Boolean);
+ const fills=[...S.fill,...extraF];
+ const items=S.items.filter(i=>i.n.trim());
+ const lv=LV.find(l=>l[0]===S.level)||LV[1], ra=RA.find(r=>r[0]===S.ratio)||RA[0];
+ const bw=(S.style||"").startsWith("흑백");
+ const warn=[];
+ if(!place)warn.push("배경 장소를 골라 주세요.");
+ if(items.length<5)warn.push(`숨길 물건이 ${5-items.length}개 더 필요해요.`);
+ if(!S.style)warn.push("그림 스타일을 골라 주세요.");
+ const dup=[...new Set(items.map(i=>i.n.trim()).filter((n,i,a)=>a.indexOf(n)!==i))];
+ if(dup.length)warn.push(`같은 물건이 두 번 들어 있어요: ${dup.join(", ")}`);
+ const pl=place||"알록달록한 마을";
+ // Korean
+ let k=`숨은그림찾기 그림을 그려 주세요.\n\n`;
+ k+=`[장면] ${time?time+" ":""}${pl}의 모습을 위에서 넓게 내려다본 것처럼 그려 주세요.`;
+ if(fills.length)k+=` 장면 곳곳에 ${js(list(fills),"이","가")} 가득해요.`;
+ const easy=lv[0]==="쉬움";
+ k+=easy?` 물건을 숨길 수 있을 만큼 사물과 무늬를 넉넉히 채우되, 너무 빽빽하지 않게 그려 주세요.\n\n`:` 빈 곳 없이 붐비고, 작은 그림과 무늬가 아주 많아야 해요.\n\n`;
+ k+=`[그림 스타일] ${S.style||"밝은 만화"} 스타일${S.mood?", "+(bw?(MO.find(m=>m[0]===S.mood)||[,,,S.mood])[3]+" 분위기":S.mood+" 색감"):""}.\n\n`;
+ k+=`[숨긴 물건 ${items.length}개]\n`;
+ k+=items.length?items.map((it,i)=>`${i+1}. ${it.n.trim()}${it.w.trim()?" – "+it.w.trim()+"에 숨기기":" – 숨길 곳은 그림에 어울리게 알아서 정하기"}`).join("\n"):"(아직 정하지 않았어요)";
+ k+=easy?`\n각 물건은 그림에 딱 한 번만 나오고, 장면 속에 자연스럽게 놓아 주세요.\n\n`:`\n각 물건은 그림에 딱 한 번만 나오고, 주변 사물의 일부처럼 자연스럽게 숨겨 주세요.\n\n`;
+ const lvK=bw?lv[2].replace("주변과 비슷한 색을 쓰고","선이 주변 무늬에 녹아들게 하고").replace("주변 무늬와 색에","주변 선과 무늬에").replace("주변과 같은 색으로, ",""):lv[2];
+ const lvE=bw?lv[3].replace("use colors similar to its surroundings and","let its lines merge with nearby patterns and").replace("patterns and colors around them","lines and patterns around them").replace("the same color as their surroundings, ",""):lv[3];
+ const moK=S.mood?(bw?(MO.find(m=>m[0]===S.mood)||[,,,S.mood])[3]+" 분위기":S.mood+" 분위기와 색감"):"";
+ const moE=S.mood?(bw?(MO.find(m=>m[0]===S.mood)||[,,S.mood])[2]+" mood":en(MO,S.mood)+" mood and color palette"):"";
+ k+=`[숨긴 물건의 그림체] 숨긴 물건 5개도 그림 전체와 똑같이 ${js((S.style||"밝은 만화")+" 스타일"+(moK?"과 "+moK:""),"으로","로")} 그려 주세요. 숨긴 물건만 다른 색, 다른 밝기, 다른 그림체로 그리지 마세요.\n\n`;
+ k+=`[난이도: ${lv[0]}] ${lvK}\n\n`;
+ if(bw)k+=`[흑백 규칙] 숨긴 물건을 포함한 그림 전체를 검은 선과 흰 바탕으로만 그려 주세요. 어떤 부분에도 색칠, 회색 음영, 그림자를 넣지 마세요. 숨긴 물건도 주변과 똑같은 굵기의 검은 선으로만 그려서, 다른 선과 구별되지 않게 해 주세요.\n\n`;
+ const names=items.map(i=>i.n.trim());
+ if(names.length)k+=`[맨 아래 문제 칸] 그림 맨 아래에 장면과 분리된 흰색 띠를 하나 두고, 숨긴 물건 이름을 한글로 크고 또박또박 써 주세요: ${names.join(", ")}. 이 단어를 글자 그대로 정확하게 써야 해요.\n\n`;
+ k+=`[주의] 글자는 맨 아래 문제 칸에만 쓰고, 장면 속에는 글자, 숫자, 화살표, 동그라미 표시를 넣지 마세요. 숨긴 물건이 어디 있는지도 표시하지 마세요.\n\n[그림 비율] ${ra[1]}`;
+ // English
+ const pE=S.placeC.trim()?`"${S.placeC.trim()}"`:(place?en(P,place):"a colorful town");
+ const tE=en(T,time);
+ const fE=[...S.fill.map(f=>en(F,f)),...extraF.map(f=>`"${f}"`)];
+ let e=`Create a "hidden objects" seek-and-find puzzle illustration.\n\n`;
+ e+=`Scene: a wide, slightly top-down view of ${pE}${tE?" "+tE:""}.`;
+ if(fE.length)e+=` The scene is full of ${list(fE)}.`;
+ e+=easy?` Fill it with enough objects and patterns to hide things in, but not overly crowded.\n\n`:` Make it busy and densely detailed, with no empty areas and lots of small shapes and patterns.\n\n`;
+ e+=`Style: ${en(ST,S.style||"밝은 만화")}${S.mood?", "+(bw?(MO.find(m=>m[0]===S.mood)||[,,S.mood])[2]:en(MO,S.mood))+" mood":""}.\n\n`;
+ e+=`Hide these ${items.length} objects in the picture:\n`;
+ e+=items.length?items.map((it,i)=>`${i+1}. ${nE(it.n.trim())}${it.w.trim()?` – hidden in/as: "${it.w.trim()}"`:" – choose a fitting hiding spot"}`).join("\n"):"(not chosen yet)";
+ e+=easy?`\nEach object appears exactly once and is placed naturally in the scene.\n\n`:`\nEach object appears exactly once and blends naturally into the scene as part of other things.\n\n`;
+ e+=`Hidden objects' look: draw all hidden objects in exactly the same style (${en(ST,S.style||"밝은 만화")})${moE?" and the same "+moE:""} as the rest of the picture. Never give the hidden objects their own colors, brightness or drawing style.\n\n`;
+ e+=`Difficulty: ${lv[0]==="쉬움"?"easy":lv[0]==="보통"?"medium":"hard"}. ${lvE}\n\n`;
+ if(bw)e+=`Black-and-white rule: the ENTIRE image, including every hidden object, must be pure black line art on a white background. No color, no gray shading, no fills, no shadows anywhere. Draw the hidden objects with exactly the same black line weight as everything else so they do not stand out.\n\n`;
+ if(names.length)e+=`Bottom answer strip: add a plain white strip along the bottom edge, separate from the scene, listing the hidden objects in Korean (Hangul), written large and clearly: ${names.join(", ")}. Copy these Korean words exactly, letter for letter.\n\n`;
+ e+=`Rules: the bottom strip is the only place with text. The scene itself has no text, letters, numbers, arrows, circles or labels, and do not highlight where the objects are. Aspect ratio: ${ra[2]}.`;
+ return {k,e,warn,items};
+}
+
+function sync(){
+ mark();
+ const r=build();
+ $("out").textContent=S.lang==="ko"?r.k:r.e;
+ $("note").style.display=S.lang==="en"?"":"none";
+ $("warn").innerHTML=r.warn.map(w=>`<li>${esc(w)}</li>`).join("");
+ $("ftitle").textContent=S.name.trim()?`${S.name.trim()}의 사건 파일`:"사건 파일";
+ $("ans").innerHTML=r.items.length?r.items.map(i=>`<li><span></span>${esc(i.n.trim())}</li>`).join(""):`<li>물건을 정하면 여기에 나와요</li>`;
+ $("t-ko").classList.toggle("on",S.lang==="ko");$("t-en").classList.toggle("on",S.lang==="en");
+ hints();
+ const ft=fixText();$("fixout").textContent=ft;$("fixacts").classList.toggle("off",!ft);
+ save();
+}
+function done(i){
+ return [S.name.trim(),S.place||S.placeC.trim(),S.time,S.fill.length||S.fillC.trim(),S.style,S.items.every(x=>x.n.trim()),S.level,true][i];
+}
+function go(n){
+ S.step=Math.max(0,Math.min(STEPS-1,n));
+ document.querySelectorAll(".step").forEach(s=>s.classList.toggle("on",+s.dataset.s===S.step));
+ $("dots").innerHTML=Array.from({length:STEPS},(_,i)=>`<button type="button" data-i="${i}" class="${i===S.step?"on":done(i)?"done":""}" aria-label="${i+1}단계">${i===STEPS-1?"끝":i+1}</button>`).join("");
+ $("prev").disabled=S.step===0;
+ $("next").textContent=S.step===STEPS-2?"완성!":"다음";
+ $("next").disabled=S.step===STEPS-1;
+ save();
+}
+function fill(){
+ for(const id of ["name","placeC","fillC"])$(id).value=S[id];
+ itemsUI();sync();go(S.step);
+}
+function start(d){
+ let saved=null;try{saved=JSON.parse(localStorage.getItem(KEY))}catch(e){}
+ S=Object.assign(blank(),(d&&d.items)?d:saved||EX);
+ if(!Array.isArray(S.items)||S.items.length!==5)S.items=blank().items;
+ if(S.style&&!ST.some(s=>s[0]===S.style))S.style="";
+ if(S.mood&&!MO.some(m=>m[0]===S.mood))S.mood="";
+ if(S.time&&!T.some(t=>t[0]===S.time))S.time="";
+ if(!Array.isArray(S.fix))S.fix=[];
+ chips("c-fix",FIX,"fix",true);
+ chips("c-place",P,"place");chips("c-time",T,"time");chips("c-fill",F,"fill",true);
+ chips("c-style",ST,"style");chips("c-mood",MO,"mood");chips("c-level",LV,"level");chips("c-ratio",RA,"ratio");
+ $("c-sug").innerHTML=SUG.map(x=>`<button type="button" class="chip" data-v="${esc(x[0])}">${esc(x[0])}</button>`).join("");
+ $("c-sug").addEventListener("click",e=>{const b=e.target.closest(".chip");if(!b)return;const v=b.dataset.v;
+  const at=S.items.findIndex(i=>i.n.trim()===v);
+  if(at>=0){S.items[at].n="";}else{const f=S.items.findIndex(i=>!i.n.trim());if(f<0)return;S.items[f].n=v;}
+  itemsUI();sync();go(S.step);});
+ $("items").addEventListener("click",e=>{const b=e.target.closest(".hint .chip");if(!b)return;const i=+b.dataset.i;
+  S.items[i].w=S.items[i].w.trim()===b.dataset.w?"":b.dataset.w;$("iw"+i).value=S.items[i].w;sync();});
+ $("items").addEventListener("input",e=>{const t=e.target;if(t.dataset.i==null)return;S.items[+t.dataset.i][t.dataset.k]=t.value;sync();});
+ for(const id of ["name","placeC","fillC"])$(id).addEventListener("input",e=>{S[id]=e.target.value;sync();});
+ $("dots").addEventListener("click",e=>{const b=e.target.closest("button");if(b)go(+b.dataset.i)});
+ $("prev").addEventListener("click",()=>go(S.step-1));
+ $("next").addEventListener("click",()=>go(S.step+1));
+ $("reset").addEventListener("click",()=>{S=blank();fill();$("name").focus()});
+ $("t-ko").addEventListener("click",()=>{S.lang="ko";sync()});
+ $("t-en").addEventListener("click",()=>{S.lang="en";sync()});
+ const copy=async(src,msg)=>{
+  const txt=$(src).textContent;let ok=false;
+  try{await navigator.clipboard.writeText(txt);ok=true}catch(e){
+   const ta=document.createElement("textarea");ta.value=txt;document.body.appendChild(ta);ta.select();
+   try{ok=document.execCommand("copy")}catch(_){}ta.remove();}
+  $(msg).textContent=ok?"복사했어요! AI에 붙여 넣어 보세요.":"복사가 안 됐어요. 글을 길게 눌러 직접 복사해 주세요.";
+ };
+ $("copy").addEventListener("click",()=>copy("out","ok"));
+ $("fixcopy").addEventListener("click",()=>copy("fixout","fixok"));
+ fill();
+ window.claude?.hot?.snapshot?.(()=>S);
+}
+window.claude?.hot?.ready?window.claude.hot.ready(start):start(window.claude?.hot?.data??{});
+}
+</script>
+</body>
+</html>
