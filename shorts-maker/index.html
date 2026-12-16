@@ -398,9 +398,7 @@ function renderPanel(){
     <div class="row"><button class="b" type="button" id="split">장면 칸에 나눠 넣기</button></div>
     <div class="chips" id="pick" style="margin-top:12px">${(parsed.length>1?parsed:[]).map((s,i)=>`<button class="chip" type="button" data-pick="${i}" aria-pressed="${i===picked}">${i+1}번 이야기${s.title?` · ${esc(s.title)}`:''}</button>`).join('')}</div>
     <p class="toast" id="mpaste" aria-live="polite">${parsed.length>1&&picked<0?'어떤 이야기를 넣을까요? 하나를 골라 주세요.':''}</p></div>
-    <p class="k" style="font:18px Jua,sans-serif;margin:0 0 6px">예시 이야기 불러오기</p>
-    <div class="chips">${[...Object.keys(PRESETS),'직접 쓰기'].map(n=>`<button class="chip" type="button" data-preset="${esc(n)}" aria-pressed="${S.preset===n}">${esc(n)}</button>`).join('')}</div>
-    ${PRESETS[S.preset]?'<p class="note">지금 보이는 글은 예시 이야기예요. 마음대로 고쳐 써 보세요.</p>':S.preset==='재료로 만든 이야기'?'<p class="note">①번 재료로 만든 초안이에요. 내 말로 고쳐 쓰면 훨씬 재미있어져요.</p>':S.preset==='붙여 넣은 이야기'?'<p class="note">ChatGPT 이야기를 넣었어요. 그대로 두지 말고 내 생각을 더해 고쳐 보세요.</p>':''}
+    ${PRESETS[S.preset]?'<p class="note">지금 보이는 글은 예시 이야기예요. ①번 재료로 초안을 만들거나 ChatGPT 이야기를 붙여 넣으면 바뀌어요.</p>':S.preset==='재료로 만든 이야기'?'<p class="note">①번 재료로 만든 초안이에요. 내 말로 고쳐 쓰면 훨씬 재미있어져요.</p>':S.preset==='붙여 넣은 이야기'?'<p class="note">ChatGPT 이야기를 넣었어요. 그대로 두지 말고 내 생각을 더해 고쳐 보세요.</p>':''}
     <label class="k" for="ttl">영상 제목</label><input type="text" id="ttl" maxlength="24" value="${esc(S.title)}" placeholder="예: 고양이의 첫 등교">
     <label class="k" for="hero">주인공은 어떻게 생겼나요?</label><input type="text" id="hero" maxlength="60" value="${esc(S.hero)}" placeholder="예: 노란 줄무늬 아기 고양이, 빨간 책가방">
     <div class="cuts">${S.cuts.map((c,i)=>`<div class="cut${i===cur?' on':''}" data-cut="${i}"><h3><b>${i+1}</b>${ROLES[i][0]}</h3><p>${ROLES[i][1]}</p>
