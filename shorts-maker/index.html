@@ -90,6 +90,9 @@ button.b:disabled{opacity:.4;cursor:not-allowed}
 @media(min-width:1000px){.slots{grid-template-columns:repeat(4,minmax(0,1fr))}}
 .slot{position:relative;aspect-ratio:9/16;border-radius:18px;border:3px dashed var(--line);background:var(--chip);display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;gap:6px;padding:10px;cursor:pointer;overflow:hidden;font-size:14px;color:var(--sub)}
 .slot.drag{border-color:var(--hot)}
+.slotw{display:flex;flex-direction:column;gap:4px}
+.capl{font:16px Jua,sans-serif;margin-top:6px}
+textarea.capt{min-height:0;padding:8px 10px;font:17px/1.4 Jua,"Malgun Gothic",sans-serif;resize:none}
 .slot b{font:22px Jua,sans-serif;color:var(--ink)}
 .slot img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
 .slot .num{position:absolute;left:8px;top:8px;width:30px;height:30px;border-radius:50%;background:var(--hot);color:#fff;font:17px/30px Jua,sans-serif;z-index:1}
@@ -470,10 +473,13 @@ function renderPanel(){
     </ol></div>
     ${S.cuts.map((c,i)=>`<div class="pbox"><header><h3>${i+1}번 그림 · ${ROLES[i][0]}</h3><button class="copy" type="button" data-copy="${i}">복사</button></header><textarea readonly id="p${i}" aria-label="${i+1}번 그림 프롬프트">${esc(prompt1(i))}</textarea><p class="toast" id="m${i}" aria-live="polite"></p></div>`).join('')}`;
   }else if(tab===4){
-    h=`<h2>만든 그림 네 장을 넣어요</h2><p class="help">칸을 눌러 그림을 고르거나, 그림 파일을 칸 위로 끌어다 놓으세요. 그림이 없는 장면은 색깔 화면에 장면 글이 나와요.</p>
-    <div class="slots">${imgs.map((im,i)=>`<label class="slot" data-slot="${i}"><span class="num">${i+1}</span>
+    h=`<h2>만든 그림 네 장을 넣어요</h2><p class="help">칸을 눌러 그림을 고르거나, 그림 파일을 칸 위로 끌어다 놓으세요. 그림 아래 자막을 보며 그림과 어울리게 고쳐도 돼요. 그림이 없는 장면은 색깔 화면에 장면 글이 나와요.</p>
+    <div class="slots">${imgs.map((im,i)=>{const c=S.cuts[i].cap;return`<div class="slotw"><label class="slot" data-slot="${i}"><span class="num">${i+1}</span>
       ${im?`<img src="${im.src}" alt="${i+1}번 장면 그림"><button class="del" type="button" data-del="${i}">빼기</button>`:`<b>${ROLES[i][0]}</b>그림 고르기<br>또는 끌어다 놓기`}
-      <input type="file" accept="image/*" data-file="${i}" aria-label="${i+1}번 장면 그림 고르기"></label>`).join('')}</div>
+      <input type="file" accept="image/*" data-file="${i}" aria-label="${i+1}번 장면 그림 고르기"></label>
+      <label class="capl" for="cp${i}">${i+1}번 자막</label>
+      <textarea class="capt" id="cp${i}" data-f="cap" data-i="${i}" maxlength="40" rows="2" placeholder="자막을 써요 (짧게!)">${esc(c)}</textarea>
+      <div class="cnt${c.length>18?' over':''}" id="cn${i}">${c.length}/18자 ${c.length>18?'· 조금 길어요':''}</div></div>`}).join('')}</div>
     <p class="note">그림은 이 컴퓨터 밖으로 보내지 않아요. 새로고침하면 그림은 다시 넣어야 해요.</p>`;
   }else{
     h=`<h2>영상을 만들어요</h2><p class="help">꾸미기를 고르고 미리보기로 확인한 다음, 영상 만들기를 누르세요.</p>
