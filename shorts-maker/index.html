@@ -178,10 +178,11 @@ footer p{margin:0 auto 4px;max-width:42em}
         <h3>수업 순서 (2차시 예시)</h3>
         <ol class="flow">
           <li><b>1차시 · 이야기 재료 고르기</b>숏츠 예시를 보고 시작·사건·반전·마무리 구조를 이야기해요. 학생이 ①번 화면에서 주인공, 장소, 소품, 사건, 반전 같은 재료를 고르거나 주사위로 뽑아요.</li>
-          <li><b>1차시 · 장면 쓰기</b>"이야기 초안 만들기"로 뼈대를 받은 뒤 ②번에서 내 말로 고쳐 써요. 모둠끼리 재료 주사위를 굴려 서로 다른 이야기를 비교해 봐도 좋아요.</li>
-          <li><b>1차시 · 프롬프트 만들기</b>③번 화면의 그림 프롬프트를 복사해 패들렛에 올려요. "4장 모두 같은 주인공"을 왜 써야 하는지 함께 생각해 봐요.</li>
+          <li><b>1차시 · 주인공 꾸미기</b>②번에서 주인공의 크기, 색, 생김새, 옷, 늘 함께하는 물건을 골라요. 자세히 정할수록 그림 4장의 주인공이 똑같이 나와요.</li>
+          <li><b>1차시 · 장면 쓰기</b>"이야기 초안 만들기"나 ChatGPT 이야기로 뼈대를 받은 뒤 ③번에서 내 말로 고쳐 써요. 모둠끼리 재료 주사위를 굴려 서로 다른 이야기를 비교해 봐도 좋아요.</li>
+          <li><b>1차시 · 프롬프트 만들기</b>④번 화면의 그림 프롬프트를 복사해 패들렛에 올려요. "4장 모두 같은 주인공"을 왜 써야 하는지 함께 생각해 봐요.</li>
           <li><b>2차시 · 그림 만들기</b>선생님이 학생 프롬프트로 그림을 만들어 나눠 줘요. 한 대화창에서 1번부터 차례로 그리면 주인공 모습이 잘 유지돼요.</li>
-          <li><b>2차시 · 영상 완성과 감상</b>④번에서 그림을 넣고 ⑤번에서 영상을 만들어요. 친구 작품을 보며 가장 재미있는 반전을 골라요.</li>
+          <li><b>2차시 · 영상 완성과 감상</b>⑤번에서 그림을 넣고 ⑥번에서 영상을 만들어요. 친구 작품을 보며 가장 재미있는 반전을 골라요.</li>
         </ol>
       </div>
       <div class="gcard">
@@ -228,9 +229,9 @@ const ING=[
 {k:'place',t:'장소',q:'어디에서 일어나는 이야기인가요?',o:['교실','급식실','운동장','도서관','놀이공원','바닷속','우주 정거장','냉장고 속','숲속 캠핑장','미술관']},
 {k:'time',t:'때',q:'언제 일어난 일인가요?',o:['등교 첫날','시험 전날','비 오는 날','생일날','학예회 날','크리스마스 이브','소풍 날','한밤중']},
 {k:'prop',t:'중요한 소품',q:'이야기를 움직이는 신기한 물건은?',o:['마법 지우개','말하는 리코더','투명 우산','거대한 바나나','순간이동 실내화','황금 열쇠','뭐든 커지는 돋보기','소원 사탕']},
-{k:'problem',t:'사건',q:'②번 장면에서 어떤 문제가 생길까요?',o:['소품이 사라져요','몸이 작아져요','소품이 멋대로 움직여요','소중한 걸 망가뜨려요','길을 잃어요','친구와 다퉈요','비밀이 들킬 뻔해요']},
-{k:'twist',t:'반전',q:'③번 장면의 깜짝 반전은?',o:['알고 보니 꿈','범인은 의외의 인물','소품의 진짜 힘','친구의 도움','상황이 거꾸로','실수가 대박']},
-{k:'ending',t:'결말',q:'④번 장면은 어떤 느낌으로 끝날까요?',o:['웃음 빵','따뜻한 감동','교훈','다음 편에 계속']},
+{k:'problem',t:'사건',q:'두 번째 장면에서 어떤 문제가 생길까요?',o:['소품이 사라져요','몸이 작아져요','소품이 멋대로 움직여요','소중한 걸 망가뜨려요','길을 잃어요','친구와 다퉈요','비밀이 들킬 뻔해요']},
+{k:'twist',t:'반전',q:'세 번째 장면의 깜짝 반전은?',o:['알고 보니 꿈','범인은 의외의 인물','소품의 진짜 힘','친구의 도움','상황이 거꾸로','실수가 대박']},
+{k:'ending',t:'결말',q:'마지막 장면은 어떤 느낌으로 끝날까요?',o:['웃음 빵','따뜻한 감동','교훈','다음 편에 계속']},
 {k:'theme',t:'주제',q:'이 이야기로 전하고 싶은 마음은?',o:['우정','용기','정직','환경 보호','가족','도전','배려','즐거움']}];
 const LK=[
 {k:'size',t:'크기',o:['손바닥만 한','작은','커다란']},
@@ -375,7 +376,7 @@ const roll=k=>{const g=ING.find(x=>x.k===k),o=g.o.filter(x=>x!==S.ing[k]);S.ing[
 const save=()=>{try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}};
 const imgs=[null,null,null,null];
 let tab=0,cur=0,playing=false,raf=0,recording=false,blob=null,ext='webm',vurl='',dl=null,armTimer=0;
-const TABS=['이야기 재료','장면 쓰기','그림 프롬프트','그림 넣기','영상 만들기'];
+const TABS=['이야기 재료','주인공 꾸미기','장면 쓰기','그림 프롬프트','그림 넣기','영상 만들기'];
 const LAST=TABS.length-1;
 let genTimer=0;
 const cv=$('#cv'),cx=cv.getContext('2d'),W=720,H=1280;
@@ -420,21 +421,26 @@ function renderPanel(){
   if(tab===0){
     h=`<h2>이야기 재료를 골라요</h2><p class="help">재료를 하나씩 고르거나 주사위를 굴려 보세요. 마음에 드는 게 없으면 직접 써도 돼요. 고른 재료가 아래 이야기 카드에 바로 적혀요.</p>
     <p class="logline" id="logline">${logline()}</p>
-    <div class="row"><button class="b ghost" type="button" id="diceAll">재료 모두 주사위 굴리기</button><button class="b hot" type="button" id="gen">이 재료로 이야기 초안 만들기</button></div>
-    <p class="toast" id="mgen" aria-live="polite"></p>
+    <div class="row"><button class="b ghost" type="button" id="diceAll">재료 모두 주사위 굴리기</button></div>
+    <p class="toast" id="mdice" aria-live="polite"></p>
     <div class="ings">${ING.map(g=>{const cu=!!(S.ingc[g.k]||'').trim();return`<div class="ic${cu?' custom':''}"><div class="ih"><h3>${g.t}</h3><button class="dice" type="button" data-dice="${g.k}" aria-label="${g.t} 주사위 굴리기">주사위</button></div><p class="q">${g.q}</p>
       <div class="chips">${g.o.map(o=>`<button class="chip" type="button" data-ing="${g.k}" data-v="${esc(o)}" aria-pressed="${!cu&&S.ing[g.k]===o}">${esc(o)}</button>`).join('')}</div>
-      <input type="text" id="ic-${g.k}" data-ic="${g.k}" maxlength="${g.k==='hero'?50:30}" value="${esc(S.ingc[g.k]||'')}" placeholder="${g.k==='hero'?'직접 쓰기 (예: 날개 달린 분홍 돼지)':'직접 쓰기'}" aria-label="${g.t} 직접 쓰기"></div>`}).join('')}</div>
-    <div class="pbox" id="lookbox"><div class="ih"><h3>주인공 자세히 꾸미기</h3><button class="dice" type="button" id="lookDice">주사위</button></div>
-    <p class="note" style="margin:4px 0 10px">자세히 정할수록 그림 4장의 주인공이 똑같이 나와요. 고른 내용은 그림 프롬프트에 그대로 들어가요.</p>
-    <p class="logline" style="font-size:16px"><b>그림 속 주인공</b> <span id="lookline">${esc(buildLook())}${hasLook()?'':' (기본 모습이에요. 아래에서 골라 꾸며 보세요)'}</span></p>
+      <input type="text" id="ic-${g.k}" data-ic="${g.k}" maxlength="${g.k==='hero'?50:30}" value="${esc(S.ingc[g.k]||'')}" placeholder="${g.k==='hero'?'직접 쓰기 (예: 날개 달린 분홍 돼지)':'직접 쓰기'}" aria-label="${g.t} 직접 쓰기"></div>`}).join('')}</div>`;
+  }else if(tab===1){
+    h=`<h2>주인공을 자세히 꾸며요</h2><p class="help">자세히 정할수록 그림 4장의 주인공이 똑같이 나와요. 고른 내용은 그림 프롬프트에 그대로 들어가요. 주인공 종류는 ①번 이야기 재료에서 바꿀 수 있어요.</p>
+    <div id="lookbox"><p class="logline" style="font-size:16px"><b>그림 속 주인공</b> <span id="lookline">${esc(buildLook())}${hasLook()?'':' (기본 모습이에요. 아래에서 골라 꾸며 보세요)'}</span></p>
+    <div class="row"><button class="dice" type="button" id="lookDice">꾸미기 주사위 굴리기</button></div>
     ${LK.map(g=>`<label class="k">${g.t}</label><div class="chips">${g.o.map(o=>{const c=S.look[g.k];return`<button class="chip" type="button" data-lk="${g.k}" data-v="${esc(o)}" aria-pressed="${Array.isArray(c)?c.includes(o):c===o}">${esc(o)}</button>`}).join('')}</div>`).join('')}
     <label class="k" for="lookx">나만의 특별한 점 (직접 쓰기)</label><input type="text" id="lookx" maxlength="50" value="${esc(S.look.extra)}" placeholder="예: 꼬리 끝이 하트 모양이에요">
     <div class="row"><button class="dice" type="button" id="lookClear">꾸미기 모두 지우기</button></div></div>
-    <div class="pbox"><div class="ih"><h3>ChatGPT에게 이야기 아이디어 부탁하기</h3><button class="copy" type="button" data-copy="story">복사</button></div>
+    <h2 style="margin-top:30px">이제 이야기를 만들어요</h2><p class="help">두 가지 방법 중 하나를 골라요.</p>
+    <div class="pbox"><div class="ih"><h3>방법 1 · 재료로 바로 초안 만들기</h3></div>
+    <p class="note" style="margin:4px 0 10px">①번 재료와 꾸민 주인공으로 네 장면의 뼈대를 만들어 줘요.</p>
+    <button class="b hot" type="button" id="gen">이 재료로 이야기 초안 만들기</button><p class="toast" id="mgen" aria-live="polite"></p></div>
+    <div class="pbox"><div class="ih"><h3>방법 2 · ChatGPT에게 이야기 아이디어 부탁하기</h3><button class="copy" type="button" data-copy="story">복사</button></div>
     <textarea readonly id="pstory" aria-label="이야기 아이디어 프롬프트">${esc(storyPrompt())}</textarea><p class="toast" id="mstory" aria-live="polite"></p>
-    <p class="note">ChatGPT의 답을 복사해 ②번 장면 쓰기의 "붙여 넣기" 칸에 넣으면, 마음에 드는 이야기를 골라 장면 칸에 자동으로 나눠 넣을 수 있어요.</p></div>`;
-  }else if(tab===1){
+    <p class="note">ChatGPT의 답을 복사해 ③번 장면 쓰기의 "붙여 넣기" 칸에 넣으면, 마음에 드는 이야기를 골라 장면 칸에 자동으로 나눠 넣을 수 있어요.</p></div>`;
+  }else if(tab===2){
     h=`<h2>네 장면을 다듬어요</h2><p class="help">시작 → 사건 → 반전 → 마무리 순서예요. 자막은 소리 내어 읽어 보며 짧고 재미있게 다듬어요.</p>
     <div class="pbox" style="margin:0 0 18px"><div class="ih"><h3>ChatGPT가 써 준 이야기 붙여 넣기</h3></div>
     <p class="note" style="margin:4px 0 0">마음에 드는 이야기 하나만 붙여 넣어도 되고, 3가지를 통째로 붙여 넣은 뒤 고를 수도 있어요.</p>
@@ -449,7 +455,7 @@ function renderPanel(){
       <textarea id="sc${i}" data-f="scene" data-i="${i}" maxlength="140" aria-label="${i+1}번 장면 설명" placeholder="그림에 나올 장면을 써요">${esc(c.scene)}</textarea>
       <input type="text" id="cp${i}" data-f="cap" data-i="${i}" maxlength="40" value="${esc(c.cap)}" aria-label="${i+1}번 자막" placeholder="영상에 나올 자막 (짧게!)">
       <div class="cnt${c.cap.length>18?' over':''}" id="cn${i}">${c.cap.length}/18자 ${c.cap.length>18?'· 조금 길어요':''}</div></div>`).join('')}</div>`;
-  }else if(tab===2){
+  }else if(tab===3){
     h=`<h2>그림 프롬프트를 복사해요</h2><p class="help">그림 스타일을 고르면 프롬프트가 바뀌어요. 복사해서 ChatGPT에 붙여 넣으세요.</p>
     <div class="chips">${Object.keys(STYLES).map(n=>`<button class="chip" type="button" data-style="${esc(n)}" aria-pressed="${S.style===n}">${esc(n)}</button>`).join('')}</div>
     <div class="pbox"><header><h3>먼저 주인공 설정 그림 (선택)</h3><button class="copy" type="button" data-copy="sheet">복사</button></header>
@@ -463,7 +469,7 @@ function renderPanel(){
       <li><b>새 대화창을 열지 마세요</b>한 대화창에서 이어서 그려야 4장의 주인공 모습이 비슷하게 나와요.</li>
     </ol></div>
     ${S.cuts.map((c,i)=>`<div class="pbox"><header><h3>${i+1}번 그림 · ${ROLES[i][0]}</h3><button class="copy" type="button" data-copy="${i}">복사</button></header><textarea readonly id="p${i}" aria-label="${i+1}번 그림 프롬프트">${esc(prompt1(i))}</textarea><p class="toast" id="m${i}" aria-live="polite"></p></div>`).join('')}`;
-  }else if(tab===3){
+  }else if(tab===4){
     h=`<h2>만든 그림 네 장을 넣어요</h2><p class="help">칸을 눌러 그림을 고르거나, 그림 파일을 칸 위로 끌어다 놓으세요. 그림이 없는 장면은 색깔 화면에 장면 글이 나와요.</p>
     <div class="slots">${imgs.map((im,i)=>`<label class="slot" data-slot="${i}"><span class="num">${i+1}</span>
       ${im?`<img src="${im.src}" alt="${i+1}번 장면 그림"><button class="del" type="button" data-del="${i}">빼기</button>`:`<b>${ROLES[i][0]}</b>그림 고르기<br>또는 끌어다 놓기`}
@@ -518,7 +524,7 @@ function placeholder(i,k){
   const ls=wrap(S.cuts[i].scene||'장면을 적어 주세요',W-160).slice(0,6);
   ls.forEach((l,j)=>cx.fillText(l,0,10+j*54));
   cx.restore();
-  if(!recording&&!imgs[i]){cx.font='28px "Gowun Dodum", sans-serif';cx.fillStyle='rgba(27,20,22,.6)';cx.textAlign='center';cx.fillText('④번에서 그림을 넣으면 여기에 보여요',W/2,110)}
+  if(!recording&&!imgs[i]){cx.font='28px "Gowun Dodum", sans-serif';cx.fillStyle='rgba(27,20,22,.6)';cx.textAlign='center';cx.fillText('⑤번에서 그림을 넣으면 여기에 보여요',W/2,110)}
 }
 function caption(i){
   const t=(S.cuts[i].cap||'').trim();if(!t)return;
@@ -664,13 +670,13 @@ document.addEventListener('click',e=>{
   }
   else if(d.pick!=null){applyStory(parsed[+d.pick],+d.pick)}
   else if(b.id==='undo'){if(undoCuts){Object.assign(S,undoCuts);undoCuts=null;picked=-1;save();renderPanel();refresh();$('#mpaste').textContent='붙여 넣기 전으로 되돌렸어요.'}}
-  else if(b.id==='diceAll'){ING.forEach(g=>roll(g.k));S.hero=buildLook();save();renderPanel();$('#mgen').textContent='주사위를 굴렸어요! 마음에 안 드는 재료는 하나씩 다시 골라 보세요.'}
+  else if(b.id==='diceAll'){ING.forEach(g=>roll(g.k));S.hero=buildLook();save();renderPanel();$('#mdice').textContent='주사위를 굴렸어요! 마음에 안 드는 재료는 하나씩 다시 골라 보세요.'}
   else if(b.id==='gen'){
     const has=S.cuts.some(c=>c.scene.trim()||c.cap.trim());
     if(has&&!b.classList.contains('armed')){b.classList.add('armed');b.textContent='지금 쓴 장면이 바뀌어요. 한 번 더 누르세요';clearTimeout(genTimer);genTimer=setTimeout(()=>{b.classList.remove('armed');b.textContent='이 재료로 이야기 초안 만들기'},3500);return}
     clearTimeout(genTimer);const v=vals();
     S.cuts=draft();S.hero=buildLook();S.title=`${J(v.h,'과','와')} ${v.p}`.slice(0,24);S.preset='재료로 만든 이야기';
-    save();cur=0;tab=1;renderTabs();renderPanel();renderDots();refresh();$('#panel').scrollIntoView({block:'nearest'});
+    save();cur=0;tab=2;renderTabs();renderPanel();renderDots();refresh();$('#panel').scrollIntoView({block:'nearest'});
   }
   else if(d.style){S.style=d.style;save();renderPanel()}
   else if(d.k){S.set[d.k]=isNaN(+d.v)?d.v:+d.v;save();renderPanel();refresh()}
