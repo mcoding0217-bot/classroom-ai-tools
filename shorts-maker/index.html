@@ -306,7 +306,32 @@ function storyPrompt(){
   '- 시작, 사건, 반전, 마무리 네 장면으로 써 주세요.',
   '- 장면마다 "장면 설명"(그림으로 그릴 수 있게 1~2문장)과 "자막"(18자 이내의 대사나 외침)을 써 주세요.',
   '- 서로 다른 이야기 3가지를 보여 주고, 각각 제목을 지어 주세요.',
-  '- 초등학생이 읽기 쉬운 말로, 무섭거나 누가 다치는 내용 없이 재미있게 써 주세요.'].join('\n');
+  '- 초등학생이 읽기 쉬운 말로, 무섭거나 누가 다치는 내용 없이 재미있게 써 주세요.',
+  '- 이야기마다 아래 모양 그대로 써 주세요. (제가 웹사이트에 붙여 넣을 거예요)','',
+  '제목: ','장면 1 설명: ','자막: ','장면 2 설명: ','자막: ','장면 3 설명: ','자막: ','장면 4 설명: ','자막: '].join('\n');
+}
+let parsed=[],undoCuts=null;
+function parseStories(txt){
+  const clean=s=>String(s).replace(/^["“”'‘’「『(]+|["“”'‘’」』)]+$/g,'').trim();
+  const stories=[];let st=null,pend=null;
+  const last=()=>{if(!st){st={title:'',cuts:[]};stories.push(st)}if(!st.cuts.length)st.cuts.push({scene:'',cap:''});return st.cuts[st.cuts.length-1]};
+  for(let l of String(txt).replace(/\r/g,'').split('\n')){
+    l=l.replace(/\*\*|__|`/g,'').replace(/^\s*(?:#+|[-•>*]|\d+\s*[.)])\s*/,'').trim();
+    if(!l)continue;let m;
+    if(m=l.match(/^자막[^:：]{0,12}[:：]\s*(.*)$/)){const c=last();c.cap=clean(m[1]);pend=m[1].trim()?null:'cap';continue}
+    if(m=l.match(/^장면[^:：]{0,12}[:：]\s*(.*)$/)){if(!st){st={title:'',cuts:[]};stories.push(st)}st.cuts.push({scene:clean(m[1]),cap:''});pend=m[1].trim()?null:'scene';continue}
+    if(m=l.match(/제목\s*[:：]\s*(.*)$/)){st={title:clean(m[1]),cuts:[]};stories.push(st);pend=null;continue}
+    if(pend&&st&&st.cuts.length){st.cuts[st.cuts.length-1][pend]=clean(l);pend=null}
+  }
+  return stories.filter(s=>s.cuts.some(c=>c.scene||c.cap));
+}
+function applyStory(s){
+  undoCuts={cuts:JSON.parse(JSON.stringify(S.cuts)),title:S.title,preset:S.preset};
+  const n=Math.min(4,s.cuts.length);
+  S.cuts=[0,1,2,3].map(i=>({scene:(s.cuts[i]&&s.cuts[i].scene||'').slice(0,140),cap:(s.cuts[i]&&s.cuts[i].cap||'').slice(0,40)}));
+  if(s.title)S.title=s.title.slice(0,24);
+  S.preset='붙여 넣은 이야기';parsed=[];save();cur=0;renderPanel();renderDots();refresh();
+  const m=$('#mpaste');if(m)m.innerHTML=`${n<4?`4장면 중 ${n}장면만 찾았어요. 빈 칸은 직접 채워 주세요. `:'장면 칸에 나눠 넣었어요! 아래에서 내 말로 다듬어 보세요. '}<button class="dice" type="button" id="undo">되돌리기</button>`;
 }
 function updIng(k){
   const l=$('#logline');if(l)l.innerHTML=logline();
@@ -363,12 +388,18 @@ function renderPanel(){
       <input type="text" id="ic-${g.k}" data-ic="${g.k}" maxlength="${g.k==='hero'?50:30}" value="${esc(S.ingc[g.k]||'')}" placeholder="${g.k==='hero'?'직접 쓰기 (예: 날개 달린 분홍 돼지)':'직접 쓰기'}" aria-label="${g.t} 직접 쓰기"></div>`}).join('')}</div>
     <div class="pbox"><div class="ih"><h3>ChatGPT에게 이야기 아이디어 부탁하기</h3><button class="copy" type="button" data-copy="story">복사</button></div>
     <textarea readonly id="pstory" aria-label="이야기 아이디어 프롬프트">${esc(storyPrompt())}</textarea><p class="toast" id="mstory" aria-live="polite"></p>
-    <p class="note">ChatGPT가 보여 준 이야기 3가지 중 마음에 드는 것을 골라 ②번 장면 쓰기에 옮겨 적어요. 그대로 베끼지 말고 내 말로 바꿔 보세요.</p></div>`;
+    <p class="note">ChatGPT의 답을 복사해 ②번 장면 쓰기의 "붙여 넣기" 칸에 넣으면, 마음에 드는 이야기를 골라 장면 칸에 자동으로 나눠 넣을 수 있어요.</p></div>`;
   }else if(tab===1){
     h=`<h2>네 장면을 다듬어요</h2><p class="help">시작 → 사건 → 반전 → 마무리 순서예요. 자막은 소리 내어 읽어 보며 짧고 재미있게 다듬어요.</p>
+    <div class="pbox" style="margin:0 0 18px"><div class="ih"><h3>ChatGPT가 써 준 이야기 붙여 넣기</h3></div>
+    <p class="note" style="margin:4px 0 0">마음에 드는 이야기 하나만 붙여 넣어도 되고, 3가지를 통째로 붙여 넣은 뒤 고를 수도 있어요.</p>
+    <textarea id="paste" aria-label="ChatGPT 답 붙여 넣기" placeholder="제목: …&#10;장면 1 설명: …&#10;자막: …" style="min-height:120px">${esc(S.paste||'')}</textarea>
+    <div class="row"><button class="b" type="button" id="split">장면 칸에 나눠 넣기</button></div>
+    <div class="chips" id="pick" style="margin-top:12px">${parsed.map((s,i)=>`<button class="chip" type="button" data-pick="${i}">${i+1}번 이야기${s.title?` · ${esc(s.title)}`:''}</button>`).join('')}</div>
+    <p class="toast" id="mpaste" aria-live="polite">${parsed.length>1?'어떤 이야기를 넣을까요? 하나를 골라 주세요.':''}</p></div>
     <p class="k" style="font:18px Jua,sans-serif;margin:0 0 6px">예시 이야기 불러오기</p>
     <div class="chips">${[...Object.keys(PRESETS),'직접 쓰기'].map(n=>`<button class="chip" type="button" data-preset="${esc(n)}" aria-pressed="${S.preset===n}">${esc(n)}</button>`).join('')}</div>
-    ${PRESETS[S.preset]?'<p class="note">지금 보이는 글은 예시 이야기예요. 마음대로 고쳐 써 보세요.</p>':S.preset==='재료로 만든 이야기'?'<p class="note">①번 재료로 만든 초안이에요. 내 말로 고쳐 쓰면 훨씬 재미있어져요.</p>':''}
+    ${PRESETS[S.preset]?'<p class="note">지금 보이는 글은 예시 이야기예요. 마음대로 고쳐 써 보세요.</p>':S.preset==='재료로 만든 이야기'?'<p class="note">①번 재료로 만든 초안이에요. 내 말로 고쳐 쓰면 훨씬 재미있어져요.</p>':S.preset==='붙여 넣은 이야기'?'<p class="note">ChatGPT 이야기를 넣었어요. 그대로 두지 말고 내 생각을 더해 고쳐 보세요.</p>':''}
     <label class="k" for="ttl">영상 제목</label><input type="text" id="ttl" maxlength="24" value="${esc(S.title)}" placeholder="예: 고양이의 첫 등교">
     <label class="k" for="hero">주인공은 어떻게 생겼나요?</label><input type="text" id="hero" maxlength="60" value="${esc(S.hero)}" placeholder="예: 노란 줄무늬 아기 고양이, 빨간 책가방">
     <div class="cuts">${S.cuts.map((c,i)=>`<div class="cut${i===cur?' on':''}" data-cut="${i}"><h3><b>${i+1}</b>${ROLES[i][0]}</h3><p>${ROLES[i][1]}</p>
@@ -568,6 +599,15 @@ document.addEventListener('click',e=>{
   else if(d.preset){const n=d.preset,ing=S.ing,ingc=S.ingc,set=S.set,style=S.style;S=n==='직접 쓰기'?blank():fromPreset(n);Object.assign(S,{ing,ingc,set,style});save();renderPanel();refresh()}
   else if(d.ing){S.ing[d.ing]=d.v;S.ingc[d.ing]='';const c=$('#ic-'+d.ing);if(c)c.value='';save();updIng(d.ing)}
   else if(d.dice){roll(d.dice);const c=$('#ic-'+d.dice);if(c)c.value='';save();updIng(d.dice)}
+  else if(b.id==='split'){
+    const txt=($('#paste')||{}).value||'';S.paste=txt;save();parsed=parseStories(txt);
+    if(!txt.trim()){$('#mpaste').textContent='먼저 ChatGPT의 답을 위 칸에 붙여 넣어 주세요.';parsed=[]}
+    else if(!parsed.length){$('#mpaste').textContent='장면을 찾지 못했어요. "장면 1 설명:"과 "자막:"이 들어 있는지 확인해 주세요.'}
+    else if(parsed.length===1)applyStory(parsed[0]);
+    else{renderPanel();const p=$('#pick');if(p)p.scrollIntoView({block:'nearest'})}
+  }
+  else if(d.pick!=null){applyStory(parsed[+d.pick])}
+  else if(b.id==='undo'){if(undoCuts){Object.assign(S,undoCuts);undoCuts=null;save();renderPanel();refresh();$('#mpaste').textContent='붙여 넣기 전으로 되돌렸어요.'}}
   else if(b.id==='diceAll'){ING.forEach(g=>roll(g.k));save();renderPanel();$('#mgen').textContent='주사위를 굴렸어요! 마음에 안 드는 재료는 하나씩 다시 골라 보세요.'}
   else if(b.id==='gen'){
     const has=S.cuts.some(c=>c.scene.trim()||c.cap.trim());
@@ -592,6 +632,7 @@ document.addEventListener('click',e=>{
 document.addEventListener('input',e=>{
   const t=e.target;
   if(t.dataset.ic){S.ingc[t.dataset.ic]=t.value;save();updIng(t.dataset.ic);return}
+  if(t.id==='paste'){S.paste=t.value;save();return}
   if(t.id==='ttl'){S.title=t.value}
   else if(t.id==='hero'){S.hero=t.value}
   else if(t.dataset.f){const i=+t.dataset.i;S.cuts[i][t.dataset.f]=t.value;
