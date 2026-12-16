@@ -7,7 +7,7 @@
 | `goods-prompt/` | 굿즈 프롬프트 만들기 |
 | `prompt-practice/` | 그림 프롬프트 연습장 |
 | `hidden-picture-prompt/` | 숨은그림 프롬프트 탐정단 |
-| `shorts-maker/` | 4컷 숏츠 만들기 |
+| `shorts-maker/` | 4컷 숏츠 만들기 버전1 |
 
 각 사이트는 `index.html` 파일 하나로 되어 있어서, 내려받아 브라우저로 열어도 그대로 쓸 수 있어요.
 
