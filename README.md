@@ -9,6 +9,7 @@
 | `hidden-picture-prompt/` | 숨은그림 프롬프트 탐정단 |
 | `shorts-maker/` | 4컷 숏츠 만들기 v1 |
 | `poster-prompt/` | 캠페인 포스터 프롬프트 만들기 |
+| `drone-practice/` | 드론 조종기 연습장 |
 
 각 사이트는 `index.html` 파일 하나로 되어 있어서, 내려받아 브라우저로 열어도 그대로 쓸 수 있어요.
 
