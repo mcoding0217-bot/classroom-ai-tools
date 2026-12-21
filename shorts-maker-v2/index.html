@@ -78,7 +78,7 @@ input:focus,textarea:focus{border-color:var(--hot);outline:none}
 .dice:hover{border-color:var(--hot);color:var(--hot)}
 .dice.ok{background:var(--ok);border-color:var(--ok);color:#fff}
 .nav{display:flex;justify-content:space-between;gap:12px;margin-top:26px;flex-wrap:wrap}
-button.b{min-height:52px;padding:0 26px;border-radius:999px;border:0;font-size:20px;cursor:pointer;background:var(--btn);color:var(--onbtn)}
+button.b,label.b{position:relative;min-height:52px;padding:0 26px;border-radius:999px;border:0;font-size:20px;cursor:pointer;background:var(--btn);color:var(--onbtn)}
 button.b.ghost{background:transparent;color:var(--ink);border:2px solid var(--line)}
 button.b.hot{background:var(--hot);color:#fff}
 button.b:disabled{opacity:.4;cursor:not-allowed}
@@ -238,7 +238,7 @@ footer p{margin:0 auto 4px;max-width:42em}
   <p class="age">구글 Flow와 ChatGPT는 어린이가 혼자 가입할 수 없어요. 선생님 계정으로 함께 사용해요.</p>
   <p>이 사이트는 이름이나 영상을 따로 모으지 않아요. 쓴 글은 이 컴퓨터에만 잠시 저장되고, 처음부터를 누르면 지워져요.</p>
   <p>다른 선생님도 수업에 자유롭게 쓰셔도 돼요.</p>
-  <p>마지막 수정: 2026년 12월 21일 (v2: 구글 Flow 움직이는 영상, 장면별 수정사항)</p>
+  <p>마지막 수정: 2026년 12월 21일 (v2: 구글 Flow 움직이는 영상, 장면별 수정사항, 파일 이름 01~04.mp4로 맞추기)</p>
 </footer>
 <div id="vids" aria-hidden="true"></div>
 
@@ -442,6 +442,17 @@ function charPrompt(){
   '밝게 웃는 얼굴로 자연스럽게 서 있는 자세예요.',
   '그림 안에 글자는 넣지 마세요.'].join('\n');
 }
+const fname=(i,e)=>`0${i+1}.${e}`;
+/* several files at once: 01~04 in the name decide the slot, else name order */
+function placeFiles(list,ok,load){
+  const fs=[...list].filter(ok);if(!fs.length)return 0;
+  const num=f=>{const m=f.name.replace(/\.[^.]*$/,"").match(/(?:^|\D)0?([1-4])(?=\D|$)/);return m?+m[1]-1:-1};
+  const sorted=[...fs].sort((a,b)=>a.name.localeCompare(b.name,undefined,{numeric:true}));
+  const used=new Set(),plan=[];
+  sorted.forEach(f=>{const n=num(f);if(n>=0&&!used.has(n)){used.add(n);plan.push([n,f])}});
+  sorted.filter(f=>!plan.some(p=>p[1]===f)).forEach(f=>{for(let n=0;n<4;n++)if(!used.has(n)){used.add(n);plan.push([n,f]);break}});
+  plan.forEach(([n,f])=>load(n,f));return plan.length;
+}
 const fixList=c=>[...QF.filter((q,j)=>c.fixc.includes(j)).map(q=>q[1](c)),...String(c.fix||'').split('\n').map(s=>s.trim()).filter(Boolean)];
 function flowPrompt(i){
   const c=S.cuts[i],L=S.look;
@@ -457,6 +468,7 @@ function flowPrompt(i){
   else if(S.audio==='sfx')lines.push('소리: 말소리 없이, 장면에 어울리는 효과음과 밝은 배경음악만 넣어 주세요.');
   else lines.push('소리: 소리 없이 조용한 영상으로 만들어 주세요.');
   lines.push('지켜 주세요: 화면에 글자, 자막, 말풍선을 넣지 마세요. 무섭거나 다치는 장면 없이 밝고 즐겁게 만들어 주세요.');
+  lines.push(`영상 파일 이름은 ${fname(i,'mp4')}로 저장해 주세요. (파일 이름은 영상 화면에 넣지 마세요)`);
   const fx=fixList(c);
   if(fx.length)lines.push('','이번에 꼭 고쳐 주세요:',...fx.map(f=>'- '+f));
   return lines.join('\n');
@@ -531,7 +543,7 @@ function renderPanel(){
       <li><b>주인공 그림 먼저 만들기</b>아래 주인공 그림 프롬프트로 그림을 만들어 저장해요.</li>
       <li><b>재료로 동영상 만들기</b>"재료로 동영상 만들기(Ingredients to Video)"를 고르고 주인공 그림을 넣은 다음, 장면 프롬프트를 붙여 넣어요. 4개 장면 모두 같은 그림을 넣어요.</li>
       <li><b>보고 고치기</b>영상이 마음에 안 들면 그 장면 아래 수정사항을 적고, 바뀐 프롬프트로 다시 만들어요.</li>
-      <li><b>내려받기</b>마음에 드는 영상을 내려받아 ⑤번 영상 넣기에 넣어요.</li>
+      <li><b>01.mp4 ~ 04.mp4로 내려받기</b>마음에 드는 영상을 내려받아요. Flow가 정한 파일 이름이 다르면 장면 순서대로 01.mp4, 02.mp4, 03.mp4, 04.mp4로 바꿔 주세요. ⑤번에서 네 개를 한 번에 넣을 때 순서가 맞춰져요.</li>
     </ol></div>
     <div class="pbox"><header><h3>먼저 · 주인공 그림</h3><button class="copy" type="button" data-copy="char">복사</button></header>
     <p class="note" style="margin:6px 0 0">이 그림을 영상 4개에 재료로 똑같이 넣으면 주인공 모습이 바뀌지 않아요.</p>
@@ -541,8 +553,9 @@ function renderPanel(){
       ${fixBox(i)}</div>`).join('')}`;
   }else if(tab===4){
     h=`<h2>Flow에서 받은 영상 네 개를 넣어요</h2><p class="help">칸을 눌러 영상 파일을 고르거나, 영상 파일을 칸 위로 끌어다 놓으세요. 영상을 보며 자막을 고치고, 다시 만들고 싶은 점은 수정사항에 적어요.</p>
+    <div class="row" style="margin:0 0 14px"><label class="b" style="display:inline-flex;align-items:center;cursor:pointer;font:20px Jua,sans-serif">영상 네 개 한 번에 넣기<input type="file" accept="video/*" multiple data-multi="1" style="position:absolute;width:1px;height:1px;opacity:0" aria-label="영상 네 개 한 번에 고르기"></label><span class="note" style="margin:0">01.mp4 ~ 04.mp4 이름대로 칸에 들어가요.</span></div>
     <div class="slots">${V.map((v,i)=>{const c=S.cuts[i];return`<div class="slotw"><label class="slot" data-slot="${i}"><span class="num">${i+1}</span>
-      ${v?`<video src="${v.url}" muted loop autoplay playsinline aria-label="${i+1}번 장면 영상"></video><span class="len">${v.dur.toFixed(1)}초</span><button class="del" type="button" data-del="${i}">빼기</button>`:`<b>${ROLES[i][0]}</b>영상 고르기<br>또는 끌어다 놓기`}
+      ${v?`<video src="${v.url}" muted loop autoplay playsinline aria-label="${i+1}번 장면 영상"></video><span class="len">${v.dur.toFixed(1)}초</span><button class="del" type="button" data-del="${i}">빼기</button>`:`<b>${ROLES[i][0]}</b>${fname(i,'mp4')}<br>고르기 또는 끌어다 놓기`}
       <input type="file" accept="video/*" data-file="${i}" aria-label="${i+1}번 장면 영상 고르기"></label>
       ${v&&v.w>v.h?'<p class="warn">가로 영상이라 양옆이 잘려요. Flow에서 세로(9:16)로 만들면 좋아요.</p>':''}
       <label class="capl" for="cp${i}">${i+1}번 자막</label>
@@ -848,10 +861,13 @@ document.addEventListener('input',e=>{
   save();refresh();
 });
 document.addEventListener('focusin',e=>{const t=e.target;if(t.dataset&&t.dataset.f&&t.dataset.f!=='fix'){const i=+t.dataset.i;if(cur!==i&&!playing&&!recording){cur=i;renderDots();refresh();markCur(i)}}});
-document.addEventListener('change',e=>{const t=e.target;if(t.dataset.file!=null){loadVid(+t.dataset.file,t.files[0]);t.value=''}});
+const isVid=f=>f&&f.type.startsWith('video/');
+document.addEventListener('change',e=>{const t=e.target;
+  if(t.dataset.multi){placeFiles(t.files,isVid,loadVid);t.value=''}
+  else if(t.dataset.file!=null){if(t.files.length>1)placeFiles(t.files,isVid,loadVid);else loadVid(+t.dataset.file,t.files[0]);t.value=''}});
 document.addEventListener('dragover',e=>{const s=e.target.closest&&e.target.closest('.slot');if(s){e.preventDefault();s.classList.add('drag')}});
 document.addEventListener('dragleave',e=>{const s=e.target.closest&&e.target.closest('.slot');if(s)s.classList.remove('drag')});
-document.addEventListener('drop',e=>{const s=e.target.closest&&e.target.closest('.slot');if(s){e.preventDefault();s.classList.remove('drag');loadVid(+s.dataset.slot,e.dataTransfer.files[0])}});
+document.addEventListener('drop',e=>{const s=e.target.closest&&e.target.closest('.slot');if(s){e.preventDefault();s.classList.remove('drag');const fl=e.dataTransfer.files;if(fl.length>1)placeFiles(fl,isVid,loadVid);else loadVid(+s.dataset.slot,fl[0])}});
 
 function route(){const g=location.hash==='#teacher';$('#guide').hidden=!g;$('#app').hidden=g;if(g)window.scrollTo(0,0)}
 window.addEventListener('hashchange',route);

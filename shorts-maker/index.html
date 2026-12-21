@@ -76,7 +76,7 @@ input:focus,textarea:focus{border-color:var(--hot);outline:none}
 .dice{min-height:44px;padding:0 14px;border-radius:999px;border:2px solid var(--line);background:var(--card);color:var(--ink);font:16px Jua,sans-serif;cursor:pointer;flex:none}
 .dice:hover{border-color:var(--hot);color:var(--hot)}
 .nav{display:flex;justify-content:space-between;gap:12px;margin-top:26px;flex-wrap:wrap}
-button.b{min-height:52px;padding:0 26px;border-radius:999px;border:0;font-size:20px;cursor:pointer;background:var(--btn);color:var(--onbtn)}
+button.b,label.b{position:relative;min-height:52px;padding:0 26px;border-radius:999px;border:0;font-size:20px;cursor:pointer;background:var(--btn);color:var(--onbtn)}
 button.b.ghost{background:transparent;color:var(--ink);border:2px solid var(--line)}
 button.b.hot{background:var(--hot);color:#fff}
 button.b:disabled{opacity:.4;cursor:not-allowed}
@@ -215,7 +215,7 @@ footer p{margin:0 auto 4px;max-width:42em}
   <p class="age">ChatGPT는 만 13세 이상만 가입할 수 있어요. 혼자 가입하지 말고 선생님 계정으로 함께 사용해요.</p>
   <p>이 사이트는 이름이나 그림을 따로 모으지 않아요. 쓴 글은 이 컴퓨터에만 잠시 저장되고, 처음부터를 누르면 지워져요.</p>
   <p>다른 선생님도 수업에 자유롭게 쓰셔도 돼요.</p>
-  <p>마지막 수정: 2026년 12월 16일 (이야기 재료 고르기 추가)</p>
+  <p>마지막 수정: 2026년 12월 21일 (그림 파일 이름 01~04.png로 맞추기, 네 장 한 번에 넣기)</p>
 </footer>
 
 <script>
@@ -395,6 +395,7 @@ function prompt1(i){
   `장면: ${c.scene||'(장면을 적어 주세요)'}`];
   lines.push('빈 여백이나 테두리 없이 화면 전체를 그림으로 꽉 채워 주세요.');
   lines.push('그림 안에 글자, 말풍선, 숫자는 넣지 마세요.');
+  lines.push(`그림 파일 이름은 ${fname(i,'png')}로 저장해 주세요. (파일 이름은 그림 안에 쓰지 마세요)`);
   return lines.join('\n');
 }
 function sheetPrompt(){
@@ -412,7 +413,19 @@ function promptAll(){
   `주인공: ${S.hero||'(주인공 모습을 적어 주세요)'}. 4장 모두 주인공의 생김새, 옷, 색을 똑같이 그려 주세요.`,
   ...S.cuts.map((c,i)=>`${i+1}번(${ROLES[i][0]}): ${c.scene||'(장면을 적어 주세요)'}`),
   '모든 그림은 빈 여백이나 테두리 없이 화면 전체를 그림으로 꽉 채워 주세요.',
-  '그림 안에 글자, 말풍선, 숫자는 넣지 마세요.'].join('\n');
+  '그림 안에 글자, 말풍선, 숫자는 넣지 마세요.',
+  '그림 파일 이름은 순서대로 01.png, 02.png, 03.png, 04.png로 저장해 주세요. (파일 이름은 그림 안에 쓰지 마세요)'].join('\n');
+}
+const fname=(i,e)=>`0${i+1}.${e}`;
+/* several files at once: 01~04 in the name decide the slot, else name order */
+function placeFiles(list,ok,load){
+  const fs=[...list].filter(ok);if(!fs.length)return 0;
+  const num=f=>{const m=f.name.replace(/\.[^.]*$/,"").match(/(?:^|\D)0?([1-4])(?=\D|$)/);return m?+m[1]-1:-1};
+  const sorted=[...fs].sort((a,b)=>a.name.localeCompare(b.name,undefined,{numeric:true}));
+  const used=new Set(),plan=[];
+  sorted.forEach(f=>{const n=num(f);if(n>=0&&!used.has(n)){used.add(n);plan.push([n,f])}});
+  sorted.filter(f=>!plan.some(p=>p[1]===f)).forEach(f=>{for(let n=0;n<4;n++)if(!used.has(n)){used.add(n);plan.push([n,f]);break}});
+  plan.forEach(([n,f])=>load(n,f));return plan.length;
 }
 
 function renderTabs(){
@@ -470,12 +483,14 @@ function renderPanel(){
       <li><b>붙여 넣으면 1번 그림만 나와요</b>ChatGPT는 그림을 한 장씩 그려요.</li>
       <li><b>같은 대화창에 "다음"을 보내요</b>"다음"을 보낼 때마다 2번, 3번, 4번 그림이 차례로 나와요. 모두 세 번 보내면 돼요.</li>
       <li><b>새 대화창을 열지 마세요</b>한 대화창에서 이어서 그려야 4장의 주인공 모습이 비슷하게 나와요.</li>
+      <li><b>01.png ~ 04.png로 저장해요</b>내려받은 파일 이름이 다르면 장면 순서대로 01.png, 02.png, 03.png, 04.png로 바꿔 주세요. ⑤번에서 네 장을 한 번에 넣을 때 순서가 맞춰져요.</li>
     </ol></div>
     ${S.cuts.map((c,i)=>`<div class="pbox"><header><h3>${i+1}번 그림 · ${ROLES[i][0]}</h3><button class="copy" type="button" data-copy="${i}">복사</button></header><textarea readonly id="p${i}" aria-label="${i+1}번 그림 프롬프트">${esc(prompt1(i))}</textarea><p class="toast" id="m${i}" aria-live="polite"></p></div>`).join('')}`;
   }else if(tab===4){
     h=`<h2>만든 그림 네 장을 넣어요</h2><p class="help">칸을 눌러 그림을 고르거나, 그림 파일을 칸 위로 끌어다 놓으세요. 그림 아래 자막을 보며 그림과 어울리게 고쳐도 돼요. 그림이 없는 장면은 색깔 화면에 장면 글이 나와요.</p>
+    <div class="row" style="margin:0 0 14px"><label class="b" style="display:inline-flex;align-items:center;cursor:pointer;font:20px Jua,sans-serif">네 장 한 번에 넣기<input type="file" accept="image/*" multiple data-multi="1" style="position:absolute;width:1px;height:1px;opacity:0" aria-label="그림 네 장 한 번에 고르기"></label><span class="note" style="margin:0">01.png ~ 04.png 이름대로 칸에 들어가요.</span></div>
     <div class="slots">${imgs.map((im,i)=>{const c=S.cuts[i].cap;return`<div class="slotw"><label class="slot" data-slot="${i}"><span class="num">${i+1}</span>
-      ${im?`<img src="${im.src}" alt="${i+1}번 장면 그림"><button class="del" type="button" data-del="${i}">빼기</button>`:`<b>${ROLES[i][0]}</b>그림 고르기<br>또는 끌어다 놓기`}
+      ${im?`<img src="${im.src}" alt="${i+1}번 장면 그림"><button class="del" type="button" data-del="${i}">빼기</button>`:`<b>${ROLES[i][0]}</b>${fname(i,'png')}<br>고르기 또는 끌어다 놓기`}
       <input type="file" accept="image/*" data-file="${i}" aria-label="${i+1}번 장면 그림 고르기"></label>
       <label class="capl" for="cp${i}">${i+1}번 자막</label>
       <textarea class="capt" id="cp${i}" data-f="cap" data-i="${i}" maxlength="40" rows="2" placeholder="자막을 써요 (짧게!)">${esc(c)}</textarea>
@@ -711,10 +726,13 @@ document.addEventListener('input',e=>{
   save();refresh();
 });
 document.addEventListener('focusin',e=>{const t=e.target;if(t.dataset&&t.dataset.f){const i=+t.dataset.i;if(cur!==i&&!playing){cur=i;renderDots();refresh();document.querySelectorAll('.cut').forEach(c=>c.classList.toggle('on',+c.dataset.cut===i))}}});
-document.addEventListener('change',e=>{const t=e.target;if(t.dataset.file!=null){loadImg(+t.dataset.file,t.files[0]);t.value=''}});
+const isImg=f=>f&&f.type.startsWith('image/');
+document.addEventListener('change',e=>{const t=e.target;
+  if(t.dataset.multi){placeFiles(t.files,isImg,loadImg);t.value=''}
+  else if(t.dataset.file!=null){if(t.files.length>1)placeFiles(t.files,isImg,loadImg);else loadImg(+t.dataset.file,t.files[0]);t.value=''}});
 document.addEventListener('dragover',e=>{const s=e.target.closest&&e.target.closest('.slot');if(s){e.preventDefault();s.classList.add('drag')}});
 document.addEventListener('dragleave',e=>{const s=e.target.closest&&e.target.closest('.slot');if(s)s.classList.remove('drag')});
-document.addEventListener('drop',e=>{const s=e.target.closest&&e.target.closest('.slot');if(s){e.preventDefault();s.classList.remove('drag');loadImg(+s.dataset.slot,e.dataTransfer.files[0])}});
+document.addEventListener('drop',e=>{const s=e.target.closest&&e.target.closest('.slot');if(s){e.preventDefault();s.classList.remove('drag');const fl=e.dataTransfer.files;if(fl.length>1)placeFiles(fl,isImg,loadImg);else loadImg(+s.dataset.slot,fl[0])}});
 
 function route(){const g=location.hash==='#teacher';$('#guide').hidden=!g;$('#app').hidden=g;if(g)window.scrollTo(0,0)}
 window.addEventListener('hashchange',route);
