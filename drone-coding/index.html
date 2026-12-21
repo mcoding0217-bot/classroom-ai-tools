@@ -1,0 +1,838 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>드론 블록 코딩 시뮬레이터</title>
+<meta name="claude:search" content="드론 블록 코딩 시뮬레이터. 이륙, 앞으로, 오른쪽으로 돌기, 반복하기 같은 블록을 쌓아 코드를 만들고 실행하면 3D 비행장의 보호대 달린 쿼드콥터(웨일즈봇 이글 드론 모양)가 코드대로 날아갑니다. 링 통과, 정사각형 비행, 장애물 피하기 같은 코딩 미션과 별점, 경로 미리보기, 위에서 본 지도가 있습니다. 스크래치 같은 블록 코딩, 드론 코딩 수업용.">
+<style>
+  :root{
+    --bg:#eef4f9; --card:#ffffff; --ink:#1d2a3a; --sub:#5b6b7d; --line:#d9e3ec;
+    --blue:#4fb0e6; --blue-d:#2b8fc9; --blue-l:#e3f3fc; --on:#ff8a3d; --ok:#22a06b; --bad:#e8261c;
+    --c-base:#3b9ee0; --c-move:#ef8530; --c-up:#8b6cf0; --c-turn:#1f9e62; --c-ctl:#e5b31c;
+  }
+  *{box-sizing:border-box;min-width:0}
+  html,body{margin:0;background:var(--bg);color:var(--ink);
+    font-family:"Pretendard","Apple SD Gothic Neo","Malgun Gothic",system-ui,sans-serif;font-size:16px;line-height:1.5}
+  button,input{font-family:inherit}
+  header{padding:18px 16px 6px;display:flex;align-items:baseline;gap:14px;flex-wrap:wrap;max-width:1500px;margin:0 auto}
+  header h1{margin:0;font-size:26px;letter-spacing:-.5px;line-height:1.15}
+  header p{margin:0;color:var(--sub);font-size:14px}
+
+  /* 미션 고르기 */
+  #missionNav{display:flex;gap:8px;flex-wrap:wrap;padding:6px 16px 4px;max-width:1500px;margin:0 auto}
+  .mchip{display:flex;flex-direction:column;align-items:flex-start;min-height:44px;padding:6px 14px;border-radius:12px;border:2px solid var(--line);
+    background:#fff;color:var(--ink);cursor:pointer;line-height:1.2;text-align:left;font-size:15px;font-weight:800}
+  .mchip small{font-size:12px;font-weight:600;color:var(--sub)}
+  .mchip:hover{border-color:var(--blue)}
+  .mchip:focus-visible{outline:3px solid var(--blue-d);outline-offset:2px}
+  .mchip.on{background:var(--blue-d);border-color:var(--blue-d);color:#fff} .mchip.on small{color:#e3f3fc}
+
+  main{display:grid;grid-template-columns:minmax(0,1.25fr) minmax(360px,1fr);gap:18px;padding:10px 16px 20px;max-width:1500px;margin:0 auto;align-items:start}
+  .stack{display:grid;gap:16px;align-content:start}
+  @media (max-width:980px){main{grid-template-columns:1fr} .stack{display:contents} #viewWrap{order:1} #ctrlCard{order:2} #palCard{order:3} #codeCard{order:4} #missionCard{order:5}}
+  .card{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:16px}
+  .card h2{margin:0 0 10px;font-size:16px;color:var(--sub);font-weight:800}
+
+  /* 비행장 */
+  #viewWrap{position:relative;border-radius:16px;overflow:hidden;border:1px solid var(--line);background:#cfe7f7;aspect-ratio:16/10}
+  @media (max-width:980px){#viewWrap{aspect-ratio:16/9}}
+  #view{display:block;width:100%;height:100%}
+  .hud{position:absolute;left:12px;top:12px;display:flex;gap:8px;flex-wrap:wrap;pointer-events:none}
+  .pill{background:rgba(255,255,255,.9);border-radius:999px;padding:5px 12px;font-size:14px;font-weight:700;box-shadow:0 1px 4px rgba(0,0,0,.08)}
+  .pill b{color:var(--blue-d)}
+  #nowRun{position:absolute;left:50%;top:12px;transform:translateX(-50%);background:var(--on);color:#fff;font-weight:800;border-radius:12px;padding:6px 14px;font-size:15px;white-space:nowrap;display:none}
+  #toast{position:absolute;left:50%;bottom:16px;transform:translateX(-50%);background:rgba(29,42,58,.9);color:#fff;
+    padding:10px 18px;border-radius:12px;font-size:15px;font-weight:600;opacity:0;transition:opacity .25s;pointer-events:none;max-width:90%;text-align:center}
+  #toast.show{opacity:1}
+  #result{position:absolute;inset:0;display:none;align-items:center;justify-content:center;background:rgba(20,30,45,.35)}
+  #result.show{display:flex}
+  #result .box{background:#fff;border-radius:18px;padding:22px 26px;text-align:center;max-width:420px;width:90%;box-shadow:0 10px 30px rgba(0,0,0,.25)}
+  #result h3{margin:0 0 6px;font-size:26px}
+  #result .stars{font-size:40px;letter-spacing:4px;margin:4px 0}
+  #result p{margin:6px 0;color:var(--sub);font-size:15px}
+  #result .btns{display:flex;gap:10px;justify-content:center;margin-top:14px;flex-wrap:wrap}
+
+  /* 실행 버튼 */
+  .controls{display:flex;gap:10px;flex-wrap:wrap;align-items:center}
+  .btn{display:inline-flex;align-items:center;gap:6px;min-height:44px;padding:8px 16px;border-radius:12px;border:0;font-weight:800;font-size:16px;cursor:pointer;color:#fff}
+  .btn:focus-visible{outline:3px solid var(--ink);outline-offset:2px}
+  .btn.run{background:var(--ok);font-size:18px;padding:8px 22px}
+  .btn.stop{background:var(--bad)}
+  .btn.gray{background:#7a8899}
+  .btn.ghost{background:#fff;color:var(--sub);border:1px solid var(--line)}
+  .btn:disabled{opacity:.45;cursor:default}
+  .speed{margin-left:auto;display:flex;gap:4px;align-items:center;font-size:14px;color:var(--sub);font-weight:700}
+  .speed button{min-height:36px;padding:4px 10px;border-radius:9px;border:1px solid var(--line);background:#fff;color:var(--sub);font-weight:800;cursor:pointer}
+  .speed button.on{background:var(--blue-d);color:#fff;border-color:var(--blue-d)}
+
+  /* 미션 설명 */
+  #mGoal{font-size:18px;font-weight:800;margin:0 0 6px}
+  #mStars{font-size:14px;color:var(--sub)}
+  details{margin-top:8px;background:var(--blue-l);border-radius:10px;padding:8px 12px;font-size:14px}
+  summary{cursor:pointer;font-weight:800;color:var(--blue-d)}
+
+  /* 블록 상자 */
+  .pal{display:grid;gap:10px}
+  .pgroup .t{font-size:13px;font-weight:800;color:var(--sub);margin-bottom:4px}
+  .pgroup .row{display:flex;flex-wrap:wrap;gap:6px}
+  .pb{display:inline-flex;align-items:center;gap:6px;min-height:44px;padding:8px 14px;border:0;border-radius:10px;color:#fff;font-weight:800;font-size:15px;cursor:pointer;
+    box-shadow:inset 0 -3px 0 rgba(0,0,0,.18)}
+  .pb:hover{filter:brightness(1.08)} .pb:active{transform:translateY(1px)}
+  .pb:focus-visible{outline:3px solid var(--ink);outline-offset:2px}
+  .cat-base{background:var(--c-base)} .cat-move{background:var(--c-move)} .cat-up{background:var(--c-up)}
+  .cat-turn{background:var(--c-turn)} .cat-ctl{background:var(--c-ctl);color:#3a2c00}
+
+  /* 내 코드 */
+  .codeHead{display:flex;align-items:center;gap:10px;flex-wrap:wrap;margin-bottom:8px}
+  .codeHead h2{margin:0}
+  #where{font-size:13px;font-weight:700;color:var(--blue-d);background:var(--blue-l);border-radius:8px;padding:3px 8px}
+  .codeHead .btn{margin-left:auto;min-height:36px;padding:4px 12px;font-size:14px}
+  #prog{min-height:120px;border-radius:12px;padding:8px;background:#f6f9fc;border:2px dashed transparent}
+  #prog.sel{border-color:var(--blue)}
+  .startcap{display:inline-block;background:#2b3a4c;color:#fff;font-weight:800;font-size:14px;border-radius:12px 12px 4px 4px;padding:6px 14px}
+  .empty{color:var(--sub);font-size:14px;padding:10px 4px}
+  .blk{display:flex;align-items:center;gap:6px;flex-wrap:wrap;padding:6px 6px 6px 12px;border-radius:10px;color:#fff;font-weight:800;font-size:15px;margin:6px 0;
+    box-shadow:inset 0 -3px 0 rgba(0,0,0,.18);position:relative}
+  .blk .no{font-size:12px;opacity:.85;min-width:18px}
+  .blk input{width:62px;min-height:34px;font-weight:800;font-size:16px;border:0;border-radius:7px;padding:2px 4px;text-align:center;color:var(--ink);background:#fff}
+  .blk .tools{margin-left:auto;display:flex;gap:3px}
+  .blk .tools button{width:34px;height:34px;border:0;border-radius:8px;background:rgba(255,255,255,.28);color:inherit;font-weight:900;font-size:15px;cursor:pointer}
+  .blk .tools button:hover{background:rgba(255,255,255,.45)}
+  .blk.rep{display:block;padding:6px}
+  .blk.rep > .head{display:flex;align-items:center;gap:6px;flex-wrap:wrap;padding-left:6px}
+  .inner{margin:6px 0 2px 14px;padding:4px 8px;min-height:48px;border-radius:0 10px 10px 0;border-left:6px solid rgba(0,0,0,.18);background:rgba(255,255,255,.45);cursor:pointer;border-top:2px dashed transparent;border-right:2px dashed transparent;border-bottom:2px dashed transparent}
+  .inner.sel{border-color:#2b3a4c;border-left-color:rgba(0,0,0,.25);background:rgba(255,255,255,.7)}
+  .inner .empty{color:#5a4a10}
+  .blk.run{outline:4px solid var(--on);outline-offset:2px}
+  .blk.rep.runp{outline:3px dashed var(--on);outline-offset:2px}
+  .blk.err{outline:4px solid var(--bad);outline-offset:2px}
+  .tip{margin-top:10px;font-size:13px;color:var(--sub);background:var(--blue-l);border-radius:10px;padding:8px 12px;line-height:1.5}
+  footer{text-align:center;color:var(--sub);font-size:14px;padding:4px 16px 28px}
+  @media (prefers-reduced-motion: reduce){ #toast{transition:none} }
+</style>
+</head>
+<body>
+<header>
+  <h1>🧩 드론 블록 코딩 시뮬레이터</h1>
+  <p>블록을 쌓아 드론이 날아갈 순서를 코딩하고, ▶ 실행하기로 확인해요.</p>
+</header>
+<nav id="missionNav" aria-label="코딩 미션"></nav>
+
+<main>
+  <div class="stack">
+    <div id="viewWrap">
+      <canvas id="view"></canvas>
+      <div class="hud">
+        <span class="pill" id="state">상태 <b>착륙</b></span>
+        <span class="pill">고도 <b id="alt">0.0</b> m</span>
+        <span class="pill">방향 <b id="hdg">0</b>°</span>
+      </div>
+      <div id="nowRun"></div>
+      <div id="toast"></div>
+      <div id="result"><div class="box">
+        <h3 id="rTitle"></h3>
+        <div class="stars" id="rStars"></div>
+        <p id="rText"></p>
+        <div class="btns">
+          <button class="btn gray" id="rAgain">다시 고치기</button>
+          <button class="btn run" id="rNext">다음 미션 ▶</button>
+        </div>
+      </div></div>
+    </div>
+
+    <div class="card" id="ctrlCard">
+      <div class="controls">
+        <button class="btn run" id="runBtn">▶ 실행하기</button>
+        <button class="btn stop" id="stopBtn" disabled>■ 멈추기</button>
+        <button class="btn gray" id="homeBtn">↺ 처음 자리로</button>
+        <div class="speed">속도
+          <button data-sp="1" class="on">보통</button><button data-sp="2.5">빠르게</button>
+        </div>
+      </div>
+    </div>
+
+    <div class="card" id="missionCard">
+      <h2 id="mName">미션</h2>
+      <p id="mGoal"></p>
+      <div id="mStars"></div>
+      <details><summary>💡 힌트 보기</summary><div id="mHint"></div></details>
+    </div>
+  </div>
+
+  <div class="stack">
+    <div class="card" id="palCard">
+      <h2>블록 상자 <span style="font-weight:600">(누르면 내 코드에 추가돼요)</span></h2>
+      <div class="pal" id="pal"></div>
+    </div>
+    <div class="card" id="codeCard">
+      <div class="codeHead">
+        <h2>내 코드 <span id="count" style="font-weight:600"></span></h2>
+        <span id="where">블록 넣을 곳: 내 코드 맨 아래</span>
+        <button class="btn ghost" id="clearBtn">모두 지우기</button>
+      </div>
+      <div id="prog"></div>
+      <div class="tip">🔁 <b>반복하기</b> 블록 안의 빈칸을 누르면, 그다음 고르는 블록이 반복 안으로 들어가요. 바깥 아무 곳이나 누르면 다시 맨 아래에 들어가요. 보라색 점선이 드론이 날아갈 길(미리보기)이에요.</div>
+    </div>
+  </div>
+</main>
+<footer>만든 사람: 유지영 선생님</footer>
+
+<script>
+{
+  // ---------- 블록 종류 ----------
+  const DEFS = {
+    takeoff:{ cat:'base', text:'이륙하기' },
+    land:   { cat:'base', text:'착륙하기' },
+    fwd:    { cat:'move', pre:'앞으로',     unit:'m',      v:1,  min:0.5, max:10,  step:0.5 },
+    back:   { cat:'move', pre:'뒤로',       unit:'m',      v:1,  min:0.5, max:10,  step:0.5 },
+    left:   { cat:'move', pre:'왼쪽으로',   unit:'m',      v:1,  min:0.5, max:10,  step:0.5 },
+    right:  { cat:'move', pre:'오른쪽으로', unit:'m',      v:1,  min:0.5, max:10,  step:0.5 },
+    up:     { cat:'up',   pre:'위로',       unit:'m',      v:0.5,min:0.5, max:4,   step:0.5 },
+    down:   { cat:'up',   pre:'아래로',     unit:'m',      v:0.5,min:0.5, max:4,   step:0.5 },
+    turnL:  { cat:'turn', pre:'왼쪽으로',   unit:'° 돌기', v:90, min:15,  max:360, step:15 },
+    turnR:  { cat:'turn', pre:'오른쪽으로', unit:'° 돌기', v:90, min:15,  max:360, step:15 },
+    wait:   { cat:'ctl',  pre:'',           unit:'초 기다리기', v:1, min:0.5, max:5, step:0.5 },
+    repeat: { cat:'ctl',  pre:'',           unit:'번 반복하기', v:4, min:2,  max:10,  step:1, box:true },
+  };
+  const GROUPS = [
+    ['기본', ['takeoff','land']],
+    ['앞뒤·옆 이동', ['fwd','back','left','right']],
+    ['높이', ['up','down']],
+    ['방향 돌리기', ['turnL','turnR']],
+    ['반복·기다리기', ['repeat','wait']],
+  ];
+  const blockText = (b) => { const d = DEFS[b.type]; return d.text || `${d.pre ? d.pre + ' ' : ''}${b.v}${d.unit}`; };
+
+  // ---------- 미션 ----------
+  const MISSIONS = [
+    { name:'첫 비행', goal:'이륙해서 앞으로 2m 날아간 뒤, 초록 도착점에 착륙해요.',
+      hint:'이륙하기 → 앞으로 2m → 착륙하기. 블록 3개면 돼요!', target:{x:0,y:2}, rings:[], boxes:[], best:3 },
+    { name:'링 통과', goal:'앞에 있는 링을 지나서 도착점(앞으로 5m)에 착륙해요.',
+      hint:'링은 1m 높이에 있어요. 이륙하면 드론이 딱 1m 높이에 떠요.', target:{x:0,y:5}, rings:[{x:0,y:3,z:1}], boxes:[], best:3 },
+    { name:'높은 링', goal:'2m 높이에 있는 링을 지나서 도착점에 착륙해요.',
+      hint:'이륙하면 1m 높이예요. 링까지 위로 몇 m 더 올라가야 할까요?', target:{x:0,y:5}, rings:[{x:0,y:3,z:2}], boxes:[], best:4 },
+    { name:'옆으로 이동', goal:'오른쪽 앞에 있는 링을 지나서 도착점에 착륙해요.',
+      hint:'먼저 오른쪽으로 2m 옆걸음을 한 다음, 앞으로 가 보세요.', target:{x:2,y:5}, rings:[{x:2,y:3,z:1}], boxes:[], best:4 },
+    { name:'방향 바꾸기', goal:'옆으로 서 있는 링을 지나 오른쪽 도착점에 착륙해요.',
+      hint:'앞으로 3m 간 뒤 오른쪽으로 90° 돌면, 드론의 "앞"이 오른쪽이 돼요. 그다음 앞으로!', target:{x:4.5,y:3}, rings:[{x:2,y:3,z:1,yaw:90}], boxes:[], best:5 },
+    { name:'정사각형 비행', goal:'링 4개를 순서대로 지나 정사각형을 그리고, H 착륙장으로 돌아와 착륙해요.',
+      hint:'"앞으로 4m → 오른쪽으로 90° 돌기"를 4번 해요. 🔁 반복하기 블록을 쓰면 블록 5개로 끝나요!', land:'pad',
+      rings:[{x:0,y:2,z:1},{x:2,y:4,z:1,yaw:90},{x:4,y:2,z:1},{x:2,y:0,z:1,yaw:90}], boxes:[], best:5 },
+    { name:'장애물 피하기', goal:'기둥을 피해서 링을 지나고, 멀리 있는 도착점에 착륙해요.',
+      hint:'바로 앞에 기둥이 있어요. 오른쪽으로 비켜서 링(1.5m 높이)을 지난 뒤, 두 번째 기둥 앞에서 왼쪽으로 비켜요.', target:{x:0,y:8},
+      rings:[{x:2,y:4,z:1.5}],
+      boxes:[{x0:-0.5,x1:0.5,y0:2.5,y1:3.5,z0:0,z1:3,col:'#c9744f'},{x0:1.5,x1:2.5,y0:6,y1:7,z0:0,z1:3,col:'#c9744f'}], best:7 },
+    { name:'자유 비행', goal:'마음대로 코드를 짜서 날려 보세요. 링을 지나면 초록색으로 바뀌어요.',
+      hint:'반복하기 안에 "앞으로 + 돌기"를 넣으면 여러 가지 도형을 그릴 수 있어요. 오각형은 몇 도씩 돌아야 할까요?', free:true,
+      rings:[{x:-3,y:4,z:1.5},{x:3,y:6,z:2.5},{x:0,y:8,z:1,yaw:90}], boxes:[] },
+  ];
+  MISSIONS.forEach(m => m.rings.forEach(r => { r.r = r.r || 0.7; r.yaw = r.yaw || 0; }));
+
+  const $ = id => document.getElementById(id);
+  let toastT;
+  function toast(msg, ms){ const t = $('toast'); t.textContent = msg; t.classList.add('show'); clearTimeout(toastT); toastT = setTimeout(() => t.classList.remove('show'), ms || 2000); }
+  const store = {
+    get(k, d){ try { const v = localStorage.getItem('drone-coding-' + k); return v == null ? d : JSON.parse(v); } catch(e){ return d; } },
+    set(k, v){ try { localStorage.setItem('drone-coding-' + k, JSON.stringify(v)); } catch(e){} },
+  };
+
+  // ---------- 프로그램(블록) 데이터 ----------
+  let uid = 1;
+  let MI = 0, M = MISSIONS[0];
+  let prog = [];          // [{id,type,v,children?}]
+  let selId = null;       // null이면 맨 아래, 아니면 반복 블록 id
+  function newBlock(type){ const d = DEFS[type]; const b = { id: uid++, type }; if (d.v != null) b.v = d.v; if (d.box) b.children = []; return b; }
+  function fixIds(list){ list.forEach(b => { b.id = uid++; if (b.children) fixIds(b.children); }); return list; }
+  function find(id, list = prog, parent = null){
+    for (const b of list){ if (b.id === id) return { b, list, parent }; if (b.children){ const r = find(id, b.children, b); if (r) return r; } }
+    return null;
+  }
+  function countBlocks(list = prog){ return list.reduce((n,b) => n + 1 + (b.children ? countBlocks(b.children) : 0), 0); }
+  function saveProg(){ store.set('prog-' + MI, prog); }
+
+  // ---------- 화면: 블록 상자 ----------
+  const pal = $('pal');
+  pal.innerHTML = GROUPS.map(([g, types]) => `<div class="pgroup"><div class="t">${g}</div><div class="row">${
+    types.map(t => { const d = DEFS[t]; const label = d.text || `${d.pre ? d.pre + ' ' : ''}${d.box ? '🔁 ' : ''}□${d.unit}`;
+      return `<button class="pb cat-${d.cat}" data-type="${t}">${label}</button>`; }).join('')}</div></div>`).join('');
+  pal.addEventListener('click', e => {
+    const btn = e.target.closest('.pb'); if (!btn || running()) return;
+    const b = newBlock(btn.dataset.type);
+    const host = selId ? find(selId) : null;
+    if (host && host.b.children) host.b.children.push(b); else { prog.push(b); }
+    if (b.children){ selId = b.id; }
+    changed(); flashBlock(b.id);
+  });
+
+  // ---------- 화면: 내 코드 ----------
+  const progEl = $('prog');
+  function blockHTML(b, no){
+    const d = DEFS[b.type];
+    const input = d.v != null ? `<input type="number" inputmode="decimal" min="${d.min}" max="${d.max}" step="${d.step}" value="${b.v}" data-id="${b.id}" aria-label="${d.pre || ''} 값">` : '';
+    const tools = `<span class="tools"><button data-act="up" data-id="${b.id}" title="위로 옮기기" aria-label="위로 옮기기">▲</button><button data-act="down" data-id="${b.id}" title="아래로 옮기기" aria-label="아래로 옮기기">▼</button><button data-act="del" data-id="${b.id}" title="지우기" aria-label="지우기">✕</button></span>`;
+    const body = d.text ? `<span>${d.text}</span>` : `${d.pre ? `<span>${d.pre}</span>` : ''}${input}<span>${d.unit}</span>`;
+    if (d.box){
+      const inner = b.children.length ? b.children.map((c,i) => blockHTML(c, `${no}-${i+1}`)).join('') : '<div class="empty">여기를 누르고 블록을 골라 넣어요</div>';
+      return `<div class="blk rep cat-ctl" data-bid="${b.id}"><div class="head"><span class="no">${no}</span><span>🔁</span>${body}${tools}</div><div class="inner${selId === b.id ? ' sel' : ''}" data-inner="${b.id}">${inner}</div></div>`;
+    }
+    return `<div class="blk cat-${d.cat}" data-bid="${b.id}"><span class="no">${no}</span>${body}${tools}</div>`;
+  }
+  function renderProg(){
+    progEl.innerHTML = '<span class="startcap">▶ 실행하면 시작</span>' +
+      (prog.length ? prog.map((b,i) => blockHTML(b, i+1)).join('') : '<div class="empty">왼쪽(위) 블록 상자에서 블록을 눌러 코드를 만들어요. 먼저 <b>이륙하기</b>부터!</div>');
+    progEl.classList.toggle('sel', selId === null);
+    $('count').textContent = `(블록 ${countBlocks()}개)`;
+    $('where').textContent = selId ? '블록 넣을 곳: 🔁 반복하기 안' : '블록 넣을 곳: 내 코드 맨 아래';
+  }
+  function changed(){ renderProg(); saveProg(); buildPreview(); }
+  function flashBlock(id){ const el = progEl.querySelector(`[data-bid="${id}"]`); if (el && el.scrollIntoView) el.scrollIntoView({ block:'nearest' }); }
+  progEl.addEventListener('click', e => {
+    if (running()) return;
+    const t = e.target.closest('[data-act]');
+    if (t){
+      const r = find(+t.dataset.id); if (!r) return;
+      const i = r.list.indexOf(r.b);
+      if (t.dataset.act === 'del'){ r.list.splice(i,1); if (selId && !find(selId)) selId = null; }
+      else if (t.dataset.act === 'up' && i > 0){ r.list.splice(i,1); r.list.splice(i-1,0,r.b); }
+      else if (t.dataset.act === 'down' && i < r.list.length-1){ r.list.splice(i,1); r.list.splice(i+1,0,r.b); }
+      changed(); return;
+    }
+    if (e.target.closest('input')) return;
+    const inner = e.target.closest('[data-inner]');
+    selId = inner ? +inner.dataset.inner : null;
+    renderProg();
+  });
+  progEl.addEventListener('change', e => {
+    const inp = e.target.closest('input[data-id]'); if (!inp) return;
+    const r = find(+inp.dataset.id); if (!r) return;
+    const d = DEFS[r.b.type]; let v = parseFloat(inp.value);
+    if (!isFinite(v)) v = d.v;
+    v = Math.min(d.max, Math.max(d.min, Math.round(v/d.step)*d.step));
+    r.b.v = +v.toFixed(2); inp.value = r.b.v; changed();
+  });
+  $('clearBtn').addEventListener('click', () => { if (running()) return; if (!prog.length) return; prog = []; selId = null; changed(); toast('코드를 모두 지웠어요'); });
+
+  // ---------- 블록을 하나씩 펼친 실행 목록 ----------
+  function flatten(list = prog, parents = [], out = []){
+    for (const b of list){
+      if (out.length > 400) break;
+      if (b.children){ for (let k = 0; k < b.v; k++) flatten(b.children, [...parents, b.id], out); }
+      else out.push({ type:b.type, v:b.v, id:b.id, parents, text:blockText(b) });
+    }
+    return out;
+  }
+  // 한 블록을 했을 때 드론 상태가 어떻게 바뀌는지
+  const MOVE_SPEED = 1.2, UP_SPEED = 0.8, TURN_SPEED = 90;   // m/s, m/s, °/s
+  function apply(s, a){
+    const n = { ...s }; let dur = 0.4, warn = '', err = '';
+    const needAir = ['fwd','back','left','right','up','down','turnL','turnR'].includes(a.type);
+    if (needAir && !s.air) return { n, dur:0, err:`드론이 아직 땅에 있어서 '${a.text}'를 할 수 없어요. 그 앞에 이륙하기 블록을 넣어 보세요.` };
+    const fx = Math.sin(s.yaw), fy = Math.cos(s.yaw), rx = Math.cos(s.yaw), ry = -Math.sin(s.yaw);
+    switch (a.type){
+      case 'takeoff': if (s.air){ warn = '이미 날고 있어요'; break; } n.air = true; n.z = 1; dur = 1.8; break;
+      case 'land': if (!s.air){ warn = '이미 땅에 있어요'; break; } n.air = false; n.z = 0; dur = Math.max(0.8, s.z/0.7); break;
+      case 'fwd':   n.x += fx*a.v; n.y += fy*a.v; dur = a.v/MOVE_SPEED; break;
+      case 'back':  n.x -= fx*a.v; n.y -= fy*a.v; dur = a.v/MOVE_SPEED; break;
+      case 'right': n.x += rx*a.v; n.y += ry*a.v; dur = a.v/MOVE_SPEED; break;
+      case 'left':  n.x -= rx*a.v; n.y -= ry*a.v; dur = a.v/MOVE_SPEED; break;
+      case 'up':    n.z = Math.min(5, s.z + a.v); if (s.z + a.v > 5) warn = '최고 높이(5m)까지만 올라가요'; dur = Math.max(0.3, (n.z-s.z)/UP_SPEED); break;
+      case 'down':  n.z = Math.max(0.3, s.z - a.v); if (s.z - a.v < 0.3) warn = '땅에 닿을 뻔했어요! 0.3m에서 멈췄어요'; dur = Math.max(0.3, (s.z-n.z)/UP_SPEED); break;
+      case 'turnR': n.yaw += a.v*Math.PI/180; dur = a.v/TURN_SPEED; break;
+      case 'turnL': n.yaw -= a.v*Math.PI/180; dur = a.v/TURN_SPEED; break;
+      case 'wait':  dur = a.v; break;
+    }
+    return { n, dur, warn, err };
+  }
+  const START = { x:0, y:0, z:0, yaw:0, air:false };
+
+  // 경로 미리보기 (실행 전에 보라색 점선으로)
+  let preview = [];
+  function buildPreview(){
+    const acts = flatten(); let s = { ...START }; preview = [{ x:0, y:0, z:0 }];
+    for (const a of acts){
+      const r = apply(s, a); if (r.err) break;
+      if (a.type === 'turnL' || a.type === 'turnR' || a.type === 'wait'){ s = r.n; continue; }
+      const steps = Math.max(1, Math.ceil(Math.hypot(r.n.x-s.x, r.n.y-s.y, r.n.z-s.z)/0.5));
+      for (let k = 1; k <= steps; k++){ const f = k/steps; preview.push({ x:s.x+(r.n.x-s.x)*f, y:s.y+(r.n.y-s.y)*f, z:s.z+(r.n.z-s.z)*f }); }
+      s = r.n;
+    }
+  }
+
+  // ---------- 드론 상태 ----------
+  const BOUND = { x0:-7, x1:7, y0:-3, y1:10 };
+  const D = { x:0, y:0, z:0, yaw:0, pitch:0, roll:0, spin:0, prop:0, mode:'landed', vz:0, vx:0, vy:0, crashT:0 };
+  const passed = new Set();
+  let run = null;          // 실행 중인 정보
+  let speed = 1;
+  const running = () => !!run;
+  function resetDrone(){
+    Object.assign(D, { x:0, y:0, z:0, yaw:0, pitch:0, roll:0, spin:0, mode:'landed', vz:0, vx:0, vy:0, crashT:0 });
+    passed.clear(); clearMarks(); $('nowRun').style.display = 'none';
+  }
+  function clearMarks(){ progEl.querySelectorAll('.run,.runp,.err').forEach(el => el.classList.remove('run','runp','err')); }
+  function markRun(a){
+    clearMarks();
+    const el = progEl.querySelector(`[data-bid="${a.id}"]`); if (el){ el.classList.add('run'); if (el.scrollIntoView) el.scrollIntoView({ block:'nearest' }); }
+    a.parents.forEach(p => { const pe = progEl.querySelector(`[data-bid="${p}"]`); if (pe) pe.classList.add('runp'); });
+  }
+
+  // ---------- 실행 ----------
+  function setRunningUI(on){
+    $('runBtn').disabled = on; $('stopBtn').disabled = !on; $('clearBtn').disabled = on;
+    pal.querySelectorAll('.pb').forEach(b => b.disabled = on);
+  }
+  function startRun(){
+    hideResult();
+    const acts = flatten();
+    if (!acts.length){ toast('먼저 블록을 넣어 코드를 만들어요'); return; }
+    resetDrone();
+    run = { acts, i:-1, t:0, dur:0, from:null, to:null, cur:null, s:{ ...START } };
+    setRunningUI(true);
+    nextAct();
+  }
+  function nextAct(){
+    run.i++;
+    if (run.i >= run.acts.length){ finishRun(); return; }
+    const a = run.acts[run.i], r = apply(run.s, a);
+    markRun(a);
+    $('nowRun').style.display = 'block'; $('nowRun').textContent = `▶ ${run.i+1}/${run.acts.length}  ${a.text}`;
+    if (r.err){ stopRun(); const el = progEl.querySelector(`[data-bid="${a.id}"]`); clearMarks(); if (el) el.classList.add('err'); showResult(false, '앗, 멈췄어요', r.err); return; }
+    if (r.warn) toast(r.warn);
+    run.cur = a; run.from = { ...run.s }; run.to = r.n; run.dur = r.dur; run.t = 0;
+    if (a.type === 'takeoff' && !run.from.air) D.mode = 'spinup';
+    else if (a.type === 'land' && run.from.air) D.mode = 'landing';
+    else if (run.to.air) D.mode = 'flying';
+  }
+  function stopRun(){ run = null; setRunningUI(false); $('nowRun').style.display = 'none'; }
+  const ease = t => t < 0 ? 0 : t > 1 ? 1 : t*t*(3-2*t);
+  function stepRun(dt){
+    if (!run) return;
+    run.t += dt;
+    const a = run.cur, f0 = run.from, f1 = run.to;
+    let f = ease(run.t / run.dur);
+    if (a.type === 'takeoff' && !f0.air){ f = ease((run.t - 0.6)/(run.dur - 0.6)); D.mode = run.t < 0.6 ? 'spinup' : 'takeoff'; }
+    const px = D.x, py = D.y, pz = D.z;
+    D.x = f0.x + (f1.x-f0.x)*f; D.y = f0.y + (f1.y-f0.y)*f; D.z = f0.z + (f1.z-f0.z)*f; D.yaw = f0.yaw + (f1.yaw-f0.yaw)*f;
+    D.vx = (D.x-px)/Math.max(dt,1e-3); D.vy = (D.y-py)/Math.max(dt,1e-3);
+    if (checkHits(px, py, pz)) return;
+    if (run.t >= run.dur){
+      run.s = { ...f1 }; D.x = f1.x; D.y = f1.y; D.z = f1.z; D.yaw = f1.yaw;
+      D.mode = f1.air ? 'flying' : 'landed';
+      nextAct();
+    }
+  }
+  function finishRun(){
+    stopRun(); clearMarks();
+    D.vx = D.vy = 0;
+    evaluate();
+  }
+
+  // ---------- 링·장애물 판정 ----------
+  function nextRing(){ return M.free ? -1 : M.rings.findIndex((_,i) => !passed.has(i)); }
+  function checkHits(px, py, pz){
+    if (D.mode === 'landed') return false;
+    // 비행 구역
+    if (D.x < BOUND.x0 || D.x > BOUND.x1 || D.y < BOUND.y0 || D.y > BOUND.y1){ crash('비행 구역 밖으로 나가서'); return true; }
+    // 장애물
+    const R = 0.45;
+    const b = M.boxes.find(b => D.x > b.x0-R && D.x < b.x1+R && D.y > b.y0-R && D.y < b.y1+R && D.z + 0.12 > b.z0 && D.z < b.z1 + 0.1);
+    if (b){ crash('기둥에 부딪혀서'); return true; }
+    // 링
+    for (let i = 0; i < M.rings.length; i++){
+      const r = M.rings[i], a = r.yaw*Math.PI/180, nx = Math.sin(a), ny = Math.cos(a);
+      const s0 = (px-r.x)*nx + (py-r.y)*ny, s1 = (D.x-r.x)*nx + (D.y-r.y)*ny;
+      if (s0 === 0 || (s0 > 0) === (s1 > 0)) continue;
+      const t = s0/(s0-s1), cx = px + (D.x-px)*t, cy = py + (D.y-py)*t, cz = pz + (D.z-pz)*t;
+      const along = (cx-r.x)*Math.cos(a) - (cy-r.y)*Math.sin(a), d = Math.hypot(along, cz - r.z);
+      if (d > r.r + 0.45) continue;
+      if (d > r.r - 0.12){ crash('링 테두리에 부딪혀서'); return true; }
+      if (M.free){ if (!passed.has(i)){ passed.add(i); toast(`✅ 링 통과!`); } }
+      else if (i === nextRing()){ passed.add(i); toast(`✅ ${i+1}번 링 통과!`, 1200); }
+    }
+    return false;
+  }
+  function crash(why){
+    const a = run && run.cur;
+    const el = a && progEl.querySelector(`[data-bid="${a.id}"]`);
+    stopRun(); clearMarks(); if (el) el.classList.add('err');
+    D.mode = 'crashed'; D.crashT = 0; D.vz = -0.5; D.vx *= -0.2; D.vy *= -0.2;
+    showResult(false, '💥 쾅! 부딪혔어요', `${a ? `'${a.text}' 블록을 하다가 ` : ''}${why} 떨어졌어요. 빨간 테두리 블록의 숫자를 고쳐 보세요.`);
+  }
+
+  // ---------- 결과 ----------
+  function evaluate(){
+    const n = countBlocks();
+    if (M.free){
+      showResult(true, '🎉 비행 끝!', `블록 ${n}개로 날았어요. 링 ${passed.size}/${M.rings.length}개를 지났어요.`, null);
+      return;
+    }
+    const why = [];
+    const missed = M.rings.length - passed.size;
+    if (missed > 0) why.push(`링 ${M.rings.length}개 중 ${passed.size}개만 순서대로 지났어요.`);
+    if (D.mode !== 'landed') why.push('마지막에 착륙하기 블록이 없어서 드론이 아직 떠 있어요.');
+    else {
+      const tg = M.land === 'pad' ? { x:0, y:0 } : M.target;
+      const dist = Math.hypot(D.x - tg.x, D.y - tg.y);
+      if (dist > 0.8) why.push(`${M.land === 'pad' ? 'H 착륙장' : '초록 도착점'}에서 ${dist.toFixed(1)}m 떨어진 곳에 착륙했어요.`);
+    }
+    if (why.length){ showResult(false, '조금만 더!', why.join(' ') + ' 경로 미리보기(보라색 점선)를 보며 고쳐 보세요.'); return; }
+    const stars = n <= M.best ? 3 : n <= M.best + 2 ? 2 : 1;
+    const prev = store.get('stars-' + MI, 0);
+    if (stars > prev){ store.set('stars-' + MI, stars); renderNav(); renderMission(); }
+    const more = stars < 3 ? ` 블록 ${M.best}개 이하로 줄이면 ⭐⭐⭐!` : ' 최고의 코드예요!';
+    showResult(true, '🎉 미션 성공!', `블록 ${n}개를 썼어요.${more}`, stars);
+  }
+  function showResult(ok, title, text, stars){
+    $('rTitle').textContent = title; $('rText').textContent = text;
+    $('rStars').textContent = stars ? '⭐'.repeat(stars) + '☆'.repeat(3 - stars) : (ok ? '' : '');
+    $('rStars').style.display = stars ? 'block' : 'none';
+    $('rNext').style.display = ok && MI < MISSIONS.length - 1 ? '' : 'none';
+    $('rAgain').textContent = ok ? '다시 하기' : '코드 고치기';
+    $('result').classList.add('show');
+  }
+  function hideResult(){ $('result').classList.remove('show'); }
+  $('rAgain').addEventListener('click', () => { hideResult(); });
+  $('rNext').addEventListener('click', () => { hideResult(); setMission(MI + 1); });
+  $('runBtn').addEventListener('click', startRun);
+  $('stopBtn').addEventListener('click', () => { if (!run) return; stopRun(); clearMarks(); toast('멈췄어요. ↺ 처음 자리로 눌러 다시 해요'); D.mode = D.z > 0.05 ? 'flying' : 'landed'; D.vx = D.vy = 0; });
+  $('homeBtn').addEventListener('click', () => { if (run) stopRun(); hideResult(); resetDrone(); });
+  document.querySelectorAll('.speed button').forEach(b => b.addEventListener('click', () => {
+    speed = +b.dataset.sp; document.querySelectorAll('.speed button').forEach(x => x.classList.toggle('on', x === b));
+  }));
+
+  // ---------- 미션 고르기 ----------
+  function renderNav(){
+    $('missionNav').innerHTML = MISSIONS.map((m,i) => {
+      const s = store.get('stars-' + i, 0);
+      return `<button class="mchip${i === MI ? ' on' : ''}" data-m="${i}">${i+1}. ${m.name}<small>${m.free ? '마음대로' : s ? '⭐'.repeat(s) : '도전 전'}</small></button>`;
+    }).join('');
+  }
+  $('missionNav').addEventListener('click', e => { const b = e.target.closest('[data-m]'); if (b) setMission(+b.dataset.m); });
+  function renderMission(){
+    $('mName').textContent = `미션 ${MI+1} · ${M.name}`;
+    $('mGoal').textContent = M.goal;
+    $('mHint').textContent = M.hint;
+    const s = store.get('stars-' + MI, 0);
+    $('mStars').textContent = M.free ? '정답이 없어요. 링을 몇 개나 지날 수 있을까요?'
+      : `⭐ 성공 · ⭐⭐ 블록 ${M.best+2}개 이하 · ⭐⭐⭐ 블록 ${M.best}개 이하   |   내 최고: ${s ? '⭐'.repeat(s) : '아직 없음'}`;
+  }
+  function setMission(i){
+    if (run) stopRun();
+    MI = Math.max(0, Math.min(MISSIONS.length-1, i)); M = MISSIONS[MI];
+    prog = fixIds(store.get('prog-' + MI, [])); selId = null;
+    hideResult(); resetDrone(); renderNav(); renderMission(); renderProg(); buildPreview();
+    if (location.hash !== '#mission-' + (MI+1)) history.replaceState(null, '', '#mission-' + (MI+1));
+  }
+  window.addEventListener('hashchange', () => { const m = /^#mission-(\d+)$/.exec(location.hash); if (m) setMission(+m[1]-1); });
+
+  // ---------- 3D 그리기 ----------
+  const cv = $('view'), ctx = cv.getContext('2d');
+  let W = 0, H = 0, DPR = 1, F = 1;
+  const CAM = { x:0, y:-8.5, z:4.6 }, TGT = { x:0, y:2.5, z:1.0 };
+  let fw, rt, up;
+  function setupCam(dt){
+    const want = { x: D.x*0.5, y: 2.6 + D.y*0.5, z: 0.6 + D.z*0.6 };
+    const k = dt ? Math.min(1, dt*2.5) : 1;
+    TGT.x += (want.x-TGT.x)*k; TGT.y += (want.y-TGT.y)*k; TGT.z += (want.z-TGT.z)*k;
+    const n = v => { const l = Math.hypot(v.x,v.y,v.z); return { x:v.x/l, y:v.y/l, z:v.z/l }; };
+    const cross = (a,b) => ({ x:a.y*b.z-a.z*b.y, y:a.z*b.x-a.x*b.z, z:a.x*b.y-a.y*b.x });
+    fw = n({ x:TGT.x-CAM.x, y:TGT.y-CAM.y, z:TGT.z-CAM.z }); rt = n(cross(fw, {x:0,y:0,z:1})); up = cross(rt, fw);
+  }
+  setupCam(0);
+  function toCam(p){ const d = { x:p.x-CAM.x, y:p.y-CAM.y, z:p.z-CAM.z };
+    return { x:d.x*rt.x+d.y*rt.y+d.z*rt.z, y:d.x*up.x+d.y*up.y+d.z*up.z, z:d.x*fw.x+d.y*fw.y+d.z*fw.z }; }
+  function proj(c){ return { x: W/2 + F*c.x/c.z, y: H/2 - F*c.y/c.z, s: F/c.z }; }
+  function P(x,y,z){ return proj(toCam({x,y,z})); }
+  function line3(a, b){
+    let A = toCam(a), B = toCam(b); const near = 0.3;
+    if (A.z < near && B.z < near) return;
+    if (A.z < near){ const t = (near-A.z)/(B.z-A.z); A = { x:A.x+(B.x-A.x)*t, y:A.y+(B.y-A.y)*t, z:near }; }
+    if (B.z < near){ const t = (near-B.z)/(A.z-B.z); B = { x:B.x+(A.x-B.x)*t, y:B.y+(A.y-B.y)*t, z:near }; }
+    const p = proj(A), q = proj(B); ctx.moveTo(p.x,p.y); ctx.lineTo(q.x,q.y);
+  }
+  function resize(){
+    const r = cv.getBoundingClientRect(); DPR = Math.min(2, window.devicePixelRatio || 1);
+    W = r.width; H = r.height; cv.width = W*DPR; cv.height = H*DPR; F = W*0.95;
+  }
+  new ResizeObserver(resize).observe(cv);
+  function roundRect(x,y,w,h,r){ ctx.beginPath(); ctx.moveTo(x+r,y); ctx.arcTo(x+w,y,x+w,y+h,r); ctx.arcTo(x+w,y+h,x,y+h,r); ctx.arcTo(x,y+h,x,y,r); ctx.arcTo(x,y,x+w,y,r); ctx.closePath(); }
+  function ground(cx, cy, r, fill, stroke, lw){
+    ctx.beginPath();
+    for (let i=0;i<=32;i++){ const a=i/32*Math.PI*2, p=P(cx+Math.cos(a)*r, cy+Math.sin(a)*r, 0); i?ctx.lineTo(p.x,p.y):ctx.moveTo(p.x,p.y); }
+    ctx.fillStyle = fill; ctx.fill(); if (stroke){ ctx.strokeStyle = stroke; ctx.lineWidth = lw || 3; ctx.stroke(); }
+  }
+  function shade(hex, k){ const n = parseInt(hex.slice(1),16); const f = v => Math.max(0, Math.min(255, Math.round(v*k)));
+    return `rgb(${f(n>>16)},${f((n>>8)&255)},${f(n&255)})`; }
+
+  function drawScene(){
+    ctx.setTransform(DPR,0,0,DPR,0,0);
+    const horizon = P(0, 400, 0).y;
+    let g = ctx.createLinearGradient(0,0,0,Math.max(1,horizon)); g.addColorStop(0,'#9fd3f5'); g.addColorStop(1,'#e2f2fc');
+    ctx.fillStyle = g; ctx.fillRect(0,0,W,H);
+    g = ctx.createLinearGradient(0,horizon,0,H); g.addColorStop(0,'#b9dca0'); g.addColorStop(1,'#8cc46d');
+    ctx.fillStyle = g; ctx.fillRect(0,horizon,W,H-horizon);
+    const q = [P(BOUND.x0-1,BOUND.y0-1,0),P(BOUND.x1+1,BOUND.y0-1,0),P(BOUND.x1+1,BOUND.y1+1,0),P(BOUND.x0-1,BOUND.y1+1,0)];
+    ctx.fillStyle = '#a3d088'; ctx.beginPath(); q.forEach((p,i)=> i?ctx.lineTo(p.x,p.y):ctx.moveTo(p.x,p.y)); ctx.closePath(); ctx.fill();
+    // 격자 1m + 칸 번호 감각을 위해 2m마다 진하게
+    ctx.lineWidth = 1;
+    for (let x = BOUND.x0-1; x <= BOUND.x1+1; x++){ ctx.strokeStyle = x % 2 ? 'rgba(255,255,255,.4)' : 'rgba(255,255,255,.75)'; ctx.beginPath(); line3({x,y:BOUND.y0-1,z:0},{x,y:BOUND.y1+1,z:0}); ctx.stroke(); }
+    for (let y = BOUND.y0-1; y <= BOUND.y1+1; y++){ ctx.strokeStyle = y % 2 ? 'rgba(255,255,255,.4)' : 'rgba(255,255,255,.75)'; ctx.beginPath(); line3({x:BOUND.x0-1,y,z:0},{x:BOUND.x1+1,y,z:0}); ctx.stroke(); }
+    ctx.strokeStyle = 'rgba(230,80,60,.7)'; ctx.lineWidth = 2; ctx.setLineDash([8,6]); ctx.beginPath();
+    line3({x:BOUND.x0,y:BOUND.y0,z:0},{x:BOUND.x1,y:BOUND.y0,z:0}); line3({x:BOUND.x1,y:BOUND.y0,z:0},{x:BOUND.x1,y:BOUND.y1,z:0});
+    line3({x:BOUND.x1,y:BOUND.y1,z:0},{x:BOUND.x0,y:BOUND.y1,z:0}); line3({x:BOUND.x0,y:BOUND.y1,z:0},{x:BOUND.x0,y:BOUND.y0,z:0});
+    ctx.stroke(); ctx.setLineDash([]);
+    // H 착륙장
+    ground(0,0,0.8,'#f4f7fa','#2b8fc9');
+    ctx.strokeStyle = '#2b8fc9'; ctx.lineWidth = Math.max(2, P(0,0,0).s*0.07); ctx.lineCap='round'; ctx.beginPath();
+    [[-0.25,-0.32,-0.25,0.32],[0.25,-0.32,0.25,0.32],[-0.25,0,0.25,0]].forEach(([a,b,c,d]) => { const p = P(a,b,0.001), r = P(c,d,0.001); ctx.moveTo(p.x,p.y); ctx.lineTo(r.x,r.y); });
+    ctx.stroke();
+    // 도착점
+    if (M.target){
+      ground(M.target.x, M.target.y, 0.8, 'rgba(34,160,107,.35)', '#22a06b', 3);
+      const b = P(M.target.x, M.target.y, 0), t = P(M.target.x, M.target.y, 1.3), m = P(M.target.x + 0.5, M.target.y, 1.1);
+      ctx.strokeStyle = '#3d4b5c'; ctx.lineWidth = 2; ctx.beginPath(); ctx.moveTo(b.x,b.y); ctx.lineTo(t.x,t.y); ctx.stroke();
+      ctx.fillStyle = '#22a06b'; ctx.beginPath(); ctx.moveTo(t.x,t.y); ctx.lineTo(m.x,m.y); ctx.lineTo(P(M.target.x, M.target.y, 0.9).x, P(M.target.x, M.target.y, 0.9).y); ctx.closePath(); ctx.fill();
+      ctx.font = '900 13px "Malgun Gothic", sans-serif'; ctx.textAlign = 'center'; ctx.fillStyle = '#16794f'; ctx.fillText('도착', t.x, t.y - 8);
+    }
+    // 장애물 그림자, 링 받침대
+    ctx.fillStyle = 'rgba(30,50,30,.18)';
+    M.boxes.forEach(b => { const q = [P(b.x0+.15,b.y0+.25,0),P(b.x1+.15,b.y0+.25,0),P(b.x1+.15,b.y1+.25,0),P(b.x0+.15,b.y1+.25,0)];
+      ctx.beginPath(); q.forEach((p,i)=> i?ctx.lineTo(p.x,p.y):ctx.moveTo(p.x,p.y)); ctx.closePath(); ctx.fill(); });
+    M.rings.forEach(r => { ctx.strokeStyle = 'rgba(85,96,109,.55)'; ctx.lineWidth = 2; ctx.beginPath(); line3({x:r.x,y:r.y,z:0},{x:r.x,y:r.y,z:r.z-r.r}); ctx.stroke(); });
+    // 경로 미리보기 (땅 그림자 + 공중 점선)
+    if (preview.length > 1){
+      ctx.setLineDash([3,5]); ctx.strokeStyle = 'rgba(139,108,240,.35)'; ctx.lineWidth = 2; ctx.beginPath();
+      for (let i = 1; i < preview.length; i++) line3({ ...preview[i-1], z:0 }, { ...preview[i], z:0 });
+      ctx.stroke();
+      ctx.setLineDash([7,6]); ctx.strokeStyle = 'rgba(139,108,240,.9)'; ctx.lineWidth = 3; ctx.beginPath();
+      for (let i = 1; i < preview.length; i++) line3({ ...preview[i-1], z:preview[i-1].z + 0.12 }, { ...preview[i], z:preview[i].z + 0.12 });
+      ctx.stroke(); ctx.setLineDash([]);
+    }
+    // 드론 그림자 + 고도선
+    const sh = Math.max(0.15, 1 - D.z/6);
+    ctx.globalAlpha = 0.35*sh; ground(D.x, D.y, 0.55*(1+D.z*0.08), 'rgba(20,40,20,1)'); ctx.globalAlpha = 1;
+    if (D.z > 0.05){ ctx.strokeStyle = 'rgba(29,42,58,.35)'; ctx.setLineDash([4,4]); ctx.lineWidth = 1.5; ctx.beginPath(); line3({x:D.x,y:D.y,z:0},{x:D.x,y:D.y,z:D.z}); ctx.stroke(); ctx.setLineDash([]); }
+    // 멀리 있는 것부터
+    const items = [{ d: toCam({x:D.x,y:D.y,z:D.z}).z, f: drawDrone }];
+    const nr = nextRing();
+    M.rings.forEach((r,i) => items.push({ d: toCam(r).z, f: () => drawRing(r, i, nr) }));
+    M.boxes.forEach(b => items.push({ d: toCam({ x:(b.x0+b.x1)/2, y:b.y0, z:(b.z0+b.z1)/2 }).z, f: () => drawBox(b) }));
+    items.sort((a,b) => b.d - a.d).forEach(it => it.f());
+    drawMap();
+  }
+  function drawRing(r, i, nr){
+    const a = r.yaw*Math.PI/180, ux = Math.cos(a), uy = -Math.sin(a);
+    const isDone = passed.has(i), isNext = i === nr;
+    const col = isDone ? 'rgba(34,160,107,.6)' : isNext ? '#ff8a3d' : '#4fb0e6';
+    const c = toCam(r); if (c.z < 0.4) return;
+    const s = proj(c).s;
+    ctx.beginPath();
+    for (let k=0;k<=40;k++){ const t = k/40*Math.PI*2, p = P(r.x + Math.cos(t)*r.r*ux, r.y + Math.cos(t)*r.r*uy, r.z + Math.sin(t)*r.r); k?ctx.lineTo(p.x,p.y):ctx.moveTo(p.x,p.y); }
+    ctx.lineJoin = 'round';
+    ctx.strokeStyle = 'rgba(29,42,58,.45)'; ctx.lineWidth = Math.max(4, s*0.1) + 2; ctx.stroke();
+    ctx.strokeStyle = col; ctx.lineWidth = Math.max(4, s*0.1); ctx.stroke();
+    const lp = P(r.x, r.y, r.z + r.r + 0.3), fs = Math.max(12, Math.min(20, s*0.18));
+    ctx.font = `900 ${fs}px "Malgun Gothic", sans-serif`; ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
+    ctx.fillStyle = isDone ? '#22a06b' : isNext ? '#ff8a3d' : '#2b8fc9';
+    ctx.beginPath(); ctx.arc(lp.x, lp.y, fs*0.75, 0, Math.PI*2); ctx.fill();
+    ctx.fillStyle = '#fff'; ctx.fillText(isDone ? '✓' : M.free ? '★' : String(i+1), lp.x, lp.y + 1);
+  }
+  function drawBox(b){
+    const C = [[b.x0,b.y0],[b.x1,b.y0],[b.x1,b.y1],[b.x0,b.y1]], faces = [];
+    [{ i:0, j:1, n:[0,-1] }, { i:1, j:2, n:[1,0] }, { i:2, j:3, n:[0,1] }, { i:3, j:0, n:[-1,0] }].forEach(sd => {
+      const [x1,y1] = C[sd.i], [x2,y2] = C[sd.j], mx = (x1+x2)/2, my = (y1+y2)/2;
+      if ((CAM.x-mx)*sd.n[0] + (CAM.y-my)*sd.n[1] <= 0) return;
+      faces.push({ pts:[[x1,y1,b.z0],[x2,y2,b.z0],[x2,y2,b.z1],[x1,y1,b.z1]], k: sd.n[1] ? 0.85 : 0.7 });
+    });
+    if (CAM.z > b.z1) faces.push({ pts: C.map(([x,y]) => [x,y,b.z1]), k: 1.08 });
+    ctx.globalAlpha = 0.95;
+    faces.forEach(f => {
+      ctx.beginPath(); f.pts.forEach(([x,y,z],i) => { const p = P(x,y,z); i?ctx.lineTo(p.x,p.y):ctx.moveTo(p.x,p.y); }); ctx.closePath();
+      ctx.fillStyle = shade(b.col, f.k); ctx.fill(); ctx.strokeStyle = shade(b.col, 0.55); ctx.lineWidth = 1; ctx.stroke();
+    });
+    ctx.globalAlpha = 1;
+    ctx.strokeStyle = '#e8261c'; ctx.lineWidth = 3; ctx.beginPath();
+    [[b.x0,b.y0],[b.x1,b.y0],[b.x1,b.y1]].forEach(([x,y],i) => { const p = P(x,y,b.z1-0.15); i?ctx.lineTo(p.x,p.y):ctx.moveTo(p.x,p.y); }); ctx.stroke();
+  }
+  function drawMap(){
+    const ratio = (BOUND.y1-BOUND.y0)/(BOUND.x1-BOUND.x0);
+    const mw = Math.min(160, W*0.22, (H*0.6)/ratio), mh = mw*ratio, mx = W - mw - 14, my = H - mh - 38;
+    ctx.fillStyle = 'rgba(255,255,255,.92)'; roundRect(mx-6,my-6,mw+12,mh+30,10); ctx.fill();
+    ctx.fillStyle = '#dcefd0'; ctx.fillRect(mx,my,mw,mh);
+    const sc = mw/(BOUND.x1-BOUND.x0), tx = x => mx + (x-BOUND.x0)*sc, ty = y => my + (BOUND.y1-y)*sc;
+    ctx.strokeStyle = 'rgba(255,255,255,.8)'; ctx.lineWidth = 1; ctx.beginPath();
+    for (let x = BOUND.x0; x <= BOUND.x1; x += 2){ ctx.moveTo(tx(x), my); ctx.lineTo(tx(x), my+mh); }
+    for (let y = BOUND.y0+1; y <= BOUND.y1; y += 2){ ctx.moveTo(mx, ty(y)); ctx.lineTo(mx+mw, ty(y)); }
+    ctx.stroke();
+    ctx.strokeStyle = '#2b8fc9'; ctx.lineWidth = 2; ctx.beginPath(); ctx.arc(tx(0),ty(0), 0.8*sc, 0, Math.PI*2); ctx.stroke();
+    ctx.fillStyle = '#2b8fc9'; ctx.font = 'bold 10px sans-serif'; ctx.textAlign = 'center'; ctx.textBaseline = 'middle'; ctx.fillText('H',tx(0),ty(0));
+    if (M.target){ ctx.fillStyle = 'rgba(34,160,107,.45)'; ctx.beginPath(); ctx.arc(tx(M.target.x), ty(M.target.y), 0.8*sc, 0, Math.PI*2); ctx.fill(); }
+    M.boxes.forEach(b => { ctx.fillStyle = shade(b.col, 0.8); ctx.fillRect(tx(b.x0), ty(b.y1), (b.x1-b.x0)*sc, (b.y1-b.y0)*sc); });
+    const nr = nextRing();
+    M.rings.forEach((r,i) => {
+      const a = r.yaw*Math.PI/180, ux = Math.cos(a)*r.r, uy = -Math.sin(a)*r.r;
+      ctx.strokeStyle = passed.has(i) ? '#22a06b' : i === nr ? '#ff8a3d' : '#2b8fc9'; ctx.lineWidth = 3; ctx.lineCap = 'round';
+      ctx.beginPath(); ctx.moveTo(tx(r.x-ux), ty(r.y-uy)); ctx.lineTo(tx(r.x+ux), ty(r.y+uy)); ctx.stroke();
+    });
+    if (preview.length > 1){
+      ctx.strokeStyle = 'rgba(139,108,240,.95)'; ctx.lineWidth = 2; ctx.setLineDash([4,3]); ctx.beginPath();
+      preview.forEach((p,i) => i ? ctx.lineTo(tx(p.x), ty(p.y)) : ctx.moveTo(tx(p.x), ty(p.y))); ctx.stroke(); ctx.setLineDash([]);
+    }
+    ctx.fillStyle = '#7a8899'; ctx.font = '10px sans-serif'; ctx.fillText('▲ 내가 보는 곳', mx+mw/2, my+mh-7);
+    const s = 8; ctx.save(); ctx.translate(tx(D.x), ty(D.y)); ctx.rotate(D.yaw);
+    ctx.fillStyle = '#e8453c'; ctx.beginPath(); ctx.moveTo(0,-s); ctx.lineTo(s*.7,s*.7); ctx.lineTo(0,s*.35); ctx.lineTo(-s*.7,s*.7); ctx.closePath(); ctx.fill();
+    ctx.restore();
+    ctx.fillStyle = '#3d4b5c'; ctx.font = 'bold 11px sans-serif'; ctx.fillText('위에서 본 지도 (칸 = 2m)', mx+mw/2, my+mh+12);
+  }
+
+  // 드론 몸체 좌표(bx 오른쪽, by 앞, bz 위) → 세계 좌표
+  function body(bx, by, bz){
+    const cy = Math.cos(D.yaw), sy = Math.sin(D.yaw);
+    // 기울기: 앞으로 가면 앞쪽이 내려가고, 오른쪽으로 가면 오른쪽이 내려가요
+    const z = bz - by*Math.sin(D.pitch) - bx*Math.sin(D.roll);
+    return { x: D.x + bx*cy + by*sy, y: D.y - bx*sy + by*cy, z: D.z + 0.12 + z };
+  }
+  // 웨일즈봇 이글 드론 모양: 흰색 보호대(케이지) + 파란 몸통 + 투명한 청록 프로펠러
+  const BP = (bx,by,bz) => { const w = body(bx,by,bz); return P(w.x,w.y,w.z); };
+  function path3(pts){ ctx.beginPath(); pts.forEach(([x,y,z],i) => { const p = BP(x,y,z); i?ctx.lineTo(p.x,p.y):ctx.moveTo(p.x,p.y); }); }
+  function cageStroke(px, col){   // 어두운 테두리 + 흰 선으로 땅 위에서도 잘 보이게
+    ctx.lineCap = 'round'; ctx.lineJoin = 'round';
+    ctx.strokeStyle = 'rgba(70,85,100,.55)'; ctx.lineWidth = px + 1.6; ctx.stroke();
+    ctx.strokeStyle = col || '#f4f7fa'; ctx.lineWidth = px; ctx.stroke();
+  }
+  function drawDrone(){
+    const ARM = 0.32, RC = 0.30;   // 모터 위치, 보호대 반지름
+    const motors = [
+      { bx:-ARM, by: ARM, front:true,  dir: 1 }, { bx: ARM, by: ARM, front:true,  dir:-1 },
+      { bx:-ARM, by:-ARM, front:false, dir:-1 }, { bx: ARM, by:-ARM, front:false, dir: 1 },
+    ].map(m => { const w = body(m.bx, m.by, 0.04); return { ...m, w, depth: toCam(w).z }; });
+    const cs = toCam(body(0,0,0));
+    if (cs.z < 0.3) return;
+    const sc = proj(cs).s, lw = Math.max(1.4, sc*0.014);
+
+    // 뒤쪽 칸 → 몸통 → 앞쪽 칸 순서로 그리기
+    const sorted = [...motors].sort((a,b) => b.depth - a.depth);
+    sorted.filter(m => m.depth >= cs.z).forEach(m => lobe(m, RC, lw));
+    drawBody(sc, lw);
+    sorted.filter(m => m.depth < cs.z).forEach(m => lobe(m, RC, lw));
+    drawFrontMark(ARM + RC, sc);
+  }
+  function lobe(m, RC, lw){
+    const N = 28, ring = (r, z, a0 = 0, a1 = Math.PI*2) => {
+      const pts = []; for (let i=0;i<=N;i++){ const a = a0 + (a1-a0)*i/N; pts.push([m.bx+Math.cos(a)*r, m.by+Math.sin(a)*r, z]); } return pts; };
+    // 아래쪽 테두리와 기둥(보호대 두께)
+    path3(ring(RC, -0.03)); cageStroke(lw*0.8);
+    ctx.beginPath();
+    for (let i=0;i<8;i++){ const a = i/8*Math.PI*2 + Math.PI/8, x = m.bx+Math.cos(a)*RC, y = m.by+Math.sin(a)*RC;
+      const p = BP(x,y,-0.03), q = BP(x,y,0.06); ctx.moveTo(p.x,p.y); ctx.lineTo(q.x,q.y); }
+    cageStroke(lw*0.7);
+    // 벌집 무늬: 안쪽 고리 + 바큇살
+    path3(ring(RC*0.55, 0.06)); cageStroke(lw*0.7);
+    ctx.beginPath();
+    for (let i=0;i<6;i++){ const a = i/6*Math.PI*2 + (m.dir>0?0:Math.PI/6);
+      const p = BP(m.bx+Math.cos(a)*0.06, m.by+Math.sin(a)*0.06, 0.06), q = BP(m.bx+Math.cos(a)*RC, m.by+Math.sin(a)*RC, 0.06);
+      ctx.moveTo(p.x,p.y); ctx.lineTo(q.x,q.y); }
+    cageStroke(lw*0.7);
+    // 모터와 프로펠러
+    const mc = BP(m.bx, m.by, 0.05);
+    ctx.fillStyle = '#8a97a6'; ctx.beginPath(); ctx.arc(mc.x, mc.y, Math.max(2, mc.s*0.03), 0, Math.PI*2); ctx.fill();
+    prop(m, RC*0.82);
+    // 위쪽 테두리: 앞쪽 칸은 바깥 절반을 빨간색으로 (드론의 앞 표시)
+    path3(ring(RC, 0.06)); cageStroke(lw*1.15);
+    if (m.front){ path3(ring(RC, 0.062, Math.PI*0.05, Math.PI*0.95)); cageStroke(lw*1.5, '#e8261c'); }
+    // 팔(몸통과 연결)
+    ctx.beginPath(); const a = BP(m.bx*0.3, m.by*0.3, 0.04), b = BP(m.bx, m.by, 0.04); ctx.moveTo(a.x,a.y); ctx.lineTo(b.x,b.y); cageStroke(lw*0.9);
+  }
+  function prop(m, R){
+    if (D.spin > 0.05){   // 돌 때 보이는 희미한 원판
+      path3(Array.from({length:25}, (_,i) => { const a = i/24*Math.PI*2; return [m.bx+Math.cos(a)*R, m.by+Math.sin(a)*R, 0.075]; }));
+      ctx.fillStyle = `rgba(120,205,215,${0.25*D.spin})`; ctx.fill();
+    }
+    // 투명한 청록 날개 2장
+    const ang = D.prop * m.dir, alpha = 0.85 - 0.5*D.spin;
+    for (const s of [0, Math.PI]){
+      const t = ang + s, c = Math.cos(t), si = Math.sin(t), nx = -si, ny = c;
+      const pt = (r, w) => [m.bx + c*r + nx*w, m.by + si*r + ny*w, 0.078];
+      path3([pt(0.02,0), pt(R*0.45, R*0.16), pt(R, R*0.08), pt(R*0.98,-R*0.03), pt(R*0.45,-R*0.06)]);
+      ctx.closePath();
+      ctx.fillStyle = `rgba(110,200,210,${alpha})`; ctx.fill();
+      ctx.strokeStyle = `rgba(40,120,135,${alpha})`; ctx.lineWidth = 1; ctx.stroke();
+    }
+  }
+  function drawBody(sc, lw){
+    const W2 = 0.085, L2 = 0.15, z0 = 0.0, z1 = 0.10;
+    const box = [[-W2,L2],[W2,L2],[W2,-L2],[-W2,-L2]];
+    // 옆면 (카메라에서 보이는 면만)
+    for (let i=0;i<4;i++){
+      const [x1,y1] = box[i], [x2,y2] = box[(i+1)%4];
+      const mid = toCam(body((x1+x2)/2, (y1+y2)/2, (z0+z1)/2)), ctr = toCam(body(0,0,(z0+z1)/2));
+      if (mid.z > ctr.z) continue;
+      path3([[x1,y1,z0],[x2,y2,z0],[x2,y2,z1],[x1,y1,z1]]); ctx.closePath();
+      ctx.fillStyle = i===0 ? '#e8261c' : '#2f86c4'; ctx.fill();   // 앞면은 빨간색
+      ctx.strokeStyle = '#1f5f8f'; ctx.lineWidth = 1; ctx.stroke();
+    }
+    // 윗면
+    path3(box.map(([x,y]) => [x,y,z1])); ctx.closePath();
+    ctx.fillStyle = '#56b3ea'; ctx.fill(); ctx.strokeStyle = '#1f5f8f'; ctx.lineWidth = 1.2; ctx.stroke();
+    // 윗면 단추 4개
+    ctx.fillStyle = '#2a78b0';
+    for (const [x,y] of [[-0.035,-0.02],[0.035,-0.02],[-0.035,-0.085],[0.035,-0.085]]){ const p = BP(x,y,z1+0.002); ctx.beginPath(); ctx.arc(p.x,p.y,Math.max(1.5,sc*0.014),0,Math.PI*2); ctx.fill(); }
+    // 앞 방향 화살표
+    path3([[0,0.135,z1+0.003],[-0.06,0.045,z1+0.003],[0.06,0.045,z1+0.003]]); ctx.closePath();
+    ctx.fillStyle = '#e8261c'; ctx.fill(); ctx.strokeStyle = '#fff'; ctx.lineWidth = 1; ctx.stroke();
+  }
+  function drawFrontMark(reach, sc){
+    // 드론 앞쪽에 "앞" 글자 표시
+    const p = BP(0, reach + 0.16, 0.06), c = BP(0, 0, 0.06);
+    const fs = Math.max(11, Math.min(18, sc*0.11));
+    ctx.font = `900 ${fs}px "Malgun Gothic", sans-serif`; ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
+    const dx = p.x - c.x, dy = p.y - c.y, d = Math.hypot(dx, dy) || 1;
+    const x = c.x + dx/d*Math.max(d, fs*2.4), y = c.y + dy/d*Math.max(d, fs*2.4);
+    ctx.fillStyle = '#e8261c'; ctx.beginPath(); ctx.arc(x, y, fs*0.85, 0, Math.PI*2); ctx.fill();
+    ctx.strokeStyle = '#fff'; ctx.lineWidth = 2; ctx.stroke();
+    ctx.fillStyle = '#fff'; ctx.fillText('앞', x, y + 1);
+  }
+
+
+  // ---------- 매 프레임 ----------
+  function physics(dt){
+    if (D.mode === 'crashed'){
+      D.crashT += dt; D.vz -= 9*dt; D.z = Math.max(0, D.z + D.vz*dt); D.x += D.vx*dt; D.y += D.vy*dt; D.yaw += 3*dt*Math.max(0, 1 - D.crashT/1.5);
+      if (D.z <= 0){ D.vz = 0; D.vx *= 0.85; D.vy *= 0.85; }
+      D.roll += (0.5 - D.roll)*Math.min(1, dt*4);
+    } else {
+      const fwdV = D.vx*Math.sin(D.yaw) + D.vy*Math.cos(D.yaw), sideV = D.vx*Math.cos(D.yaw) - D.vy*Math.sin(D.yaw);
+      D.pitch += (Math.max(-1.5, Math.min(1.5, fwdV))/MOVE_SPEED*0.3 - D.pitch)*Math.min(1, dt*6);
+      D.roll  += (Math.max(-1.5, Math.min(1.5, sideV))/MOVE_SPEED*0.3 - D.roll)*Math.min(1, dt*6);
+    }
+    const spinOn = D.mode !== 'landed' && D.mode !== 'crashed';
+    D.spin += ((spinOn ? 1 : 0) - D.spin)*Math.min(1, dt*(spinOn ? 2.5 : 1.2));
+    D.prop += D.spin*dt*60;
+  }
+  const LABEL = { landed:'착륙', spinup:'시동 중', takeoff:'이륙 중', flying:'비행 중', landing:'착륙 중', crashed:'충돌!' };
+  function hud(){
+    $('state').innerHTML = `상태 <b>${LABEL[D.mode]}</b>`;
+    $('alt').textContent = D.z.toFixed(1);
+    $('hdg').textContent = Math.round(((D.yaw*180/Math.PI)%360+360)%360);
+  }
+  let last = performance.now();
+  function loop(now){
+    const dt = Math.min(0.05, (now - last)/1000); last = now;
+    if (run) stepRun(dt*speed); else D.vx *= 0.8, D.vy *= 0.8;
+    physics(dt*(run ? speed : 1));
+    setupCam(dt);
+    if (W > 0) drawScene();
+    hud();
+    requestAnimationFrame(loop);
+  }
+
+  // ---------- 시작 ----------
+  renderNav();
+  { const m = /^#mission-(\d+)$/.exec(location.hash); setMission(m ? +m[1]-1 : store.get('last', 0)); }
+  window.addEventListener('beforeunload', () => store.set('last', MI));
+  resize(); requestAnimationFrame(loop);
+}
+</script>
+</body>
+</html>
