@@ -4,7 +4,7 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>드론 조종기 연습장</title>
-<meta name="claude:search" content="드론 조종기 연습 시뮬레이터. 조종기 이미지의 왼쪽·오른쪽 스틱을 키보드(W/A/S/D, 화살표)나 마우스로 움직이면 3D 비행장의 보호대 달린 쿼드콥터(웨일즈봇 이글 드론 모양)가 상승·하강·회전·전진·좌우 이동하는 모습을 보여 줍니다. 1번 버튼은 이륙, 2번 버튼은 착륙입니다. 레벨 1 기초 조종 미션, 레벨 2 링 통과, 레벨 3 기둥과 벽을 피하는 장애물 코스가 있고 시간 기록과 위에서 본 지도가 있습니다. 드론 비행 시뮬레이션, 모드2 조종 연습.">
+<meta name="claude:search" content="드론 조종기 연습 시뮬레이터. 조종기 이미지의 왼쪽·오른쪽 스틱을 키보드(W/A/S/D, 화살표)나 마우스로 움직이면 3D 비행장의 보호대 달린 쿼드콥터(웨일즈봇 이글 드론 모양)가 상승·하강·회전·전진·좌우 이동하는 모습을 보여 줍니다. 1번 버튼은 이륙, 2번 버튼은 착륙입니다. 레벨 1 기초 조종 미션, 레벨 2 링 통과, 레벨 3 기둥과 벽을 피하는 장애물 코스, 레벨 4 빙글빙글 원형 미끄럼틀 통로를 지나는 초고난도 코스가 있고 시간 기록과 위에서 본 지도가 있습니다. 드론 비행 시뮬레이션, 모드2 조종 연습.">
 
 <style>
   :root{
@@ -95,6 +95,7 @@
   .lv b{font-size:16px} .lv span{font-size:13px;color:var(--sub)}
   .lv:hover{border-color:var(--blue)}
   .lv:focus-visible{outline:3px solid var(--blue-d);outline-offset:2px}
+  .lv4 b{color:#e8261c} .lv4.on b{color:#fff}
   .lv.on{background:var(--blue-d);border-color:var(--blue-d);color:#fff} .lv.on span{color:#e3f3fc}
   #lvDesc{margin:0 0 0 6px;flex:1 1 260px;font-size:14px;color:var(--sub)}
   #best{font-size:13px;color:var(--sub);margin:-4px 0 8px;min-height:18px}
@@ -114,6 +115,7 @@
   <a class="lv" href="#level-1" data-lv="1"><b>레벨 1</b><span>기초 조종</span></a>
   <a class="lv" href="#level-2" data-lv="2"><b>레벨 2</b><span>링 통과</span></a>
   <a class="lv" href="#level-3" data-lv="3"><b>레벨 3</b><span>장애물 코스</span></a>
+  <a class="lv lv4" href="#level-4" data-lv="4"><b>레벨 4 🔥</b><span>미끄럼틀 코스</span></a>
   <p id="lvDesc"></p>
 </nav>
 
@@ -318,7 +320,7 @@
     if (D.mode === 'crashed') return;
     if (D.mode === 'landed'){
       D.mode = 'spinup'; D.t = 0; toast('1번 버튼: 이륙! 프로펠러가 돌기 시작해요');
-      if (LV.rings.length && !timer.on && done.size < missions.length){ timer.on = true; timer.t = 0; }
+      if (timed() && !timer.on && done.size < missions.length){ timer.on = true; timer.t = 0; }
       missionEvent('takeoff');
     }
     else if (D.mode === 'landing'){ D.mode = 'flying'; toast('착륙을 취소하고 다시 떠 있어요'); }
@@ -374,6 +376,64 @@
            { x0:-6.2, x1:-5.0, y0:11.6,y1:12.4,z0:0, z1:2.2, col:'#8f9aa6' },     // 낮은 상자
          ] },
   };
+  // 레벨 4: 빙글빙글 미끄럼틀 같은 원형 통로(튜브)
+  // 입구(왼쪽 앞, 3.6m) → 오른쪽으로 들어가 시계 반대 방향으로 한 바퀴 돌며 내려옴 → 출구(1.2m)
+  function makeSlide(){
+    const pts = [], C = { x:0, y:7.5 }, R = 3, zTop = 3.6, zBot = 1.2, step = 0.1;
+    for (let x = -3.5; x < 0; x += step) pts.push({ x, y:4.5, z:zTop });                   // 입구 직선
+    const turnLen = 2*Math.PI*R, n = Math.round(turnLen/step);
+    for (let k = 0; k < n; k++){ const th = -Math.PI/2 + k/n*2*Math.PI;                     // 한 바퀴
+      pts.push({ x: C.x + R*Math.cos(th), y: C.y + R*Math.sin(th), z: zTop + (zBot-zTop)*k/n }); }
+    for (let x = 0; x <= 3.5001; x += step) pts.push({ x, y:4.5, z:zBot });                 // 출구 직선
+    pts.forEach((p,i) => {   // 진행 방향(접선)
+      const a = pts[Math.max(0,i-1)], b = pts[Math.min(pts.length-1,i+1)];
+      const l = Math.hypot(b.x-a.x, b.y-a.y, b.z-a.z) || 1; p.tx = (b.x-a.x)/l; p.ty = (b.y-a.y)/l; p.tz = (b.z-a.z)/l;
+    });
+    return { pts, r:0.9, inside:false, prog:0 };
+  }
+  LEVELS[4] = { name:'레벨 4 · 미끄럼틀 코스', desc:'초고난도! 3.6m 높이 입구로 들어가 빙글빙글 도는 원형 미끄럼틀 통로를 벽에 닿지 않고 빠져나와요. 왼쪽으로 천천히 돌면서(A) 조금씩 내려가요(S).',
+    bound:{ x0:-8, x1:8, y0:-3, y1:12 }, crash:true, rings:[], tube: makeSlide(),
+    missions:[
+      { id:'takeoff',   text:'1번 버튼(키보드 1)을 눌러 이륙하기' },
+      { id:'tube_in',   text:'미끄럼틀 입구로 들어가기', hint:'입구는 왼쪽 앞 3.6m 높이, 오른쪽(→ 방향)을 보고 열려 있어요. D로 오른쪽을 보게 돌린 뒤 ↑' },
+      { id:'tube_half', text:'통로 절반 지나기', hint:'↑로 천천히 나아가며 A로 왼쪽으로 돌고, S로 조금씩 내려가요' },
+      { id:'tube_out',  text:'벽에 닿지 않고 출구로 나오기', hint:'출구는 1.2m 높이, 오른쪽 방향이에요' },
+      { id:'home',      text:'H 착륙장으로 돌아와 2번 버튼으로 착륙하기' },
+    ] };
+  // 미끄럼틀 기둥(받침대)도 부딪히면 충돌
+  LEVELS[4].boxes = [0, Math.PI/2, Math.PI].map(th => {
+    const x = 3*Math.cos(th), y = 7.5 + 3*Math.sin(th), z = 3.6 - 2.4*((th + Math.PI/2)/(2*Math.PI));
+    return { x0:x-0.18, x1:x+0.18, y0:y-0.18, y1:y+0.18, z0:0, z1:z - 0.9 - 0.12, col:'#8f9aa6' };
+  }).concat([{ x0:-3.6, x1:-3.25, y0:4.32, y1:4.68, z0:0, z1:3.6-0.9-0.12, col:'#8f9aa6' }]);
+  const timed = () => LV.rings.length > 0 || !!LV.tube;
+
+  // 미끄럼틀 통로 판정: 가장 가까운 통로 중심선과의 거리로 벽에 닿았는지 확인
+  function tubeCheck(){
+    const T = LV.tube; if (!T) return;
+    const pts = T.pts, N = pts.length;
+    let bi = 0, bd = 1e9;
+    for (let i = 0; i < N; i++){ const p = pts[i], d = (D.x-p.x)**2 + (D.y-p.y)**2 + (D.z-p.z)**2; if (d < bd){ bd = d; bi = i; } }
+    const p = pts[bi], dx = D.x-p.x, dy = D.y-p.y, dz = D.z-p.z, d = Math.sqrt(bd);
+    const along = dx*p.tx + dy*p.ty + dz*p.tz;
+    const beforeStart = bi === 0 && along < 0, afterEnd = bi === N-1 && along > 0;
+    const lat = (beforeStart || afterEnd) ? Math.sqrt(Math.max(0, d*d - along*along)) : d;
+    const tol = T.r - 0.38, wall = T.r + 0.38;
+    if (!T.inside){
+      if (beforeStart || afterEnd){ if (Math.abs(along) < 0.3 && lat > tol && lat < wall) hitObstacle('미끄럼틀 입구 테두리'); return; }
+      if (lat < tol && bi <= 4){ T.inside = true; T.prog = bi; missionEvent('tube_in'); return; }
+      if (lat < wall) hitObstacle('미끄럼틀 벽');
+      return;
+    }
+    if (afterEnd && along > 0.05){
+      T.inside = false;
+      if (T.prog > N*0.85) missionEvent('tube_out'); else toast('거꾸로 나왔어요. 입구부터 다시 들어가요');
+      return;
+    }
+    if (beforeStart && along < -0.05){ T.inside = false; toast('입구로 되돌아 나왔어요'); return; }
+    if (lat > tol){ hitObstacle('미끄럼틀 벽'); return; }
+    if (bi > T.prog && bi - T.prog < 40) T.prog = bi;
+    if (T.prog > N/2) missionEvent('tube_half');
+  }
   let LVN = 1, LV = LEVELS[1], missions = [];
   const done = new Set(); let yawAcc = 0, fwdAcc = 0, sideAcc = 0;
   const timer = { on:false, t:0 };
@@ -404,7 +464,7 @@
   function getBest(n){ try { return parseFloat(localStorage.getItem(bestKey(n))) || 0; } catch(e){ return 0; } }
   function showBest(){
     const b = getBest(LVN);
-    document.getElementById('best').textContent = LV.rings.length ? (b ? `최고 기록: ${b.toFixed(1)}초` : '이륙하면 시간이 재기 시작해요. 최고 기록에 도전!') : '';
+    document.getElementById('best').textContent = timed() ? (b ? `최고 기록: ${b.toFixed(1)}초` : '이륙하면 시간이 재기 시작해요. 최고 기록에 도전!') : '';
   }
   function missionEvent(id){
     if (done.has(id)) return;
@@ -418,13 +478,14 @@
         else msg += ` 기록 ${t.toFixed(1)}초`;
         showBest();
       }
-      msg += LVN < 3 ? ' 다음 레벨에 도전해 보세요' : ' 이제 실제 드론을 날려 볼 준비가 됐어요';
+      msg += LVN < 4 ? ' 다음 레벨에 도전해 보세요' : ' 이제 실제 드론을 날려 볼 준비가 됐어요';
       setTimeout(() => toast(msg, 3500), 400);
     }
     else if (id !== 'takeoff') toast('✅ 미션 성공: ' + missions.find(m=>m.id===id).text);
   }
   function resetLevel(){
     done.clear(); yawAcc = fwdAcc = sideAcc = 0; timer.on = false; timer.t = 0;
+    if (LV.tube){ LV.tube.inside = false; LV.tube.prog = 0; }
     Object.assign(D, { x:0, y:0, z:0, yaw:0, vx:0, vy:0, vz:0, wy:0, pitch:0, roll:0, mode:'landed', spin:0, crashT:0 });
     renderMissions();
   }
@@ -435,10 +496,10 @@
     document.querySelectorAll('.lv').forEach(a => { const on = +a.dataset.lv === LVN; a.classList.toggle('on', on); a.setAttribute('aria-current', on ? 'page' : 'false'); });
     document.getElementById('lvDesc').textContent = LV.desc;
     document.getElementById('missionTitle').textContent = LV.name + ' 미션';
-    document.getElementById('timePill').hidden = !LV.rings.length;
+    document.getElementById('timePill').hidden = !timed();
     resetLevel(); showBest();
   }
-  function levelFromHash(){ const m = /^#level-([123])$/.exec(location.hash); return m ? +m[1] : 1; }
+  function levelFromHash(){ const m = /^#level-([1-4])$/.exec(location.hash); return m ? +m[1] : 1; }
   window.addEventListener('hashchange', () => { setLevel(levelFromHash()); toast(LV.name + ' 시작!'); });
   document.getElementById('reset').addEventListener('click', () => { resetLevel(); toast('처음 상태로 돌아왔어요'); });
 
@@ -513,6 +574,8 @@
       if (b){ hitObstacle(b.wall ? '벽' : '장애물', px, py); if (D.mode === 'crashed') return; if (boxHit()){ D.z = pz; D.vz = 0; } }
       ringCheck(px, py, pz);
       if (D.mode === 'crashed') return;
+      tubeCheck();
+      if (D.mode === 'crashed') return;
     }
     // 경계
     let hit = false;
@@ -526,7 +589,7 @@
       const onPad = Math.hypot(D.x, D.y) < 1.0;
       toast(onPad ? '착륙 완료! 착륙장 위에 잘 내려앉았어요' : '착륙 완료! (착륙장 H 밖이에요)');
       if (onPad && missions.every(m => m.id === 'home' || done.has(m.id))) missionEvent('home');
-      else if (onPad && !done.has('home') && done.has('takeoff') && LVN > 1) toast('아직 통과하지 않은 링이 있어요');
+      else if (onPad && !done.has('home') && done.has('takeoff') && LVN > 1) toast('아직 끝내지 않은 미션이 있어요');
     }
     if (D.z < 0) D.z = 0;
 
@@ -643,8 +706,51 @@
     const nr = nextRing();
     LV.rings.forEach((r,i) => items.push({ d: toCam(r).z, f: () => drawRing(r, i, nr) }));
     LV.boxes.forEach(b => items.push({ d: toCam({ x:(b.x0+b.x1)/2, y:b.y0, z:(b.z0+b.z1)/2 }).z + (b.wall ? 0.2 : 0), f: () => drawBox(b) }));
+    if (LV.tube){
+      const T = LV.tube, pts = T.pts, H5 = 5;
+      for (let i = H5; i < pts.length; i += H5){
+        const a = i - H5, b = Math.min(i, pts.length-1), m = pts[Math.round((a+b)/2)];
+        items.push({ d: toCam(m).z, f: () => drawTubeSeg(a, b) });
+      }
+    }
     items.sort((a,b) => b.d - a.d).forEach(it => it.f());
     drawMap();
+  }
+  // 통로 단면의 원 위 점: 접선에 수직인 두 방향(u: 옆, v: 위)
+  function hoopPt(p, r, t){
+    let ux = p.ty, uy = -p.tx; const ul = Math.hypot(ux, uy) || 1; ux /= ul; uy /= ul;
+    const vx = -p.tz*uy, vy = p.tz*ux, vz = p.tx*uy - p.ty*ux;   // v = u × t 의 반대 → 위쪽
+    const sgn = vz < 0 ? -1 : 1;
+    return { x: p.x + r*(Math.cos(t)*ux + Math.sin(t)*vx*sgn), y: p.y + r*(Math.cos(t)*uy + Math.sin(t)*vy*sgn), z: p.z + r*Math.sin(t)*vz*sgn };
+  }
+  function drawTubeSeg(a, b){
+    const T = LV.tube, A = T.pts[a], B = T.pts[b], R = T.r, N = T.pts.length;
+    if (toCam(A).z < 0.5 || toCam(B).z < 0.5) return;
+    const passed = T.inside || done.has('tube_out') ? b <= T.prog || done.has('tube_out') : false;
+    const base = passed ? [34,160,107] : [255,150,40];
+    // 미끄럼틀 바닥면 (아래쪽 절반)
+    const K = 10, bottom = [];
+    for (let k = 0; k <= K; k++) bottom.push(hoopPt(A, R, Math.PI + k/K*Math.PI));
+    for (let k = K; k >= 0; k--) bottom.push(hoopPt(B, R, Math.PI + k/K*Math.PI));
+    ctx.beginPath(); bottom.forEach((p,i) => { const q = P(p.x,p.y,p.z); i?ctx.lineTo(q.x,q.y):ctx.moveTo(q.x,q.y); }); ctx.closePath();
+    ctx.fillStyle = `rgba(${base},.28)`; ctx.fill();
+    // 세로 레일 6개
+    ctx.strokeStyle = `rgba(${base.map(v=>v*0.7|0)},.55)`; ctx.lineWidth = 1.2; ctx.beginPath();
+    for (let k = 0; k < 6; k++){ const t = k/6*Math.PI*2 + Math.PI/6, p = hoopPt(A,R,t), q = hoopPt(B,R,t); line3(p, q); }
+    ctx.stroke();
+    // 고리
+    const s = P(B.x,B.y,B.z).s, isEnd = b === N-1, isStart = a === 0;
+    const hoop = (pt, w, col) => { ctx.beginPath(); for (let k = 0; k <= 28; k++){ const p = hoopPt(pt, R, k/28*Math.PI*2), q = P(p.x,p.y,p.z); k?ctx.lineTo(q.x,q.y):ctx.moveTo(q.x,q.y); } ctx.strokeStyle = col; ctx.lineWidth = w; ctx.stroke(); };
+    hoop(B, Math.max(1.5, s*0.025), `rgba(${base},.8)`);
+    if (isStart) hoop(A, Math.max(4, s*0.08), '#e8261c');
+    if (isEnd) hoop(B, Math.max(4, s*0.08), '#22a06b');
+    if (isStart || isEnd){
+      const pt = isStart ? A : B, lp = P(pt.x, pt.y, pt.z + R + 0.35), fs = Math.max(12, Math.min(20, lp.s*0.18));
+      ctx.font = `900 ${fs}px "Malgun Gothic", sans-serif`; ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
+      const label = isStart ? '입구' : '출구', w = ctx.measureText(label).width + fs;
+      ctx.fillStyle = isStart ? '#e8261c' : '#22a06b'; roundRect(lp.x - w/2, lp.y - fs*0.75, w, fs*1.5, fs*0.5); ctx.fill();
+      ctx.fillStyle = '#fff'; ctx.fillText(label, lp.x, lp.y + 1);
+    }
   }
   function drawRing(r, i, nr){
     const a = r.yaw*Math.PI/180, ux = Math.cos(a), uy = -Math.sin(a);
@@ -823,6 +929,14 @@
     ctx.fillStyle='#ff8a3d'; ctx.fillRect(tx(BOUND.x0+2)-2,ty(BOUND.y1-1)-2,5,5); ctx.fillStyle='#4fb0e6'; ctx.fillRect(tx(BOUND.x1-2)-2,ty(BOUND.y1-1)-2,5,5);
     // 장애물
     LV.boxes.forEach(b => { ctx.fillStyle = shade(b.col, 0.8); ctx.fillRect(tx(b.x0), ty(b.y1), Math.max(2, tx(b.x1)-tx(b.x0)), Math.max(2, ty(b.y0)-ty(b.y1))); });
+    // 미끄럼틀 통로
+    if (LV.tube){
+      const pts = LV.tube.pts;
+      ctx.strokeStyle = 'rgba(255,150,40,.85)'; ctx.lineWidth = Math.max(3, mw/(BOUND.x1-BOUND.x0)*LV.tube.r*1.4); ctx.lineCap = 'round'; ctx.lineJoin = 'round';
+      ctx.beginPath(); pts.forEach((p,i) => i ? ctx.lineTo(tx(p.x), ty(p.y)) : ctx.moveTo(tx(p.x), ty(p.y))); ctx.stroke();
+      ctx.fillStyle = '#e8261c'; ctx.beginPath(); ctx.arc(tx(pts[0].x), ty(pts[0].y), 3.5, 0, Math.PI*2); ctx.fill();
+      ctx.fillStyle = '#22a06b'; ctx.beginPath(); ctx.arc(tx(pts[pts.length-1].x), ty(pts[pts.length-1].y), 3.5, 0, Math.PI*2); ctx.fill();
+    }
     // 링 (위에서 보면 짧은 막대)
     const nr = nextRing();
     LV.rings.forEach((r,i) => {
@@ -849,7 +963,7 @@
   let lastNow = '';
   function updateText(S){
     const label = { landed:['착륙','landed'], spinup:['시동 중','busy'], takeoff:['이륙 중','busy'], flying:['비행 중','flying'], landing:['착륙 중','busy'], crashed:['충돌!','busy'] }[D.mode];
-    if (LV.rings.length) document.getElementById('time').textContent = timer.t.toFixed(1);
+    if (timed()) document.getElementById('time').textContent = timer.t.toFixed(1);
     $state.className = 'pill ' + label[1]; $state.innerHTML = `상태 <b>${label[0]}</b>`;
     $alt.textContent = D.z.toFixed(1);
     let h = Math.round(((D.yaw*180/Math.PI)%360+360)%360); $hdg.textContent = h;
