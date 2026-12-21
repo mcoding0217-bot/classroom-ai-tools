@@ -388,7 +388,10 @@
     for (let y = 1.5; y < 4.5; y += step) pts.push({ x:0, y, z:SLIDE.z0 });                 // 입구 직선
     const n = Math.round(2*Math.PI*SLIDE.R/step);
     for (let k = 0; k < n; k++) pts.push(slidePoint(k/n));                                   // 한 바퀴
-    for (let y = 4.5; y <= 8.0001; y += step) pts.push({ x:0, y, z:SLIDE.z1 });             // 출구 직선
+    for (let y = 4.5; y < 5.5; y += step) pts.push({ x:0, y, z:SLIDE.z1 });                 // 출구: 조금 앞으로
+    const q = Math.round((Math.PI/2*1.5)/step);                                              // 왼쪽으로 꺾기(반지름 1.5m)
+    for (let k = 0; k < q; k++){ const a = k/q*Math.PI/2; pts.push({ x: -1.5 + 1.5*Math.cos(a), y: 5.5 + 1.5*Math.sin(a), z:SLIDE.z1 }); }
+    for (let x = -1.5; x >= -6.5001; x -= step) pts.push({ x, y:7.0, z:SLIDE.z1 });         // 입구 왼쪽으로 긴 직선
     pts.forEach((p,i) => {   // 진행 방향(접선)
       const a = pts[Math.max(0,i-1)], b = pts[Math.min(pts.length-1,i+1)];
       const l = Math.hypot(b.x-a.x, b.y-a.y, b.z-a.z) || 1; p.tx = (b.x-a.x)/l; p.ty = (b.y-a.y)/l; p.tz = (b.z-a.z)/l;
@@ -401,11 +404,11 @@
       { id:'takeoff',   text:'1번 버튼(키보드 1)을 눌러 이륙하기' },
       { id:'tube_in',   text:'미끄럼틀 입구로 들어가기', hint:'이륙한 그 자리에서 ↑ 키만 누르면 바로 들어가요' },
       { id:'tube_half', text:'통로 절반 지나기', hint:'↑로 천천히 나아가며 D로 오른쪽으로 돌고, W로 조금씩 올라가요' },
-      { id:'tube_out',  text:'벽에 닿지 않고 출구로 나오기', hint:'출구는 3.4m 높이, 처음과 같은 앞쪽 방향이에요' },
+      { id:'tube_out',  text:'벽에 닿지 않고 출구로 나오기', hint:'한 바퀴 돈 뒤 A로 왼쪽으로 꺾어, 입구 왼쪽으로 길게 뻗은 통로 끝까지 가요' },
       { id:'home',      text:'H 착륙장으로 돌아와 2번 버튼으로 착륙하기' },
     ] };
   // 미끄럼틀 기둥(받침대)도 부딪히면 충돌
-  LEVELS[4].boxes = [0.25, 0.5, 0.75].map(f => slidePoint(f)).concat([{ x:0, y:7.7, z:SLIDE.z1 }]).map(p =>
+  LEVELS[4].boxes = [0.25, 0.5, 0.75].map(f => slidePoint(f)).concat([{ x:-3.5, y:7.0, z:SLIDE.z1 }, { x:-6, y:7.0, z:SLIDE.z1 }]).map(p =>
     ({ x0:p.x-0.18, x1:p.x+0.18, y0:p.y-0.18, y1:p.y+0.18, z0:0, z1:p.z - 0.9 - 0.12, col:'#8f9aa6' }));
   const timed = () => LV.rings.length > 0 || !!LV.tube;
 
