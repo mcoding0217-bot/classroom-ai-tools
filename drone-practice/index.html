@@ -377,34 +377,36 @@
          ] },
   };
   // 레벨 4: 빙글빙글 미끄럼틀 같은 원형 통로(튜브)
-  // 입구(왼쪽 앞, 3.6m) → 오른쪽으로 들어가 시계 반대 방향으로 한 바퀴 돌며 내려옴 → 출구(1.2m)
+  // 입구: 이륙한 드론 바로 앞(1m 높이, 앞을 보고 열림) → 오른쪽(시계 방향)으로 한 바퀴 돌며 3.4m까지 올라감 → 출구(앞쪽)
+  const SLIDE = { C:{ x:3, y:4.5 }, R:3, z0:1.0, z1:3.4 };
+  function slidePoint(frac){   // 한 바퀴 중 frac(0~1) 위치
+    const th = Math.PI - frac*2*Math.PI;
+    return { x: SLIDE.C.x + SLIDE.R*Math.cos(th), y: SLIDE.C.y + SLIDE.R*Math.sin(th), z: SLIDE.z0 + (SLIDE.z1-SLIDE.z0)*frac };
+  }
   function makeSlide(){
-    const pts = [], C = { x:0, y:7.5 }, R = 3, zTop = 3.6, zBot = 1.2, step = 0.1;
-    for (let x = -3.5; x < 0; x += step) pts.push({ x, y:4.5, z:zTop });                   // 입구 직선
-    const turnLen = 2*Math.PI*R, n = Math.round(turnLen/step);
-    for (let k = 0; k < n; k++){ const th = -Math.PI/2 + k/n*2*Math.PI;                     // 한 바퀴
-      pts.push({ x: C.x + R*Math.cos(th), y: C.y + R*Math.sin(th), z: zTop + (zBot-zTop)*k/n }); }
-    for (let x = 0; x <= 3.5001; x += step) pts.push({ x, y:4.5, z:zBot });                 // 출구 직선
+    const pts = [], step = 0.1;
+    for (let y = 1.5; y < 4.5; y += step) pts.push({ x:0, y, z:SLIDE.z0 });                 // 입구 직선
+    const n = Math.round(2*Math.PI*SLIDE.R/step);
+    for (let k = 0; k < n; k++) pts.push(slidePoint(k/n));                                   // 한 바퀴
+    for (let y = 4.5; y <= 8.0001; y += step) pts.push({ x:0, y, z:SLIDE.z1 });             // 출구 직선
     pts.forEach((p,i) => {   // 진행 방향(접선)
       const a = pts[Math.max(0,i-1)], b = pts[Math.min(pts.length-1,i+1)];
       const l = Math.hypot(b.x-a.x, b.y-a.y, b.z-a.z) || 1; p.tx = (b.x-a.x)/l; p.ty = (b.y-a.y)/l; p.tz = (b.z-a.z)/l;
     });
     return { pts, r:0.9, inside:false, prog:0 };
   }
-  LEVELS[4] = { name:'레벨 4 · 미끄럼틀 코스', desc:'초고난도! 3.6m 높이 입구로 들어가 빙글빙글 도는 원형 미끄럼틀 통로를 벽에 닿지 않고 빠져나와요. 왼쪽으로 천천히 돌면서(A) 조금씩 내려가요(S).',
+  LEVELS[4] = { name:'레벨 4 · 미끄럼틀 코스', desc:'초고난도! 이륙하면 바로 앞에 입구가 있어요. 빙글빙글 도는 원형 미끄럼틀 통로를 벽에 닿지 않고 빠져나와요. 오른쪽으로 천천히 돌면서(D) 조금씩 올라가요(W).',
     bound:{ x0:-8, x1:8, y0:-3, y1:12 }, crash:true, rings:[], tube: makeSlide(),
     missions:[
       { id:'takeoff',   text:'1번 버튼(키보드 1)을 눌러 이륙하기' },
-      { id:'tube_in',   text:'미끄럼틀 입구로 들어가기', hint:'입구는 왼쪽 앞 3.6m 높이, 오른쪽(→ 방향)을 보고 열려 있어요. D로 오른쪽을 보게 돌린 뒤 ↑' },
-      { id:'tube_half', text:'통로 절반 지나기', hint:'↑로 천천히 나아가며 A로 왼쪽으로 돌고, S로 조금씩 내려가요' },
-      { id:'tube_out',  text:'벽에 닿지 않고 출구로 나오기', hint:'출구는 1.2m 높이, 오른쪽 방향이에요' },
+      { id:'tube_in',   text:'미끄럼틀 입구로 들어가기', hint:'이륙한 그 자리에서 ↑ 키만 누르면 바로 들어가요' },
+      { id:'tube_half', text:'통로 절반 지나기', hint:'↑로 천천히 나아가며 D로 오른쪽으로 돌고, W로 조금씩 올라가요' },
+      { id:'tube_out',  text:'벽에 닿지 않고 출구로 나오기', hint:'출구는 3.4m 높이, 처음과 같은 앞쪽 방향이에요' },
       { id:'home',      text:'H 착륙장으로 돌아와 2번 버튼으로 착륙하기' },
     ] };
   // 미끄럼틀 기둥(받침대)도 부딪히면 충돌
-  LEVELS[4].boxes = [0, Math.PI/2, Math.PI].map(th => {
-    const x = 3*Math.cos(th), y = 7.5 + 3*Math.sin(th), z = 3.6 - 2.4*((th + Math.PI/2)/(2*Math.PI));
-    return { x0:x-0.18, x1:x+0.18, y0:y-0.18, y1:y+0.18, z0:0, z1:z - 0.9 - 0.12, col:'#8f9aa6' };
-  }).concat([{ x0:-3.6, x1:-3.25, y0:4.32, y1:4.68, z0:0, z1:3.6-0.9-0.12, col:'#8f9aa6' }]);
+  LEVELS[4].boxes = [0.25, 0.5, 0.75].map(f => slidePoint(f)).concat([{ x:0, y:7.7, z:SLIDE.z1 }]).map(p =>
+    ({ x0:p.x-0.18, x1:p.x+0.18, y0:p.y-0.18, y1:p.y+0.18, z0:0, z1:p.z - 0.9 - 0.12, col:'#8f9aa6' }));
   const timed = () => LV.rings.length > 0 || !!LV.tube;
 
   // 미끄럼틀 통로 판정: 가장 가까운 통로 중심선과의 거리로 벽에 닿았는지 확인
