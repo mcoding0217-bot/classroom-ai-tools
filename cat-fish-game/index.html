@@ -62,6 +62,13 @@ h3.bh{font-size:21px;margin:16px 0 4px}
 .blk small{display:block;color:var(--mut);font-size:13.5px}
 .blk.done{opacity:.6}
 .k-set i{background:#4c8bf5}.k-draw i{background:#2e9e5b}.k-def i{background:#f08c2e}.k-if i{background:#8a5cf0}.k-imp i{background:#888}
+.demo{margin:0 0 12px;border-radius:18px;padding:10px;background:var(--soft);border:2px solid var(--line)}
+.dh{display:flex;justify-content:space-between;align-items:center;gap:8px;font:17px Jua,sans-serif;margin-bottom:6px}
+.dh button{min-height:34px;padding:0 10px;font-size:16px}
+.dbox{position:relative;border-radius:12px;overflow:hidden;background:#000;border:3px solid #24384a}
+#demo{display:block;width:100%;height:auto}
+.dwait{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;color:#fff;font:16px Jua,sans-serif;background:rgba(0,0,0,.6)}
+.dcap{font-size:15px;margin-top:6px}
 .shape{margin-top:12px}
 .shape pre{background:var(--code);color:#cfe0f0;border-radius:12px;padding:10px 12px;font:13.5px/1.5 Consolas,"D2Coding",monospace;white-space:pre;overflow-x:auto;margin:6px 0 0}
 .shape mark{background:#ffcf3f;color:#2b1d0c;border-radius:4px;padding:0 4px}
@@ -126,6 +133,11 @@ footer{text-align:center;color:var(--mut);font-size:14px;padding:0 16px 30px}
         <span class="tag" id="sTag">1단계</span>
         <h2 id="sTitle"></h2>
         <p id="sDesc"></p>
+        <div class="demo">
+          <div class="dh"><span>🎬 이 단계를 완성하면 이렇게 돼요</span><button class="ghost" id="demoBtn" type="button" title="미리보기 다시 보기">↻</button></div>
+          <div class="dbox"><canvas id="demo" width="600" height="400" aria-label="이 단계 완성 미리보기"></canvas><div class="dwait" id="demoWait">미리보기 준비 중…</div></div>
+          <div class="dcap" id="demoCap"></div>
+        </div>
         <div class="learn" id="sLearn"></div>
         <h3 class="bh">🧩 코드 블록</h3>
         <p class="bq">블록을 끌어다 오른쪽 코드의 <b>줄 사이</b>에 놓아요. 노란 선이 놓일 자리예요. (누르기만 해도 커서가 있는 줄 아래에 들어가요)</p>
@@ -603,8 +615,48 @@ def _check(src, check_src):
     except _Stop:
         pass
     except BaseException as e:
-        return json.dumps({'err': {'type': 'CheckError', 'line': None, 'msg': '채점 중 문제가 생겼어요: %r' % (e,)}, 'res': T.res}, ensure_ascii=False)
+        return json.dumps({'err': {'type': 'CheckError', 'line': None, 'msg': '실행 중 문제가 생겼어요: %r' % (e,)}, 'res': T.res}, ensure_ascii=False)
     return json.dumps({'res': T.res}, ensure_ascii=False)
+
+def _demo(src, plan_json):
+    # 단계별 완성 미리보기: 완성 코드를 정해진 마우스 움직임으로 돌려 프레임을 모은다
+    p = json.loads(plan_json)
+    random.seed(3)
+    r = json.loads(_start(src))
+    if 'err' in r:
+        return json.dumps({'err': r['err']}, ensure_ascii=False)
+    n, dt, mode, keep = p.get('n', 2), p.get('dt', 1 / 60), p.get('mode', 'still'), p.get('keep', 2)
+    W_, H_ = r['W'], r['H']
+    mx, my = W_ / 2, H_ / 2
+    corners = [(8, 8), (W_ - 8, 8), (W_ - 8, H_ - 8), (8, H_ - 8)]
+    out = []
+    try:
+        for i in range(n):
+            ev = []
+            if mode != 'still':
+                if mode == 'circle':
+                    tx, ty = W_ / 2 + 170 * math.cos(i / 25), H_ / 2 + 110 * math.sin(i / 25)
+                    sp = 999
+                elif mode == 'corners':
+                    tx, ty = corners[(i // 50) % 4]
+                    sp = 14
+                else:
+                    f = G.get('fish')
+                    tx, ty = (f.x, f.y) if f is not None else (W_ / 2, H_ / 2)
+                    sp = p.get('speed', 6)
+                dx, dy = tx - mx, ty - my
+                d = math.hypot(dx, dy)
+                if d > sp:
+                    mx, my = mx + dx / d * sp, my + dy / d * sp
+                else:
+                    mx, my = tx, ty
+                ev = [['mousemove', round(mx), round(my)]]
+            c = _step(dt, [], ev)
+            if i % keep == 0:
+                out.append({'c': c, 'm': [round(mx), round(my)] if mode != 'still' else None})
+    except BaseException as e:
+        return json.dumps({'err': _fmt(e)}, ensure_ascii=False)
+    return json.dumps({'W': W_, 'H': H_, 'f': out}, ensure_ascii=False)
 </script>
 
 <script type="text/plain" id="wsrc">
@@ -619,7 +671,7 @@ onmessage=async e=>{
       const out=s=>{if(!quiet)postMessage({type:'print',s});};
       py.setStdout({batched:out});py.setStderr({batched:out});
       py.runPython(d.prelude);
-      for(const n of ['_start','_frame','_check'])fns[n]=py.globals.get(n);
+      for(const n of ['_start','_frame','_check','_demo'])fns[n]=py.globals.get(n);
       postMessage({type:'ready'});
     })().catch(err=>postMessage({type:'fail',msg:String(err)}));
     return;
@@ -628,6 +680,7 @@ onmessage=async e=>{
   if(d.type==='start'){quiet=false;postMessage({type:'reply',id:d.id,r:fns._start(d.code)});}
   else if(d.type==='frame'){postMessage({type:'frame',r:fns._frame(d.dt,d.keys,d.events)});}
   else if(d.type==='check'){quiet=true;let r;try{r=fns._check(d.code,d.check);}finally{quiet=false;}postMessage({type:'reply',id:d.id,r});}
+  else if(d.type==='demo'){quiet=true;let r;try{r=fns._demo(d.code,d.plan);}finally{quiet=false;}postMessage({type:'reply',id:d.id,r});}
 };
 </script>
 
@@ -782,7 +835,7 @@ function stageState(on){
   if(!on)$('overlay').textContent='▶ 게임 실행을 누르면 여기에서 게임이 돌아가요';
 }
 const ANCH={topleft:['left','top'],midtop:['center','top'],topright:['right','top'],midleft:['left','middle'],center:['center','middle'],midright:['right','middle'],bottomleft:['left','bottom'],midbottom:['center','bottom'],bottomright:['right','bottom']};
-function render(cmds){
+function render(cmds,ctx=cv.getContext("2d")){
   for(const c of cmds){
     switch(c[0]){
       case 'fill':ctx.fillStyle='#000';ctx.fillStyle=c[1];ctx.fillRect(0,0,GM.W,GM.H);break;
@@ -953,11 +1006,55 @@ function selectLine(n){
 /* 오류는 없지만 화면이 비었을 때 */
 let firstFrame=false;
 const _render=render;
-render=function(c){_render(c);if(firstFrame){firstFrame=false;
+render=function(c,x){if(x){_render(c,x);return;}_render(c);if(firstFrame){firstFrame=false;
   if(!c.length&&!/def\s+draw\s*\(/.test(code.value))$('resBox').innerHTML='<div class="note">🤔 게임은 돌아가는데 화면에 아무것도 안 보여요. <b>def draw():</b> 블록과 그 안에 그리는 블록(screen.fill …)이 있는지 확인하세요.</div>';
   else if(!c.length)$('resBox').innerHTML='<div class="note">🤔 draw() 함수는 있는데 그리는 내용이 없어요. draw() 안의 블록이 4칸 들여쓰기 되어 있는지 확인하세요.</div>';
   else if(c[0][0]!=='fill'&&/screen\.fill/.test(code.value))$('resBox').innerHTML='<div class="note">🤔 screen.fill이 draw() 안의 맨 위에 있지 않아요. 아래에 있으면 앞에 그린 캐릭터를 덮어 버려요.</div>';
 }};
+
+/* =============== 단계별 완성 미리보기 =============== */
+const DEMO_PLAN=[
+ {mode:'still',n:2,cap:'초록색 게임 화면이 나타나요.'},
+ {mode:'still',n:2,cap:'화면 가운데에 고양이가 나타나요.'},
+ {mode:'still',n:2,cap:'왼쪽 위에 생선이 나타나요. 고양이와 생선이 함께 보여요.'},
+ {mode:'circle',n:300,keep:2,cap:'마우스(화살표)를 움직이면 고양이가 따라와요.'},
+ {mode:'corners',n:400,keep:2,cap:'마우스를 화면 끝까지 가져가도 고양이 몸이 화면 안에 다 보여요.'},
+ {mode:'chase',n:420,keep:2,speed:5,cap:'고양이가 생선에 닿으면 생선이 다른 곳으로 순간 이동해요.'},
+ {mode:'chase',n:420,keep:2,speed:5,cap:'생선을 먹을 때마다 왼쪽 위 점수가 1점씩 올라요.'},
+ {mode:'chase',n:1380,keep:6,speed:5,cap:'오른쪽 위 시간이 1초씩 줄고, 0이 되면 GAME OVER! (20초를 빠르게 보여 줘요)'},
+ {mode:'chase',n:1380,keep:6,speed:4,cap:'폭탄이 굴러가요. 고양이가 폭탄에 닿으면 바로 GAME OVER!'},
+];
+const demoCv=$('demo'),demoCtx=demoCv.getContext('2d'),DEMO={cache:{},busy:null,timer:null,step:-1};
+function drawPointer(x,y){const c=demoCtx;c.save();c.translate(x,y);c.beginPath();c.moveTo(0,0);c.lineTo(0,22);c.lineTo(6,17);c.lineTo(10,26);c.lineTo(14,24);c.lineTo(10,15);c.lineTo(17,15);c.closePath();c.fillStyle='#fff';c.strokeStyle='#000';c.lineWidth=2;c.fill();c.stroke();c.restore();}
+function playDemo(i){
+  clearTimeout(DEMO.timer);const d=DEMO.cache[i];if(!d||DEMO.step!==i)return;
+  $('demoWait').hidden=true;
+  if(d.err){$('demoWait').hidden=false;$('demoWait').textContent='미리보기를 만들지 못했어요';return;}
+  const p=DEMO_PLAN[i],ms=(p.keep||2)*1000/60;let k=0;
+  const tick=()=>{if(DEMO.step!==i)return;const f=d.f[k];render(f.c,demoCtx);if(f.m)drawPointer(f.m[0],f.m[1]);
+    k++;if(k>=d.f.length){k=0;DEMO.timer=setTimeout(tick,d.f.length>2?1600:4000);}else DEMO.timer=setTimeout(tick,ms);};
+  tick();
+}
+async function makeDemo(i){
+  if(DEMO.cache[i])return;
+  while(DEMO.busy)await DEMO.busy;
+  if(DEMO.cache[i]||GM.running)return;
+  let done;DEMO.busy=new Promise(r=>done=r);
+  try{const r=await call({type:'demo',code:REF[i],plan:JSON.stringify(DEMO_PLAN[i])},15000);
+    if(r)DEMO.cache[i]=typeof r==='string'?JSON.parse(r):r;
+    const d=DEMO.cache[i];if(d&&d.f){const g=d.f.findIndex(x=>x.c.some(c=>c[0]==='text'&&c[1]==='GAME OVER'));if(g>=0)d.f=d.f.slice(0,g+25);}}catch(e){}
+  finally{DEMO.busy=null;done();}
+}
+async function showDemo(i){
+  DEMO.step=i;clearTimeout(DEMO.timer);$('demoCap').textContent=DEMO_PLAN[i].cap;
+  if(!DEMO.cache[i]){demoCtx.fillStyle='#000';demoCtx.fillRect(0,0,600,400);$('demoWait').hidden=false;$('demoWait').textContent=isReady?'미리보기 만드는 중…':'파이썬 준비 중… 곧 미리보기가 나와요';
+    if(GM.running){$('demoWait').textContent='게임을 멈추면 미리보기가 나와요';return;}
+    await makeDemo(i);}
+  playDemo(i);
+}
+$('demoBtn').onclick=()=>showDemo(S.step);
+/* 다른 단계 미리보기도 미리 만들어 둔다 */
+async function prefetchDemos(){await readyP;for(let k=0;k<STEPS.length;k++){if(GM.running)return;await makeDemo(k);}}
 
 /* =============== 화면 =============== */
 function renderSteps(){
@@ -997,6 +1094,7 @@ function goStep(i){
   $('nextBtn').textContent=i<STEPS.length-1?`다음 단계 → ${STEPS[i+1].short}`:'🎉 완성!';
   $('resBox').innerHTML='';showErr(null);
   renderSteps();renderBlocks();
+  showDemo(i);
 }
 $('shapeBtn').onclick=()=>{const box=$('shapeBox');box.hidden=!box.hidden;
   $('shapeBtn').textContent=box.hidden?'📐 어디에 놓을지 모양 보기':'📐 모양 숨기기';
@@ -1068,12 +1166,13 @@ async function runGame(){
   const src=code.value;
   if(!src.replace(/#.*$/gm,'').trim()){toast('먼저 왼쪽 블록을 끌어다 코드를 만들어 보세요.');return;}
   $('runBtn').disabled=true;firstFrame=true;
+  while(DEMO.busy)await DEMO.busy;
   const ok=await startGame(src);
   $('runBtn').disabled=false;
   if(ok&&/on_mouse_move/.test(src))$('overlay').hidden=true;
 }
 $('runBtn').onclick=runGame;
-$('stopBtn').onclick=()=>{stopGame();$('overlay').hidden=false;$('overlay').textContent='■ 게임을 멈췄어요';};
+$('stopBtn').onclick=()=>{stopGame();if(!DEMO.cache[S.step])showDemo(S.step);$('overlay').hidden=false;$('overlay').textContent='■ 게임을 멈췄어요';};
 $('dlBtn').onclick=()=>{
   let t=code.value.replace(/\s+$/,'')+'\n';
   if(!/import\s+pgzrun/.test(t))t='import pgzrun\n'+t;
@@ -1092,7 +1191,7 @@ $('aiBtn').onclick=async()=>{
 /* =============== 시작 =============== */
 code.value=S.code||START0;gutter();
 if(!(S.step>=0&&S.step<STEPS.length))S.step=0;
-setupCanvas(600,400);goStep(S.step);startWorker();
+setupCanvas(600,400);startWorker();goStep(S.step);prefetchDemos();
 </script>
 </body>
 </html>
