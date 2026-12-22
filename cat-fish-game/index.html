@@ -743,10 +743,10 @@ const STEPS=[
   tries:['고양이로 생선을 건드려 보세요. 생선이 다른 곳으로 가나요?','생선이 화면 밖으로 나간 적이 있나요? 30, WIDTH - 30은 왜 썼을까요?']},
  {short:'점수 올리기',title:'점수 올리기',
   desc:'생선을 먹을 때마다 점수가 1점씩 오르고, 화면 왼쪽 위에 점수가 보이게 해요.',
-  learn:'<b>score</b> 변수에 점수를 담아요. 함수 안에서 바깥 변수를 바꾸려면 함수 맨 위에 <b>global score</b>를 써야 해요. 숫자를 글자와 이으려면 <b>str(score)</b>로 바꿔요.',
+  learn:'<b>score</b> 변수에 점수를 담아요. 함수 안에서 바깥 변수를 바꾸려면 함수 맨 위에 <b>global score</b>를 써야 해요. 숫자를 글자와 이으려면 <b>str(score)</b>로 바꿔요. 화면 글자를 영어(Score)로 쓰는 까닭: 진짜 Pygame Zero의 기본 글꼴은 한글이 네모로 깨져 보여요.',
   blocks:[B('score = 0','점수 상자 만들기','fish = Actor… 아래 (들여쓰기 없이)'),B('    global score','바깥 score를 바꾸겠다고 알리기','def update(): 바로 아래 (4칸) — 맨 위!'),
     B('        score += 1','점수 1점 올리기','if cat.colliderect(fish): 안 (8칸)'),
-    B('    screen.draw.text("점수: " + str(score), (10, 10), fontsize=40)','화면에 점수 쓰기','draw() 안, 맨 아래 (4칸)')],
+    B('    screen.draw.text("Score: " + str(score), (10, 10), fontsize=40)','화면에 점수 쓰기','draw() 안, 맨 아래 (4칸)')],
   tries:['생선을 먹을 때마다 점수가 오르나요?','global score 블록을 빼고 실행하면 어떤 오류가 나는지 확인해 보세요.']},
  {short:'시간 제한',title:'시간 제한과 게임 오버',
   desc:'20초 동안만 생선을 먹을 수 있어요. 시간이 다 되면 GAME OVER가 뜨고 더는 점수가 오르지 않아요.',
@@ -754,7 +754,7 @@ const STEPS=[
   blocks:[B('time_left = 20','남은 시간 상자 만들기','score = 0 아래 (들여쓰기 없이)'),
     B('def countdown():\n    global time_left\n    if time_left > 0:\n        time_left -= 1','1초마다 시간 1 줄이는 함수','맨 아래 (들여쓰기 없이)'),
     B('clock.schedule_interval(countdown, 1.0)','1초마다 countdown 실행','countdown 함수 아래 (들여쓰기 없이)'),
-    B('    screen.draw.text("시간: " + str(time_left), (450, 10), fontsize=40)','화면에 남은 시간 쓰기','draw() 안, 맨 아래 (4칸)'),
+    B('    screen.draw.text("Time: " + str(time_left), (450, 10), fontsize=40)','화면에 남은 시간 쓰기','draw() 안, 맨 아래 (4칸)'),
     B('    if time_left == 0:\n        screen.draw.text("GAME OVER", center=(300, 200), fontsize=80, color="yellow")','시간이 0이면 GAME OVER 쓰기','draw() 안, 맨 아래 (4칸)'),
     B('    if time_left == 0:\n        return','시간이 0이면 규칙 멈추기','update() 안, global score 바로 아래 (4칸)')],
   tries:['시간이 1초마다 줄어드나요? 0에서 멈추나요?','GAME OVER가 뜬 뒤에 생선을 먹어도 점수가 그대로인가요?']},
@@ -780,8 +780,8 @@ const REF=[];
   L.push('    if cat.left < 0:','        cat.left = 0','    if cat.right > WIDTH:','        cat.right = WIDTH','    if cat.top < 0:','        cat.top = 0','    if cat.bottom > HEIGHT:','        cat.bottom = HEIGHT');REF[4]=L.join('\n');
   L.unshift('import random');L.push('','def update():','    if cat.colliderect(fish):','        fish.x = random.randint(30, WIDTH - 30)','        fish.y = random.randint(30, HEIGHT - 30)');REF[5]=L.join('\n');
   at('fish = Actor("fish", (100, 100))',['score = 0']);at('def update():',['    global score']);at('        fish.y = random.randint(30, HEIGHT - 30)',['        score += 1']);
-  at('    cat.draw()',['    screen.draw.text("점수: " + str(score), (10, 10), fontsize=40)']);REF[6]=L.join('\n');
-  at('score = 0',['time_left = 20']);at('    screen.draw.text("점수: " + str(score), (10, 10), fontsize=40)',['    screen.draw.text("시간: " + str(time_left), (450, 10), fontsize=40)','    if time_left == 0:','        screen.draw.text("GAME OVER", center=(300, 200), fontsize=80, color="yellow")']);
+  at('    cat.draw()',['    screen.draw.text("Score: " + str(score), (10, 10), fontsize=40)']);REF[6]=L.join('\n');
+  at('score = 0',['time_left = 20']);at('    screen.draw.text("Score: " + str(score), (10, 10), fontsize=40)',['    screen.draw.text("Time: " + str(time_left), (450, 10), fontsize=40)','    if time_left == 0:','        screen.draw.text("GAME OVER", center=(300, 200), fontsize=80, color="yellow")']);
   at('    global score',['    if time_left == 0:','        return']);L.push('','def countdown():','    global time_left','    if time_left > 0:','        time_left -= 1','','clock.schedule_interval(countdown, 1.0)');REF[7]=L.join('\n');
   at('time_left = 20',['bomb = Actor("bomb", (0, 300))']);at('    cat.draw()',['    bomb.draw()'],0);at('    global score',['    global time_left']);
   at('        return',['    bomb.x += 3','    if bomb.left > WIDTH:','        bomb.right = 0','    if cat.colliderect(bomb):','        time_left = 0']);REF[8]=L.join('\n');
@@ -990,7 +990,7 @@ function errorHint(e){
   else if(t==='ValueError'&&/그림은 이 연습장에 없어요/.test(msg)){
     what='<b>그림 이름이 틀렸어요.</b>';fix=`${ln}번째 줄의 그림 이름을 "cat", "fish", "bomb"처럼 정확히 써 보세요.`;}
   else if(t==='TypeError'&&/can only concatenate str|must be str/.test(msg)){
-    what='<b>글자와 숫자를 + 로 이었어요.</b> "점수: " 같은 글자에 숫자를 붙이려면 숫자를 글자로 바꿔야 해요.';fix=`${ln}번째 줄에서 숫자 변수를 <code>str(score)</code> 처럼 str( )로 감싸 보세요.`;}
+    what='<b>글자와 숫자를 + 로 이었어요.</b> "Score: " 같은 글자에 숫자를 붙이려면 숫자를 글자로 바꿔야 해요.';fix=`${ln}번째 줄에서 숫자 변수를 <code>str(score)</code> 처럼 str( )로 감싸 보세요.`;}
   else if(t==='TypeError'&&/위치는 \(x, y\)/.test(msg)){
     what='<b>위치를 숫자 두 개로 쓰지 않았어요.</b>';fix=`${ln}번째 줄의 위치를 <code>(300, 200)</code> 처럼 괄호 안에 숫자 두 개로 써 보세요.`;}
   else if(t==='TypeError'&&/positional argument|takes \d+ positional/.test(msg)){
@@ -1032,8 +1032,8 @@ const DEMO_PLAN=[
  {mode:'circle',n:300,keep:2,cap:'마우스(화살표)를 움직이면 고양이가 따라와요.'},
  {mode:'corners',n:400,keep:2,cap:'마우스를 화면 끝까지 가져가도 고양이 몸이 화면 안에 다 보여요.'},
  {mode:'chase',n:420,keep:2,speed:5,cap:'고양이가 생선에 닿으면 생선이 다른 곳으로 순간 이동해요.'},
- {mode:'chase',n:420,keep:2,speed:5,cap:'생선을 먹을 때마다 왼쪽 위 점수가 1점씩 올라요.'},
- {mode:'chase',n:1380,keep:6,speed:5,cap:'오른쪽 위 시간이 1초씩 줄고, 0이 되면 GAME OVER! (20초를 빠르게 보여 줘요)'},
+ {mode:'chase',n:420,keep:2,speed:5,cap:'생선을 먹을 때마다 왼쪽 위 Score(점수)가 1점씩 올라요.'},
+ {mode:'chase',n:1380,keep:6,speed:5,cap:'오른쪽 위 Time(남은 시간)이 1초씩 줄고, 0이 되면 GAME OVER! (20초를 빠르게 보여 줘요)'},
  {mode:'chase',n:1380,keep:6,speed:4,cap:'폭탄이 굴러가요. 고양이가 폭탄에 닿으면 바로 GAME OVER!'},
 ];
 const demoCv=$('demo'),demoCtx=demoCv.getContext('2d'),DEMO={cache:{},busy:null,timer:null,step:-1};
