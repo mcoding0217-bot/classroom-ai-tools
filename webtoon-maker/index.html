@@ -324,6 +324,10 @@ const fresh=!S||!Array.isArray(S.cuts)||S.cuts.length!==4;
 if(fresh)S=blank();
 S={...blank(),...S};S.set={...DEF,...S.set};S.ing={...DEFING,...S.ing};S.look={...DEFLOOK(),...S.look};
 S.cuts=S.cuts.map(mkCut);if(!Array.isArray(S.moods))S.moods=[...DEFMOODS];
+/* ChatGPT copies often escape symbols with a backslash (휙\~, 없어\!): remove them, also from text saved earlier */
+function deslash(s){return String(s??'').replace(/\\/g,'')}
+S.title=deslash(S.title);S.cast=deslash(S.cast);
+S.cuts.forEach(c=>{['scene','say','think','sfx'].forEach(f=>c[f]=deslash(c[f]));c.items.forEach(it=>it.text=deslash(it.text))});
 
 /* hero look */
 const hasLook=()=>{const L=S.look;return!!(L.size||L.color||L.pattern||L.hair||L.cloth||L.ccolor||L.cpat||L.feat.length||L.acc.length||(L.extra||'').trim())};
@@ -418,7 +422,7 @@ function parseStories(txt){
   const stories=[];let st=null,ci=-1,pend=null,cols=null;
   const ensure=()=>{if(!st){st=ns();stories.push(st);ci=-1}return st};
   const put=(f,v)=>{v=none(clean(v));if(f==='say'||f==='think')v=clean(noWho(v));st.cuts[ci][f]=v};
-  for(let l of String(txt).replace(/\r/g,'').split('\n')){
+  for(let l of deslash(txt).replace(/\r/g,'').split('\n')){
     l=l.replace(/\*\*|__|`/g,'');
     /* markdown table: | 컷 | 장면 | 대사 | 속마음 | 효과음 | */
     if(/^\s*\|/.test(l)){const cells=l.trim().replace(/^\||\|$/g,'').split('|').map(s=>s.trim());
