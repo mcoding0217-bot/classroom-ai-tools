@@ -688,14 +688,24 @@ def _check(src, check_src):
 
 <!-- ============ 웹 워커: 파이썬을 화면과 따로 돌린다 ============ -->
 <script type="text/plain" id="wsrc">
-const BASE='https://cdn.jsdelivr.net/pyodide/v0.26.4/full/';
-importScripts(BASE+'pyodide.js');
+async function loadPy(bases){
+  let last=null;
+  for(const b of bases){
+    try{
+      if(typeof loadPyodide!=='function')importScripts(b+'pyodide.js');
+      const p=await loadPyodide({indexURL:b});
+      postMessage({type:'source',base:b});
+      return p;
+    }catch(e){last=e;}
+  }
+  throw last||new Error('pyodide');
+}
 let py=null,quiet=false,fns={},ready=null;
 onmessage=async e=>{
   const d=e.data;
   if(d.type==='init'){
     ready=(async()=>{
-      py=await loadPyodide({indexURL:BASE});
+      py=await loadPy(d.bases);
       const out=s=>{if(!quiet)postMessage({type:'print',s});};
       py.setStdout({batched:out});py.setStderr({batched:out});
       py.runPython(d.prelude);
@@ -1557,6 +1567,8 @@ const EMOJI={alien:'👾',ship:'🚀',coin:'🪙',star:'⭐',apple:'🍎',cat:'�
 const COLORS=['red','orange','yellow','gold','green','lightgreen','darkgreen','skyblue','blue','navy','midnightblue','purple','pink','brown','maroon','gray','lightgray','white','black','lightyellow'];
 /* =============== 파이썬 실행기 (Web Worker + Pyodide) =============== */
 let worker=null,readyP=null,isReady=false,reqs={};
+/* jsDelivr가 막혀 있으면(학교 방화벽 등) 허브에 같이 올려 둔 사본을 써요 */
+const PY_BASES=['https://cdn.jsdelivr.net/pyodide/v0.26.4/full/',new URL('../pyodide/v0.26.4/',location.href).href];
 function startWorker(){
   setPy('load');isReady=false;
   const w=new Worker(URL.createObjectURL(new Blob([$('wsrc').textContent],{type:'text/javascript'})));
@@ -1569,7 +1581,7 @@ function startWorker(){
     else if(d.type==='reply'&&reqs[d.id]){const q=reqs[d.id];delete reqs[d.id];clearTimeout(q.t);q.resolve(JSON.parse(d.r));}
   };
   w.onerror=e=>{e.preventDefault();if(w===worker&&!isReady)setPy('fail');};
-  w.postMessage({type:'init',prelude:$('prelude').textContent});
+  w.postMessage({type:'init',prelude:$('prelude').textContent,bases:PY_BASES});
 }
 function setPy(s){
   $('pyDot').className='dot'+(s==='ok'?' ok':s==='fail'?' bad':'');

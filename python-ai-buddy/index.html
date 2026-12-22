@@ -436,11 +436,23 @@ const cur=()=>MISSIONS[S.cur];
 const isPar=m=>m.type==='parsons';
 
 /* =============== 파이썬 실행기 (Web Worker + Pyodide) =============== */
-const BASE='https://cdn.jsdelivr.net/pyodide/v0.26.4/full/';
+/* jsDelivr가 막혀 있으면(학교 방화벽 등) 허브에 같이 올려 둔 사본을 써요 */
+const PY_BASES=['https://cdn.jsdelivr.net/pyodide/v0.26.4/full/',new URL('../pyodide/v0.26.4/',location.href).href];
 const WORKER_SRC=`
-importScripts('${BASE}pyodide.js');
+async function loadPy(bases){
+  let last=null;
+  for(const b of bases){
+    try{
+      if(typeof loadPyodide!=='function')importScripts(b+'pyodide.js');
+      const p=await loadPyodide({indexURL:b});
+      postMessage({type:'source',base:b});
+      return p;
+    }catch(e){last=e;}
+  }
+  throw last||new Error('pyodide');
+}
 let py=null;
-const ready=loadPyodide({indexURL:'${BASE}'}).then(p=>{py=p;postMessage({type:'ready'});},e=>postMessage({type:'fail',msg:String(e)}));
+const ready=loadPy(${JSON.stringify(PY_BASES)}).then(p=>{py=p;postMessage({type:'ready'});},e=>postMessage({type:'fail',msg:String(e)}));
 const PRE="def input(prompt=''):\\n    if not __lines__:\\n        raise EOFError('입력값이 더 필요해요')\\n    v = __lines__.pop(0)\\n    if __echo__:\\n        print(str(prompt) + v)\\n    return v\\n";
 onmessage=async e=>{
   const {id,code,runs}=e.data; await ready; if(!py) return;
