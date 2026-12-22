@@ -1,0 +1,1809 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>파이게임 제로 AI 짝꿍 연습장</title>
+<meta name="claude:search" content="파이썬 Pygame Zero(파이게임 제로)로 게임 만들기를 배우면서 AI를 똑똑하게 활용하는 연습을 하는 수업용 도구입니다. 설치 없이 브라우저에서 draw(), update(), Actor, screen, keyboard, clock을 그대로 써서 게임을 실행하고, 캐릭터가 움직이는지, 화면 밖으로 나가지 않는지, 점수가 오르는지 같은 게임 동작을 자동 채점하는 미션 16개(화면 그리기, 움직이기, 키보드 조종, 마우스 클릭, 충돌과 점수, 타이머, AI가 짠 게임 코드의 버그 찾기)를 풉니다. 막히면 정답 대신 힌트만 받기, 오류 해석, 한 줄씩 설명, 코드 리뷰 같은 AI 질문을 만들어 ChatGPT·Claude·Gemini에 붙여 넣고, AI 계정이 없어도 연습용 AI 선생님이 힌트를 줍니다. 질문 점검, 나쁜 질문과 좋은 질문 비교, AI 답변 검사기가 있습니다. 파이게임, pgzero, 게임 코딩, 파이썬 게임이라고도 합니다.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Jua&family=Gowun+Dodum&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light dark;
+--bg:light-dark(#cdeed8,#0b1f16);--ink:light-dark(#10261b,#e6f6ec);--card:light-dark(#fffdf6,#163126);
+--soft:light-dark(#ecf8f0,#1f4034);--line:light-dark(#bfe0cb,#335d4b);--sh:light-dark(#2e8b57,#040d09);
+--mut:light-dark(#4a6457,#a5c7b5);--yel:#ffcf3f;
+--ok:light-dark(#178a50,#5fe0a0);--bad:light-dark(#d23a3a,#ff7b7b);--code:light-dark(#0e1c16,#08130e)}
+*{box-sizing:border-box;min-width:0}
+[hidden]{display:none!important}
+html,body{margin:0}
+body{background:var(--bg);color:var(--ink);font:17px/1.6 "Gowun Dodum","Malgun Gothic",system-ui,sans-serif;overflow-x:clip}
+h1,h2,h3,.jua{font-family:Jua,"Gowun Dodum","Malgun Gothic",sans-serif;font-weight:400;line-height:1.2;margin:0}
+.band{padding:clamp(18px,3vw,36px) max(4vw,16px)}
+.wrap{max-width:1360px;margin:0 auto}
+header .wrap{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:20px;align-items:center}
+h1{font-size:clamp(30px,4.6vw,50px)}
+header p{margin:8px 0 0;max-width:64ch;color:var(--mut)}
+header svg{width:clamp(100px,13vw,160px);height:auto}
+.prog{margin-top:14px;display:flex;align-items:center;gap:12px;flex-wrap:wrap}
+.bar{flex:0 1 320px;height:14px;background:var(--card);border-radius:99px;overflow:hidden;border:2px solid var(--line)}
+.bar i{display:block;height:100%;width:0;background:var(--yel);transition:width .4s}
+main{padding-top:0}
+main>.wrap{display:grid;grid-template-columns:minmax(0,1.3fr) minmax(0,1fr);gap:22px;align-items:start}
+@media(max-width:1000px){main>.wrap{grid-template-columns:minmax(0,1fr)}header svg{display:none}}
+.card{background:var(--card);border-radius:24px;padding:clamp(16px,2.6vw,26px);box-shadow:0 6px 0 var(--sh)}
+.card+.card{margin-top:22px}
+.side{position:sticky;top:16px;max-height:calc(100vh - 32px);overflow:auto;border-radius:24px}
+@media(max-width:1000px){.side{position:static;max-height:none}}
+pre,code,.mono{font-family:Consolas,"D2Coding",monospace}
+.lvs{display:grid;gap:8px;margin-bottom:16px}
+.lv{display:flex;align-items:center;gap:8px;flex-wrap:wrap}
+.lv b{font:16px Jua,sans-serif;color:var(--mut);width:96px;flex:none}
+.mb{min-width:46px;min-height:42px;padding:4px 10px;border-radius:12px;border:2px solid var(--line);background:var(--soft);color:var(--ink);font:16px Jua,sans-serif;cursor:pointer}
+.mb:hover{border-color:var(--sh)}
+.mb.on{background:var(--ink);color:var(--card);border-color:var(--ink)}
+.mb.done::after{content:" ✓";color:var(--ok)}
+.mb.on.done::after{color:var(--yel)}
+.tag{display:inline-block;font:14px Jua,sans-serif;padding:2px 10px;border-radius:99px;background:var(--yel);color:#10261b;margin-bottom:6px}
+.tag.det{background:#ff8f6b}.tag.pz{background:#8fd8ff}
+#mTitle{font-size:clamp(26px,3.2vw,34px)}
+#mDesc{margin:6px 0 12px}
+.goal{background:var(--soft);border:2px dashed var(--line);border-radius:14px;padding:10px 14px;font-size:15px}
+.goal ul{margin:4px 0 0;padding-left:20px}
+.edhead{display:flex;justify-content:space-between;align-items:center;gap:10px;margin:16px 0 8px;flex-wrap:wrap}
+.edhead h3{font-size:22px}
+.ed{display:grid;grid-template-columns:44px minmax(0,1fr);background:var(--code);border-radius:16px;overflow:hidden;border:3px solid #1c3a2c}
+.gut{padding:12px 8px 12px 0;text-align:right;color:#5f8a74;font:16px/1.55 Consolas,"D2Coding",monospace;user-select:none;overflow:hidden;white-space:pre}
+#code{display:block;width:100%;min-height:300px;resize:vertical;border:0;outline:0;background:transparent;color:#e8fff1;caret-color:var(--yel);font:16px/1.55 Consolas,"D2Coding",monospace;padding:12px 12px 12px 10px;white-space:pre;overflow:auto;tab-size:4}
+.ed:focus-within{border-color:var(--yel)}
+.par{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:12px}
+@media(max-width:620px){.par{grid-template-columns:minmax(0,1fr)}}
+.par h4{margin:0 0 6px;font:17px Jua,sans-serif}
+.plist{min-height:180px;border-radius:16px;padding:8px;display:flex;flex-direction:column;gap:6px}
+#pool{background:var(--soft);border:2px dashed var(--line)}
+#pans{background:var(--code);border:3px solid #1c3a2c}
+.pl{display:block;width:100%;text-align:left;border-radius:10px;padding:8px 10px;cursor:pointer;font:16px/1.4 Consolas,"D2Coding",monospace;white-space:pre;overflow-x:auto}
+#pool .pl{background:var(--card);color:var(--ink);border:2px solid var(--line)}
+#pans .pl{background:#17352a;color:#e8fff1;border:2px solid #2c5a45}
+.pl:hover{border-color:var(--yel)!important}
+.pl .n{color:#7ba892;margin-right:8px;font-size:13px}
+.empty{color:var(--mut);font-size:14px;padding:8px}
+#pans .empty{color:#7ba892}
+.btns{display:flex;flex-wrap:wrap;gap:10px;margin-top:12px;align-items:center}
+button.big{min-height:50px;padding:8px 20px;border-radius:16px;border:0;font:19px Jua,sans-serif;cursor:pointer;box-shadow:0 4px 0 rgba(0,0,0,.25)}
+button.big:active{transform:translateY(2px);box-shadow:0 2px 0 rgba(0,0,0,.25)}
+button.big:disabled{opacity:.5;cursor:wait}
+.run{background:var(--yel);color:#10261b}
+.chk{background:#2e8b57;color:#fff}
+.stop{background:#e2574c;color:#fff}
+button.ghost{min-height:44px;padding:6px 14px;border-radius:14px;border:2px solid var(--line);background:var(--soft);color:var(--ink);font:16px "Gowun Dodum",sans-serif;cursor:pointer}
+button.ghost:hover{border-color:var(--sh)}
+.tog{display:flex;align-items:center;gap:6px;font-size:15px;cursor:pointer;user-select:none}
+.tog input{width:20px;height:20px;accent-color:#2e8b57}
+label.l{display:block;font-weight:700;margin:14px 0 6px;font-size:15px}
+textarea.plain{width:100%;font:16px/1.5 "Gowun Dodum",sans-serif;color:var(--ink);background:var(--soft);border:2px solid var(--line);border-radius:14px;padding:10px 12px;resize:vertical}
+textarea.mono{font-family:Consolas,"D2Coding",monospace}
+textarea:focus-visible,button:focus-visible,select:focus-visible,input:focus-visible,canvas:focus-visible{outline:3px solid var(--yel);outline-offset:2px}
+/* stage */
+.stagebox{margin-top:14px;position:relative;background:#000;border-radius:16px;overflow:hidden;border:3px solid #1c3a2c}
+#stage{display:block;width:100%;height:auto;image-rendering:auto;cursor:crosshair}
+.stagebox.focus{border-color:var(--yel)}
+.overlay{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;text-align:center;padding:20px;color:#cfe;font:18px Jua,sans-serif;background:rgba(0,0,0,.55);pointer-events:none}
+.stagebar{display:flex;justify-content:space-between;gap:10px;flex-wrap:wrap;font-size:14px;color:var(--mut);margin-top:6px}
+.imgs{display:flex;flex-wrap:wrap;gap:6px;margin-top:8px}
+.imgs button{min-height:36px;padding:2px 10px;border-radius:999px;border:2px solid var(--line);background:var(--soft);color:var(--ink);font:14px Consolas,"D2Coding",monospace;cursor:pointer}
+.imgs button:hover{border-color:var(--sh)}
+details.imgd{margin-top:10px;font-size:15px}
+details.imgd summary{cursor:pointer;font-weight:700}
+.out{margin-top:10px;background:var(--code);color:#dff5e8;border-radius:14px;padding:10px 14px;font:14px/1.5 Consolas,"D2Coding",monospace;white-space:pre-wrap;word-break:break-all;max-height:140px;overflow:auto}
+.out .dim{color:#7ba892}
+.status{font-size:14px;color:var(--mut);display:flex;align-items:center;gap:8px}
+.dot{width:10px;height:10px;border-radius:50%;background:#f0a020;flex:none}
+.dot.ok{background:#2ecc71}.dot.bad{background:#e74c3c}
+.err{margin-top:12px;border-radius:16px;padding:12px 14px;background:light-dark(#fff0ef,#3b1f25);border:2px solid var(--bad)}
+.err b{color:var(--bad)}
+.tc{margin-top:8px;border-radius:14px;padding:10px 14px;border:2px solid var(--line);background:var(--soft);font-size:15px}
+.tc.ok{border-color:var(--ok)}.tc.bad{border-color:var(--bad)}
+.tc pre{margin:2px 0;font-size:14px;line-height:1.45;white-space:pre-wrap}
+.tc small{display:block;color:var(--mut);margin-top:2px}
+.win{margin-top:12px;border-radius:16px;padding:14px;background:light-dark(#e6fbef,#163a2a);border:2px solid var(--ok);font-size:16px}
+.win h3{font-size:24px;color:var(--ok)}
+.predict{display:none;margin-top:14px;border-radius:18px;padding:14px 16px;background:light-dark(#f3edff,#2a2550);border:3px solid #8a6cf0}
+.predict.show{display:block}
+.predict h3{font-size:22px}
+.predict p{margin:2px 0 8px;font-size:15px;color:var(--mut)}
+.pres{margin-top:12px;border-radius:16px;padding:12px 14px;border:2px solid #8a6cf0;background:light-dark(#f3edff,#2a2550)}
+.pres h3{font-size:20px}
+.pres q{display:block;margin:6px 0;font-style:normal}
+.tabs{display:flex;gap:6px;margin-bottom:14px}
+.tabs button{flex:1;min-height:46px;border:2px solid var(--line);background:var(--soft);border-radius:14px;font:16px Jua,sans-serif;color:var(--mut);cursor:pointer;padding:4px 6px}
+.tabs button.on{background:var(--ink);color:var(--card);border-color:var(--ink)}
+.pane{display:none}.pane.on{display:block}
+.side h2{font-size:26px}
+.side .q{color:var(--mut);margin:2px 0 12px;font-size:15px}
+.aud{display:flex;align-items:center;gap:8px;font-size:15px;margin-bottom:10px}
+select{font:16px "Gowun Dodum",sans-serif;color:var(--ink);background:var(--soft);border:2px solid var(--line);border-radius:12px;padding:6px 10px;min-height:42px}
+.ptypes{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:8px}
+.pt{text-align:left;min-height:62px;padding:8px 12px;border-radius:16px;border:2px solid var(--line);background:var(--card);color:var(--ink);cursor:pointer;font:15px/1.35 "Gowun Dodum",sans-serif}
+.pt b{display:block;font:18px Jua,sans-serif}
+.pt:hover{border-color:var(--sh)}
+.pt.on{background:var(--yel);border-color:var(--ink);color:#10261b}
+.why{margin:12px 0 0;padding:10px 14px;border-radius:14px;background:var(--soft);font-size:15px;border-left:6px solid var(--yel)}
+#prompt{min-height:200px;font-size:15px}
+.open{display:flex;flex-wrap:wrap;gap:8px;margin-top:10px}
+.open button{flex:1 1 120px}
+.copy{background:var(--ink);color:var(--card)}
+.tutor{margin-top:16px;border-radius:18px;padding:14px;background:light-dark(#eafaf2,#173528);border:2px solid var(--ok)}
+.tutor h3{font-size:20px}
+.tutor .q{margin:2px 0 10px}
+.bub{margin-top:10px;background:var(--card);border-radius:4px 18px 18px 18px;padding:12px 14px;font-size:15px;border:2px solid var(--line)}
+.bub b.who{font:16px Jua,sans-serif;display:block;margin-bottom:4px}
+.bub ol,.bub ul{margin:4px 0;padding-left:22px}
+.bub li{margin:4px 0}
+.bub code{background:var(--soft);padding:1px 6px;border-radius:6px;font-size:14px}
+.bub .ln{display:grid;grid-template-columns:minmax(0,.9fr) minmax(0,1.1fr);gap:10px;padding:6px 0;border-bottom:1px dashed var(--line)}
+.bub .ln pre{margin:0;font-size:13.5px;white-space:pre-wrap;word-break:break-all}
+.bub small{color:var(--mut)}
+.toast{position:fixed;left:50%;bottom:24px;transform:translateX(-50%) translateY(140px);background:var(--ink);color:var(--card);padding:12px 20px;border-radius:16px;font:17px Jua,sans-serif;transition:transform .3s;z-index:9;max-width:90vw;text-align:center}
+.toast.show{transform:translateX(-50%) translateY(0)}
+.note-ok{font-size:14px;color:var(--ok);min-height:1.4em}
+.cl{list-style:none;padding:0;margin:12px 0 0;display:grid;gap:6px}
+.cl li{display:flex;gap:10px;align-items:flex-start;padding:8px 12px;border-radius:12px;background:var(--soft);font-size:15px;border:2px solid transparent}
+.cl li .ic{flex:none;width:24px;text-align:center}
+.cl li.ok{border-color:var(--ok)}
+.cl li small{display:block;color:var(--mut)}
+.stars{font-size:26px;letter-spacing:2px;margin-top:10px}
+.warn{display:none;margin-top:10px;padding:10px 14px;border-radius:14px;background:light-dark(#fff0ef,#3b1f25);border:2px solid var(--bad);font-size:15px}
+.warn.show{display:block}
+.chips{display:flex;flex-wrap:wrap;gap:6px;margin:8px 0}
+.chip{min-height:40px;padding:6px 12px;border-radius:999px;border:2px solid var(--line);background:var(--card);color:var(--ink);font:15px "Gowun Dodum",sans-serif;cursor:pointer}
+.chip.on{background:var(--yel);border-color:var(--ink);color:#10261b;font-weight:700}
+.cmp{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:10px}
+@media(max-width:520px){.cmp{grid-template-columns:minmax(0,1fr)}}
+.cmp>div{border-radius:16px;padding:10px 12px;border:2px solid var(--line);font-size:14px}
+.cmp .b{border-color:var(--bad)}.cmp .g{border-color:var(--ok)}
+.cmp h4{margin:0 0 6px;font:17px Jua,sans-serif}
+.cmp .say{background:var(--soft);border-radius:12px;padding:8px 10px;margin:4px 0;white-space:pre-wrap}
+.cmp .ai{background:var(--code);color:#dff5e8;border-radius:12px;padding:8px 10px;margin:4px 0;white-space:pre-wrap;font-size:13.5px}
+.cmp .rs{margin-top:6px;font-weight:700}
+.cmp .k{font:13px Jua,sans-serif;color:var(--mut)}
+hr.sep{border:0;border-top:2px dashed var(--line);margin:20px 0}
+.rules{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:14px}
+.rules div{background:var(--soft);border-radius:18px;padding:14px 16px}
+.rules h3{font-size:21px;margin-bottom:4px}
+.rules p{margin:0;font-size:15px;color:var(--mut)}
+footer{text-align:center;color:var(--mut);font-size:14px;padding:0 16px 30px}
+</style>
+</head>
+<body>
+<header class="band">
+  <div class="wrap">
+    <div>
+      <h1>파이게임 제로 AI 짝꿍 연습장</h1>
+      <p>설치 없이 Pygame Zero 게임을 만들고 바로 플레이해요. 막히면 AI에게 <b>정답 말고 힌트를</b> 부탁하고, 채점은 “캐릭터가 정말 그렇게 움직이는지” 게임을 직접 돌려 확인해요.</p>
+      <div class="prog"><div class="bar"><i id="barFill"></i></div><span class="jua" id="progTxt">0 / 16 해결</span>
+        <span class="status"><span class="dot" id="pyDot"></span><span id="pyStatus">파이썬 준비 중… (처음 한 번은 10초쯤 걸려요)</span></span></div>
+    </div>
+    <svg viewBox="0 0 160 140" aria-hidden="true">
+      <rect x="8" y="34" width="144" height="80" rx="38" fill="#2e8b57"/>
+      <rect x="34" y="62" width="30" height="10" rx="3" fill="#ffcf3f"/><rect x="44" y="52" width="10" height="30" rx="3" fill="#ffcf3f"/>
+      <circle cx="108" cy="58" r="8" fill="#ff8f6b"/><circle cx="124" cy="74" r="8" fill="#8fd8ff"/><circle cx="96" cy="78" r="8" fill="#ffcf3f"/>
+      <text x="80" y="30" text-anchor="middle" font-size="26">👾</text>
+    </svg>
+  </div>
+</header>
+
+<main class="band">
+  <div class="wrap">
+    <section>
+      <div class="card">
+        <div class="lvs" id="lvs"></div>
+        <span class="tag" id="mTag">기초</span>
+        <h2 id="mTitle"></h2>
+        <p id="mDesc"></p>
+        <div class="goal" id="mGoal"></div>
+
+        <div class="edhead">
+          <h3 id="edTitle">내 코드</h3>
+          <button class="ghost" id="resetBtn" type="button">↺ 처음 코드로</button>
+        </div>
+        <div class="ed" id="edBox"><div class="gut" id="gut">1</div><textarea id="code" spellcheck="false" autocapitalize="off" autocomplete="off" aria-label="파이썬 게임 코드 입력"></textarea></div>
+        <div class="par" id="parBox" hidden>
+          <div><h4>🧩 코드 조각 (누르면 오른쪽으로)</h4><div class="plist" id="pool"></div></div>
+          <div><h4>📜 내 코드 (누르면 다시 왼쪽으로)</h4><div class="plist" id="pans"></div></div>
+        </div>
+        <div class="btns">
+          <button class="big run" id="runBtn" type="button">▶ 게임 실행</button>
+          <button class="big stop" id="stopBtn" type="button" disabled>■ 멈춤</button>
+          <button class="big chk" id="chkBtn" type="button">✔ 채점하기</button>
+          <label class="tog"><input type="checkbox" id="predTog"> 🔮 실행 전에 예측하기</label>
+        </div>
+        <div class="predict" id="predBox">
+          <h3>🔮 실행하기 전에 예측해 보세요</h3>
+          <p>게임 화면에 무엇이 나오고, 어떻게 움직일까요? 한두 줄로 적어 보세요. 예측하면 코드를 더 꼼꼼히 읽게 되고, AI가 준 코드도 그냥 믿지 않게 돼요.</p>
+          <textarea class="plain" id="predTxt" rows="2" placeholder="예) 외계인이 왼쪽에서 오른쪽으로 천천히 걸어가다가 화면 밖으로 사라진다."></textarea>
+          <div class="btns"><button class="big run" id="predGo" type="button">예측 완료! 실행하기</button><button class="ghost" id="predSkip" type="button">이번엔 건너뛰기</button></div>
+        </div>
+        <div id="predRes"></div>
+        <div class="stagebox" id="stageBox">
+          <canvas id="stage" width="800" height="600" tabindex="0" aria-label="게임 화면. 클릭한 다음 키보드로 조종해요."></canvas>
+          <div class="overlay" id="overlay">▶ 게임 실행을 누르면 여기에서 게임이 돌아가요</div>
+        </div>
+        <div class="stagebar"><span id="stageInfo">화면 크기 800 × 600</span><span>게임 화면을 한 번 클릭하면 키보드로 조종할 수 있어요 · Ctrl+Enter = 실행</span></div>
+        <details class="imgd"><summary>🖼 쓸 수 있는 그림(Actor) 이름 보기</summary><div class="imgs" id="imgs"></div><p class="q" style="font-size:14px;color:var(--mut);margin:6px 0 0">누르면 이름이 복사돼요. 예) <code>Actor('alien')</code></p></details>
+        <div class="out" id="out" hidden></div>
+        <div id="errBox"></div>
+        <div id="resBox"></div>
+      </div>
+
+      <div class="card">
+        <h2 style="font-size:26px">AI 활용 약속 4가지</h2>
+        <div class="rules" style="margin-top:12px">
+          <div><h3>① 먼저 스스로</h3><p>최소 5분은 혼자 고민하고, 예측하고, 실행해 본 다음에 AI에게 물어요.</p></div>
+          <div><h3>② 정답 말고 힌트</h3><p>AI가 대신 짜 준 게임은 내 게임이 아니에요. 힌트와 설명을 부탁해요.</p></div>
+          <div><h3>③ AI 답도 확인</h3><p>AI도 틀릴 수 있어요. AI가 준 코드는 꼭 직접 실행해서 맞는지 확인해요.</p></div>
+          <div><h3>④ 내 말로 정리</h3><p>AI 설명을 내 말로 다시 쓸 수 있어야 진짜 내 것이 돼요.</p></div>
+        </div>
+      </div>
+    </section>
+
+    <aside class="side">
+      <div class="card">
+        <div class="tabs" role="tablist">
+          <button class="on" data-tab="ask" type="button">🤖 AI에게 부탁</button>
+          <button data-tab="check" type="button">🧐 질문 점검</button>
+          <button data-tab="verify" type="button">🔎 답변 검사</button>
+        </div>
+
+        <div class="pane on" id="pane-ask">
+          <h2>무엇을 도와 달라고 할까요?</h2>
+          <p class="q">버튼을 고르면 지금 문제와 내 코드가 들어간 질문이 만들어져요.</p>
+          <div class="aud">나는 <select id="aud"><option value="e">초등학생</option><option value="m" selected>중학생</option><option value="h">고등학생</option></select> 이에요.</div>
+          <div class="ptypes" id="ptypes"></div>
+          <p class="why" id="why"></p>
+
+          <div class="tutor">
+            <h3>🧑‍🏫 연습용 AI 선생님 <small style="font:14px 'Gowun Dodum'">(AI 계정이 없어도 돼요)</small></h3>
+            <p class="q">고른 버튼대로 이 사이트 안의 연습용 선생님이 답해 줘요. 미리 준비된 답이라 진짜 AI보다 짧지만, 정답 코드는 절대 주지 않아요.</p>
+            <button class="big chk" id="tutorBtn" type="button">물어보기</button>
+            <div id="tutorOut"></div>
+          </div>
+
+          <label class="l" for="prompt">진짜 AI에게 보낼 질문 (고쳐 써도 돼요)</label>
+          <textarea class="plain" id="prompt"></textarea>
+          <div class="open">
+            <button class="big copy" id="copyBtn" type="button">📋 복사하기</button>
+          </div>
+          <div class="open">
+            <button class="ghost" data-open="https://chatgpt.com/" type="button">ChatGPT 열기</button>
+            <button class="ghost" data-open="https://claude.ai/new" type="button">Claude 열기</button>
+            <button class="ghost" data-open="https://gemini.google.com/app" type="button">Gemini 열기</button>
+          </div>
+          <p class="q" style="margin-top:8px">열기 버튼은 질문을 복사한 다음 새 탭을 열어요. 입력창에 <b>Ctrl+V</b>로 붙여 넣으세요. AI 답을 받으면 <b>🔎 답변 검사</b> 탭에서 확인해 보세요.</p>
+
+          <label class="l" for="myNote">✏️ AI가 알려 준 것을 내 말로 정리하기</label>
+          <textarea class="plain" id="myNote" rows="3" placeholder="예) update()는 1초에 60번 불린다. 그래서 x에 3을 더하면 1초에 180만큼 움직인다."></textarea>
+          <div class="note-ok" id="noteOk"></div>
+        </div>
+
+        <div class="pane" id="pane-check">
+          <h2>내가 쓴 질문, 괜찮을까?</h2>
+          <p class="q">AI에게 보낼 질문을 직접 써 보세요. 좋은 질문의 5가지 조건을 채우는지 바로 알려 줘요.</p>
+          <textarea class="plain" id="myQ" rows="6" placeholder="예) 외계인을 클릭하면 점수가 오르는 게임을 만들고 있어. 클릭하면 UnboundLocalError가 나와. score += 1 위치를 바꿔 봤는데 그대로야. 정답은 말고 왜 그런지 힌트만 줘."></textarea>
+          <div class="btns"><button class="ghost" id="addCode" type="button">＋ 내 코드 넣기</button><button class="ghost" id="addErr" type="button">＋ 마지막 오류 넣기</button><button class="ghost" id="useQ" type="button">이 질문 복사하기</button></div>
+          <ul class="cl" id="cl"></ul>
+          <div class="stars" id="stars" aria-live="polite">☆☆☆☆☆</div>
+          <div class="warn" id="warn">⚠️ AI에게 <b>정답이나 코드를 대신 짜 달라고</b> 하면 게임은 완성돼도 실력은 그대로예요. "힌트만 줘", "왜 그런지 설명해 줘"로 바꿔 볼까요?</div>
+
+          <hr class="sep">
+          <h2>같은 문제, 다른 질문</h2>
+          <p class="q">질문을 어떻게 하느냐에 따라 AI 답과 내 실력이 어떻게 달라지는지 비교해 보세요. (예시 대화예요)</p>
+          <div class="chips" id="cmpChips"></div>
+          <div class="cmp" id="cmpBox"></div>
+        </div>
+
+        <div class="pane" id="pane-verify">
+          <h2>AI 답변 검사기</h2>
+          <p class="q">AI에게 받은 답을 그대로 붙여 넣으세요. 두 가지를 확인해 줘요.<br>① AI가 정답 코드를 통째로 줘 버렸나? ② AI가 준 코드로 게임이 정말 그렇게 움직이나?</p>
+          <textarea class="plain" id="aiAns" rows="8" placeholder="AI 답변을 여기에 붙여 넣으세요 (Ctrl+V)"></textarea>
+          <div class="btns"><button class="big chk" id="verBtn" type="button">🔎 검사하기</button><button class="ghost" id="verClear" type="button">지우기</button></div>
+          <div id="verOut"></div>
+          <div class="why" style="margin-top:14px">💡 <b>왜 검사해요?</b> AI는 자신 있게 틀린 답을 말할 때도 있어요. 그리고 정답 코드를 받아 버렸다면, 창을 닫고 스스로 다시 짜 보는 게 진짜 공부예요.</div>
+        </div>
+      </div>
+    </aside>
+  </div>
+</main>
+<footer>코드는 이 컴퓨터의 브라우저에서만 실행되고, 내 코드와 정리 노트도 이 브라우저에만 저장돼요. 여기서 만든 코드는 진짜 Pygame Zero에서도 돌아가요. 단, 진짜 Pygame Zero에서는 그림 파일(예: images/alien.png)을 직접 준비해야 해요.</footer>
+<div class="toast" id="toast"></div>
+
+<!-- ============ 파이썬: Pygame Zero 흉내 엔진 ============ -->
+<script type="text/plain" id="prelude">
+import sys, types, math, random, inspect, traceback, json
+
+EMOJI = {'alien': '👾', 'ship': '🚀', 'coin': '🪙', 'star': '⭐', 'apple': '🍎', 'cat': '🐱', 'dog': '🐶',
+         'bee': '🐝', 'heart': '❤️', 'ball': '⚽', 'rock': '🪨', 'fish': '🐟', 'ghost': '👻', 'robot': '🤖',
+         'car': '🚗', 'rabbit': '🐰', 'carrot': '🥕', 'bomb': '💣', 'tree': '🌳', 'flower': '🌸', 'dino': '🦖',
+         'ufo': '🛸', 'monster': '👹', 'gem': '💎', 'fire': '🔥', 'cloud': '☁️', 'sun': '☀️', 'moon': '🌙',
+         'penguin': '🐧', 'frog': '🐸'}
+SIZE = 56
+
+class _GameError(Exception):
+    pass
+
+class _Stop(Exception):
+    pass
+
+class _World:
+    def __init__(self):
+        self.cmds = []
+        self.pressed = set()
+        self.t = 0.0
+        self.timers = []
+        self.anims = []
+        self.frame = 0
+
+W = _World()
+G = {}
+
+def _num(v):
+    if isinstance(v, bool) or not isinstance(v, (int, float)):
+        raise TypeError('위치나 크기는 숫자로 써야 해요 (지금 값: %r)' % (v,))
+    return v
+
+def _xy(p):
+    try:
+        x, y = p
+    except Exception:
+        raise TypeError('위치는 (x, y)처럼 숫자 두 개로 써요 (지금 값: %r)' % (p,))
+    return _num(x), _num(y)
+
+def _col(c):
+    if isinstance(c, (tuple, list)) and len(c) >= 3:
+        return 'rgb(%d,%d,%d)' % tuple(int(v) for v in c[:3])
+    if isinstance(c, str):
+        return c.replace(' ', '').lower()
+    raise TypeError('색은 "red" 같은 이름이나 (255, 0, 0) 같은 숫자 세 개로 써요')
+
+class Rect:
+    def __init__(self, *a):
+        if len(a) == 1:
+            a = a[0]
+            if isinstance(a, (Rect, Actor)):
+                a = (a.left, a.top, a.width, a.height)
+            a = tuple(a)
+        if len(a) == 2:
+            (x, y), (w, h) = a
+        elif len(a) == 4:
+            x, y, w, h = a
+        else:
+            raise TypeError('Rect는 Rect(x, y, 너비, 높이) 또는 Rect((x, y), (너비, 높이))로 만들어요')
+        self.x, self.y, self.w, self.h = x, y, w, h
+    width = property(lambda s: s.w, lambda s, v: setattr(s, 'w', v))
+    height = property(lambda s: s.h, lambda s, v: setattr(s, 'h', v))
+    left = property(lambda s: s.x, lambda s, v: setattr(s, 'x', v))
+    top = property(lambda s: s.y, lambda s, v: setattr(s, 'y', v))
+    right = property(lambda s: s.x + s.w, lambda s, v: setattr(s, 'x', v - s.w))
+    bottom = property(lambda s: s.y + s.h, lambda s, v: setattr(s, 'y', v - s.h))
+    centerx = property(lambda s: s.x + s.w / 2, lambda s, v: setattr(s, 'x', v - s.w / 2))
+    centery = property(lambda s: s.y + s.h / 2, lambda s, v: setattr(s, 'y', v - s.h / 2))
+    center = property(lambda s: (s.centerx, s.centery), lambda s, p: (setattr(s, 'centerx', p[0]), setattr(s, 'centery', p[1])))
+    topleft = property(lambda s: (s.x, s.y), lambda s, p: (setattr(s, 'x', p[0]), setattr(s, 'y', p[1])))
+    size = property(lambda s: (s.w, s.h), lambda s, p: (setattr(s, 'w', p[0]), setattr(s, 'h', p[1])))
+    def colliderect(self, o):
+        o = o if isinstance(o, Rect) else Rect(o)
+        return self.x < o.x + o.w and o.x < self.x + self.w and self.y < o.y + o.h and o.y < self.y + self.h
+    def collidepoint(self, *p):
+        x, y = _xy(p[0] if len(p) == 1 else p)
+        return self.x <= x < self.x + self.w and self.y <= y < self.y + self.h
+    def move(self, dx, dy):
+        return Rect(self.x + dx, self.y + dy, self.w, self.h)
+    def move_ip(self, dx, dy):
+        self.x += dx
+        self.y += dy
+    def inflate(self, dx, dy):
+        return Rect(self.x - dx / 2, self.y - dy / 2, self.w + dx, self.h + dy)
+    def copy(self):
+        return Rect(self.x, self.y, self.w, self.h)
+    def __iter__(self):
+        return iter((self.x, self.y, self.w, self.h))
+    def __repr__(self):
+        return 'Rect(%g, %g, %g, %g)' % (self.x, self.y, self.w, self.h)
+
+ZRect = Rect
+
+def _pair(a, b):
+    return property(lambda s: (getattr(s, a), getattr(s, b)), lambda s, p: (setattr(s, a, p[0]), setattr(s, b, p[1])))
+
+class Actor:
+    def __init__(self, image, pos=None, anchor=None, **kw):
+        self.image = image
+        self.angle = 0
+        self.width = SIZE
+        self.height = SIZE
+        self.x = SIZE / 2
+        self.y = SIZE / 2
+        if pos is not None:
+            self.pos = pos
+        for k, v in kw.items():
+            setattr(self, k, v)
+    @property
+    def image(self):
+        return self._img
+    @image.setter
+    def image(self, name):
+        if name not in EMOJI:
+            raise ValueError("'%s' 그림은 이 연습장에 없어요. 쓸 수 있는 그림: %s" % (name, ', '.join(EMOJI)))
+        self._img = name
+    def _setpos(self, p):
+        self.x, self.y = _xy(p)
+    pos = property(lambda s: (s.x, s.y), _setpos)
+    center = pos
+    centerx = property(lambda s: s.x, lambda s, v: setattr(s, 'x', v))
+    centery = property(lambda s: s.y, lambda s, v: setattr(s, 'y', v))
+    left = property(lambda s: s.x - s.width / 2, lambda s, v: setattr(s, 'x', v + s.width / 2))
+    right = property(lambda s: s.x + s.width / 2, lambda s, v: setattr(s, 'x', v - s.width / 2))
+    top = property(lambda s: s.y - s.height / 2, lambda s, v: setattr(s, 'y', v + s.height / 2))
+    bottom = property(lambda s: s.y + s.height / 2, lambda s, v: setattr(s, 'y', v - s.height / 2))
+    topleft = _pair('left', 'top')
+    topright = _pair('right', 'top')
+    bottomleft = _pair('left', 'bottom')
+    bottomright = _pair('right', 'bottom')
+    midtop = _pair('x', 'top')
+    midbottom = _pair('x', 'bottom')
+    midleft = _pair('left', 'y')
+    midright = _pair('right', 'y')
+    def _rect(self):
+        return Rect(self.left, self.top, self.width, self.height)
+    def colliderect(self, other):
+        return self._rect().colliderect(other)
+    def collidepoint(self, *p):
+        return self._rect().collidepoint(*p)
+    def _target(self, t):
+        return t.pos if isinstance(t, Actor) else _xy(t)
+    def distance_to(self, t):
+        tx, ty = self._target(t)
+        return math.hypot(tx - self.x, ty - self.y)
+    def angle_to(self, t):
+        tx, ty = self._target(t)
+        return math.degrees(math.atan2(self.y - ty, tx - self.x))
+    def draw(self):
+        W.cmds.append(['actor', EMOJI[self._img], self.x, self.y, self.width, self.angle])
+    def __repr__(self):
+        return "<Actor '%s' pos=(%g, %g)>" % (self._img, self.x, self.y)
+
+class _Draw:
+    def text(self, text, pos=None, **kw):
+        size = kw.get('fontsize', 24)
+        color = _col(kw.get('color', 'white'))
+        anchor = 'topleft'
+        for k in ('center', 'topleft', 'midtop', 'topright', 'midleft', 'midright', 'bottomleft', 'midbottom', 'bottomright'):
+            if k in kw:
+                anchor, pos = k, kw[k]
+        x, y = _xy(pos if pos is not None else (0, 0))
+        W.cmds.append(['text', str(text), x, y, anchor, size, color])
+    def circle(self, pos, radius, color, width=1):
+        x, y = _xy(pos)
+        W.cmds.append(['circle', x, y, _num(radius), _col(color), width])
+    def filled_circle(self, pos, radius, color):
+        x, y = _xy(pos)
+        W.cmds.append(['fcircle', x, y, _num(radius), _col(color)])
+    def rect(self, rect, color, width=1):
+        r = rect if isinstance(rect, Rect) else Rect(rect)
+        W.cmds.append(['rect', r.x, r.y, r.w, r.h, _col(color), width])
+    def filled_rect(self, rect, color):
+        r = rect if isinstance(rect, Rect) else Rect(rect)
+        W.cmds.append(['frect', r.x, r.y, r.w, r.h, _col(color)])
+    def line(self, start, end, color, width=1):
+        x1, y1 = _xy(start)
+        x2, y2 = _xy(end)
+        W.cmds.append(['line', x1, y1, x2, y2, _col(color), width])
+
+class _Screen:
+    draw = _Draw()
+    def clear(self):
+        W.cmds.append(['fill', 'black', 'clear'])
+    def fill(self, color, gcolor=None):
+        W.cmds.append(['fill', _col(color), 'fill'])
+    def blit(self, image, pos):
+        x, y = _xy(pos)
+        if image not in EMOJI:
+            raise ValueError("'%s' 그림은 이 연습장에 없어요." % image)
+        W.cmds.append(['actor', EMOJI[image], x + SIZE / 2, y + SIZE / 2, SIZE, 0])
+    width = property(lambda s: G.get('WIDTH', 800))
+    height = property(lambda s: G.get('HEIGHT', 600))
+
+class _Keyboard:
+    def __getattr__(self, n):
+        if n.startswith('_'):
+            raise AttributeError(n)
+        return n.lower() in W.pressed
+    def __getitem__(self, k):
+        return str(k).lower() in W.pressed
+
+class keys:
+    LEFT = 'left'; RIGHT = 'right'; UP = 'up'; DOWN = 'down'; SPACE = 'space'
+    RETURN = 'return'; ESCAPE = 'escape'; LSHIFT = 'lshift'; RSHIFT = 'rshift'; BACKSPACE = 'backspace'; TAB = 'tab'
+for _c in 'abcdefghijklmnopqrstuvwxyz':
+    setattr(keys, _c.upper(), _c)
+for _c in '0123456789':
+    setattr(keys, 'K_' + _c, 'k_' + _c)
+
+class mouse:
+    LEFT = 1; MIDDLE = 2; RIGHT = 3; WHEEL_UP = 4; WHEEL_DOWN = 5
+
+class _Clock:
+    def schedule(self, fn, delay):
+        W.timers.append([W.t + delay, 0, fn])
+    def schedule_unique(self, fn, delay):
+        self.unschedule(fn)
+        self.schedule(fn, delay)
+    def schedule_interval(self, fn, interval):
+        W.timers.append([W.t + interval, interval, fn])
+    def unschedule(self, fn):
+        W.timers = [x for x in W.timers if x[2] != fn]
+    def _tick(self):
+        for tm in list(W.timers):
+            while any(x is tm for x in W.timers) and tm[0] <= W.t + 1e-6:
+                if tm[1]:
+                    tm[0] += tm[1]
+                else:
+                    W.timers = [x for x in W.timers if x is not tm]
+                tm[2]()
+
+def _ease(name, p):
+    if name == 'accelerate':
+        return p * p
+    if name == 'decelerate':
+        return 1 - (1 - p) ** 2
+    if name == 'accel_decel':
+        return 2 * p * p if p < 0.5 else 1 - 2 * (1 - p) ** 2
+    return p
+
+def _lerp(a, b, p):
+    if isinstance(a, tuple):
+        return tuple(_lerp(x, y, p) for x, y in zip(a, b))
+    return a + (b - a) * p
+
+class _Anim:
+    def __init__(self, obj, tween, duration, on_finished, targets):
+        self.obj, self.tween, self.d, self.t, self.done = obj, tween, max(duration, 1e-6), 0, on_finished
+        self.start = {k: getattr(obj, k) for k in targets}
+        self.end = targets
+        self.running = True
+    def stop(self, complete=False):
+        if complete:
+            for k, v in self.end.items():
+                setattr(self.obj, k, v)
+        self.running = False
+        W.anims = [a for a in W.anims if a is not self]
+
+def animate(obj, tween='linear', duration=1, on_finished=None, **targets):
+    a = _Anim(obj, tween, duration, on_finished, targets)
+    W.anims.append(a)
+    return a
+
+def _anim_tick(dt):
+    for a in list(W.anims):
+        a.t += dt
+        p = min(1, a.t / a.d)
+        e = _ease(a.tween, p)
+        for k in a.end:
+            setattr(a.obj, k, _lerp(a.start[k], a.end[k], e))
+        if p >= 1:
+            a.stop()
+            if a.done:
+                a.done()
+
+class _Silent:
+    def __getattr__(self, n):
+        if n.startswith('_'):
+            raise AttributeError(n)
+        return _Silent()
+    def __call__(self, *a, **k):
+        return _Silent()
+
+screen = _Screen()
+keyboard = _Keyboard()
+clock = _Clock()
+sounds = _Silent()
+music = _Silent()
+images = _Silent()
+tone = _Silent()
+
+_pgzrun = types.ModuleType('pgzrun')
+_pgzrun.go = lambda: None
+_pz = types.ModuleType('pgzero')
+_pzb = types.ModuleType('pgzero.builtins')
+_pz.builtins = _pzb
+sys.modules['pgzrun'] = _pgzrun
+sys.modules['pgzero'] = _pz
+sys.modules['pgzero.builtins'] = _pzb
+
+def _new_globals():
+    global W, G
+    W = _World()
+    names = dict(Actor=Actor, Rect=Rect, ZRect=Rect, screen=screen, keyboard=keyboard, keys=keys, keymods=keys,
+                 mouse=mouse, clock=clock, animate=animate, sounds=sounds, music=music, images=images, tone=tone)
+    G = {'__name__': '__main__'}
+    G.update(names)
+    _pzb.__dict__.update(names)
+    return G
+
+def _fmt(e):
+    line = None
+    if isinstance(e, SyntaxError) and e.filename == '<game>':
+        line = e.lineno
+    for fr in traceback.extract_tb(e.__traceback__):
+        if fr.filename == '<game>':
+            line = fr.lineno
+    return {'type': type(e).__name__, 'line': line, 'msg': '%s: %s' % (type(e).__name__, e)}
+
+def _start(src):
+    _new_globals()
+    try:
+        exec(compile(src, '<game>', 'exec'), G)
+        w, h = int(G.get('WIDTH', 800)), int(G.get('HEIGHT', 600))
+    except BaseException as e:
+        return json.dumps({'err': _fmt(e)}, ensure_ascii=False)
+    W.cmds = []
+    return json.dumps({'W': w, 'H': h, 'title': str(G.get('TITLE', ''))}, ensure_ascii=False)
+
+def _call(fn, **avail):
+    try:
+        names = list(inspect.signature(fn).parameters)
+    except (TypeError, ValueError):
+        return fn()
+    if all(n in avail for n in names):
+        return fn(**{n: avail[n] for n in names})
+    return fn(*list(avail.values())[:len(names)])
+
+def _handler(name, **avail):
+    h = G.get(name)
+    if callable(h):
+        _call(h, **avail)
+
+def _step(dt, pressed, events):
+    W.pressed = set(pressed)
+    for ev in events:
+        k = ev[0]
+        if k == 'keydown':
+            W.pressed.add(ev[1])
+            _handler('on_key_down', key=ev[1], mod=0, unicode='')
+        elif k == 'keyup':
+            _handler('on_key_up', key=ev[1], mod=0)
+        elif k == 'mousedown':
+            _handler('on_mouse_down', pos=(ev[1], ev[2]), button=ev[3])
+        elif k == 'mouseup':
+            _handler('on_mouse_up', pos=(ev[1], ev[2]), button=ev[3])
+        elif k == 'mousemove':
+            _handler('on_mouse_move', pos=(ev[1], ev[2]), rel=(0, 0), buttons=set())
+    W.t += dt
+    clock._tick()
+    _anim_tick(dt)
+    _handler('update', dt=dt)
+    W.cmds = []
+    _handler('draw')
+    W.frame += 1
+    return W.cmds
+
+def _frame(dt, pressed_json, events_json):
+    try:
+        c = _step(dt, json.loads(pressed_json), json.loads(events_json))
+        return json.dumps({'c': c}, ensure_ascii=False)
+    except BaseException as e:
+        return json.dumps({'c': W.cmds, 'err': _fmt(e)}, ensure_ascii=False)
+
+class _Tester:
+    def __init__(self):
+        self.res = []
+        self.cmds = []
+        self.hist = []
+    def _run(self, dt, keys, events):
+        try:
+            self.cmds = _step(dt, keys, events)
+        except BaseException as e:
+            raise _GameError(_fmt(e))
+    def frames(self, n, keys=(), dt=1 / 60, watch=None):
+        self.hist = []
+        for i in range(n):
+            self._run(dt, list(keys), [])
+            if watch:
+                self.hist.append(watch())
+        return self.cmds
+    def click(self, pos, button=1):
+        x, y = pos
+        self._run(1 / 60, [], [['mousedown', x, y, button]])
+    def press(self, key):
+        self._run(1 / 60, [key], [['keydown', key]])
+        self._run(1 / 60, [], [['keyup', key]])
+    def need(self, name):
+        if name not in G:
+            self.ok(False, '%s 변수가 있어요' % name, "'%s' 라는 이름의 변수(캐릭터)를 지우거나 이름을 바꾸지 마세요." % name)
+            raise _Stop()
+        return G[name]
+    def find(self, kind):
+        return [c for c in self.cmds if c[0] == kind]
+    def actors(self, name):
+        return [c for c in self.cmds if c[0] == 'actor' and c[1] == EMOJI[name]]
+    def texts(self):
+        return ' '.join(c[1] for c in self.cmds if c[0] == 'text')
+    def ok(self, cond, name, fail=''):
+        self.res.append({'ok': bool(cond), 'name': name, 'fail': fail})
+        return bool(cond)
+
+def near(a, b, tol=1.01):
+    try:
+        return abs(a - b) <= tol
+    except Exception:
+        return False
+
+def _check(src, check_src):
+    random.seed(7)
+    r = json.loads(_start(src))
+    if 'err' in r:
+        return json.dumps({'err': r['err'], 'res': []}, ensure_ascii=False)
+    T = _Tester()
+    env = {'T': T, 'G': G, 'near': near, 'math': math, 'EMOJI': EMOJI}
+    try:
+        exec(check_src, env)
+    except _GameError as e:
+        return json.dumps({'err': e.args[0], 'res': T.res}, ensure_ascii=False)
+    except _Stop:
+        pass
+    except BaseException as e:
+        return json.dumps({'err': {'type': 'CheckError', 'line': None, 'msg': '채점 중 문제가 생겼어요: %r' % (e,)}, 'res': T.res}, ensure_ascii=False)
+    return json.dumps({'res': T.res}, ensure_ascii=False)
+</script>
+
+<!-- ============ 웹 워커: 파이썬을 화면과 따로 돌린다 ============ -->
+<script type="text/plain" id="wsrc">
+const BASE='https://cdn.jsdelivr.net/pyodide/v0.26.4/full/';
+importScripts(BASE+'pyodide.js');
+let py=null,quiet=false,fns={},ready=null;
+onmessage=async e=>{
+  const d=e.data;
+  if(d.type==='init'){
+    ready=(async()=>{
+      py=await loadPyodide({indexURL:BASE});
+      const out=s=>{if(!quiet)postMessage({type:'print',s});};
+      py.setStdout({batched:out});py.setStderr({batched:out});
+      py.runPython(d.prelude);
+      for(const n of ['_start','_frame','_check'])fns[n]=py.globals.get(n);
+      postMessage({type:'ready'});
+    })().catch(err=>postMessage({type:'fail',msg:String(err)}));
+    return;
+  }
+  await ready;if(!py)return;
+  if(d.type==='start'){quiet=false;postMessage({type:'reply',id:d.id,r:fns._start(d.code)});}
+  else if(d.type==='frame'){postMessage({type:'frame',r:fns._frame(d.dt,d.keys,d.events)});}
+  else if(d.type==='check'){quiet=true;let r;try{r=fns._check(d.code,d.check);}finally{quiet=false;}postMessage({type:'reply',id:d.id,r});}
+};
+</script>
+
+<script>
+/* =============== 미션 =============== */
+const P=(s,...v)=>String.raw(s,...v).replace(/^\n/,'');
+const LV={0:'순서 맞추기',1:'화면 그리기',2:'움직이기',3:'조종하기',4:'게임 만들기',5:'AI 코드 탐정'};
+const MISSIONS=[
+ {lv:0,type:'parsons',title:'게임의 기본 틀 쌓기',concept:'WIDTH·HEIGHT, Actor, draw() 함수',
+  desc:'코드 조각을 눌러 순서대로 쌓으세요. 500×300 화면 가운데 (250, 150)에 외계인이 보여야 해요. 함정 조각이 하나 있어요!',
+  goal:['화면 크기가 500 × 300','draw()에서 화면을 먼저 지우고','외계인이 (250, 150)에 보여요'],
+  lines:['WIDTH = 500','HEIGHT = 300','alien = Actor("alien")','alien.pos = (250, 150)','def draw():','    screen.clear()','    alien.draw()','    alien.pos = (0, 0)'],
+  check:P`
+T.ok(G.get('WIDTH') == 500 and G.get('HEIGHT') == 300, '화면 크기가 500 × 300이에요', 'WIDTH = 500, HEIGHT = 300 두 줄이 있는지 확인하세요.')
+T.frames(2)
+T.ok(T.cmds and T.cmds[0][0] == 'fill', 'draw()에서 화면을 먼저 지워요', 'draw() 안에서 screen.clear()가 맨 처음에 와야 해요.')
+a = T.actors('alien')
+T.ok(a and near(a[-1][2], 250) and near(a[-1][3], 150), '외계인이 (250, 150)에 보여요', '외계인이 안 보이거나 다른 곳에 있어요.' + (' 지금 위치: (%g, %g)' % (a[-1][2], a[-1][3]) if a else ''))
+`,
+  hints:['Actor를 만든 다음에 위치(pos)를 정할 수 있어요.','def draw(): 아래 줄은 4칸 들여써야 draw 안에 들어가요.','alien.pos = (0, 0) 조각은 외계인을 구석으로 보내는 함정이에요.'],
+  similar:['별(star)을 화면 오른쪽 위에 놓기','화면을 400 × 400으로 바꾸고 고양이를 가운데 놓기','외계인 두 마리를 나란히 놓기']},
+ {lv:0,type:'parsons',title:'키보드로 움직이는 순서',concept:'update()와 keyboard',
+  desc:'←, → 키로 우주선이 5씩 움직이도록 조각을 쌓으세요. 들여쓰기가 이미 되어 있으니 순서만 맞추면 돼요.',
+  goal:['→ 키를 누르는 동안 오른쪽으로 5씩','← 키를 누르는 동안 왼쪽으로 5씩','화면을 지우고 우주선을 그려요'],
+  lines:['ship = Actor("ship", (250, 250))','def update():','    if keyboard.left:','        ship.x -= 5','    if keyboard.right:','        ship.x += 5','def draw():','    screen.clear()','    ship.draw()'],
+  check:P`
+s = T.need('ship')
+x0 = s.x
+T.frames(20, keys=['right'])
+T.ok(near(s.x, x0 + 100), '→ 키를 누르면 오른쪽으로 가요', '→ 키를 20프레임 눌렀더니 x가 %g에서 %g가 됐어요. 100만큼 늘어야 해요.' % (x0, s.x))
+x1 = s.x
+T.frames(20, keys=['left'])
+T.ok(near(s.x, x1 - 100), '← 키를 누르면 왼쪽으로 가요', '← 키를 20프레임 눌렀더니 x가 %g에서 %g가 됐어요. 100만큼 줄어야 해요.' % (x1, s.x))
+T.ok(T.actors('ship') and T.cmds[0][0] == 'fill', '화면을 지우고 우주선을 그려요', 'draw() 안에 screen.clear() 다음 ship.draw()가 와야 해요.')
+`,
+  hints:['캐릭터(ship)를 먼저 만들어야 update와 draw에서 쓸 수 있어요.','if keyboard.left: 바로 아래에 ship.x -= 5 가 와야 짝이 맞아요.','def update(): 묶음과 def draw(): 묶음을 따로따로 모아 보세요.'],
+  similar:['↑, ↓ 키로 위아래로도 움직이기','스페이스 키를 누르면 빠르게 움직이기','A, D 키로도 움직이게 하기']},
+ {lv:1,title:'화면 크기와 색',concept:'WIDTH, HEIGHT, screen.fill',
+  desc:'가로 600, 세로 400인 게임 화면을 만들고, 하늘색("skyblue")으로 칠하세요.',
+  goal:['WIDTH가 600, HEIGHT가 400','draw()에서 화면을 skyblue로 칠해요'],
+  starter:P`
+WIDTH = 800
+HEIGHT = 600
+
+def draw():
+    # 화면을 색으로 칠하는 코드: screen.fill("색 이름")
+    pass
+`,
+  check:P`
+T.ok(G.get('WIDTH') == 600, '가로(WIDTH)가 600이에요', '지금 WIDTH는 %s이에요.' % G.get('WIDTH'))
+T.ok(G.get('HEIGHT') == 400, '세로(HEIGHT)가 400이에요', '지금 HEIGHT는 %s이에요.' % G.get('HEIGHT'))
+T.frames(1)
+f = T.find('fill')
+T.ok(f and f[-1][1] in ('skyblue', 'rgb(135,206,235)'), '하늘색(skyblue)으로 칠해요', ('지금은 %s 색으로 칠했어요.' % f[-1][1]) if f else 'draw() 안에서 screen.fill("skyblue")를 써 보세요.')
+`,
+  hints:['WIDTH와 HEIGHT 숫자를 바꾸면 화면 크기가 바뀌어요.','screen.fill("색 이름")은 화면 전체를 그 색으로 칠해요.','pass를 지우고 그 자리에 screen.fill("skyblue")를 써 보세요. 들여쓰기 4칸!'],
+  similar:['화면을 정사각형(500 × 500)으로 만들고 분홍색(pink)으로 칠하기','(255, 200, 0)처럼 숫자로 색 정하기','화면 위쪽에 제목 글자 쓰기']},
+ {lv:1,title:'해님 그리기',concept:'filled_circle과 draw.text',
+  desc:'화면 (300, 200)에 반지름 80인 노란색(yellow) 채운 원을 그리고, 아무 곳에나 "해님"이라고 글자를 쓰세요.',
+  goal:['노란색 채운 원, 중심 (300, 200), 반지름 80','"해님" 글자'],
+  starter:P`
+WIDTH = 600
+HEIGHT = 400
+
+def draw():
+    screen.fill("skyblue")
+    # 채운 원: screen.draw.filled_circle((x, y), 반지름, "색")
+    # 글자: screen.draw.text("글자", (x, y), fontsize=40)
+`,
+  check:P`
+T.frames(1)
+cs = T.find('fcircle')
+T.ok(cs, '채운 원(filled_circle)을 그려요', 'screen.draw.filled_circle((x, y), 반지름, "색")을 써 보세요.')
+if cs:
+    c = cs[-1]
+    T.ok(near(c[1], 300) and near(c[2], 200), '원의 중심이 (300, 200)이에요', '지금 중심은 (%g, %g)이에요.' % (c[1], c[2]))
+    T.ok(near(c[3], 80), '반지름이 80이에요', '지금 반지름은 %g이에요.' % c[3])
+    T.ok(c[4] in ('yellow', 'gold', 'rgb(255,255,0)'), '노란색이에요', '지금 색은 %s이에요.' % c[4])
+T.ok('해님' in T.texts(), '"해님" 글자를 써요', 'screen.draw.text("해님", (x, y))를 써 보세요.')
+`,
+  hints:['원의 위치는 (x, y) 괄호 하나로 묶어서 써요.','screen.draw.filled_circle((300, 200), 80, "yellow")','글자는 screen.draw.text("해님", (260, 300), fontsize=40)처럼 써요.'],
+  similar:['구름 세 개(흰 원 여러 개) 그리기','screen.draw.rect로 집 모양 그리기','screen.draw.line으로 땅 선 긋기']},
+ {lv:1,title:'캐릭터 놓기',concept:'Actor 만들고 그리기',
+  desc:'외계인(alien)을 (100, 200)에, 별(star)을 (400, 200)에 놓고 둘 다 화면에 그리세요.',
+  goal:['외계인이 (100, 200)에 보여요','별이 (400, 200)에 보여요'],
+  starter:P`
+WIDTH = 500
+HEIGHT = 400
+
+alien = Actor("alien", (100, 200))
+# 별(star) 캐릭터도 만들어 보세요
+
+def draw():
+    screen.clear()
+    alien.draw()
+`,
+  check:P`
+T.frames(1)
+a = T.actors('alien')
+T.ok(a and near(a[-1][2], 100) and near(a[-1][3], 200), '외계인이 (100, 200)에 보여요', '외계인이 안 보이거나 다른 곳에 있어요.')
+s = T.actors('star')
+T.ok(s, '별이 화면에 보여요', '별을 Actor("star", ...)로 만들고 draw() 안에서 .draw()로 그려야 해요.')
+if s:
+    T.ok(near(s[-1][2], 400) and near(s[-1][3], 200), '별이 (400, 200)에 있어요', '지금 별 위치는 (%g, %g)이에요.' % (s[-1][2], s[-1][3]))
+`,
+  hints:['캐릭터는 star = Actor("star", (x, y))처럼 만들어요.','만들기만 하면 안 보여요. draw() 안에서 star.draw()를 해야 그려져요.','screen.clear() 다음 줄에 star.draw()를 넣어 보세요.'],
+  similar:['고양이와 강아지를 화면 양쪽 끝에 놓기','캐릭터 세 마리를 한 줄로 놓기','alien.angle = 45로 캐릭터 돌려 보기']},
+ {lv:2,title:'오른쪽으로 걷기',concept:'update()로 움직이기',
+  desc:'update()는 1초에 60번 실행돼요. 외계인이 한 번에 3씩 오른쪽으로 움직이게 하세요.',
+  goal:['update()가 한 번 실행될 때마다 x가 3씩 커져요','y는 그대로예요'],
+  starter:P`
+alien = Actor("alien", (50, 200))
+
+def draw():
+    screen.clear()
+    alien.draw()
+
+def update():
+    # 한 번에 3씩 오른쪽으로 움직여 보세요
+    pass
+`,
+  check:P`
+a = T.need('alien')
+x0, y0 = a.x, a.y
+T.frames(10)
+T.ok(near(a.x, x0 + 30), '한 번에 3씩 오른쪽으로 가요', '10번 실행했더니 x가 %g에서 %g가 됐어요. 30만큼 커져야 해요.' % (x0, a.x))
+T.ok(near(a.y, y0), '위아래로는 움직이지 않아요', 'y가 %g에서 %g로 바뀌었어요.' % (y0, a.y))
+`,
+  hints:['오른쪽으로 간다는 건 x가 커진다는 뜻이에요.','alien.x += 3 은 x에 3을 더해요.','pass를 지우고 그 자리에 alien.x += 3을 써요.'],
+  similar:['아래로 떨어지게 만들기(y가 커지게)','대각선으로 움직이기','천천히(1씩) 왼쪽으로 가기']},
+ {lv:2,title:'화면 끝에서 다시 나타나기',concept:'if로 위치 되돌리기',
+  desc:'외계인이 오른쪽으로 걷다가 화면 오른쪽 밖으로 나가면, 왼쪽 끝에서 다시 나타나게 하세요.',
+  goal:['외계인이 화면 밖으로 영영 사라지지 않아요','오른쪽 끝을 지나면 왼쪽에서 다시 나와요'],
+  starter:P`
+WIDTH = 600
+HEIGHT = 300
+alien = Actor("alien", (50, 150))
+
+def draw():
+    screen.clear()
+    alien.draw()
+
+def update():
+    alien.x += 4
+    # 외계인의 왼쪽(alien.left)이 WIDTH보다 커지면?
+`,
+  must:[{re:'\\bif\\b',msg:'if로 위치를 확인해야 해요.'}],
+  check:P`
+a = T.need('alien')
+W_ = G.get('WIDTH', 800)
+T.frames(400, watch=lambda: a.x)
+xs = T.hist
+T.ok(max(xs) <= W_ + a.width / 2 + 9, '화면 밖으로 영영 사라지지 않아요', '외계인이 x = %g까지 가 버렸어요. 화면 가로는 %g예요.' % (max(xs), W_))
+T.ok(any(xs[i + 1] < xs[i] - 100 for i in range(len(xs) - 1)), '오른쪽 끝을 지나면 왼쪽에서 다시 나와요', '오른쪽 끝을 지나면 x를 작게(왼쪽으로) 바꿔야 해요.')
+`,
+  hints:['외계인의 왼쪽 끝은 alien.left, 화면의 가로 크기는 WIDTH예요.','if alien.left > WIDTH: 이면 완전히 화면 밖으로 나간 거예요.','그 안에서 alien.right = 0 으로 바꾸면 왼쪽 끝에서 다시 나타나요.'],
+  similar:['왼쪽으로 가다가 오른쪽에서 다시 나타나기','위로 올라가다 아래에서 다시 나타나기','끝에 닿으면 반대로 튕기기(speed = -speed)']},
+ {lv:2,title:'떨어지는 사과',concept:'위치 되돌리기와 random',
+  desc:'사과가 아래로 떨어져요. 바닥 밖으로 나가면 맨 위에서 다시 떨어지되, 가로 위치(x)는 무작위로 바뀌게 하세요.',
+  goal:['사과가 바닥 아래로 영영 사라지지 않아요','바닥을 지나면 위에서 다시 떨어져요','다시 떨어질 때 x가 바뀌어요'],
+  starter:P`
+import random
+WIDTH = 500
+HEIGHT = 400
+apple = Actor("apple", (250, 0))
+
+def draw():
+    screen.fill("lightgreen")
+    apple.draw()
+
+def update():
+    apple.y += 5
+    # 사과 위쪽(apple.top)이 HEIGHT보다 커지면?
+    # random.randint(20, 480)은 20~480 사이의 아무 수예요
+`,
+  check:P`
+a = T.need('apple')
+H_ = G.get('HEIGHT', 600)
+T.frames(400, watch=lambda: (a.x, a.y))
+h = T.hist
+ys = [p[1] for p in h]
+T.ok(max(ys) <= H_ + a.height / 2 + 11, '사과가 바닥 아래로 영영 사라지지 않아요', '사과가 y = %g까지 내려가 버렸어요. 화면 세로는 %g예요.' % (max(ys), H_))
+resets = [i for i in range(len(h) - 1) if h[i + 1][1] < h[i][1] - 100]
+T.ok(len(resets) >= 2, '바닥을 지나면 위에서 다시 떨어져요', '사과가 바닥 밖으로 나가면 y를 0(맨 위)으로 바꿔야 해요.')
+T.ok(len(set(round(p[0]) for p in h)) >= 3, '다시 떨어질 때 x 위치가 바뀌어요', 'random.randint(시작, 끝)으로 x를 새로 정해 보세요.')
+`,
+  hints:['if apple.top > HEIGHT: 이면 사과가 바닥 밖으로 나간 거예요.','그 안에서 apple.y = 0 으로 맨 위로 보내요.','apple.x = random.randint(20, 480) 으로 가로 위치도 새로 정해요.'],
+  similar:['떨어지는 속도도 무작위로 바꾸기','사과 두 개가 따로 떨어지게 하기','눈송이가 천천히 떨어지는 장면 만들기']},
+ {lv:3,title:'네 방향 조종',concept:'keyboard로 상하좌우 움직이기',
+  desc:'방향키 네 개로 우주선을 한 번에 4씩 위·아래·왼쪽·오른쪽으로 움직이게 하세요. 다 짜면 게임 화면을 클릭하고 직접 조종해 보세요!',
+  goal:['→ 키: x가 4씩 커져요','← 키: x가 4씩 작아져요','↓ 키: y가 4씩 커져요','↑ 키: y가 4씩 작아져요'],
+  starter:P`
+ship = Actor("ship", (400, 300))
+
+def draw():
+    screen.clear()
+    ship.draw()
+
+def update():
+    if keyboard.right:
+        ship.x += 4
+    # keyboard.left, keyboard.up, keyboard.down도 만들어 보세요
+`,
+  check:P`
+s = T.need('ship')
+for key, attr, d, name in [('right', 'x', 40, '→'), ('left', 'x', -40, '←'), ('down', 'y', 40, '↓'), ('up', 'y', -40, '↑')]:
+    v0 = getattr(s, attr)
+    T.frames(10, keys=[key])
+    v1 = getattr(s, attr)
+    T.ok(near(v1, v0 + d), '%s 키로 움직여요' % name, '%s 키를 10프레임 눌렀더니 %s가 %g에서 %g가 됐어요. %+d만큼 바뀌어야 해요.' % (name, attr, v0, v1, d))
+`,
+  hints:['화면에서 y는 아래로 갈수록 커져요. 그래서 위로 가려면 y를 줄여요.','if keyboard.left: 아래에 ship.x -= 4','if keyboard.up: 아래에 ship.y -= 4, if keyboard.down: 아래에 ship.y += 4'],
+  similar:['스페이스 키를 누르는 동안 두 배로 빠르게 움직이기','W·A·S·D 키로 조종하기','방향에 따라 우주선 angle 바꾸기']},
+ {lv:3,title:'화면 밖으로 못 나가게',concept:'if로 경계 막기',
+  desc:'우주선이 좌우로 움직여요. 화면 왼쪽·오른쪽 끝에서 멈추고 밖으로 나가지 않게 하세요.',
+  goal:['→ 키를 오래 눌러도 오른쪽 끝에서 멈춰요','← 키를 오래 눌러도 왼쪽 끝에서 멈춰요'],
+  starter:P`
+WIDTH = 600
+HEIGHT = 400
+ship = Actor("ship", (300, 340))
+
+def draw():
+    screen.fill("navy")
+    ship.draw()
+
+def update():
+    if keyboard.left:
+        ship.x -= 6
+    if keyboard.right:
+        ship.x += 6
+    # 우주선 왼쪽(ship.left)이 0보다 작아지면? 오른쪽(ship.right)이 WIDTH보다 커지면?
+`,
+  must:[{re:'\\bif\\b[^\\n]*(left|right|x)[^\\n]*(<|>)',msg:'if로 우주선 위치를 확인해야 해요.'}],
+  check:P`
+s = T.need('ship')
+W_ = G.get('WIDTH', 800)
+T.frames(150, keys=['right'])
+T.ok(s.right <= W_ + 0.01, '오른쪽 끝에서 멈춰요', '오른쪽으로 계속 갔더니 ship.right가 %g가 됐어요. WIDTH(%g)를 넘으면 안 돼요.' % (s.right, W_))
+T.ok(s.right >= W_ - 6.01, '오른쪽 끝까지는 갈 수 있어요', '우주선이 오른쪽 끝(%g)까지 가지 못하고 %g에서 멈췄어요.' % (W_, s.right))
+T.frames(150, keys=['left'])
+T.ok(s.left >= -0.01, '왼쪽 끝에서 멈춰요', '왼쪽으로 계속 갔더니 ship.left가 %g가 됐어요. 0보다 작아지면 안 돼요.' % s.left)
+T.ok(s.left <= 6.01, '왼쪽 끝까지는 갈 수 있어요', '우주선이 왼쪽 끝(0)까지 가지 못하고 %g에서 멈췄어요.' % s.left)
+`,
+  hints:['화면 왼쪽 끝은 0, 오른쪽 끝은 WIDTH예요.','if ship.left < 0: 이면 왼쪽 밖으로 나간 거예요. 그 안에서 ship.left = 0','if ship.right > WIDTH: 안에서 ship.right = WIDTH 로 되돌려요.'],
+  similar:['위아래 경계도 막기','경계에 닿으면 화면 색이 빨개지게 하기','경계를 넘으면 반대편으로 나오게 하기']},
+ {lv:3,title:'클릭하면 점수',concept:'on_mouse_down과 global',
+  desc:'외계인을 클릭하면 점수가 1점 올라요. 빈 곳을 클릭하면 점수는 그대로예요. 다 짜면 직접 클릭해 보세요!',
+  goal:['외계인을 클릭하면 점수 +1','빈 곳을 클릭하면 점수 그대로','화면에 점수가 보여요'],
+  starter:P`
+alien = Actor("alien", (300, 200))
+score = 0
+
+def draw():
+    screen.clear()
+    alien.draw()
+    screen.draw.text("점수: " + str(score), (10, 10), fontsize=40)
+
+def on_mouse_down(pos):
+    # 외계인을 클릭했을 때만 점수를 1점 올려 보세요
+    pass
+`,
+  check:P`
+a = T.need('alien')
+T.click(a.pos)
+T.ok(G.get('score') == 1, '외계인을 클릭하면 1점 올라요', '외계인을 한 번 클릭했는데 점수가 %s예요.' % G.get('score'))
+T.click((3, 3))
+T.ok(G.get('score') == 1, '빈 곳을 클릭하면 점수가 그대로예요', '빈 곳을 클릭했더니 점수가 %s가 됐어요. 외계인을 클릭했을 때만 올라야 해요.' % G.get('score'))
+T.click(a.pos)
+T.frames(1)
+T.ok(G.get('score') == 2 and '2' in T.texts(), '화면에 점수가 보여요', '두 번 맞혔는데 화면 글자는 "%s"예요.' % T.texts())
+`,
+  hints:['alien.collidepoint(pos)는 클릭한 곳(pos)이 외계인 위면 참이에요.','if alien.collidepoint(pos): 안에서 score += 1','함수 안에서 바깥 변수 score를 바꾸려면 함수 맨 위에 global score를 써야 해요.'],
+  similar:['클릭하면 외계인이 무작위 위치로 옮겨 가기','빈 곳을 클릭하면 1점 깎기','클릭할 때마다 외계인 angle 돌리기']},
+ {lv:4,title:'코인 먹기 게임',concept:'colliderect 충돌과 점수',
+  desc:'방향키로 고양이를 움직여 코인을 먹는 게임이에요. 고양이가 코인에 닿으면 점수가 1점 오르고, 코인은 화면 안 아무 곳으로 옮겨 가게 하세요.',
+  goal:['닿지 않으면 점수 그대로','닿으면 점수 +1','코인이 화면 안 다른 곳으로 옮겨 가요'],
+  starter:P`
+import random
+WIDTH = 600
+HEIGHT = 400
+cat = Actor("cat", (100, 200))
+coin = Actor("coin", (400, 200))
+score = 0
+
+def draw():
+    screen.fill("darkgreen")
+    cat.draw()
+    coin.draw()
+    screen.draw.text("점수: " + str(score), (10, 10), fontsize=36)
+
+def update():
+    global score
+    if keyboard.left:
+        cat.x -= 5
+    if keyboard.right:
+        cat.x += 5
+    if keyboard.up:
+        cat.y -= 5
+    if keyboard.down:
+        cat.y += 5
+    # 고양이가 코인에 닿으면: 점수 +1, 코인을 아무 곳으로 옮기기
+`,
+  must:[{re:'colliderect|distance_to|collidepoint',msg:'colliderect로 닿았는지 확인해 보세요.'}],
+  check:P`
+c, o = T.need('cat'), T.need('coin')
+W_, H_ = G.get('WIDTH', 800), G.get('HEIGHT', 600)
+T.frames(1)
+T.ok(G.get('score') == 0, '닿지 않으면 점수 그대로예요', '고양이가 코인에 닿지 않았는데 점수가 %s예요.' % G.get('score'))
+before = o.pos
+c.pos = o.pos
+T.frames(1)
+T.ok(G.get('score') == 1, '코인에 닿으면 1점 올라요', '고양이를 코인 위에 올렸는데 점수가 %s예요.' % G.get('score'))
+moved = math.hypot(o.x - before[0], o.y - before[1])
+T.ok(moved > 30, '코인이 다른 곳으로 옮겨 가요', '코인이 그대로 있어요. coin.x와 coin.y를 random.randint로 새로 정해 보세요.')
+T.ok(0 <= o.x <= W_ and 0 <= o.y <= H_, '코인이 화면 안에 있어요', '코인이 화면 밖 (%g, %g)로 갔어요.' % (o.x, o.y))
+`,
+  hints:['cat.colliderect(coin)은 두 캐릭터가 겹치면 참이에요.','if cat.colliderect(coin): 안에서 score += 1 (global score는 이미 써 있어요)','coin.x = random.randint(30, WIDTH - 30), coin.y도 같은 방법으로 옮겨요.'],
+  similar:['폭탄(bomb)에 닿으면 점수 깎기','점수가 10점이 되면 "이겼다!" 쓰기','코인을 먹을 때마다 고양이가 빨라지게 하기']},
+ {lv:4,title:'10초 타이머',concept:'clock.schedule_interval과 게임 오버',
+  desc:'남은 시간이 1초마다 1씩 줄어들게 하고, 0이 되면 멈춘 뒤 화면에 "GAME OVER"를 쓰세요. 시간이 음수(-1, -2…)가 되면 안 돼요.',
+  goal:['1초마다 1씩 줄어요','0에서 멈춰요 (음수가 안 돼요)','0이 되면 GAME OVER가 보여요'],
+  starter:P`
+WIDTH = 500
+HEIGHT = 300
+time_left = 10
+
+def countdown():
+    global time_left
+    time_left -= 1
+
+# 1초마다 countdown이 실행되게 해 보세요
+
+def draw():
+    screen.clear()
+    screen.draw.text("남은 시간: " + str(time_left), (20, 20), fontsize=40)
+    # 시간이 0이 되면 GAME OVER를 크게 써 보세요
+`,
+  must:[{re:'clock\\.schedule',msg:'clock.schedule_interval로 1초마다 실행되게 해야 해요.'}],
+  check:P`
+T.frames(60 * 3 + 5)
+T.ok(G.get('time_left') == 7, '1초마다 1씩 줄어요', '3초가 지났는데 남은 시간이 %s예요. 7이어야 해요.' % G.get('time_left'))
+T.frames(60 * 10)
+T.ok(G.get('time_left') == 0, '0에서 멈춰요', '13초가 지났는데 남은 시간이 %s예요. 0에서 멈춰야 해요.' % G.get('time_left'))
+T.ok('GAME OVER' in T.texts().upper(), '0이 되면 GAME OVER가 보여요', 'draw()에서 if time_left == 0: 일 때 GAME OVER를 써 보세요.')
+`,
+  hints:['clock.schedule_interval(countdown, 1.0)은 1초마다 countdown을 불러요.','countdown 안에서 time_left가 0보다 클 때만 줄이면 음수가 되지 않아요.','draw() 안에 if time_left == 0: 을 쓰고 screen.draw.text("GAME OVER", center=(250, 150), fontsize=60)'],
+  similar:['남은 시간이 3초 이하면 글자를 빨간색으로 바꾸기','스페이스 키를 누르면 타이머 다시 시작','코인 먹기 게임에 타이머 붙이기']},
+ {lv:5,det:true,title:'거꾸로 가는 우주선',concept:'방향과 x 좌표',
+  desc:'AI에게 "방향키로 움직이는 우주선 만들어 줘"라고 했더니 아래 코드를 줬어요. 실행해서 조종해 보고 버그를 고치세요.',
+  goal:['→ 키: 오른쪽으로 5씩','← 키: 왼쪽으로 5씩'],
+  starter:P`
+# AI가 만들어 준 코드
+ship = Actor("ship", (300, 300))
+
+def update():
+    if keyboard.left:
+        ship.x += 5
+    if keyboard.right:
+        ship.x -= 5
+
+def draw():
+    screen.clear()
+    ship.draw()
+`,
+  check:P`
+s = T.need('ship')
+x0 = s.x
+T.frames(10, keys=['right'])
+T.ok(near(s.x, x0 + 50), '→ 키를 누르면 오른쪽으로 가요', '→ 키를 10프레임 눌렀더니 x가 %g에서 %g가 됐어요.' % (x0, s.x))
+x1 = s.x
+T.frames(10, keys=['left'])
+T.ok(near(s.x, x1 - 50), '← 키를 누르면 왼쪽으로 가요', '← 키를 10프레임 눌렀더니 x가 %g에서 %g가 됐어요.' % (x1, s.x))
+`,
+  hints:['먼저 실행해서 → 키를 눌러 보세요. 어느 쪽으로 가나요?','오른쪽으로 가려면 x가 커져야 할까요, 작아져야 할까요?','+= 와 -= 가 서로 바뀌어 있어요.'],
+  similar:['위아래가 거꾸로 된 코드 고치기','속도가 너무 빠른 코드에서 숫자 찾기','왼쪽만 움직이고 오른쪽은 안 되는 코드 고치기']},
+ {lv:5,det:true,title:'점수가 안 올라요',concept:'global 변수',
+  desc:'AI가 만든 코인 클릭 게임인데, 코인을 클릭하면 오류가 나요. 오류 메시지를 읽고 고쳐 보세요.',
+  goal:['코인을 클릭하면 점수 +1','화면에 점수가 보여요'],
+  starter:P`
+# AI가 만들어 준 코드
+coin = Actor("coin", (300, 200))
+score = 0
+
+def draw():
+    screen.clear()
+    coin.draw()
+    screen.draw.text("점수: " + str(score), (10, 10), fontsize=40)
+
+def on_mouse_down(pos):
+    if coin.collidepoint(pos):
+        score += 1
+`,
+  check:P`
+o = T.need('coin')
+T.click(o.pos)
+T.ok(G.get('score') == 1, '코인을 클릭하면 1점 올라요', '코인을 클릭했는데 점수가 %s예요.' % G.get('score'))
+T.click(o.pos)
+T.frames(1)
+T.ok('2' in T.texts(), '화면에 점수가 보여요', '두 번 클릭했는데 화면 글자는 "%s"예요.' % T.texts())
+`,
+  hints:['실행하고 코인을 클릭해 보세요. UnboundLocalError가 무슨 뜻인지 읽어 보세요.','함수 안에서 score += 1 을 하면, 파이썬은 score를 함수 안에서만 쓰는 새 변수로 생각해요.','on_mouse_down 함수 맨 위 줄에 global score 를 넣어 보세요.'],
+  similar:['global 없이 score를 바꾸면 왜 오류인지 설명해 보기','두 변수(score, lives)를 함수 안에서 바꾸는 코드 쓰기','global이 필요 없는 경우(값을 읽기만 할 때) 찾아보기']},
+ {lv:5,det:true,title:'지워지지 않는 그림',concept:'draw()에서 화면 지우기',
+  desc:'공이 굴러가는데, 지나간 자리에 공이 계속 남아서 줄처럼 보여요. 실행해서 확인하고 고쳐 보세요.',
+  goal:['매번 그리기 전에 화면을 지워요','공이 화면에 보여요'],
+  starter:P`
+# AI가 만들어 준 코드
+WIDTH = 600
+HEIGHT = 300
+ball = Actor("ball", (50, 150))
+
+def update():
+    ball.x += 3
+    if ball.x > WIDTH:
+        ball.x = 0
+
+def draw():
+    ball.draw()
+`,
+  check:P`
+T.frames(3)
+T.ok(T.cmds and T.cmds[0][0] == 'fill', '그리기 전에 화면을 지워요', 'draw()가 화면을 지우지 않고 공을 계속 덧그려요.')
+T.ok(T.actors('ball'), '공이 화면에 보여요', 'ball.draw()가 있어야 공이 보여요.')
+`,
+  hints:['draw()는 1초에 60번 그림을 그려요. 그런데 앞에 그린 그림은 누가 지울까요?','그림을 그리기 전에 화면을 깨끗이 지워야 해요.','draw() 안 맨 위에 screen.clear() (또는 screen.fill("색"))을 넣어 보세요.'],
+  similar:['일부러 화면을 안 지워서 그림판처럼 그리는 프로그램 만들기','배경색을 바꾸면서 지우기','두 공이 지나가도 자국이 안 남게 하기']},
+];
+
+/* =============== 저장 =============== */
+const KEY='pgzero-ai-buddy-v1';
+let S={cur:0,code:{},solved:{},notes:{},ai:{},hints:{},par:{},aud:'m',pred:true,predN:0,predHit:0};
+try{Object.assign(S,JSON.parse(localStorage.getItem(KEY)||'{}'))}catch(e){}
+const save=()=>{try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}};
+const $=id=>document.getElementById(id);
+const esc=s=>String(s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+let lastRun=null,lastCheck=null;
+const cur=()=>MISSIONS[S.cur];
+const isPar=m=>m.type==='parsons';
+const EMOJI={alien:'👾',ship:'🚀',coin:'🪙',star:'⭐',apple:'🍎',cat:'🐱',dog:'🐶',bee:'🐝',heart:'❤️',ball:'⚽',rock:'🪨',fish:'🐟',ghost:'👻',robot:'🤖',car:'🚗',rabbit:'🐰',carrot:'🥕',bomb:'💣',tree:'🌳',flower:'🌸',dino:'🦖',ufo:'🛸',monster:'👹',gem:'💎',fire:'🔥',cloud:'☁️',sun:'☀️',moon:'🌙',penguin:'🐧',frog:'🐸'};
+
+/* =============== 파이썬 실행기 (Web Worker + Pyodide) =============== */
+let worker=null,readyP=null,isReady=false,reqs={};
+function startWorker(){
+  setPy('load');isReady=false;
+  const w=new Worker(URL.createObjectURL(new Blob([$('wsrc').textContent],{type:'text/javascript'})));
+  worker=w;let res;readyP=new Promise(r=>res=r);
+  w.onmessage=e=>{if(w!==worker)return;const d=e.data;
+    if(d.type==='ready'){isReady=true;setPy('ok');res();}
+    else if(d.type==='fail')setPy('fail');
+    else if(d.type==='print')addPrint(d.s);
+    else if(d.type==='frame')onFrame(JSON.parse(d.r));
+    else if(d.type==='reply'&&reqs[d.id]){const q=reqs[d.id];delete reqs[d.id];clearTimeout(q.t);q.resolve(JSON.parse(d.r));}
+  };
+  w.onerror=e=>{e.preventDefault();if(w===worker&&!isReady)setPy('fail');};
+  w.postMessage({type:'init',prelude:$('prelude').textContent});
+}
+function setPy(s){
+  $('pyDot').className='dot'+(s==='ok'?' ok':s==='fail'?' bad':'');
+  $('pyStatus').textContent=s==='ok'?'파이썬 준비 완료':s==='fail'?'파이썬을 불러오지 못했어요. 인터넷 연결을 확인하고 새로고침해 주세요.':'파이썬 준비 중… (처음 한 번은 10초쯤 걸려요)';
+}
+/* 끝나지 않는 코드(무한 반복)면 실행기를 버리고 새로 띄운다 */
+function hang(){
+  stopGame();worker.terminate();
+  for(const k in reqs){clearTimeout(reqs[k].t);reqs[k].resolve(null);}reqs={};
+  startWorker();
+}
+async function call(msg,ms){
+  await readyP;
+  return new Promise(resolve=>{
+    const id=Math.random().toString(36).slice(2);
+    const t=setTimeout(()=>{delete reqs[id];resolve(null);hang();},ms);
+    reqs[id]={resolve,t};worker.postMessage({...msg,id});
+  });
+}
+const TIMEOUT_ERR={type:'Timeout',short:'게임이 멈췄어요 (끝나지 않는 반복 의심)',line:null};
+
+/* =============== 게임 화면 =============== */
+const cv=$('stage'),ctx=cv.getContext('2d');
+const GM={running:false,W:800,H:600,keys:new Set(),events:[],last:0,wait:false,dog:null,src:''};
+function setupCanvas(w,h){
+  GM.W=cv.width=Math.max(50,Math.min(w,1600));GM.H=cv.height=Math.max(50,Math.min(h,1200));
+  ctx.fillStyle='#000';ctx.fillRect(0,0,GM.W,GM.H);
+  $('stageInfo').textContent=`화면 크기 ${GM.W} × ${GM.H}`;
+}
+function stageState(on){
+  $('stopBtn').disabled=!on;
+  $('overlay').hidden=on;
+  if(!on)$('overlay').textContent='▶ 게임 실행을 누르면 여기에서 게임이 돌아가요';
+}
+const ANCH={topleft:['left','top'],midtop:['center','top'],topright:['right','top'],midleft:['left','middle'],center:['center','middle'],midright:['right','middle'],bottomleft:['left','bottom'],midbottom:['center','bottom'],bottomright:['right','bottom']};
+function render(cmds){
+  for(const c of cmds){
+    switch(c[0]){
+      case 'fill':ctx.fillStyle='#000';ctx.fillStyle=c[1];ctx.fillRect(0,0,GM.W,GM.H);break;
+      case 'circle':ctx.beginPath();ctx.arc(c[1],c[2],Math.max(0,c[3]),0,Math.PI*2);ctx.strokeStyle=c[4];ctx.lineWidth=c[5]||1;ctx.stroke();break;
+      case 'fcircle':ctx.beginPath();ctx.arc(c[1],c[2],Math.max(0,c[3]),0,Math.PI*2);ctx.fillStyle=c[4];ctx.fill();break;
+      case 'rect':ctx.strokeStyle=c[5];ctx.lineWidth=c[6]||1;ctx.strokeRect(c[1],c[2],c[3],c[4]);break;
+      case 'frect':ctx.fillStyle=c[5];ctx.fillRect(c[1],c[2],c[3],c[4]);break;
+      case 'line':ctx.beginPath();ctx.moveTo(c[1],c[2]);ctx.lineTo(c[3],c[4]);ctx.strokeStyle=c[5];ctx.lineWidth=c[6]||1;ctx.stroke();break;
+      case 'text':{const a=ANCH[c[4]]||ANCH.topleft;ctx.font=`${c[5]}px Jua, "Gowun Dodum", sans-serif`;ctx.textAlign=a[0];ctx.textBaseline=a[1];ctx.fillStyle=c[6];
+        String(c[1]).split('\n').forEach((ln,i)=>ctx.fillText(ln,c[2],c[3]+i*c[5]*1.15));break;}
+      case 'actor':ctx.save();ctx.translate(c[2],c[3]);ctx.rotate(-(c[5]||0)*Math.PI/180);ctx.font=`${c[4]*0.86}px "Segoe UI Emoji","Apple Color Emoji","Noto Color Emoji",serif`;ctx.textAlign='center';ctx.textBaseline='middle';ctx.fillStyle='#fff';ctx.fillText(c[1],0,2);ctx.restore();break;
+    }
+  }
+}
+async function startGame(src){
+  stopGame();clearPrint();showErr(null);$('resBox').innerHTML='';
+  $('overlay').hidden=false;$('overlay').textContent='게임을 준비하는 중…';
+  const r=await call({type:'start',code:src},5000);
+  if(!r){showErr(TIMEOUT_ERR);lastRun={code:src,err:TIMEOUT_ERR};stageState(false);return false;}
+  if(r.err){const e=parseErr(r.err);showErr(e);lastRun={code:src,err:e};stageState(false);$('overlay').textContent='🐞 오류 때문에 게임을 시작하지 못했어요';$('overlay').hidden=false;return false;}
+  setupCanvas(r.W,r.H);GM.src=src;lastRun={code:src,err:null};
+  GM.running=true;GM.wait=false;GM.last=performance.now();GM.events=[];GM.keys.clear();
+  stageState(true);cv.focus({preventScroll:true});
+  requestAnimationFrame(loop);return true;
+}
+function loop(ts){
+  if(!GM.running)return;
+  if(!GM.wait){
+    const dt=Math.min(Math.max((ts-GM.last)/1000,0.001),0.05);GM.last=ts;
+    GM.wait=true;const ev=GM.events;GM.events=[];
+    worker.postMessage({type:'frame',dt,keys:JSON.stringify([...GM.keys]),events:JSON.stringify(ev)});
+    clearTimeout(GM.dog);
+    GM.dog=setTimeout(()=>{if(GM.running){const src=GM.src;hang();showErr(TIMEOUT_ERR);lastRun={code:src,err:TIMEOUT_ERR};buildPrompt();}},3000);
+  }
+  requestAnimationFrame(loop);
+}
+function onFrame(r){
+  clearTimeout(GM.dog);GM.wait=false;
+  if(!GM.running)return;
+  render(r.c||[]);
+  if(r.err){const e=parseErr(r.err);const src=GM.src;stopGame();showErr(e);lastRun={code:src,err:e};buildPrompt();
+    $('overlay').hidden=false;$('overlay').textContent='🐞 오류가 나서 게임이 멈췄어요';}
+}
+function stopGame(){GM.running=false;GM.wait=false;clearTimeout(GM.dog);GM.keys.clear();stageState(false);}
+/* 입력 */
+function keyName(e){
+  const c=e.code||'';
+  const map={ArrowLeft:'left',ArrowRight:'right',ArrowUp:'up',ArrowDown:'down',Space:'space',Enter:'return',NumpadEnter:'return',Escape:'escape',ShiftLeft:'lshift',ShiftRight:'rshift',Backspace:'backspace',Tab:'tab'};
+  if(map[c])return map[c];
+  if(/^Key[A-Z]$/.test(c))return c.slice(3).toLowerCase();
+  if(/^Digit\d$/.test(c))return 'k_'+c.slice(5);
+  return null;
+}
+cv.addEventListener('keydown',e=>{
+  if(e.key==='Enter'&&(e.ctrlKey||e.metaKey)){e.preventDefault();run();return;}
+  const k=keyName(e);if(!k||!GM.running)return;
+  e.preventDefault();
+  if(!GM.keys.has(k)){GM.keys.add(k);GM.events.push(['keydown',k]);}
+});
+cv.addEventListener('keyup',e=>{const k=keyName(e);if(!k)return;GM.keys.delete(k);if(GM.running)GM.events.push(['keyup',k]);});
+cv.addEventListener('blur',()=>{GM.keys.clear();$('stageBox').classList.remove('focus');});
+cv.addEventListener('focus',()=>$('stageBox').classList.add('focus'));
+function mpos(e){const r=cv.getBoundingClientRect();return[Math.round((e.clientX-r.left)*GM.W/r.width),Math.round((e.clientY-r.top)*GM.H/r.height)];}
+cv.addEventListener('mousedown',e=>{cv.focus({preventScroll:true});if(!GM.running)return;const[x,y]=mpos(e);GM.events.push(['mousedown',x,y,e.button===2?3:e.button===1?2:1]);});
+cv.addEventListener('mouseup',e=>{if(!GM.running)return;const[x,y]=mpos(e);GM.events.push(['mouseup',x,y,e.button===2?3:e.button===1?2:1]);});
+cv.addEventListener('mousemove',e=>{if(!GM.running)return;const[x,y]=mpos(e);const l=GM.events[GM.events.length-1];if(l&&l[0]==='mousemove'){l[1]=x;l[2]=y;}else GM.events.push(['mousemove',x,y]);});
+cv.addEventListener('contextmenu',e=>e.preventDefault());
+/* print 출력 */
+let printBuf='';
+function addPrint(s){printBuf+=s+'\n';if(printBuf.length>6000)printBuf=printBuf.slice(-5000);$('out').hidden=false;$('out').textContent='print 출력:\n'+printBuf;$('out').scrollTop=1e9;}
+function clearPrint(){printBuf='';$('out').hidden=true;$('out').textContent='';}
+
+/* =============== 오류 풀이 =============== */
+const FRIENDLY={
+ SyntaxError:'문법 오류예요. 괄호 ( ), 따옴표 " ", 콜론 : 이 빠지거나 짝이 안 맞는지 살펴보세요.',
+ IndentationError:'들여쓰기 오류예요. def, if 다음 줄은 띄어쓰기 4칸(Tab)으로 맞춰야 해요.',
+ UnboundLocalError:'함수 안에서 바깥 변수(예: score)를 바꾸려고 했어요. 함수 맨 위 줄에 global score 처럼 써 줘야 바꿀 수 있어요.',
+ NameError:'이름 오류예요. 아직 만들지 않은 변수나 철자가 틀린 이름을 썼어요. 캐릭터 이름(alien, ship…)의 철자와 대소문자를 확인하세요.',
+ AttributeError:'없는 기능이나 속성을 썼어요. 철자를 확인하세요. 예) keyboard.left, alien.x, screen.draw.text',
+ TypeError:'자료형 오류예요. 글자와 숫자를 섞어서 계산했거나(str() 필요), 위치를 (x, y) 괄호 없이 썼을 수 있어요.',
+ ValueError:'값 오류예요. 그림 이름이 연습장에 없는 이름이거나, 숫자로 바꿀 수 없는 값을 썼을 수 있어요.',
+ ZeroDivisionError:'0으로 나누려고 했어요. 수학에서도 0으로는 나눌 수 없어요.',
+ IndexError:'리스트 칸 번호가 범위를 벗어났어요. 번호는 0부터 시작해요.',
+ SystemExit:'exit()로 게임을 끝냈어요.'
+};
+function parseErr(e){return{type:e.type,line:e.line,msg:e.msg,short:(e.line?`${e.line}번째 줄: `:'')+e.msg};}
+function showErr(e){
+  if(!e){$('errBox').innerHTML='';return;}
+  if(e.type==='Timeout'){$('errBox').innerHTML='<div class="err"><b>⏱ 게임이 멈춰서 실행을 끝냈어요.</b><div style="margin-top:4px">while True 같은 끝나지 않는 반복이 있으면 게임 화면이 얼어요. Pygame Zero에서는 반복 대신 1초에 60번 저절로 불리는 <b>update()</b>를 써요.</div></div>';return;}
+  $('errBox').innerHTML=`<div class="err"><b>🐞 ${esc(e.short)}</b><div style="margin-top:4px">${esc(FRIENDLY[e.type]||'오류 메시지를 잘 읽어 보세요. 모르겠다면 오른쪽에서 “오류·결과 해석”을 골라 물어보세요.')}</div></div>`;
+}
+
+/* =============== 화면 =============== */
+function renderNav(){
+  const box=$('lvs');box.innerHTML='';
+  Object.keys(LV).forEach(lv=>{
+    const row=document.createElement('div');row.className='lv';row.innerHTML=`<b>${LV[lv]}</b>`;
+    MISSIONS.forEach((m,i)=>{if(m.lv!=lv)return;
+      const b=document.createElement('button');b.type='button';
+      b.className='mb'+(i===S.cur?' on':'')+(S.solved[i]?' done':'');
+      b.textContent=i+1;b.title=m.title;b.setAttribute('aria-label',`${i+1}번 ${m.title}`);
+      b.onclick=()=>{S.cur=i;save();loadMission();};
+      row.appendChild(b);});
+    box.appendChild(row);
+  });
+  const n=Object.keys(S.solved).length;
+  $('progTxt').textContent=`${n} / ${MISSIONS.length} 해결`;
+  $('barFill').style.width=(n/MISSIONS.length*100)+'%';
+}
+function loadMission(){
+  stopGame();
+  const m=cur(),i=S.cur;
+  $('mTag').textContent=`${i+1}번 · ${LV[m.lv]}`;$('mTag').className='tag'+(m.det?' det':isPar(m)?' pz':'');
+  $('mTitle').textContent=m.title;$('mDesc').textContent=m.desc;
+  $('mGoal').innerHTML='<b>채점할 때 확인하는 것</b><ul>'+m.goal.map(g=>`<li>${esc(g)}</li>`).join('')+'</ul>';
+  $('edBox').hidden=isPar(m);$('parBox').hidden=!isPar(m);
+  $('edTitle').textContent=isPar(m)?'코드 조각 쌓기':'내 코드';
+  $('resetBtn').textContent=isPar(m)?'↺ 다시 섞기':'↺ 처음 코드로';
+  if(isPar(m))renderPar();else{$('code').value=S.code[i]??m.starter;gutter();}
+  $('myNote').value=S.notes[i]||'';$('noteOk').textContent='';
+  setupCanvas(800,600);clearPrint();
+  showErr(null);$('resBox').innerHTML='';$('predRes').innerHTML='';hidePredict();
+  lastRun=null;lastCheck=null;$('tutorOut').innerHTML='';$('verOut').innerHTML='';
+  renderNav();buildPrompt();
+}
+function gutter(){
+  const n=$('code').value.split('\n').length;
+  $('gut').textContent=Array.from({length:n},(_,k)=>k+1).join('\n');
+  $('gut').scrollTop=$('code').scrollTop;
+}
+function getCode(){
+  const m=cur();
+  if(isPar(m)){const p=parState();return p.ans.map(k=>m.lines[k]).join('\n');}
+  return $('code').value;
+}
+$('imgs').innerHTML=Object.entries(EMOJI).map(([k,v])=>`<button type="button" data-n="${k}">${v} ${k}</button>`).join('');
+$('imgs').querySelectorAll('button').forEach(b=>b.onclick=async()=>{if(await copyText(`"${b.dataset.n}"`))toast(`"${b.dataset.n}" 를 복사했어요. Actor("${b.dataset.n}")처럼 써요.`);});
+
+/* =============== 코드 순서 맞추기 =============== */
+function shuffled(n){
+  let a;do{a=[...Array(n).keys()];for(let i=n-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]];}}while(n>1&&a.every((v,i)=>v===i));
+  return a;
+}
+function parState(){
+  const i=S.cur,m=cur();
+  if(!S.par[i]||S.par[i].order.length!==m.lines.length)S.par[i]={order:shuffled(m.lines.length),ans:[]};
+  return S.par[i];
+}
+function renderPar(){
+  const m=cur(),p=parState();
+  const pool=p.order.filter(k=>!p.ans.includes(k));
+  $('pool').innerHTML=pool.length?pool.map(k=>`<button type="button" class="pl" data-k="${k}">${esc(m.lines[k])}</button>`).join(''):'<div class="empty">조각을 모두 옮겼어요. 필요 없는 조각은 다시 눌러 빼 두세요.</div>';
+  $('pans').innerHTML=p.ans.length?p.ans.map((k,n)=>`<button type="button" class="pl" data-k="${k}"><span class="n">${n+1}</span>${esc(m.lines[k])}</button>`).join(''):'<div class="empty">왼쪽 조각을 눌러 위에서부터 차례로 쌓아요.</div>';
+  $('pool').querySelectorAll('.pl').forEach(b=>b.onclick=()=>{p.ans.push(+b.dataset.k);save();renderPar();buildPrompt();});
+  $('pans').querySelectorAll('.pl').forEach(b=>b.onclick=()=>{p.ans=p.ans.filter(k=>k!==+b.dataset.k);save();renderPar();buildPrompt();});
+}
+
+/* =============== 편집기 =============== */
+const code=$('code');
+code.addEventListener('input',()=>{S.code[S.cur]=code.value;save();gutter();});
+code.addEventListener('scroll',()=>{$('gut').scrollTop=code.scrollTop;});
+function insert(txt){code.setRangeText(txt,code.selectionStart,code.selectionEnd,'end');code.dispatchEvent(new Event('input'));}
+code.addEventListener('keydown',e=>{
+  if(e.key==='Enter'&&(e.ctrlKey||e.metaKey)){e.preventDefault();run();return;}
+  if(e.key==='Tab'){e.preventDefault();
+    if(e.shiftKey){const s=code.selectionStart,st=code.value.lastIndexOf('\n',s-1)+1,ln=code.value.slice(st);
+      const k=(ln.match(/^ {1,4}/)||[''])[0].length;if(k){code.setRangeText('',st,st+k,'preserve');code.selectionStart=code.selectionEnd=Math.max(st,s-k);code.dispatchEvent(new Event('input'));}}
+    else insert('    ');return;}
+  if(e.key==='Enter'&&!e.shiftKey&&!e.isComposing){
+    const s=code.selectionStart,st=code.value.lastIndexOf('\n',s-1)+1,ln=code.value.slice(st,s);
+    let ind=(ln.match(/^\s*/)||[''])[0];if(/:\s*(#.*)?$/.test(ln))ind+='    ';
+    e.preventDefault();insert('\n'+ind);}
+});
+document.addEventListener('keydown',e=>{if(e.key==='Enter'&&(e.ctrlKey||e.metaKey)&&isPar(cur())){e.preventDefault();run();}});
+$('resetBtn').onclick=()=>{
+  if(isPar(cur())){delete S.par[S.cur];save();renderPar();buildPrompt();return;}
+  if(!confirm('처음 코드로 되돌릴까요? 지금 쓴 코드는 사라져요.'))return;
+  delete S.code[S.cur];save();code.value=cur().starter;gutter();buildPrompt();
+};
+
+/* =============== 예측하고 실행하기 =============== */
+let predictArmed=false;
+$('predTog').checked=S.pred;
+$('predTog').onchange=e=>{S.pred=e.target.checked;save();if(!S.pred)hidePredict();};
+function showPredict(){$('predBox').classList.add('show');$('predTxt').value='';$('predRes').innerHTML='';$('predTxt').focus();}
+function hidePredict(){$('predBox').classList.remove('show');}
+$('predGo').onclick=()=>{if(!$('predTxt').value.trim()){toast('먼저 예측을 적어 보세요. 모르겠으면 “건너뛰기”를 눌러요.');return;}predictArmed=true;run();};
+$('predSkip').onclick=()=>{hidePredict();run(true);};
+function showPredAsk(pred){
+  $('predRes').innerHTML=`<div class="pres"><h3>🔮 내 예측과 실제 게임, 같았나요?</h3><q>내 예측: ${esc(pred.trim())}</q>
+    <div class="btns"><button class="ghost" type="button" data-p="1">🎯 맞았어요</button><button class="ghost" type="button" data-p="0">🤔 달랐어요</button></div></div>`;
+  $('predRes').querySelectorAll('[data-p]').forEach(b=>b.onclick=()=>{
+    const hit=b.dataset.p==='1';S.predN++;if(hit)S.predHit++;save();
+    $('predRes').innerHTML=`<div class="pres"><h3>${hit?'🎯 코드를 정확히 읽었어요!':'🤔 어디서부터 달랐는지 찾아보세요'}</h3>${hit?'':'달라진 곳에 내가 잘못 이해한 부분이 숨어 있어요. 오른쪽에서 <b>🔍 한 줄씩 설명</b>을 받아 보세요.'}
+      <div style="font-size:14px;margin-top:6px;color:var(--mut)">지금까지 예측 성공 ${S.predHit} / ${S.predN}</div></div>`;});
+}
+
+/* =============== 실행 / 채점 =============== */
+function busy(b){$('runBtn').disabled=$('chkBtn').disabled=$('predGo').disabled=$('verBtn').disabled=b;}
+async function run(skipPredict){
+  const src=getCode();
+  if(!src.trim()){toast(isPar(cur())?'먼저 코드 조각을 쌓아 보세요.':'먼저 코드를 써 보세요.');return;}
+  if(S.pred&&!predictArmed&&skipPredict!==true){stopGame();showPredict();return;}
+  const pred=predictArmed?$('predTxt').value:null;predictArmed=false;hidePredict();$('predRes').innerHTML='';
+  busy(true);const ok=await startGame(src);busy(false);
+  if(ok&&pred!==null)showPredAsk(pred);
+  buildPrompt();
+}
+async function gradeCode(m,src){
+  const stripped=src.replace(/#.*$/gm,'');
+  const probs=[];
+  (m.must||[]).forEach(r=>{if(!new RegExp(r.re).test(stripped))probs.push(r.msg);});
+  (m.mustNot||[]).forEach(r=>{if(new RegExp(r.re).test(stripped))probs.push(r.msg);});
+  const r=await call({type:'check',code:src,check:m.check},9000);
+  if(!r)return{ok:false,timeout:true,probs,res:[]};
+  const err=r.err?(r.err.type==='CheckError'?{type:'CheckError',line:null,msg:r.err.msg,short:r.err.msg}:parseErr(r.err)):null;
+  return{ok:!err&&!probs.length&&r.res.length>0&&r.res.every(x=>x.ok),err,probs,res:r.res};
+}
+async function check(){
+  const m=cur(),src=getCode();
+  if(!src.trim()){toast(isPar(m)?'먼저 코드 조각을 쌓아 보세요.':'먼저 코드를 써 보세요.');return;}
+  stopGame();hidePredict();busy(true);$('resBox').innerHTML='<div class="tc">게임을 몰래 돌려 보며 채점하는 중…</div>';showErr(null);$('predRes').innerHTML='';
+  const g=await gradeCode(m,src);
+  busy(false);
+  let html='',fail=null;
+  if(g.timeout){html+='<div class="tc bad">⏱ 게임이 멈춰서 채점하지 못했어요. 끝나지 않는 반복(while True)이 없는지 살펴보세요.</div>';fail={timeout:true};}
+  g.res.forEach(x=>{
+    if(!x.ok&&!fail)fail={name:x.name,msg:x.fail};
+    html+=`<div class="tc ${x.ok?'ok':'bad'}"><b>${x.ok?'✅':'❌'} ${esc(x.name)}</b>${x.ok?'':`<small>${esc(x.fail)}</small>`}</div>`;
+  });
+  if(g.err){
+    html+=`<div class="tc bad">🐞 게임을 돌리다가 오류가 났어요. 위의 빨간 설명을 읽어 보세요.</div>`;showErr(g.err);
+    if(!fail||fail.name)fail={err:g.err};
+  }
+  g.probs.forEach(p=>html+=`<div class="tc bad">📏 ${esc(p)}</div>`);
+  lastCheck={ok:g.ok,fail,probs:g.probs,res:g.res,code:src};
+  if(g.ok){
+    const first=!S.solved[S.cur];S.solved[S.cur]=true;save();renderNav();
+    html+=`<div class="win"><h3>🎉 통과!</h3>${first?'미션을 해결했어요. ':''}▶ 게임 실행으로 직접 플레이해 보고, 오른쪽에서 <b>✅ 코드 리뷰</b>로 더 좋게 만들 방법을 물어보세요.${S.cur<MISSIONS.length-1?' <button class="ghost" type="button" id="nextBtn">다음 미션 →</button>':''}</div>`;
+  }else html+='<div class="tc">💡 막히면 오른쪽에서 <b>🐞 오류·결과 해석</b>이나 <b>💡 힌트만 받기</b>를 골라 보세요.</div>';
+  $('resBox').innerHTML=html;
+  const nb=$('nextBtn');if(nb)nb.onclick=()=>{S.cur++;save();loadMission();window.scrollTo({top:0,behavior:'smooth'});};
+  selectType(g.ok?'review':'error');
+}
+$('runBtn').onclick=()=>run();$('chkBtn').onclick=check;$('stopBtn').onclick=()=>{stopGame();$('overlay').hidden=false;$('overlay').textContent='■ 게임을 멈췄어요';};
+
+/* =============== AI 질문 만들기 =============== */
+const TYPES=[
+ {k:'hint',ic:'💡',name:'힌트만 받기',sub:'정답 없이 한 단계씩',
+  why:'정답을 받으면 그 문제만 끝나지만, 힌트를 받아 스스로 풀면 내 게임에 새 기능도 혼자 붙일 수 있게 돼요. “한 단계만”이라고 하면 AI가 너무 많이 알려 주지 않아요.'},
+ {k:'error',ic:'🐞',name:'오류·결과 해석',sub:'왜 안 되는지 이해하기',
+  why:'오류 메시지나 “채점에서 안 된 것”을 그대로 붙이면 AI가 원인을 정확히 찾아요. “고친 코드는 보여 주지 마”라고 하면 내가 직접 고칠 수 있어요.'},
+ {k:'explain',ic:'🔍',name:'한 줄씩 설명',sub:'코드 뜻 이해하기',
+  why:'AI가 준 코드나 친구 코드를 그냥 쓰면 내 것이 아니에요. 한 줄씩 설명을 듣고 마지막 확인 질문에 답해 보면 진짜 이해했는지 알 수 있어요.'},
+ {k:'review',ic:'✅',name:'코드 리뷰',sub:'더 좋게 만들기',
+  why:'게임이 돌아간 다음이 실력이 느는 시간이에요. 잘한 점과 고칠 점을 이유와 함께 들으면 다음 게임을 더 잘 만들 수 있어요.'},
+ {k:'similar',ic:'📝',name:'비슷한 문제 받기',sub:'같은 개념 더 연습',
+  why:'같은 개념을 다른 게임으로 연습하면 오래 기억돼요. 정답은 나중에 달라고 해야 스스로 풀 수 있어요.'},
+];
+let ptype='hint';
+const WHO={e:'초등학생',m:'중학생',h:'고등학생'};
+function renderTypes(){
+  $('ptypes').innerHTML=TYPES.map(t=>`<button type="button" class="pt${t.k===ptype?' on':''}" data-k="${t.k}"><b>${t.ic} ${t.name}</b>${t.sub}</button>`).join('');
+  $('ptypes').querySelectorAll('.pt').forEach(b=>b.onclick=()=>selectType(b.dataset.k));
+}
+function selectType(k){ptype=k;renderTypes();buildPrompt();$('tutorOut').innerHTML='';}
+const fence=c=>'```python\n'+c.replace(/\s+$/,'')+'\n```';
+function situation(src){
+  if(lastRun&&lastRun.err&&lastRun.code===src)return{kind:lastRun.err.type==='Timeout'?'timeout':'err',err:lastRun.err};
+  if(lastCheck&&!lastCheck.ok&&lastCheck.code===src){
+    const f=lastCheck.fail;
+    if(f&&f.timeout)return{kind:'timeout'};
+    if(f&&f.err)return{kind:'err',err:f.err};
+    if(f)return{kind:'fail',f,res:lastCheck.res};
+    if(lastCheck.probs.length)return{kind:'probs',probs:lastCheck.probs};
+  }
+  return{kind:'none'};
+}
+function buildPrompt(){
+  const m=cur(),who=WHO[S.aud]||'중학생',src=getCode();
+  let head=`나는 파이썬 Pygame Zero(파이게임 제로)로 게임 만들기를 배우고 있는 ${who}이야. (웹 연습장에서 하고 있어서 그림 파일 대신 alien, ship, coin 같은 정해진 그림 이름만 쓸 수 있어)\n\n[문제]\n${m.title}: ${m.desc}\n(채점 기준: ${m.goal.join(' / ')})`;
+  if(isPar(m))head+=`\n\n[주어진 코드 조각]\n${m.lines.join('\n')}\n(조각의 순서를 맞추는 문제야)`;
+  head+=`\n\n[내 코드]\n${src.trim()?fence(src):'(아직 못 썼어)'}`;
+  let body='';const sit=situation(src);
+  if(ptype==='hint'){
+    body=`\n\n[부탁]\n정답 코드는 절대 보여 주지 마. 내가 스스로 풀 수 있도록 힌트를 딱 한 단계만 줘. 내가 "다음 힌트"라고 하면 그때 다음 힌트를 줘.`;
+  }else if(ptype==='error'){
+    if(sit.kind==='err')body=`\n\n[실행했더니 나온 오류]\n${sit.err.short}\n\n[부탁]\n이 오류가 무슨 뜻인지 ${who} 눈높이로 쉽게 설명해 줘. 어느 줄을 살펴봐야 하는지 알려 주고, 고친 코드는 보여 주지 마. 내가 직접 고쳐 볼게.`;
+    else if(sit.kind==='timeout')body=`\n\n[무슨 일이 생겼나]\n실행하면 게임 화면이 멈춰 버려.\n\n[부탁]\n왜 멈추는지 생각해 볼 수 있는 질문을 해 줘. 고친 코드는 보여 주지 마.`;
+    else if(sit.kind==='fail'){const lines=sit.res.map(x=>`${x.ok?'✅':'❌'} ${x.name}${x.ok?'':' → '+x.fail}`).join('\n');body=`\n\n[채점 결과]\n${lines}\n\n[부탁]\n오류는 안 나는데 게임이 생각대로 움직이지 않아. 왜 그런지 스스로 찾을 수 있게 생각해 볼 질문을 해 줘. 고친 코드는 보여 주지 마.`;}
+    else if(sit.kind==='probs')body=`\n\n[채점에서 들은 말]\n${sit.probs.join('\n')}\n\n[부탁]\n이 조건을 지키려면 어떤 방법을 떠올려야 하는지 힌트를 줘. 고친 코드는 보여 주지 마.`;
+    else body=`\n\n[무슨 일이 생겼나]\n(여기에 오류 메시지나 이상하게 움직이는 모습을 적어 주세요. ▶ 실행이나 ✔ 채점을 먼저 하면 자동으로 채워져요.)\n\n[부탁]\n왜 이런 일이 생기는지 ${who} 눈높이로 설명해 줘. 고친 코드는 보여 주지 마.`;
+  }else if(ptype==='explain'){
+    body=`\n\n[부탁]\n이 코드를 한 줄씩 ${who} 눈높이로 설명해 줘. draw()와 update()가 언제, 몇 번 불리는지도 알려 줘. 마지막에 내가 제대로 이해했는지 확인하는 질문을 하나 내 줘.`;
+  }else if(ptype==='review'){
+    body=`\n\n[상태]\n${S.solved[S.cur]?'이 코드는 채점을 통과했어.':'아직 채점을 통과하지 못했어.'}\n\n[부탁]\n내 코드를 검토해 줘. 잘한 점 1가지와 더 좋게 만들 수 있는 점 2가지를 이유와 함께 알려 줘. 게임을 더 재미있게 만들 아이디어도 하나 줘. 고친 전체 코드는 보여 주지 마.`;
+  }else if(ptype==='similar'){
+    body=`\n\n[부탁]\n이 문제와 같은 개념(${m.concept})을 연습할 수 있는 비슷한 Pygame Zero 게임 과제 3개를 쉬운 것부터 내 줘. 정답은 내가 풀고 나서 보여 달라고 할 때만 알려 줘.`;
+  }
+  $('prompt').value=head+body;
+  $('why').textContent='💬 왜 이렇게 물어요? '+TYPES.find(x=>x.k===ptype).why;
+}
+
+/* =============== 연습용 AI 선생님 (규칙 기반) =============== */
+function bubble(html){return `<div class="bub"><b class="who">🧑‍🏫 연습용 AI 선생님</b>${html}</div>`;}
+function tutorHint(){
+  const m=cur(),i=S.cur;
+  if(S.hints[i]===undefined||S.hints[i]<1)S.hints[i]=1;
+  const n=Math.min(S.hints[i],m.hints.length);save();
+  let h='<ol>'+m.hints.slice(0,n).map(x=>`<li>${esc(x)}</li>`).join('')+'</ol>';
+  h+=n<m.hints.length?`<button class="ghost" type="button" id="moreHint">다음 힌트 (${n}/${m.hints.length})</button> <small>먼저 이 힌트로 고쳐 보고, 그래도 막히면 눌러요.</small>`:'<small>힌트를 다 봤어요. 이제 직접 해 볼 차례예요! 고친 다음 ✔ 채점해 보세요.</small>';
+  $('tutorOut').innerHTML=bubble(h);
+  const b=$('moreHint');if(b)b.onclick=()=>{S.hints[i]++;tutorHint();};
+}
+function tutorError(){
+  const src=getCode(),sit=situation(src),m=cur();
+  let h;
+  if(sit.kind==='err'){const e=sit.err;
+    h=`<p><b>${esc(e.short)}</b></p><p>${esc(FRIENDLY[e.type]||'처음 보는 오류네요. 오류 메시지를 천천히 읽어 보세요.')}</p>${e.line?`<p>👉 먼저 <b>${e.line}번째 줄</b>과 그 바로 위 줄을 살펴보세요.</p>`:''}<p>🤔 생각해 볼 질문: 이 줄에서 컴퓨터가 모르는 것, 또는 할 수 없는 것은 무엇일까요?</p>`;}
+  else if(sit.kind==='timeout')h='<p>게임 화면이 멈춰 버렸어요.</p><p>🤔 생각해 볼 질문: 코드에 끝나지 않는 반복(while)이 있나요? Pygame Zero는 update()를 1초에 60번 저절로 불러 주니까, 직접 반복을 만들 필요가 없어요.</p>';
+  else if(sit.kind==='fail')h=`<p>오류는 없지만 채점에서 안 된 게 있어요.</p><p>❌ <b>${esc(sit.f.name)}</b><br>${esc(sit.f.msg)}</p><p>🤔 ▶ 게임 실행으로 직접 돌려 보면서, 그 순간 캐릭터의 x, y가 어떻게 바뀌는지 생각해 보세요. print(alien.x)를 넣어 값을 찍어 봐도 좋아요.</p>`;
+  else if(sit.kind==='probs')h=`<p>문제의 조건을 지키지 않았어요.</p><ul>${sit.probs.map(p=>`<li>${esc(p)}</li>`).join('')}</ul><p>💡 ${esc(m.hints[0])}</p>`;
+  else h='<p>아직 오류나 채점 결과가 없어요. 먼저 <b>▶ 게임 실행</b>이나 <b>✔ 채점</b>을 해 보세요. 그러면 무엇이 문제인지 같이 볼 수 있어요.</p>';
+  $('tutorOut').innerHTML=bubble(h);
+}
+const DIRS={x:{'+':'오른쪽','-':'왼쪽'},y:{'+':'아래','-':'위'}};
+function explainLine(raw){
+  const l=raw.trim();let m;
+  if(!l)return null;
+  if(l.startsWith('#'))return '주석(설명 메모)이에요. 컴퓨터는 이 줄을 무시해요.';
+  if(m=l.match(/^(WIDTH|HEIGHT)\s*=\s*(\d+)/))return `게임 화면의 ${m[1]==='WIDTH'?'가로':'세로'} 크기를 ${m[2]}으로 정해요.`;
+  if(m=l.match(/^TITLE\s*=/))return '게임 창의 제목을 정해요.';
+  if(/^import\s+pgzrun/.test(l))return 'Pygame Zero를 불러와요. (연습장에서는 없어도 돼요)';
+  if(/^pgzrun\.go\(\)/.test(l))return '게임을 시작해요. 진짜 Pygame Zero에서 맨 마지막 줄에 써요.';
+  if(/^import\s+random/.test(l))return '무작위 수를 만드는 random 도구를 불러와요.';
+  if(m=l.match(/^(\w+)\s*=\s*Actor\(\s*["'](\w+)["']\s*(?:,\s*(.+))?\)/))return `<code>${esc(m[2])}</code> 그림으로 캐릭터(Actor)를 만들어 <code>${esc(m[1])}</code>에 저장해요.${m[3]?` 처음 위치는 <code>${esc(m[3])}</code>예요.`:''}`;
+  if(/^def\s+draw\s*\(\s*\)\s*:/.test(l))return '<b>draw()</b>: Pygame Zero가 1초에 60번 저절로 불러서 화면을 그리는 함수예요.';
+  if(/^def\s+update\s*\(.*\)\s*:/.test(l))return '<b>update()</b>: 1초에 60번 저절로 불려서 캐릭터를 움직이고 규칙을 확인하는 함수예요.';
+  if(/^def\s+on_mouse_down\s*\(/.test(l))return '마우스 버튼을 누를 때마다 불리는 함수예요. <code>pos</code>에 누른 곳의 (x, y)가 들어 있어요.';
+  if(/^def\s+on_key_down\s*\(/.test(l))return '키를 누르는 순간 한 번 불리는 함수예요. <code>key</code>에 누른 키가 들어 있어요.';
+  if(/^screen\.clear\(\)/.test(l))return '화면을 까맣게 지워요. 안 지우면 앞에 그린 그림이 남아요.';
+  if(m=l.match(/^screen\.fill\((.+)\)/))return `화면 전체를 <code>${esc(m[1])}</code> 색으로 칠해요(지우기도 돼요).`;
+  if(m=l.match(/^screen\.draw\.text\((.+)\)/))return `화면에 글자를 써요. <code>${esc(m[1])}</code>`;
+  if(/^screen\.draw\.filled_circle/.test(l))return '속이 채워진 원을 그려요. (위치, 반지름, 색) 순서예요.';
+  if(/^screen\.draw\.circle/.test(l))return '테두리만 있는 원을 그려요.';
+  if(/^screen\.draw\.(filled_)?rect/.test(l))return '사각형을 그려요. Rect(x, y, 너비, 높이)로 크기를 정해요.';
+  if(/^screen\.draw\.line/.test(l))return '두 점을 잇는 선을 그려요.';
+  if(m=l.match(/^(\w+)\.draw\(\)/))return `캐릭터 <code>${esc(m[1])}</code>을(를) 화면에 그려요.`;
+  if(m=l.match(/^if\s+keyboard\.(\w+)\s*:/))return `<code>${esc(m[1])}</code> 키를 <b>누르고 있는 동안</b> 참이에요. 그동안 아래 줄을 실행해요.`;
+  if(m=l.match(/^if\s+(\w+)\.colliderect\((\w+)\)\s*:/))return `<code>${esc(m[1])}</code>와(과) <code>${esc(m[2])}</code>가 서로 <b>닿았으면</b> 아래 줄을 실행해요.`;
+  if(m=l.match(/^if\s+(\w+)\.collidepoint\((\w+)\)\s*:/))return `<code>${esc(m[2])}</code> 위치가 <code>${esc(m[1])}</code> 위에 있으면(클릭했으면) 아래 줄을 실행해요.`;
+  if(m=l.match(/^clock\.schedule_interval\((\w+),\s*([\d.]+)\)/))return `<code>${esc(m[2])}</code>초마다 <code>${esc(m[1])}</code> 함수를 실행하도록 예약해요.`;
+  if(m=l.match(/^clock\.schedule\((\w+),\s*([\d.]+)\)/))return `<code>${esc(m[2])}</code>초 뒤에 <code>${esc(m[1])}</code> 함수를 한 번 실행해요.`;
+  if(m=l.match(/^clock\.unschedule\((\w+)\)/))return `<code>${esc(m[1])}</code> 예약을 취소해요.`;
+  if(m=l.match(/^global\s+(.+)/))return `바깥에서 만든 변수 <code>${esc(m[1])}</code>을(를) 이 함수 안에서 <b>바꾸겠다고</b> 알려요.`;
+  if(m=l.match(/^(\w+)\.(x|y)\s*([+-])=\s*(.+)/))return `<code>${esc(m[1])}</code>을(를) ${DIRS[m[2]][m[3]]}으로 ${esc(m[4])}만큼 움직여요.`;
+  if(m=l.match(/^(\w+)\.(x|y)\s*=\s*random\.randint\((.+)\)/))return `<code>${esc(m[1])}</code>의 ${m[2]} 위치를 ${esc(m[3])} 사이의 아무 수로 바꿔요.`;
+  if(m=l.match(/^(\w+)\.(x|y|left|right|top|bottom|pos)\s*=\s*(.+)/))return `<code>${esc(m[1])}</code>의 ${esc(m[2])} 위치를 <code>${esc(m[3])}</code>(으)로 바꿔요.`;
+  if(m=l.match(/^def\s+(\w+)\s*\((.*)\)\s*:/))return `<code>${esc(m[1])}</code>라는 함수를 만들어요. 아래 들여쓴 줄들이 함수 내용이에요.`;
+  if(m=l.match(/^while\s+(.+):/))return `조건 <code>${esc(m[1])}</code>이(가) 참인 동안 계속 반복해요. ⚠️ Pygame Zero에서 끝나지 않는 while은 게임을 멈추게 해요.`;
+  if(m=l.match(/^for\s+(\w+)\s+in\s+(.+):/))return `<code>${esc(m[2])}</code>의 값을 하나씩 <code>${esc(m[1])}</code>에 넣으며 반복해요.`;
+  if(m=l.match(/^if\s+(.+):/))return `조건 <code>${esc(m[1])}</code>이(가) 맞으면 아래 들여쓴 줄을 실행해요.`;
+  if(m=l.match(/^elif\s+(.+):/))return `앞의 조건이 틀렸을 때, 조건 <code>${esc(m[1])}</code>을(를) 다시 확인해요.`;
+  if(/^else\s*:/.test(l))return '앞의 조건이 모두 틀렸을 때 아래 줄을 실행해요.';
+  if(m=l.match(/^(\w+)\s*([+\-*/])=\s*(.+)/))return `<code>${esc(m[1])}</code>에 ${esc(m[3])}을(를) ${{'+':'더한','-':'뺀','*':'곱한','/':'나눈'}[m[2]]} 값을 다시 저장해요.`;
+  if(m=l.match(/^(\w+)\s*=\s*(?!=)(.+)/))return `<code>${esc(m[1])}</code>라는 상자(변수)에 <code>${esc(m[2])}</code>의 값을 저장해요.`;
+  if(m=l.match(/^print\s*\((.*)\)$/))return `괄호 안의 값을 아래 print 출력 칸에 보여 줘요. 값을 확인할 때 좋아요.`;
+  if(m=l.match(/^return\s*(.*)/))return `함수의 결과로 <code>${esc(m[1])}</code>을(를) 돌려줘요.`;
+  if(l==='pass')return '아무것도 하지 않는 자리 표시예요. 지우고 진짜 코드를 써야 해요.';
+  if(m=l.match(/^(\w+)\s*\((.*)\)$/))return `함수 <code>${esc(m[1])}</code>을(를) 불러서 실행해요.`;
+  return '이 줄은 선생님도 설명을 준비하지 못했어요. 직접 실행해 보며 무슨 일을 하는지 알아보세요 🤔';
+}
+function tutorExplain(){
+  const src=getCode();
+  if(!src.trim()){$('tutorOut').innerHTML=bubble('<p>설명할 코드가 아직 없어요. 코드를 먼저 써 보세요.</p>');return;}
+  const rows=src.split('\n').map(l=>{const ex=explainLine(l);if(!ex)return '';
+    const ind=(l.match(/^\s*/)||[''])[0].length;
+    return `<div class="ln"><pre>${esc(l.trim())}</pre><div>${ind?'<small>↳ 위 묶음 안에서 · </small>':''}${ex}</div></div>`;}).join('');
+  let q='draw()는 누가, 언제 불러 줄까요? 우리가 직접 draw()라고 쓴 곳이 있나요?';
+  if(/def\s+update/.test(src))q='update()가 1초에 60번 불린다면, x에 3을 더하는 캐릭터는 1초에 얼마나 움직일까요?';
+  if(/keyboard\./.test(src))q='keyboard.right는 언제 참이 되고 언제 거짓이 될까요?';
+  if(/colliderect|collidepoint/.test(src))q='두 캐릭터가 “닿았다”는 걸 컴퓨터는 어떻게 알까요?';
+  if(/\bglobal\b/.test(src))q='global score를 빼면 어떤 오류가 날까요? 왜 그럴까요?';
+  if(/clock\.schedule/.test(src))q='schedule_interval과 schedule은 어떻게 다를까요?';
+  $('tutorOut').innerHTML=bubble(rows+`<p style="margin-top:10px">❓ <b>확인 질문</b>: ${esc(q)}</p>`);
+}
+function tutorReview(){
+  const m=cur(),src=getCode();
+  if(!src.trim()){$('tutorOut').innerHTML=bubble('<p>리뷰할 코드가 아직 없어요.</p>');return;}
+  const lines=src.split('\n').filter(l=>l.trim()&&!l.trim().startsWith('#'));
+  const good=[],tips=[];
+  good.push(S.solved[S.cur]?'채점을 통과했어요. 끝까지 스스로 완성한 게 가장 잘한 점이에요!':'끝까지 코드를 써 본 점이 좋아요. 채점을 통과하도록 조금만 더 다듬어 봐요.');
+  const drawBody=(src.match(/def\s+draw\s*\(\s*\)\s*:\s*\n((?:[ \t]+.*\n?)*)/)||['',''])[1];
+  if(/def\s+draw/.test(src)&&!/screen\.(clear|fill)/.test(drawBody))tips.push('draw() 맨 처음에 screen.clear()나 screen.fill()이 없어서 지나간 그림이 남을 수 있어요.');
+  if(/\bpass\b/.test(src)&&lines.length>4)tips.push('pass는 “아직 비어 있음” 표시예요. 진짜 코드를 넣었다면 지워도 돼요.');
+  const nums=(src.match(/[+-]=\s*(\d+)/g)||[]).length;
+  if(nums>=3)tips.push('움직이는 숫자(속도)를 여러 곳에 직접 썼어요. speed = 5처럼 변수로 만들면 한 번에 바꿀 수 있어요.');
+  else if(/\bspeed\b/i.test(src))good.push('속도를 변수로 만들어서 고치기 쉬워요.');
+  if(/\bwhile\s+True\b/.test(src))tips.push('while True는 게임을 멈추게 해요. 반복할 일은 update()에 넣어요.');
+  if(/\bglobal\b/.test(src))good.push('함수 안에서 바꾸는 변수에 global을 잘 써 줬어요.');
+  const cnt={};lines.forEach(l=>{const k=l.trim();cnt[k]=(cnt[k]||0)+1;});
+  if(Object.values(cnt).some(c=>c>=3))tips.push('똑같은 줄이 3번 이상 나와요. 함수나 반복문으로 줄일 수 있는지 생각해 보세요.');
+  tips.push('게임을 더 재미있게: 점수, 시간 제한, 소리 대신 화면 깜빡임 같은 기능을 하나 더 붙여 보세요.');
+  $('tutorOut').innerHTML=bubble(`<p>👍 <b>잘한 점</b></p><ul>${good.map(x=>`<li>${esc(x)}</li>`).join('')}</ul><p>🛠 <b>더 좋게 만들 점</b></p><ul>${tips.slice(0,2).map(x=>`<li>${esc(x)}</li>`).join('')}</ul><small>고친 코드는 보여 주지 않을게요. 직접 고쳐 보세요!</small>`);
+}
+function tutorSimilar(){
+  const m=cur();
+  $('tutorOut').innerHTML=bubble(`<p>“${esc(m.concept)}”을(를) 연습할 수 있는 과제예요. 쉬운 것부터 해 보세요.</p><ol>${m.similar.map(x=>`<li>${esc(x)}</li>`).join('')}</ol><small>정답은 없어요. 직접 짜서 실행해 보고, 맞는지 모르겠으면 코드 리뷰를 부탁해 보세요.</small>`);
+}
+$('tutorBtn').onclick=()=>{countAI();({hint:tutorHint,error:tutorError,explain:tutorExplain,review:tutorReview,similar:tutorSimilar})[ptype]();};
+
+/* =============== 복사·열기 =============== */
+async function copyText(t){
+  try{await navigator.clipboard.writeText(t);return true;}
+  catch(e){const ta=document.createElement('textarea');ta.value=t;document.body.appendChild(ta);ta.select();let ok=false;try{ok=document.execCommand('copy');}catch(_){}ta.remove();return ok;}
+}
+function toast(t){const el=$('toast');el.textContent=t;el.classList.add('show');clearTimeout(toast.t);toast.t=setTimeout(()=>el.classList.remove('show'),2400);}
+function countAI(){S.ai[S.cur]=(S.ai[S.cur]||0)+1;save();}
+$('copyBtn').onclick=async()=>{if(await copyText($('prompt').value)){countAI();toast('복사했어요! AI 입력창에 Ctrl+V로 붙여 넣으세요.');}else toast('복사가 안 됐어요. 질문 칸을 직접 선택해 복사해 주세요.');};
+document.querySelectorAll('[data-open]').forEach(b=>b.onclick=async()=>{
+  const ok=await copyText($('prompt').value);if(ok)countAI();
+  window.open(b.dataset.open,'_blank','noopener');
+  toast(ok?'질문을 복사했어요. 새 탭에서 Ctrl+V로 붙여 넣으세요.':'새 탭을 열었어요. 질문을 직접 복사해 주세요.');
+});
+$('aud').value=S.aud;$('aud').onchange=e=>{S.aud=e.target.value;save();buildPrompt();};
+$('myNote').addEventListener('input',e=>{S.notes[S.cur]=e.target.value;save();
+  $('noteOk').textContent=e.target.value.trim().length>=10?'💾 저장됐어요. 내 말로 정리하면 오래 기억돼요!':'';});
+code.addEventListener('input',()=>{clearTimeout(buildPrompt.t);buildPrompt.t=setTimeout(buildPrompt,300);});
+
+/* =============== 탭 =============== */
+document.querySelectorAll('.tabs button').forEach(b=>b.onclick=()=>{
+  document.querySelectorAll('.tabs button').forEach(x=>x.classList.toggle('on',x===b));
+  document.querySelectorAll('.pane').forEach(p=>p.classList.toggle('on',p.id==='pane-'+b.dataset.tab));
+});
+
+/* =============== 내 질문 점검 =============== */
+const CHECKS=[
+ {ic:'🎯',t:'무엇을 하려는지 말했어요',s:'예) "코인을 먹으면 점수가 오르는 게임을 만들고 있어"',re:/(만들|하려|하고 싶|게임|프로그램|문제|코드인데|움직이|구하)/},
+ {ic:'📋',t:'내 코드를 보여 줬어요',s:'“내 코드 넣기” 버튼을 눌러 보세요',re:/(```|Actor\s*\(|def\s+(draw|update)|keyboard\.|screen\.)/},
+ {ic:'🐞',t:'무슨 일이 생겼는지 말했어요',s:'오류 메시지나 “○○해야 하는데 △△해”',re:/(오류|에러|Error|나와|나오|결과|멈춰|안\s*움직|사라|틀려|이상해|안\s*돼|그대로)/i},
+ {ic:'🙋',t:'내가 해 본 것을 말했어요',s:'예) "숫자를 바꿔 봤는데 그대로야"',re:/(해\s*봤|해봤|했는데|바꿔\s*봤|바꿨|넣어\s*봤|고쳐\s*봤|시도|찾아\s*봤)/},
+ {ic:'🧠',t:'정답 대신 힌트나 설명을 부탁했어요',s:'예) "정답 말고 힌트만 줘", "왜 그런지 설명해 줘"',re:/(힌트|설명|왜|이유|원리|정답\s*(은|는)?\s*말고|보여\s*주지\s*마|알려\s*주지\s*마)/},
+];
+const RED=/(답\s*(만\s*)?(좀\s*)?(알려|가르쳐)|답\s*줘|코드\s*(를|좀)?\s*(다\s*)?(짜|만들어|써)\s*(줘|주세요)|게임\s*(을|좀)?\s*(다\s*)?(짜|만들어)\s*(줘|주세요)|대신\s*(풀|짜|해|만들)|전부\s*(만들|짜)|완성(해|된)\s*코드|고쳐\s*줘)/;
+function evalQ(){
+  const q=$('myQ').value;let n=0;const red=RED.test(q);
+  $('cl').innerHTML=CHECKS.map((c,i)=>{let ok=c.re.test(q);if(i===4&&red)ok=false;if(ok)n++;
+    return `<li class="${ok?'ok':''}"><span class="ic">${ok?'✅':c.ic}</span><span>${c.t}<small>${c.s}</small></span></li>`;}).join('');
+  $('stars').textContent='★'.repeat(n)+'☆'.repeat(5-n)+(q.trim()?['',' 조금 더!',' 좋아요',' 훌륭해요',' 거의 완벽!',' 최고의 질문!'][n]:'');
+  $('warn').classList.toggle('show',red);
+}
+$('myQ').addEventListener('input',evalQ);
+function addToQ(t){const q=$('myQ');q.value=(q.value.replace(/\s+$/,'')+(q.value.trim()?'\n\n':'')+t);evalQ();q.focus();}
+$('addCode').onclick=()=>{const c=getCode();if(!c.trim())return toast('아직 코드가 없어요.');addToQ(fence(c));};
+$('addErr').onclick=()=>{
+  const sit=situation(getCode());
+  if(sit.kind==='err')addToQ('오류 메시지: '+sit.err.short);
+  else if(sit.kind==='timeout')addToQ('실행하면 게임 화면이 멈춰 버려.');
+  else if(sit.kind==='fail')addToQ(`채점에서 안 된 것: ${sit.f.name} (${sit.f.msg})`);
+  else toast('아직 오류가 없어요. 먼저 ▶ 실행이나 ✔ 채점을 해 보세요.');
+};
+$('useQ').onclick=async()=>{if(!$('myQ').value.trim())return toast('먼저 질문을 써 보세요.');if(await copyText($('myQ').value)){countAI();toast('복사했어요! AI 입력창에 붙여 넣으세요.');}};
+
+/* =============== 같은 문제, 다른 질문 =============== */
+const COMPARE=[
+ {title:'점수가 안 오를 때',
+  bad:'오류 나. 고쳐 줘.',
+  badA:'다음 코드를 사용하세요.\ndef on_mouse_down(pos):\n    global score\n    if coin.collidepoint(pos):\n        score += 1',
+  badR:'복사해서 됐지만 global이 왜 필요한지 몰라서, 다음 게임의 update()에서 똑같은 오류가 또 났어요.',
+  good:'코인을 클릭하면 점수가 오르는 게임인데, 클릭하면 UnboundLocalError가 나와. score += 1 위치를 바꿔 봤는데 그대로야. 정답 말고 이 오류가 무슨 뜻인지 설명해 줘.\n(내 코드 첨부)',
+  goodA:'좋은 질문이에요! 함수 안에서 score += 1 을 하면 파이썬은 “함수 안에서만 쓰는 새 score”라고 생각해요. 그런데 그 score에는 아직 값이 없죠. 바깥의 score를 쓰겠다고 파이썬에게 알려 주는 방법이 있을까요?',
+  goodR:'global을 스스로 찾아냈고, 이제 함수 안에서 바깥 변수를 바꿀 때마다 global부터 떠올려요.'},
+ {title:'캐릭터가 사라질 때',
+  bad:'우주선이 화면 밖으로 나가. 안 나가게 해 줘.',
+  badA:'if ship.left < 0:\n    ship.left = 0\nif ship.right > WIDTH:\n    ship.right = WIDTH',
+  badR:'붙여 넣었더니 됐지만, 위아래 경계를 막는 건 또 못 해서 다시 물어봤어요.',
+  good:'방향키로 움직이는 우주선이 화면 끝을 지나 사라져. if ship.x > 600: 을 넣어 봤는데 반쯤 나간 다음에 멈춰. 왜 그런지 힌트만 줘.',
+  goodA:'ship.x는 우주선의 “가운데” 위치예요. 가운데가 600에 닿았을 때 우주선의 오른쪽 끝은 어디에 있을까요? 우주선의 오른쪽 끝을 알려 주는 속성이 있어요.',
+  goodR:'ship.right를 스스로 찾아서 고쳤고, 위아래도 ship.top, ship.bottom으로 혼자 막았어요.'},
+ {title:'처음부터 막막할 때',
+  bad:'코인 먹기 게임 짜 줘.',
+  badA:'(게임 코드 40줄)',
+  badR:'게임은 돌아가지만 내가 만든 게 아니라서, 선생님이 “코인 속도를 바꿔 볼래?” 하자 어디를 고칠지 몰랐어요.',
+  good:'코인 먹기 게임을 만들고 싶어. 고양이를 방향키로 움직이는 데까지 했어. 고양이가 코인에 닿은 걸 어떻게 알 수 있는지 힌트 한 단계만 줘.',
+  goodA:'Actor에는 다른 Actor와 겹쳤는지 알려 주는 기능이 있어요. 이름에 “collide(부딪히다)”가 들어가요. update() 안에서 if와 함께 써 보세요.',
+  goodR:'colliderect를 찾아서 직접 붙였어요. 내 손으로 만든 게임이라 어디든 고칠 수 있어요.'},
+];
+let cmpI=0;
+function renderCmp(){
+  $('cmpChips').innerHTML=COMPARE.map((c,i)=>`<button type="button" class="chip${i===cmpI?' on':''}" data-i="${i}">${esc(c.title)}</button>`).join('');
+  $('cmpChips').querySelectorAll('.chip').forEach(b=>b.onclick=()=>{cmpI=+b.dataset.i;renderCmp();});
+  const c=COMPARE[cmpI];
+  $('cmpBox').innerHTML=`<div class="b"><h4>😕 대충 한 질문</h4><span class="k">나</span><div class="say">${esc(c.bad)}</div><span class="k">AI</span><div class="ai">${esc(c.badA)}</div><div class="rs" style="color:var(--bad)">결과: ${esc(c.badR)}</div></div>
+   <div class="g"><h4>😀 잘 쓴 질문</h4><span class="k">나</span><div class="say">${esc(c.good)}</div><span class="k">AI</span><div class="ai">${esc(c.goodA)}</div><div class="rs" style="color:var(--ok)">결과: ${esc(c.goodR)}</div></div>`;
+}
+
+/* =============== AI 답변 검사기 =============== */
+function extractCode(t){
+  const blocks=[...t.matchAll(/```[a-zA-Z]*[ \t]*\r?\n([\s\S]*?)```/g)].map(x=>x[1]);
+  if(blocks.length)return blocks.sort((a,b)=>b.length-a.length)[0].replace(/\s+$/,'');
+  const ls=t.replace(/\r/g,'').split('\n');let best=[],run=[];
+  const looks=l=>/^\s*(print\s*\(|for\s+\w+\s+in\b|while\s|if\s.*:|elif\s|else\s*:|def\s+\w+|return\b|import\s|global\s|screen\.|\w+\.draw\(\)|[A-Za-z_][\w.]*\s*(=|\+=|-=|\*=)\s*[\w"'\[(\d-])/.test(l)&&!/[가-힣]{2,}\s*$/.test(l.replace(/(["']).*?\1/g,''))||(/^\s{4}\S/.test(l)&&run.length);
+  ls.forEach(l=>{if(looks(l))run.push(l);else{if(run.length>best.length)best=run;run=[];}});
+  if(run.length>best.length)best=run;
+  return best.join('\n');
+}
+$('verClear').onclick=()=>{$('aiAns').value='';$('verOut').innerHTML='';};
+$('verBtn').onclick=async()=>{
+  const t=$('aiAns').value;
+  if(!t.trim())return toast('먼저 AI 답변을 붙여 넣어 주세요.');
+  const m=cur(),c=extractCode(t);
+  if(!c.trim()){
+    $('verOut').innerHTML=`<div class="tc ok"><b>👍 코드 없이 설명·힌트만 줬어요.</b><br>좋은 답이에요. 이제 AI 설명을 바탕으로 직접 코드를 고쳐 보고, 알게 된 것을 내 말로 정리해 보세요.</div>`;return;}
+  const nLines=c.split('\n').filter(l=>l.trim()&&!l.trim().startsWith('#')).length;
+  let h=`<div class="tc"><b>AI 답에서 찾은 코드 (${nLines}줄)</b><pre>${esc(c)}</pre></div>`;
+  if(nLines<=3||!/def\s+(draw|update|on_)/.test(c)&&!/Actor\s*\(/.test(c)){
+    $('verOut').innerHTML=h+`<div class="tc"><b>🧩 코드 조각을 줬어요.</b><br>이것만으로는 게임이 완성되지 않아요. 내 코드의 <b>어느 함수 안에, 어떤 들여쓰기로</b> 넣어야 할지 스스로 생각해 보세요. 그게 진짜 공부예요.</div>`;return;}
+  stopGame();$('verOut').innerHTML=h+'<div class="tc">AI 코드로 게임을 몰래 돌려 보는 중…</div>';
+  busy(true);const g=await gradeCode(m,c);busy(false);
+  if(g.ok){
+    h+=`<div class="tc bad"><b>⚠️ AI가 정답 코드를 통째로 줬어요.</b><br>이 코드는 지금 미션의 채점을 통과해요. 복사하고 싶겠지만, 이 창을 닫고 <b>스스로 다시 짜 보세요.</b> 다 짜고 나서 AI 코드와 비교하면 훨씬 많이 배워요.<div class="btns"><button class="ghost" type="button" id="reAsk">“정답 말고 힌트만” 다시 묻는 질문 복사</button></div></div>`;
+  }else{
+    const bad=g.res.filter(x=>!x.ok);
+    h+=`<div class="tc bad"><b>🧐 AI 코드도 채점을 통과하지 못했어요!</b><br>AI도 틀릴 수 있어요. 직접 확인한 덕분에 알아냈어요.
+      ${g.timeout?'<div>AI 코드는 게임을 멈추게 했어요.</div>':''}${g.err?`<pre>🐞 ${esc(g.err.short)}</pre>`:''}
+      ${bad.length?'<ul>'+bad.map(x=>`<li>${esc(x.name)} → ${esc(x.fail)}</li>`).join('')+'</ul>':''}${g.probs.length?esc(g.probs.join(' ')):''}
+      <div style="margin-top:6px">👉 AI에게 “네 코드를 실행했더니 이렇게 됐어. 왜 그런지 알려 줘”라고 다시 물어보거나, 직접 고쳐 보세요.</div></div>`;
+  }
+  $('verOut').innerHTML=h;
+  const b=$('reAsk');if(b)b.onclick=async()=>{const q='방금 준 답에 정답 코드가 다 들어 있어서 내가 스스로 생각할 기회가 없었어. 코드는 보여 주지 말고, 내가 직접 풀 수 있게 힌트를 한 단계만 다시 줘.';if(await copyText(q))toast('복사했어요! AI 대화창에 붙여 넣으세요.');};
+};
+
+/* =============== 시작 =============== */
+if(!(S.cur>=0&&S.cur<MISSIONS.length))S.cur=0;
+renderTypes();renderCmp();loadMission();evalQ();startWorker();
+</script>
+</body>
+</html>
