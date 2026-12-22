@@ -1,0 +1,610 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>파이썬 AI 짝꿍 연습장</title>
+<meta name="claude:search" content="파이썬 코딩을 배우면서 AI를 똑똑하게 활용하는 연습을 하는 수업용 도구입니다. 브라우저에서 바로 파이썬 코드를 실행하고 자동 채점되는 미션 14개(출력, 변수, 입력, 조건문, 반복문, 리스트, 함수, AI가 짠 코드의 버그 찾기)를 풀면서, 막히면 정답 대신 힌트만 받기, 오류 해석, 한 줄씩 설명, 코드 리뷰, 비슷한 문제 받기 같은 AI 질문(프롬프트)을 자동으로 만들어 ChatGPT·Claude·Gemini에 붙여 넣습니다. 내가 쓴 질문을 점검하는 체크리스트와 AI 설명을 내 말로 정리하는 칸이 있습니다. 파이썬 입문, AI 코딩 튜터, 프롬프트 연습이라고도 합니다.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Jua&family=Gowun+Dodum&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light dark;
+--bg:light-dark(#bcd8ff,#0e1a2e);--ink:light-dark(#13203a,#e9f0ff);--card:light-dark(#fffdf7,#192a46);
+--soft:light-dark(#eef4ff,#22375a);--line:light-dark(#c9dbf5,#355078);--sh:light-dark(#3b6fc4,#060d1a);
+--mut:light-dark(#4d5f80,#a8b9d8);--yel:#ffd43b;--blue:light-dark(#306998,#7fb2e5);
+--ok:light-dark(#178a50,#5fe0a0);--bad:light-dark(#d23a3a,#ff7b7b);--code:light-dark(#0f1a2c,#0a1220)}
+*{box-sizing:border-box;min-width:0}
+html,body{margin:0}
+body{background:var(--bg);color:var(--ink);font:17px/1.6 "Gowun Dodum","Malgun Gothic",system-ui,sans-serif;overflow-x:clip}
+h1,h2,h3,.jua{font-family:Jua,"Gowun Dodum","Malgun Gothic",sans-serif;font-weight:400;line-height:1.2;margin:0}
+.band{padding:clamp(18px,3vw,36px) max(4vw,16px)}
+.wrap{max-width:1320px;margin:0 auto}
+header .wrap{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:20px;align-items:center}
+h1{font-size:clamp(32px,5vw,52px)}
+header p{margin:8px 0 0;max-width:62ch;color:var(--mut)}
+header svg{width:clamp(100px,13vw,160px);height:auto}
+.prog{margin-top:14px;display:flex;align-items:center;gap:12px;flex-wrap:wrap}
+.bar{flex:0 1 320px;height:14px;background:var(--card);border-radius:99px;overflow:hidden;border:2px solid var(--line)}
+.bar i{display:block;height:100%;width:0;background:var(--yel);transition:width .4s}
+main{padding-top:0}
+main>.wrap{display:grid;grid-template-columns:minmax(0,1.25fr) minmax(0,1fr);gap:22px;align-items:start}
+@media(max-width:980px){main>.wrap{grid-template-columns:minmax(0,1fr)}header svg{display:none}}
+.card{background:var(--card);border-radius:24px;padding:clamp(16px,2.6vw,26px);box-shadow:0 6px 0 var(--sh)}
+.card+.card{margin-top:22px}
+.side{position:sticky;top:16px}
+@media(max-width:980px){.side{position:static}}
+/* mission nav */
+.lvs{display:grid;gap:8px;margin-bottom:16px}
+.lv{display:flex;align-items:center;gap:8px;flex-wrap:wrap}
+.lv b{font:16px Jua,sans-serif;color:var(--mut);width:92px;flex:none}
+.mb{min-width:46px;min-height:42px;padding:4px 10px;border-radius:12px;border:2px solid var(--line);background:var(--soft);color:var(--ink);font:16px Jua,sans-serif;cursor:pointer}
+.mb:hover{border-color:var(--sh)}
+.mb.on{background:var(--ink);color:var(--card);border-color:var(--ink)}
+.mb.done::after{content:" ✓";color:var(--ok)}
+.mb.on.done::after{color:var(--yel)}
+.tag{display:inline-block;font:14px Jua,sans-serif;padding:2px 10px;border-radius:99px;background:var(--yel);color:#13203a;margin-bottom:6px}
+.tag.det{background:#ff8f6b}
+#mTitle{font-size:clamp(26px,3.2vw,34px)}
+#mDesc{margin:6px 0 12px}
+.goal{background:var(--soft);border:2px dashed var(--line);border-radius:14px;padding:10px 14px;font-size:15px}
+.goal pre{margin:4px 0 0;font:15px/1.5 Consolas,"D2Coding",monospace;white-space:pre-wrap}
+.goal .row{display:flex;gap:18px;flex-wrap:wrap}
+/* editor */
+.edhead{display:flex;justify-content:space-between;align-items:center;gap:10px;margin:16px 0 8px;flex-wrap:wrap}
+.edhead h3{font-size:22px}
+.ed{display:grid;grid-template-columns:44px minmax(0,1fr);background:var(--code);border-radius:16px;overflow:hidden;border:3px solid #22385c}
+.gut{padding:12px 8px 12px 0;text-align:right;color:#5a7298;font:16px/1.55 Consolas,"D2Coding",monospace;user-select:none;overflow:hidden;white-space:pre}
+#code{display:block;width:100%;min-height:260px;resize:vertical;border:0;outline:0;background:transparent;color:#e8f0ff;caret-color:var(--yel);font:16px/1.55 Consolas,"D2Coding",monospace;padding:12px 12px 12px 10px;white-space:pre;overflow:auto;tab-size:4}
+.ed:focus-within{border-color:var(--yel)}
+.btns{display:flex;flex-wrap:wrap;gap:10px;margin-top:12px;align-items:center}
+button.big{min-height:50px;padding:8px 20px;border-radius:16px;border:0;font:19px Jua,sans-serif;cursor:pointer;box-shadow:0 4px 0 rgba(0,0,0,.25)}
+button.big:active{transform:translateY(2px);box-shadow:0 2px 0 rgba(0,0,0,.25)}
+button.big:disabled{opacity:.5;cursor:wait}
+.run{background:var(--yel);color:#13203a}
+.chk{background:#306998;color:#fff}
+button.ghost{min-height:44px;padding:6px 14px;border-radius:14px;border:2px solid var(--line);background:var(--soft);color:var(--ink);font:16px "Gowun Dodum",sans-serif;cursor:pointer}
+button.ghost:hover{border-color:var(--sh)}
+.kbd{font-size:13px;color:var(--mut)}
+label.l{display:block;font-weight:700;margin:14px 0 6px;font-size:15px}
+textarea.plain{width:100%;font:16px/1.5 "Gowun Dodum",sans-serif;color:var(--ink);background:var(--soft);border:2px solid var(--line);border-radius:14px;padding:10px 12px;resize:vertical}
+textarea.mono{font-family:Consolas,"D2Coding",monospace}
+textarea:focus-visible,button:focus-visible,select:focus-visible{outline:3px solid var(--yel);outline-offset:2px}
+.out{margin-top:14px;background:var(--code);color:#dfe9ff;border-radius:16px;padding:12px 14px;font:15px/1.55 Consolas,"D2Coding",monospace;white-space:pre-wrap;word-break:break-all;min-height:70px;max-height:320px;overflow:auto}
+.out .dim{color:#7b90b5}
+.status{font-size:14px;color:var(--mut);display:flex;align-items:center;gap:8px}
+.dot{width:10px;height:10px;border-radius:50%;background:#f0a020;flex:none}
+.dot.ok{background:#2ecc71}.dot.bad{background:#e74c3c}
+.err{margin-top:12px;border-radius:16px;padding:12px 14px;background:light-dark(#fff0ef,#3b1f25);border:2px solid var(--bad)}
+.err b{color:var(--bad)}
+.res{margin-top:12px;display:grid;gap:8px}
+.tc{border-radius:14px;padding:10px 14px;border:2px solid var(--line);background:var(--soft);font-size:15px}
+.tc.ok{border-color:var(--ok)}.tc.bad{border-color:var(--bad)}
+.tc pre{margin:2px 0;font:14px/1.45 Consolas,"D2Coding",monospace;white-space:pre-wrap}
+.tc .cols{display:grid;grid-template-columns:repeat(auto-fit,minmax(140px,1fr));gap:10px;margin-top:4px}
+.win{margin-top:12px;border-radius:16px;padding:14px;background:light-dark(#e6fbef,#163a2a);border:2px solid var(--ok);font-size:16px}
+.win h3{font-size:24px;color:var(--ok)}
+/* side */
+.tabs{display:flex;gap:6px;margin-bottom:14px}
+.tabs button{flex:1;min-height:46px;border:2px solid var(--line);background:var(--soft);border-radius:14px;font:17px Jua,sans-serif;color:var(--mut);cursor:pointer}
+.tabs button.on{background:var(--ink);color:var(--card);border-color:var(--ink)}
+.pane{display:none}.pane.on{display:block}
+.side h2{font-size:28px}
+.side .q{color:var(--mut);margin:2px 0 12px;font-size:15px}
+.aud{display:flex;align-items:center;gap:8px;font-size:15px;margin-bottom:10px}
+select{font:16px "Gowun Dodum",sans-serif;color:var(--ink);background:var(--soft);border:2px solid var(--line);border-radius:12px;padding:6px 10px;min-height:42px}
+.ptypes{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:8px}
+.pt{text-align:left;min-height:62px;padding:8px 12px;border-radius:16px;border:2px solid var(--line);background:var(--card);color:var(--ink);cursor:pointer;font:15px/1.35 "Gowun Dodum",sans-serif}
+.pt b{display:block;font:18px Jua,sans-serif}
+.pt:hover{border-color:var(--sh)}
+.pt.on{background:var(--yel);border-color:var(--ink);color:#13203a}
+.why{margin:12px 0 0;padding:10px 14px;border-radius:14px;background:var(--soft);font-size:15px;border-left:6px solid var(--yel)}
+#prompt{min-height:230px;font-size:15px}
+.open{display:flex;flex-wrap:wrap;gap:8px;margin-top:10px}
+.open button{flex:1 1 120px}
+.copy{background:var(--ink);color:var(--card)}
+.toast{position:fixed;left:50%;bottom:24px;transform:translateX(-50%) translateY(120px);background:var(--ink);color:var(--card);padding:12px 20px;border-radius:16px;font:17px Jua,sans-serif;transition:transform .3s;z-index:9;max-width:90vw;text-align:center}
+.toast.show{transform:translateX(-50%) translateY(0)}
+.note-ok{font-size:14px;color:var(--ok);min-height:1.4em}
+/* checklist */
+.cl{list-style:none;padding:0;margin:12px 0 0;display:grid;gap:6px}
+.cl li{display:flex;gap:10px;align-items:flex-start;padding:8px 12px;border-radius:12px;background:var(--soft);font-size:15px;border:2px solid transparent}
+.cl li .ic{flex:none;width:24px;text-align:center}
+.cl li.ok{border-color:var(--ok)}
+.cl li small{display:block;color:var(--mut)}
+.stars{font-size:28px;letter-spacing:2px;margin-top:10px}
+.warn{display:none;margin-top:10px;padding:10px 14px;border-radius:14px;background:light-dark(#fff0ef,#3b1f25);border:2px solid var(--bad);font-size:15px}
+.warn.show{display:block}
+.ex{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:10px;margin-top:14px}
+.ex div{border-radius:14px;padding:10px 12px;font-size:14px;border:2px solid var(--line)}
+.ex .g{border-color:var(--ok)}.ex .b{border-color:var(--bad)}
+.ex b{font:16px Jua,sans-serif;display:block}
+.rules{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:14px}
+.rules div{background:var(--soft);border-radius:18px;padding:14px 16px}
+.rules h3{font-size:21px;margin-bottom:4px}
+.rules p{margin:0;font-size:15px;color:var(--mut)}
+footer{text-align:center;color:var(--mut);font-size:14px;padding-bottom:30px}
+</style>
+</head>
+<body>
+<header class="band">
+  <div class="wrap">
+    <div>
+      <h1>파이썬 AI 짝꿍 연습장</h1>
+      <p>직접 코드를 짜고, 막히면 AI에게 <b>정답 말고 힌트를</b> 부탁해요. AI를 잘 쓰는 사람은 질문을 잘하는 사람이에요.</p>
+      <div class="prog"><div class="bar"><i id="barFill"></i></div><span class="jua" id="progTxt">0 / 14 해결</span>
+        <span class="status"><span class="dot" id="pyDot"></span><span id="pyStatus">파이썬 준비 중… (처음 한 번은 10초쯤 걸려요)</span></span></div>
+    </div>
+    <svg viewBox="0 0 160 140" aria-hidden="true">
+      <rect x="6" y="18" width="98" height="86" rx="18" fill="#306998"/>
+      <text x="22" y="72" font-family="Consolas,monospace" font-size="30" fill="#ffd43b">&gt;_</text>
+      <rect x="22" y="80" width="56" height="7" rx="3.5" fill="#bcd8ff"/>
+      <path d="M86 40h60a10 10 0 0 1 10 10v34a10 10 0 0 1-10 10h-30l-16 14v-14h-14a10 10 0 0 1-10-10V50a10 10 0 0 1 10-10z" fill="#ffd43b" stroke="#13203a" stroke-width="3"/>
+      <circle cx="104" cy="67" r="5" fill="#13203a"/><circle cx="120" cy="67" r="5" fill="#13203a"/><circle cx="136" cy="67" r="5" fill="#13203a"/>
+    </svg>
+  </div>
+</header>
+
+<main class="band">
+  <div class="wrap">
+    <section>
+      <div class="card">
+        <div class="lvs" id="lvs"></div>
+        <span class="tag" id="mTag">기초</span>
+        <h2 id="mTitle"></h2>
+        <p id="mDesc"></p>
+        <div class="goal" id="mGoal"></div>
+
+        <div class="edhead">
+          <h3>내 코드</h3>
+          <button class="ghost" id="resetBtn" type="button">↺ 처음 코드로</button>
+        </div>
+        <div class="ed"><div class="gut" id="gut">1</div><textarea id="code" spellcheck="false" autocapitalize="off" autocomplete="off" aria-label="파이썬 코드 입력"></textarea></div>
+        <div id="stdinWrap">
+          <label class="l" for="stdin">입력값 (input()에 들어갈 값, 한 줄에 하나씩)</label>
+          <textarea class="plain mono" id="stdin" rows="2"></textarea>
+        </div>
+        <div class="btns">
+          <button class="big run" id="runBtn" type="button">▶ 실행</button>
+          <button class="big chk" id="chkBtn" type="button">✔ 채점하기</button>
+          <span class="kbd">Ctrl+Enter = 실행</span>
+        </div>
+        <div class="out" id="out"><span class="dim">여기에 실행 결과가 나와요.</span></div>
+        <div id="errBox"></div>
+        <div id="resBox"></div>
+      </div>
+
+      <div class="card">
+        <h2 style="font-size:26px">AI 활용 약속 3가지</h2>
+        <div class="rules" style="margin-top:12px">
+          <div><h3>① 먼저 스스로</h3><p>최소 5분은 혼자 고민하고 실행해 본 다음에 AI에게 물어요.</p></div>
+          <div><h3>② 정답 말고 힌트</h3><p>AI가 대신 짜 준 코드는 내 실력이 아니에요. 힌트와 설명을 부탁해요.</p></div>
+          <div><h3>③ 내 말로 정리</h3><p>AI 설명을 내 말로 다시 쓸 수 있어야 진짜 내 것이 돼요. AI도 틀릴 수 있으니 꼭 실행해서 확인해요.</p></div>
+        </div>
+      </div>
+    </section>
+
+    <aside class="side">
+      <div class="card">
+        <div class="tabs" role="tablist">
+          <button class="on" data-tab="ask" type="button">🤖 AI에게 부탁하기</button>
+          <button data-tab="check" type="button">🧐 내 질문 점검</button>
+        </div>
+
+        <div class="pane on" id="pane-ask">
+          <h2>무엇을 도와 달라고 할까요?</h2>
+          <p class="q">버튼을 고르면 지금 문제와 내 코드가 들어간 질문이 만들어져요. 복사해서 AI에게 붙여 넣으세요.</p>
+          <div class="aud">나는 <select id="aud"><option value="e">초등학생</option><option value="m" selected>중학생</option><option value="h">고등학생</option></select> 이에요.</div>
+          <div class="ptypes" id="ptypes"></div>
+          <p class="why" id="why"></p>
+          <label class="l" for="prompt">AI에게 보낼 질문 (고쳐 써도 돼요)</label>
+          <textarea class="plain" id="prompt"></textarea>
+          <div class="open">
+            <button class="big copy" id="copyBtn" type="button">📋 복사하기</button>
+          </div>
+          <div class="open">
+            <button class="ghost" data-open="https://chatgpt.com/" type="button">ChatGPT 열기</button>
+            <button class="ghost" data-open="https://claude.ai/new" type="button">Claude 열기</button>
+            <button class="ghost" data-open="https://gemini.google.com/app" type="button">Gemini 열기</button>
+          </div>
+          <p class="q" style="margin-top:8px">열기 버튼은 질문을 복사한 뒤 새 탭을 열어요. 입력창에 <b>Ctrl+V</b>로 붙여 넣으세요.</p>
+
+          <label class="l" for="myNote">✏️ AI가 알려 준 것을 내 말로 정리하기</label>
+          <textarea class="plain" id="myNote" rows="3" placeholder="예) input()으로 받은 값은 글자라서 int()로 숫자로 바꿔야 더하기가 된다."></textarea>
+          <div class="note-ok" id="noteOk"></div>
+        </div>
+
+        <div class="pane" id="pane-check">
+          <h2>내가 쓴 질문, 괜찮을까?</h2>
+          <p class="q">AI에게 보낼 질문을 직접 써 보세요. 좋은 질문의 5가지 조건을 채우는지 바로 알려 줘요.</p>
+          <textarea class="plain" id="myQ" rows="7" placeholder="예) 두 수를 더하는 프로그램을 만들고 있어. 3과 5를 넣었는데 8이 아니라 35가 나와. print 부분을 바꿔 봤는데 그대로야. 정답은 말고 왜 그런지 힌트만 줘."></textarea>
+          <div class="btns"><button class="ghost" id="addCode" type="button">＋ 내 코드 넣기</button><button class="ghost" id="addErr" type="button">＋ 마지막 오류 넣기</button><button class="ghost" id="useQ" type="button">이 질문 복사하기</button></div>
+          <ul class="cl" id="cl"></ul>
+          <div class="stars" id="stars" aria-live="polite">☆☆☆☆☆</div>
+          <div class="warn" id="warn">⚠️ AI에게 <b>정답이나 코드를 대신 짜 달라고</b> 하면 문제는 풀려도 실력은 그대로예요. "힌트만 줘", "왜 그런지 설명해 줘"로 바꿔 볼까요?</div>
+          <div class="ex">
+            <div class="b"><b>😕 아쉬운 질문</b>"이거 안 돼. 답 알려줘."<br>무슨 문제인지, 어떤 코드인지, 무엇이 안 되는지 AI가 알 수 없어요.</div>
+            <div class="g"><b>😀 좋은 질문</b>"1부터 10까지 더하는 코드인데 결과가 45가 나와. (코드) range를 바꿔 봤는데 잘 모르겠어. 정답 말고 힌트만 줘."</div>
+          </div>
+        </div>
+      </div>
+    </aside>
+  </div>
+</main>
+<footer>코드는 이 컴퓨터의 브라우저에서만 실행되고, 내 코드와 정리 노트도 이 브라우저에만 저장돼요.</footer>
+<div class="toast" id="toast"></div>
+
+<script>
+/* ---------------- 미션 ---------------- */
+const LV = {1:'기초',2:'조건문',3:'반복문',4:'리스트·함수',5:'AI 코드 탐정'};
+const MISSIONS = [
+ {lv:1,title:'안녕, 파이썬!',concept:'print로 출력하기',
+  desc:'화면에 "안녕, 파이썬!" 을 출력하세요. 쉼표와 느낌표까지 똑같이!',
+  starter:'# print()를 쓰면 괄호 안의 글자를 화면에 보여 줘요\n# 글자는 따옴표(" ")로 감싸야 해요\n',
+  tests:[{stdin:'',expect:'안녕, 파이썬!'}]},
+ {lv:1,title:'사과 값 계산',concept:'변수와 곱셈',
+  desc:'사과 한 개는 1200원이에요. 변수 price에 1200, count에 3을 넣고, 둘을 곱한 총 가격을 출력하세요.',
+  starter:'price = 1200\n# count 변수를 만들고, price와 count를 곱해서 출력해 보세요\n',
+  tests:[{stdin:'',expect:'3600'}],must:[{re:'\\*',msg:'곱셈 기호(*)로 계산해야 해요.'},{re:'count',msg:'count 변수를 만들어 써야 해요.'}]},
+ {lv:1,title:'두 수 더하기',concept:'input과 int 형 변환',
+  desc:'숫자 두 개를 입력받아 더한 값을 출력하세요. 처음 코드를 실행해 보면 이상한 결과가 나와요. 왜 그럴까요?',
+  starter:'a = input("첫 번째 수: ")\nb = input("두 번째 수: ")\nprint(a + b)\n',stdin:'3\n5',
+  tests:[{stdin:'3\n5',expect:'8'},{stdin:'10\n20',expect:'30'}]},
+ {lv:2,title:'짝수일까 홀수일까',concept:'if와 나머지 연산(%)',
+  desc:'숫자 하나를 입력받아 짝수면 "짝수", 홀수면 "홀수"를 출력하세요.',
+  starter:'n = int(input("숫자: "))\n# 2로 나눈 나머지는 n % 2 로 구해요\n',stdin:'4',
+  tests:[{stdin:'4',expect:'짝수'},{stdin:'7',expect:'홀수'},{stdin:'0',expect:'짝수'}]},
+ {lv:2,title:'놀이기구 키 제한',concept:'if-else와 비교 연산',
+  desc:'키(cm)를 입력받아 120 이상이면 "탈 수 있어요", 아니면 "키가 더 커야 해요"를 출력하세요.',
+  starter:'height = int(input("키(cm): "))\n',stdin:'130',
+  tests:[{stdin:'130',expect:'탈 수 있어요'},{stdin:'120',expect:'탈 수 있어요'},{stdin:'110',expect:'키가 더 커야 해요'}]},
+ {lv:3,title:'1부터 10까지',concept:'for와 range',
+  desc:'반복문을 써서 1부터 10까지 한 줄에 하나씩 출력하세요.',
+  starter:'# for i in range(시작, 끝): 을 떠올려 보세요\n',
+  tests:[{stdin:'',expect:'1\n2\n3\n4\n5\n6\n7\n8\n9\n10'}],must:[{re:'\\b(for|while)\\b',msg:'반복문(for나 while)을 써야 해요.'}]},
+ {lv:3,title:'구구단 3단',concept:'반복문 안에서 계산하기',
+  desc:'"3 x 1 = 3" 부터 "3 x 9 = 27" 까지 3단을 출력하세요.',
+  starter:'for i in range(1, 10):\n    # 여기에 출력 코드를 써 보세요\n    pass\n',
+  tests:[{stdin:'',expect:[1,2,3,4,5,6,7,8,9].map(i=>`3 x ${i} = ${3*i}`).join('\n')}],must:[{re:'\\b(for|while)\\b',msg:'반복문을 써야 해요.'}]},
+ {lv:3,title:'1부터 100까지 더하기',concept:'누적 합 변수',
+  desc:'반복문으로 1부터 100까지 모두 더한 값을 출력하세요.',
+  starter:'total = 0\n# 반복하면서 total에 하나씩 더해 보세요\n\nprint(total)\n',
+  tests:[{stdin:'',expect:'5050'}],must:[{re:'\\b(for|while)\\b',msg:'반복문으로 더해야 해요.'}]},
+ {lv:4,title:'점수 평균',concept:'리스트, sum, len',
+  desc:'scores 리스트에 있는 점수의 평균을 구해 출력하세요. (결과: 86.0)',
+  starter:'scores = [80, 95, 70, 100, 85]\n',
+  tests:[{stdin:'',expect:'86.0'}],must:[{re:'scores',msg:'scores 리스트를 써서 계산해야 해요.'}]},
+ {lv:4,title:'가장 높은 점수 찾기',concept:'반복문으로 최댓값 찾기',
+  desc:'max()나 sorted()를 쓰지 말고, 반복문으로 리스트에서 가장 큰 수를 찾아 출력하세요.',
+  starter:'scores = [45, 82, 100, 67, 91]\nbest = scores[0]\n',
+  tests:[{stdin:'',expect:'100'}],must:[{re:'\\b(for|while)\\b',msg:'반복문을 써야 해요.'}],mustNot:[{re:'max\\s*\\(|sorted\\s*\\(|\\.sort\\s*\\(',msg:'max(), sorted(), sort() 없이 풀어 보세요.'}]},
+ {lv:4,title:'별 계단 함수',concept:'def로 함수 만들기',
+  desc:'숫자 n을 받아 별 계단을 출력하는 함수 stairs(n)을 만들고, 입력받은 수로 불러 보세요. 3이면 *, **, *** 이 한 줄씩 나와요.',
+  starter:'def stairs(n):\n    # 여기를 채워 보세요\n    pass\n\nn = int(input("몇 칸? "))\nstairs(n)\n',stdin:'3',
+  tests:[{stdin:'3',expect:'*\n**\n***'},{stdin:'5',expect:'*\n**\n***\n****\n*****'}],must:[{re:'def\\s+stairs',msg:'stairs라는 함수를 def로 만들어야 해요.'}]},
+ {lv:5,det:true,title:'짝수가 하나 모자라요',concept:'range의 끝 값',
+  desc:'AI에게 "2부터 10까지 짝수를 출력해 줘"라고 했더니 아래 코드를 줬어요. 실행해 보고 버그를 고치세요.',
+  starter:'# AI가 만들어 준 코드\nfor i in range(2, 10, 2):\n    print(i)\n',
+  tests:[{stdin:'',expect:'2\n4\n6\n8\n10'}]},
+ {lv:5,det:true,title:'평균이 이상해요',concept:'len으로 개수 세기',
+  desc:'AI가 만든 평균 계산 코드인데 결과가 틀려요. 어디가 잘못됐는지 찾아 고치세요.',
+  starter:'# AI가 만들어 준 코드\nscores = [90, 80, 70, 60, 100]\navg = sum(scores) / 4\nprint("평균:", avg)\n',
+  tests:[{stdin:'',expect:'평균: 80.0'}]},
+ {lv:5,det:true,title:'끝나지 않는 카운트다운',concept:'while의 종료 조건',
+  desc:'5부터 1까지 센 다음 "발사!"를 출력해야 하는데, AI 코드를 실행하면 멈추지 않아요. (실행하면 몇 초 뒤 자동으로 멈춰요) 고쳐 보세요.',
+  starter:'# AI가 만들어 준 코드\nn = 5\nwhile n > 0:\n    print(n)\nprint("발사!")\n',
+  tests:[{stdin:'',expect:'5\n4\n3\n2\n1\n발사!'}]},
+];
+
+/* ---------------- 저장 ---------------- */
+const KEY='python-ai-buddy-v1';
+let S={cur:0,code:{},solved:{},notes:{},ai:{},aud:'m'};
+try{Object.assign(S,JSON.parse(localStorage.getItem(KEY)||'{}'))}catch(e){}
+const save=()=>{try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}};
+
+const $=id=>document.getElementById(id);
+const esc=s=>String(s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+let lastRun=null, lastCheck=null;
+
+/* ---------------- 파이썬 실행기 (Web Worker + Pyodide) ---------------- */
+const BASE='https://cdn.jsdelivr.net/pyodide/v0.26.4/full/';
+const WORKER_SRC=`
+importScripts('${BASE}pyodide.js');
+let py=null;
+const ready=loadPyodide({indexURL:'${BASE}'}).then(p=>{py=p;postMessage({type:'ready'});},e=>postMessage({type:'fail',msg:String(e)}));
+const PRE="def input(prompt=''):\\n    if not __lines__:\\n        raise EOFError('입력값이 더 필요해요')\\n    v = __lines__.pop(0)\\n    if __echo__:\\n        print(str(prompt) + v)\\n    return v\\n";
+onmessage=async e=>{
+  const {id,code,runs}=e.data; await ready; if(!py) return;
+  const results=[];
+  for(const r of runs){
+    let out='',over=false;
+    const add=s=>{if(out.length<20000) out+=s+'\\n'; else over=true;};
+    py.setStdout({batched:add}); py.setStderr({batched:add});
+    const g=py.globals.get('dict')(); let err=null;
+    try{
+      g.set('__lines__',py.toPy(r.lines)); g.set('__echo__',r.echo);
+      py.runPython(PRE,{globals:g});
+      py.runPython(code,{globals:g});
+    }catch(x){err=String(x&&x.message||x);}
+    try{py.runPython('import sys\\nsys.stdout.flush()\\nsys.stderr.flush()');}catch(_){}
+    try{g.destroy();}catch(_){}
+    results.push({out:over?out+'…(출력이 너무 길어서 잘랐어요)\\n':out,err});
+  }
+  postMessage({type:'done',id,results});
+};`;
+let worker=null, readyP=null, pending=null;
+function startWorker(){
+  setPy('load');
+  const w=new Worker(URL.createObjectURL(new Blob([WORKER_SRC],{type:'text/javascript'})));
+  worker=w; let res,isReady=false; readyP=new Promise(r=>res=r);
+  w.onmessage=e=>{if(w!==worker)return;const d=e.data;
+    if(d.type==='ready'){isReady=true;setPy('ok');res();}
+    else if(d.type==='fail'){setPy('fail');}
+    else if(d.type==='done'&&pending&&pending.id===d.id){clearTimeout(pending.timer);const p=pending;pending=null;p.resolve(d.results);}
+  };
+  /* 멈춘(terminate) 예전 실행기에서 늦게 오는 오류는 무시 */
+  w.onerror=e=>{e.preventDefault();if(w===worker&&!isReady)setPy('fail');};
+}
+function setPy(s){
+  const d=$('pyDot'),t=$('pyStatus');
+  d.className='dot'+(s==='ok'?' ok':s==='fail'?' bad':'');
+  t.textContent=s==='ok'?'파이썬 준비 완료':s==='fail'?'파이썬을 불러오지 못했어요. 인터넷 연결을 확인하고 새로고침해 주세요.':'파이썬 준비 중… (처음 한 번은 10초쯤 걸려요)';
+}
+const toLines=s=>{s=s.replace(/\r/g,'').replace(/\s+$/,'');return s===''?[]:s.split('\n');};
+async function runPy(code,runs){
+  await readyP;
+  return new Promise(resolve=>{
+    const id=Math.random().toString(36).slice(2);
+    const timer=setTimeout(()=>{pending=null;worker.terminate();startWorker();resolve(null);},3500*runs.length+1500);
+    pending={id,timer,resolve};
+    worker.postMessage({id,code,runs});
+  });
+}
+
+/* ---------------- 오류 풀이 ---------------- */
+const FRIENDLY={
+ SyntaxError:'문법 오류예요. 괄호 ( ), 따옴표 " ", 콜론 : 이 빠지거나 짝이 안 맞는지 살펴보세요.',
+ IndentationError:'들여쓰기 오류예요. if, for, def 다음 줄은 띄어쓰기 4칸(Tab)으로 맞춰야 해요.',
+ NameError:'이름 오류예요. 만들지 않은 변수나 철자가 틀린 이름을 썼어요. 글자에 따옴표를 빠뜨렸을 수도 있어요.',
+ TypeError:'자료형 오류예요. 글자와 숫자를 섞어서 계산했을 수 있어요. int()나 str()을 떠올려 보세요.',
+ ValueError:'값 오류예요. 숫자로 바꿀 수 없는 글자를 int()에 넣었을 수 있어요.',
+ ZeroDivisionError:'0으로 나누려고 했어요. 수학에서도 0으로는 나눌 수 없어요.',
+ EOFError:'입력값이 부족해요. 아래 입력값 칸에 한 줄에 하나씩 적어 주세요.',
+ IndexError:'리스트 칸 번호가 범위를 벗어났어요. 번호는 0부터 시작해요.',
+ KeyboardInterrupt:'실행이 중간에 멈췄어요.'
+};
+function parseErr(msg){
+  const ls=msg.trim().split('\n'); let line=null;
+  ls.forEach(l=>{const m=l.match(/File "<exec>", line (\d+)/);if(m)line=+m[1];});
+  const last=ls[ls.length-1].trim();
+  const m=last.match(/^([A-Za-z_]+(?:Error|Exception|Interrupt))\b/);
+  const type=m?m[1]:'Error';
+  return {line,type,last,short:(line?`${line}번째 줄: `:'')+last};
+}
+function showErr(e){
+  if(!e){$('errBox').innerHTML='';return;}
+  $('errBox').innerHTML=`<div class="err"><b>🐞 ${esc(e.short)}</b><div style="margin-top:4px">${esc(FRIENDLY[e.type]||'오류 메시지를 잘 읽어 보세요. 모르겠다면 오른쪽에서 “오류·결과 해석”을 눌러 AI에게 물어보세요.')}</div></div>`;
+}
+
+/* ---------------- 화면 ---------------- */
+const cur=()=>MISSIONS[S.cur];
+function renderNav(){
+  const box=$('lvs');box.innerHTML='';
+  Object.keys(LV).forEach(lv=>{
+    const row=document.createElement('div');row.className='lv';
+    row.innerHTML=`<b>${LV[lv]}</b>`;
+    MISSIONS.forEach((m,i)=>{if(m.lv!=lv)return;
+      const b=document.createElement('button');b.type='button';
+      b.className='mb'+(i===S.cur?' on':'')+(S.solved[i]?' done':'');
+      b.textContent=i+1;b.title=m.title;b.setAttribute('aria-label',`${i+1}번 ${m.title}`);
+      b.onclick=()=>{S.cur=i;save();loadMission();};
+      row.appendChild(b);});
+    box.appendChild(row);
+  });
+  const n=Object.keys(S.solved).length;
+  $('progTxt').textContent=`${n} / ${MISSIONS.length} 해결`;
+  $('barFill').style.width=(n/MISSIONS.length*100)+'%';
+}
+function goalHTML(m){
+  const t=m.tests[0];
+  return `<b>이렇게 나오면 성공!</b><div class="row">${t.stdin?`<div>입력<pre>${esc(t.stdin)}</pre></div>`:''}<div>출력<pre>${esc(t.expect)}</pre></div></div>`;
+}
+function loadMission(){
+  const m=cur(),i=S.cur;
+  $('mTag').textContent=`${i+1}번 · ${LV[m.lv]}`;$('mTag').className='tag'+(m.det?' det':'');
+  $('mTitle').textContent=m.title;$('mDesc').textContent=m.desc;$('mGoal').innerHTML=goalHTML(m);
+  $('code').value=S.code[i]??m.starter;
+  const needIn=/input\s*\(/.test(m.starter)||m.tests.some(t=>t.stdin);
+  $('stdinWrap').style.display=needIn?'':'none';
+  $('stdin').value=m.stdin||'';
+  $('myNote').value=S.notes[i]||'';$('noteOk').textContent='';
+  $('out').innerHTML='<span class="dim">여기에 실행 결과가 나와요.</span>';
+  showErr(null);$('resBox').innerHTML='';
+  lastRun=null;lastCheck=null;
+  gutter();renderNav();buildPrompt();
+}
+function gutter(){
+  const n=$('code').value.split('\n').length;
+  $('gut').textContent=Array.from({length:n},(_,k)=>k+1).join('\n');
+  $('gut').scrollTop=$('code').scrollTop;
+}
+
+/* ---------------- 편집기 ---------------- */
+const code=$('code');
+code.addEventListener('input',()=>{S.code[S.cur]=code.value;save();gutter();});
+code.addEventListener('scroll',()=>{$('gut').scrollTop=code.scrollTop;});
+function insert(txt){
+  code.setRangeText(txt,code.selectionStart,code.selectionEnd,'end');
+  code.dispatchEvent(new Event('input'));
+}
+code.addEventListener('keydown',e=>{
+  if(e.key==='Enter'&&(e.ctrlKey||e.metaKey)){e.preventDefault();run();return;}
+  if(e.key==='Tab'){e.preventDefault();
+    if(e.shiftKey){const s=code.selectionStart,st=code.value.lastIndexOf('\n',s-1)+1,ln=code.value.slice(st);
+      const k=(ln.match(/^ {1,4}/)||[''])[0].length;if(k){code.setRangeText('',st,st+k,'preserve');code.selectionStart=code.selectionEnd=Math.max(st,s-k);code.dispatchEvent(new Event('input'));}}
+    else insert('    ');return;}
+  if(e.key==='Enter'&&!e.shiftKey&&!e.isComposing){
+    const s=code.selectionStart,st=code.value.lastIndexOf('\n',s-1)+1,ln=code.value.slice(st,s);
+    let ind=(ln.match(/^\s*/)||[''])[0];if(/:\s*(#.*)?$/.test(ln))ind+='    ';
+    e.preventDefault();insert('\n'+ind);}
+});
+$('resetBtn').onclick=()=>{if(!confirm('처음 코드로 되돌릴까요? 지금 쓴 코드는 사라져요.'))return;delete S.code[S.cur];save();code.value=cur().starter;gutter();};
+
+/* ---------------- 실행 / 채점 ---------------- */
+function busy(b){$('runBtn').disabled=$('chkBtn').disabled=b;}
+async function run(){
+  busy(true);$('out').innerHTML='<span class="dim">실행 중…</span>';showErr(null);$('resBox').innerHTML='';
+  const src=code.value;
+  const r=await runPy(src,[{lines:toLines($('stdin').value),echo:true}]);
+  busy(false);
+  if(!r){lastRun={code:src,out:'',err:{type:'Timeout',short:'실행 시간이 너무 길어서 멈췄어요.',last:'실행이 끝나지 않음 (무한 반복 의심)'}};
+    $('out').innerHTML='<span class="dim">(멈춤)</span>';
+    $('errBox').innerHTML='<div class="err"><b>⏱ 실행이 끝나지 않아 멈췄어요.</b><div style="margin-top:4px">반복문이 끝나지 않는 “무한 반복”일 수 있어요. 반복할 때마다 조건에 쓰인 변수가 바뀌는지 살펴보세요.</div></div>';
+    buildPrompt();return;}
+  const {out,err}=r[0];
+  const e=err?parseErr(err):null;
+  lastRun={code:src,out,err:e};
+  $('out').textContent=out||(e?'':'(출력된 내용이 없어요)');
+  showErr(e);buildPrompt();
+}
+const norm=s=>String(s).replace(/\r/g,'').split('\n').map(l=>l.replace(/\s+$/,'')).join('\n').trim();
+async function check(){
+  const m=cur(),src=code.value;
+  busy(true);$('resBox').innerHTML='<div class="tc">채점 중…</div>';showErr(null);
+  const stripped=src.replace(/#.*$/gm,'');
+  const probs=[];
+  (m.must||[]).forEach(r=>{if(!new RegExp(r.re).test(stripped))probs.push(r.msg);});
+  (m.mustNot||[]).forEach(r=>{if(new RegExp(r.re).test(stripped))probs.push(r.msg);});
+  const r=await runPy(src,m.tests.map(t=>({lines:toLines(t.stdin),echo:false})));
+  busy(false);
+  let html='',allOk=!probs.length,firstFail=null;
+  if(!r){allOk=false;html+='<div class="tc bad">⏱ 실행이 끝나지 않아 멈췄어요. 무한 반복이 없는지 살펴보세요.</div>';firstFail={timeout:true};}
+  else m.tests.forEach((t,k)=>{
+    const {out,err}=r[k];const e=err?parseErr(err):null;
+    const ok=!e&&norm(out)===norm(t.expect);
+    if(!ok){allOk=false;if(!firstFail)firstFail={stdin:t.stdin,expect:t.expect,got:out,err:e};}
+    html+=`<div class="tc ${ok?'ok':'bad'}"><b>${ok?'✅':'❌'} 시험 ${k+1}</b>${t.stdin?` · 입력: ${esc(t.stdin.replace(/\n/g,', '))}`:''}
+      ${ok?'':`<div class="cols"><div>기대한 결과<pre>${esc(t.expect)}</pre></div><div>내 결과<pre>${e?'🐞 '+esc(e.short):esc(out.trim()||'(출력 없음)')}</pre></div></div>`}</div>`;
+  });
+  probs.forEach(p=>html+=`<div class="tc bad">📏 ${esc(p)}</div>`);
+  lastCheck={ok:allOk,fail:firstFail,probs};
+  if(allOk){
+    const first=!S.solved[S.cur];S.solved[S.cur]=true;save();renderNav();
+    html+=`<div class="win"><h3>🎉 통과!</h3>${first?'미션을 해결했어요. ':''}이제 오른쪽에서 <b>✅ 코드 리뷰</b>를 눌러 AI에게 더 좋은 방법이 있는지 물어보고, 알게 된 것을 내 말로 정리해 보세요.${S.cur<MISSIONS.length-1?' <button class="ghost" type="button" id="nextBtn">다음 미션 →</button>':''}</div>`;
+  }
+  $('resBox').innerHTML=html;
+  const nb=$('nextBtn');if(nb)nb.onclick=()=>{S.cur++;save();loadMission();window.scrollTo({top:0,behavior:'smooth'});};
+  if(allOk)selectType('review');else buildPrompt();
+}
+$('runBtn').onclick=run;$('chkBtn').onclick=check;
+
+/* ---------------- AI 질문 만들기 ---------------- */
+const TYPES=[
+ {k:'hint',ic:'💡',name:'힌트만 받기',sub:'정답 없이 한 단계씩',
+  why:'정답을 받으면 그 문제만 끝나지만, 힌트를 받아 스스로 풀면 비슷한 문제도 풀 수 있게 돼요. “한 단계만”이라고 하면 AI가 너무 많이 알려 주지 않아요.'},
+ {k:'error',ic:'🐞',name:'오류·결과 해석',sub:'왜 안 되는지 이해하기',
+  why:'오류 메시지나 “기대한 결과와 내 결과”를 그대로 붙이면 AI가 원인을 정확히 찾아요. “고친 코드는 보여 주지 마”라고 하면 내가 직접 고칠 수 있어요.'},
+ {k:'explain',ic:'🔍',name:'한 줄씩 설명',sub:'코드 뜻 이해하기',
+  why:'AI가 준 코드나 친구 코드를 그냥 쓰면 내 것이 아니에요. 한 줄씩 설명을 듣고, 마지막 확인 질문에 답해 보면 진짜 이해했는지 알 수 있어요.'},
+ {k:'review',ic:'✅',name:'코드 리뷰',sub:'더 좋게 만들기',
+  why:'정답을 맞힌 다음이 실력이 느는 시간이에요. 잘한 점과 고칠 점을 이유와 함께 들으면 다음에 더 좋은 코드를 쓸 수 있어요.'},
+ {k:'similar',ic:'📝',name:'비슷한 문제 받기',sub:'같은 개념 더 연습',
+  why:'한 번 푼 것으로 끝내지 말고 같은 개념을 다른 문제로 연습하면 오래 기억돼요. 정답은 나중에 달라고 해야 스스로 풀 수 있어요.'},
+];
+let ptype='hint';
+const WHO={e:'초등학생',m:'중학생',h:'고등학생'};
+function renderTypes(){
+  $('ptypes').innerHTML=TYPES.map(t=>`<button type="button" class="pt${t.k===ptype?' on':''}" data-k="${t.k}"><b>${t.ic} ${t.name}</b>${t.sub}</button>`).join('');
+  $('ptypes').querySelectorAll('.pt').forEach(b=>b.onclick=()=>selectType(b.dataset.k));
+}
+function selectType(k){ptype=k;renderTypes();buildPrompt();}
+const fence=c=>'```python\n'+c.replace(/\s+$/,'')+'\n```';
+function buildPrompt(){
+  const m=cur(),who=WHO[S.aud]||'중학생',src=code.value;
+  const t=m.tests[0];
+  const ex=`(성공 예시${t.stdin?` / 입력: ${t.stdin.replace(/\n/g,', ')}`:''} / 출력:\n${t.expect})`;
+  const head=`나는 파이썬을 배우고 있는 ${who}이야.\n\n[문제]\n${m.title}: ${m.desc}\n${ex}\n\n[내 코드]\n${fence(src)}`;
+  let body='';
+  if(ptype==='hint'){
+    body=`\n\n[부탁]\n정답 코드는 절대 보여 주지 마. 내가 스스로 풀 수 있도록 힌트를 딱 한 단계만 줘. 내가 "다음 힌트"라고 하면 그때 다음 힌트를 줘.`;
+  }else if(ptype==='error'){
+    if(lastRun&&lastRun.err&&lastRun.code===src){
+      body=`\n\n[실행했더니 나온 오류]\n${lastRun.err.short}\n\n[부탁]\n이 오류가 무슨 뜻인지 ${who} 눈높이로 쉽게 설명해 줘. 어느 줄을 살펴봐야 하는지 알려 주고, 고친 코드는 보여 주지 마. 내가 직접 고쳐 볼게.`;
+    }else if(lastCheck&&!lastCheck.ok&&lastCheck.fail){
+      const f=lastCheck.fail;
+      if(f.timeout) body=`\n\n[무슨 일이 생겼나]\n실행하면 끝나지 않고 계속 돌아가.\n\n[부탁]\n왜 끝나지 않는지 생각해 볼 수 있는 질문을 해 줘. 고친 코드는 보여 주지 마.`;
+      else if(f.err) body=`\n\n[실행했더니 나온 오류]\n${f.err.short}${f.stdin?`\n(입력: ${f.stdin.replace(/\n/g,', ')})`:''}\n\n[부탁]\n이 오류가 무슨 뜻인지 ${who} 눈높이로 쉽게 설명해 줘. 고친 코드는 보여 주지 마.`;
+      else body=`\n\n[결과 비교]\n${f.stdin?`입력: ${f.stdin.replace(/\n/g,', ')}\n`:''}기대한 결과:\n${f.expect}\n내 결과:\n${(f.got||'').trim()||'(출력 없음)'}\n\n[부탁]\n오류는 안 나는데 결과가 달라. 왜 다른지 스스로 찾을 수 있게 생각해 볼 질문을 해 줘. 고친 코드는 보여 주지 마.`;
+    }else if(lastCheck&&lastCheck.probs&&lastCheck.probs.length){
+      body=`\n\n[채점에서 들은 말]\n${lastCheck.probs.join('\n')}\n\n[부탁]\n이 조건을 지키려면 어떤 방법을 떠올려야 하는지 힌트를 줘. 고친 코드는 보여 주지 마.`;
+    }else if(lastRun&&lastRun.err&&lastRun.err.type==='Timeout'){
+      body=`\n\n[무슨 일이 생겼나]\n실행하면 끝나지 않고 계속 돌아가.\n\n[부탁]\n왜 끝나지 않는지 생각해 볼 수 있는 질문을 해 줘. 고친 코드는 보여 주지 마.`;
+    }else{
+      body=`\n\n[무슨 일이 생겼나]\n(여기에 오류 메시지나 이상한 결과를 적어 주세요. ▶ 실행이나 ✔ 채점을 먼저 하면 자동으로 채워져요.)\n\n[부탁]\n왜 이런 일이 생기는지 ${who} 눈높이로 설명해 줘. 고친 코드는 보여 주지 마.`;
+    }
+  }else if(ptype==='explain'){
+    body=`\n\n[부탁]\n이 코드를 한 줄씩 ${who} 눈높이로 설명해 줘. 줄마다 컴퓨터가 무엇을 하는지 짧게 말해 줘. 마지막에 내가 제대로 이해했는지 확인하는 질문을 하나 내 줘.`;
+  }else if(ptype==='review'){
+    const st=S.solved[S.cur]?'이 코드는 채점을 통과했어.':'아직 채점을 통과하지 못했어.';
+    body=`\n\n[상태]\n${st}\n\n[부탁]\n내 코드를 검토해 줘. 잘한 점 1가지와 더 좋게 만들 수 있는 점 2가지를 이유와 함께 알려 줘. 고친 전체 코드는 보여 주지 마. 내가 직접 고쳐 볼게.`;
+  }else if(ptype==='similar'){
+    body=`\n\n[부탁]\n이 문제와 같은 개념(${m.concept})을 연습할 수 있는 비슷한 문제 3개를 쉬운 것부터 내 줘. 정답은 내가 풀고 나서 보여 달라고 할 때만 알려 줘.`;
+  }
+  $('prompt').value=head+body;
+  $('why').textContent='💬 왜 이렇게 물어요? '+TYPES.find(x=>x.k===ptype).why;
+}
+async function copyText(t){
+  try{await navigator.clipboard.writeText(t);return true;}
+  catch(e){const ta=document.createElement('textarea');ta.value=t;document.body.appendChild(ta);ta.select();let ok=false;try{ok=document.execCommand('copy');}catch(_){}ta.remove();return ok;}
+}
+function toast(t){const el=$('toast');el.textContent=t;el.classList.add('show');clearTimeout(toast.t);toast.t=setTimeout(()=>el.classList.remove('show'),2200);}
+function countAI(){S.ai[S.cur]=(S.ai[S.cur]||0)+1;save();}
+$('copyBtn').onclick=async()=>{if(await copyText($('prompt').value)){countAI();toast('복사했어요! AI 입력창에 Ctrl+V로 붙여 넣으세요.');}else toast('복사가 안 됐어요. 질문 칸을 직접 선택해 복사해 주세요.');};
+document.querySelectorAll('[data-open]').forEach(b=>b.onclick=async()=>{
+  const ok=await copyText($('prompt').value);if(ok)countAI();
+  window.open(b.dataset.open,'_blank','noopener');
+  toast(ok?'질문을 복사했어요. 새 탭에서 Ctrl+V로 붙여 넣으세요.':'새 탭을 열었어요. 질문을 직접 복사해 주세요.');
+});
+$('aud').value=S.aud;$('aud').onchange=e=>{S.aud=e.target.value;save();buildPrompt();};
+$('myNote').addEventListener('input',e=>{S.notes[S.cur]=e.target.value;save();
+  $('noteOk').textContent=e.target.value.trim().length>=10?'💾 저장됐어요. 내 말로 정리하면 오래 기억돼요!':'';});
+
+/* ---------------- 탭 ---------------- */
+document.querySelectorAll('.tabs button').forEach(b=>b.onclick=()=>{
+  document.querySelectorAll('.tabs button').forEach(x=>x.classList.toggle('on',x===b));
+  document.querySelectorAll('.pane').forEach(p=>p.classList.toggle('on',p.id==='pane-'+b.dataset.tab));
+});
+
+/* ---------------- 내 질문 점검 ---------------- */
+const CHECKS=[
+ {ic:'🎯',t:'무엇을 하려는지 말했어요',s:'예) "두 수를 더하는 프로그램을 만들고 있어"',re:/(만들|하려|하고 싶|프로그램|문제|코드인데|출력하|계산하|구하)/},
+ {ic:'📋',t:'내 코드를 보여 줬어요',s:'아래 “내 코드 넣기” 버튼을 눌러 보세요',re:/(```|print\s*\(|input\s*\(|\bfor\b|\bif\b|\bdef\b|\w+\s*=\s*\S)/},
+ {ic:'🐞',t:'무슨 일이 생겼는지 말했어요',s:'오류 메시지나 “○○가 나와야 하는데 △△가 나와”',re:/(오류|에러|Error|나와|나오|결과|안\s*돼|안\s*되|멈춰|안\s*끝|틀려|이상해)/i},
+ {ic:'🙋',t:'내가 해 본 것을 말했어요',s:'예) "range를 바꿔 봤는데 그대로야"',re:/(해\s*봤|해봤|했는데|바꿔\s*봤|바꿨|넣어\s*봤|고쳐\s*봤|시도|찾아\s*봤)/},
+ {ic:'🧠',t:'정답 대신 힌트나 설명을 부탁했어요',s:'예) "정답 말고 힌트만 줘", "왜 그런지 설명해 줘"',re:/(힌트|설명|왜|이유|원리|정답\s*(은|는)?\s*말고|보여\s*주지\s*마|알려\s*주지\s*마)/},
+];
+const RED=/((정|)답\s*(만\s*)?(좀\s*)?(알려|가르쳐)|답\s*줘|코드\s*(를|좀)?\s*(다\s*)?(짜|만들어|써)\s*(줘|주세요)|대신\s*(풀|짜|해|만들)|전부\s*(만들|짜)|완성(해|된)\s*코드)/;
+function evalQ(){
+  const q=$('myQ').value;let n=0;
+  const red=RED.test(q);
+  $('cl').innerHTML=CHECKS.map((c,i)=>{let ok=c.re.test(q);if(i===4&&red)ok=false;if(ok)n++;
+    return `<li class="${ok?'ok':''}"><span class="ic">${ok?'✅':c.ic}</span><span>${c.t}<small>${c.s}</small></span></li>`;}).join('');
+  $('stars').textContent='★'.repeat(n)+'☆'.repeat(5-n)+(q.trim()?['',' 조금 더!',' 좋아요',' 훌륭해요',' 거의 완벽!',' 최고의 질문!'][n]:'');
+  $('warn').classList.toggle('show',red);
+}
+$('myQ').addEventListener('input',evalQ);
+function addToQ(t){const q=$('myQ');q.value=(q.value.replace(/\s+$/,'')+(q.value.trim()?'\n\n':'')+t);evalQ();q.focus();}
+$('addCode').onclick=()=>addToQ(fence(code.value));
+$('addErr').onclick=()=>{
+  if(lastRun&&lastRun.err)addToQ('오류 메시지: '+lastRun.err.short);
+  else if(lastCheck&&lastCheck.fail&&!lastCheck.fail.timeout&&!lastCheck.fail.err)addToQ(`기대한 결과: ${lastCheck.fail.expect.replace(/\n/g,' / ')}\n내 결과: ${(lastCheck.fail.got||'').trim().replace(/\n/g,' / ')||'(출력 없음)'}`);
+  else toast('아직 오류가 없어요. 먼저 ▶ 실행이나 ✔ 채점을 해 보세요.');
+};
+$('useQ').onclick=async()=>{if(!$('myQ').value.trim())return toast('먼저 질문을 써 보세요.');if(await copyText($('myQ').value)){countAI();toast('복사했어요! AI 입력창에 붙여 넣으세요.');}};
+
+/* ---------------- 시작 ---------------- */
+if(!(S.cur>=0&&S.cur<MISSIONS.length))S.cur=0;
+renderTypes();loadMission();evalQ();startWorker();
+</script>
+</body>
+</html>
