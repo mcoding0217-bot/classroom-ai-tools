@@ -1,0 +1,372 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>퀴즈 쇼 · 선생님 도구함</title>
+<meta name="claude:search" content="선생님이 교실 화면에 띄워 진행하는 모둠 대항 퀴즈 쇼 도구입니다. 드론 기초 문제 60문항이 들어 있고, 문제를 붙여 넣거나 ChatGPT용 문제 만들기 프롬프트로 새 문제 세트를 만들 수 있습니다. 문항 수, 문제·보기 섞기, 제한 시간, 모둠 수와 이름을 정한 뒤, 큰 화면에 문제와 색깔 보기 4개를 보여 주고 학생은 손가락이나 번호 카드로 답합니다. 정답 공개, 해설, 모둠별 점수 주기, 최종 순위와 축하 화면을 지원합니다. 골든벨, 퀴즈 게임, 모둠 퀴즈, 복습 퀴즈라고도 합니다.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Jua&family=Gowun+Dodum&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:dark;--bg:#16213a;--panel:#1f2d4d;--panel2:#273a61;--chalk:#eef2ff;--mut:#9fb0d6;--line:#34487a;--amber:#ffb703;--teal:#2ec4b6;--red:#ff5d73;--card:#fffdf8;--ink:#16213a;
+--c1:#ff5d73;--c2:#4d8bff;--c3:#ffb703;--c4:#2ec4b6}
+*{box-sizing:border-box;min-width:0}
+html,body{margin:0}
+body{background:var(--bg);color:var(--chalk);font:17px/1.55 "Gowun Dodum","Malgun Gothic",system-ui,sans-serif;overflow-x:clip}
+h1,h2,h3,.jua{font-family:Jua,"Gowun Dodum","Malgun Gothic",sans-serif;font-weight:400;line-height:1.15;margin:0}
+a{color:inherit}
+button{font:inherit;color:inherit}
+button:focus-visible,input:focus-visible,textarea:focus-visible,select:focus-visible,a:focus-visible{outline:3px solid var(--amber);outline-offset:2px}
+.top{display:flex;gap:14px;align-items:center;justify-content:space-between;flex-wrap:wrap;padding:12px max(3vw,16px);background:#101a2e;border-bottom:3px solid var(--amber)}
+.brand{font:22px Jua,sans-serif;display:flex;gap:8px;align-items:center}
+.brand small{font:14px "Gowun Dodum",sans-serif;color:var(--mut)}
+.tnav{display:flex;gap:6px;flex-wrap:wrap}
+.tnav a{text-decoration:none;padding:8px 14px;border-radius:999px;border:2px solid var(--line);font-size:15px;color:var(--mut)}
+.tnav a.on{background:var(--amber);border-color:var(--amber);color:var(--ink);font-weight:700}
+.tnav a:hover{border-color:var(--amber)}
+.wrap{max-width:1300px;margin:0 auto;padding:20px max(3vw,16px)}
+.panel{background:var(--panel);border-radius:22px;padding:clamp(16px,2.5vw,26px);border:2px solid var(--line)}
+.setup{display:grid;grid-template-columns:minmax(0,1.2fr) minmax(0,1fr);gap:20px;align-items:start}
+@media(max-width:900px){.setup{grid-template-columns:minmax(0,1fr)}}
+h1{font-size:clamp(32px,4vw,46px)}
+.lead{color:var(--mut);margin:6px 0 18px}
+h2{font-size:24px;margin-bottom:10px}
+.l{display:block;font-weight:700;margin:18px 0 8px}
+.l small{font-weight:400;color:var(--mut)}
+.sets{display:grid;gap:8px}
+.set{display:flex;gap:10px;align-items:center;text-align:left;border:2px solid var(--line);background:var(--panel2);border-radius:16px;padding:12px 14px;cursor:pointer;width:100%}
+.set.on{border-color:var(--amber);box-shadow:inset 0 0 0 2px var(--amber)}
+.set b{font:19px Jua,sans-serif;display:block}
+.set span{font-size:14px;color:var(--mut)}
+.set .grow{flex:1}
+.setrow{display:flex;gap:6px;align-items:stretch}
+.setrow .del{width:48px;border-radius:14px;border:2px solid var(--line);background:var(--bg);cursor:pointer;flex:none}
+.setrow .del:hover{border-color:var(--red)}
+#play:fullscreen{background:var(--bg);overflow:auto}
+#play:fullscreen #stage,#play:fullscreen #end{min-height:100vh}
+.chips{display:flex;flex-wrap:wrap;gap:8px}
+.chip{min-height:44px;padding:6px 16px;border-radius:999px;border:2px solid var(--line);background:var(--panel2);cursor:pointer;font-size:16px}
+.chip.on{background:var(--chalk);color:var(--ink);border-color:var(--chalk);font-weight:700}
+.opt{font-size:16px;display:flex;gap:8px;align-items:center;cursor:pointer;margin-top:8px}
+.opt input{width:22px;height:22px;accent-color:var(--amber)}
+input[type=text],textarea{background:var(--bg);color:var(--chalk);border:2px solid var(--line);border-radius:12px;padding:8px 12px;font:16px "Gowun Dodum",sans-serif;min-height:44px;width:100%}
+textarea{min-height:180px;resize:vertical;line-height:1.6}
+textarea[readonly]{border-style:dashed}
+.teams{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:8px;margin-top:10px}
+.teams input{border-left:10px solid var(--tc)}
+.btn{min-height:52px;padding:10px 24px;border-radius:16px;border:2px solid var(--chalk);background:transparent;font:20px Jua,sans-serif;cursor:pointer}
+.btn.p{background:var(--amber);border-color:var(--amber);color:var(--ink)}
+.btn.t{background:var(--teal);border-color:var(--teal);color:var(--ink)}
+.btn.sm{min-height:44px;padding:6px 16px;font-size:17px}
+.btn:disabled{opacity:.35;cursor:default}
+.row{display:flex;gap:10px;flex-wrap:wrap;align-items:center;margin-top:12px}
+.msg{font-size:15px;color:var(--teal);min-height:22px;margin:6px 0 0}
+.msg.bad{color:var(--red)}
+details{margin-top:14px;border:2px solid var(--line);border-radius:16px;padding:12px 14px;background:var(--panel2)}
+summary{cursor:pointer;font:18px Jua,sans-serif}
+.fmt{font-size:14px;color:var(--mut);background:var(--bg);border-radius:12px;padding:10px 12px;white-space:pre-wrap;margin:8px 0}
+.big{width:100%;min-height:64px;font-size:26px;margin-top:20px}
+/* 무대 */
+#stage{display:none;position:relative;background:var(--bg);min-height:calc(100vh - 70px);padding:2.5vh 3vw;flex-direction:column;gap:2vh}
+#stage.on{display:flex}
+#stage:fullscreen{min-height:100vh}
+.sbar{display:flex;gap:12px;align-items:center;flex-wrap:wrap}
+.qno{font:clamp(20px,2.2vw,30px) Jua,sans-serif;background:var(--panel2);border-radius:999px;padding:6px 18px}
+.tbar{flex:1;min-width:120px;height:18px;border-radius:9px;background:var(--panel2);overflow:hidden;position:relative}
+.tbar i{position:absolute;inset:0;width:var(--w,100%);background:var(--teal);border-radius:9px;transition:width .2s linear}
+.tbar.warn i{background:var(--red)}
+.tsec{font:clamp(20px,2.2vw,30px) Jua,sans-serif;min-width:2.6em;text-align:right;font-variant-numeric:tabular-nums}
+.ib{min-width:44px;min-height:44px;border-radius:12px;border:2px solid var(--line);background:var(--panel2);cursor:pointer;font-size:16px;padding:0 12px}
+.q{background:var(--card);color:var(--ink);border-radius:28px;padding:clamp(18px,3vh,40px) clamp(18px,3vw,48px);font:clamp(28px,min(4.2vw,6.5vh),72px)/1.3 Jua,sans-serif;text-align:center;box-shadow:0 10px 0 #0b1426;word-break:keep-all;min-height:18vh;display:grid;place-items:center}
+.ch{display:grid;grid-template-columns:1fr 1fr;gap:1.6vh 1.4vw;flex:1}
+.ch.two{grid-template-rows:1fr}
+.c{display:flex;align-items:center;gap:1.2vw;border-radius:24px;background:var(--cc);color:#101a2e;padding:1.8vh 1.6vw;font:clamp(22px,min(3vw,5vh),52px)/1.25 Jua,sans-serif;word-break:keep-all;box-shadow:0 8px 0 rgba(0,0,0,.35);transition:opacity .3s,transform .3s,filter .3s;min-height:12vh}
+.c .n{flex:none;width:1.6em;height:1.6em;border-radius:50%;background:rgba(255,255,255,.85);display:grid;place-items:center}
+.reveal .c{opacity:.28;filter:grayscale(.7)}
+.reveal .c.ok{opacity:1;filter:none;transform:scale(1.03);box-shadow:0 0 0 6px #fff,0 8px 0 rgba(0,0,0,.35)}
+.reveal .c.ok .n::after{content:"✓"}
+.reveal .c.ok .n span{display:none}
+.exp{background:var(--panel);border:2px solid var(--line);border-radius:18px;padding:12px 18px;font-size:clamp(17px,1.8vw,26px)}
+.exp:empty{display:none}
+.foot{display:flex;gap:12px;align-items:center;flex-wrap:wrap;justify-content:space-between}
+.score{display:flex;gap:8px;flex-wrap:wrap}
+.tm{display:flex;align-items:center;gap:8px;border-radius:16px;border:3px solid var(--tc);background:var(--panel);padding:6px 12px;cursor:pointer;font:clamp(16px,1.6vw,22px) Jua,sans-serif}
+.tm b{background:var(--tc);color:#101a2e;border-radius:10px;min-width:1.8em;text-align:center;padding:0 6px}
+.tm.got{background:var(--tc);color:#101a2e}
+.tm.got b{background:#fff}
+.tm:disabled{cursor:default}
+.ghint{font-size:14px;color:var(--mut)}
+/* 결과 */
+#end{display:none;min-height:calc(100vh - 70px);padding:4vh 4vw;text-align:center;position:relative;overflow:hidden}
+#end.on{display:block}
+#end h1{font-size:clamp(40px,6vw,80px);margin-bottom:3vh}
+.rank{display:grid;gap:12px;max-width:900px;margin:0 auto}
+.rk{display:grid;grid-template-columns:3em minmax(0,9em) minmax(0,1fr) 3.5em;gap:12px;align-items:center;font:clamp(20px,2.4vw,32px) Jua,sans-serif;text-align:left}
+.rk i{height:clamp(26px,4vh,40px);border-radius:12px;background:var(--panel2);position:relative;overflow:hidden}
+.rk i::after{content:"";position:absolute;inset:0;width:var(--w);background:var(--tc);border-radius:12px;transition:width 1.2s cubic-bezier(.2,.8,.2,1)}
+.rk .m{font-size:1.3em;text-align:center}
+.confetti{position:absolute;top:-20px;width:12px;height:18px;border-radius:3px;animation:fall linear forwards;pointer-events:none}
+@keyframes fall{to{transform:translateY(110vh) rotate(720deg)}}
+footer{text-align:center;color:var(--mut);font-size:14px;padding:10px 16px 30px}
+@media(prefers-reduced-motion:reduce){.confetti{display:none}.c{transition:none}}
+</style>
+</head>
+<body>
+<div class="top" id="topbar">
+  <div class="brand">🧑‍🏫 선생님 도구함 <small>수업 화면에 띄워 쓰는 도구</small></div>
+  <nav class="tnav" aria-label="선생님 도구">
+    <a href="../class-helper/">⏱ 수업 도우미</a>
+    <a class="on" href="../quiz-show/" aria-current="page">🏆 퀴즈 쇼</a>
+    <a href="../certificate/">📜 수료증·상장</a>
+    <a href="../../">← AI 수업 도구 모음</a>
+  </nav>
+</div>
+
+<div id="setupView">
+<div class="wrap">
+  <h1>🏆 퀴즈 쇼</h1>
+  <p class="lead">큰 화면에 문제를 띄우고 모둠 대항으로 풀어요. 학생은 <b>손가락이나 번호 카드(①~④)</b>로 답하고, 선생님이 맞힌 모둠에 점수를 줘요.</p>
+  <div class="setup">
+    <section class="panel">
+      <h2>1. 문제 세트 고르기</h2>
+      <div class="sets" id="sets"></div>
+      <details id="maker">
+        <summary>＋ 새 문제 세트 만들기</summary>
+        <label class="l" for="setName">세트 이름</label>
+        <input type="text" id="setName" maxlength="40" placeholder="예: 3월 AI 수업 복습">
+        <label class="l" for="setText">문제 붙여 넣기 <small>정답은 보기 앞에 ✅ 를 붙이거나, 아래 줄에 "정답: ②" 처럼 써요. 두 모양을 섞어도 돼요.</small></label>
+        <div class="fmt">1. 드론의 앞쪽을 알려 주는 것은? ① 배터리 ② ✅LED 불빛 ③ 가드 ④ 버튼
+해설: 앞쪽에 LED가 있어요.   ← (해설은 써도 되고 안 써도 돼요)
+
+2. 드론을 날리면 안 되는 때는?
+① 아침
+② 해가 진 밤
+③ 점심
+정답: ②</div>
+        <textarea id="setText" aria-label="문제 붙여 넣기"></textarea>
+        <div class="row"><button class="btn p sm" id="setSave">세트 저장</button><span class="msg" id="setMsg" aria-live="polite"></span></div>
+        <details>
+          <summary>🤖 ChatGPT에게 문제 만들어 달라고 하기</summary>
+          <div class="row"><input type="text" id="gTopic" placeholder="주제 (예: 인공지능의 뜻과 예시)" style="flex:2 1 220px"><input type="text" id="gWho" placeholder="대상 (예: 초등 3학년)" style="flex:1 1 140px"><input type="text" id="gN" placeholder="문항 수" value="10" style="flex:0 1 90px"></div>
+          <textarea readonly id="gPrompt" style="min-height:150px;margin-top:10px" aria-label="ChatGPT 프롬프트"></textarea>
+          <div class="row"><button class="btn sm" id="gCopy">📋 복사</button><span class="msg" id="gMsg"></span></div>
+          <p class="ghint">ChatGPT 답을 위 "문제 붙여 넣기" 칸에 그대로 붙여 넣고 저장해요. 정답이 맞는지 꼭 한 번 확인해 주세요.</p>
+        </details>
+      </details>
+    </section>
+    <section class="panel">
+      <h2>2. 게임 설정</h2>
+      <div class="l">문항 수 <small id="avail"></small></div>
+      <div class="chips" id="qn"></div>
+      <div class="l">제한 시간</div>
+      <div class="chips" id="tl"></div>
+      <label class="opt"><input type="checkbox" id="shufQ"> 문제 순서 섞기</label>
+      <label class="opt"><input type="checkbox" id="shufC"> 보기 순서 섞기</label>
+      <div class="l">모둠 <small>이름을 눌러 바꿀 수 있어요.</small></div>
+      <div class="chips" id="tn"></div>
+      <div class="teams" id="teams"></div>
+      <button class="btn p big" id="start">▶ 퀴즈 시작</button>
+      <p class="ghint" style="margin-top:10px">진행 키: <b>스페이스</b> 정답 공개 → 다음 문제 · <b>숫자 1~6</b> 모둠 점수 · <b>F</b> 크게 보기</p>
+    </section>
+  </div>
+</div>
+</div>
+
+<div id="play">
+<section id="stage" aria-live="polite">
+  <div class="sbar">
+    <span class="qno" id="qno"></span>
+    <div class="tbar" id="tbar"><i></i></div><span class="tsec" id="tsec"></span>
+    <button class="ib" id="fs" title="크게 보기 (F)">⛶</button>
+    <button class="ib" id="quit" title="그만하기">✕</button>
+  </div>
+  <div class="q" id="qtext"></div>
+  <div class="ch" id="choices"></div>
+  <div class="exp" id="exp"></div>
+  <div class="foot">
+    <div><div class="score" id="score"></div><div class="ghint" id="shint"></div></div>
+    <button class="btn p" id="next">정답 공개</button>
+  </div>
+</section>
+
+<section id="end">
+  <h1 id="endTitle">🏆 최종 순위</h1>
+  <div class="rank" id="rank"></div>
+  <div class="row" style="justify-content:center;margin-top:4vh"><button class="btn p" id="again">↺ 같은 설정으로 다시</button><button class="btn" id="toSetup">⚙ 설정으로</button><button class="btn" id="fs2">⛶ 크게 보기</button></div>
+</section>
+</div>
+<footer id="foot">만든 사람: 유지영 선생님 · 만든 문제 세트는 이 컴퓨터 브라우저에만 저장돼요.</footer>
+
+<script>
+const $=s=>document.querySelector(s),$$=s=>[...document.querySelectorAll(s)];
+const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const KEY='teacher-quiz-show-v1';
+const BUILTIN=[{"name":"드론기초문제1 — 드론의 뜻·종류·특징·규칙·활용·직업","qs":[{"q":"드론은 어떤 비행기일까요?","c":["사람이 직접 타는 비행기","사람이 타지 않는 비행기","물속을 다니는 배","땅 위를 달리는 자동차"],"a":1},{"q":"드론을 다른 말로 무엇이라고 부를까요?","c":["유인 항공기","무인 항공기","열기구","잠수함"],"a":1},{"q":"영어 drone(드론)에는 어떤 곤충의 뜻이 있을까요?","c":["나비","개미","수벌","잠자리"],"a":2},{"q":"드론이라는 이름은 어떤 소리에서 왔을까요?","c":["짹짹","웅웅","멍멍","딩동"],"a":1},{"q":"드론은 처음에 어디에서 사용되었을까요?","c":["학교","병원","군대","놀이공원"],"a":2},{"q":"프로펠러가 4개인 드론을 무엇이라고 할까요?","c":["쿼드콥터","헥사콥터","옥토콥터","헬리콥터"],"a":0},{"q":"프로펠러가 6개인 드론을 무엇이라고 할까요?","c":["쿼드콥터","헥사콥터","옥토콥터","트라이콥터"],"a":1},{"q":"프로펠러가 8개인 드론을 무엇이라고 할까요?","c":["쿼드콥터","헥사콥터","옥토콥터","비행기"],"a":2},{"q":"옥토콥터의 '옥토'는 다리가 8개인 어떤 동물에서 왔을까요?","c":["거미","문어","오징어","게"],"a":1},{"q":"프로펠러가 여러 개 달린 드론을 통틀어 무엇이라고 할까요?","c":["멀티콥터","글라이더","로켓","열기구"],"a":0},{"q":"프로펠러가 많은 드론의 좋은 점은?","c":["소리가 작아진다","더 무거운 물건을 실을 수 있다","배터리가 필요 없다","물속에서도 난다"],"a":1},{"q":"비행기, 헬리콥터, 드론의 공통점은?","c":["사람이 탄다","활주로가 필요하다","하늘을 난다","바퀴로 달린다"],"a":2},{"q":"긴 활주로가 꼭 필요한 것은 무엇일까요?","c":["드론","헬리콥터","비행기","모두 필요 없다"],"a":2},{"q":"공중의 한자리에 가만히 떠 있는 것을 무엇이라고 할까요?","c":["착륙","호버링","이륙","점프"],"a":1},{"q":"드론쇼에서 여러 드론이 한 팀처럼 함께 움직이는 기술은?","c":["군집 비행","혼자 비행","거꾸로 비행","잠수 비행"],"a":0},{"q":"다음 중 드론의 특징이 아닌 것은?","c":["사람이 타지 않는다","수직으로 뜨고 내린다","공중에서 멈출 수 있다","긴 활주로가 꼭 필요하다"],"a":3},{"q":"드론쇼에서 드론 불빛 색을 바꿔 주는 것은?","c":["LED 조명과 프로그램","손전등","불꽃놀이","햇빛"],"a":0},{"q":"드론 조종사가 되려면 꼭 필요한 것은?","c":["국가 자격증","운전면허증","수영 자격증","요리 자격증"],"a":0},{"q":"드론을 날리면 안 되는 시간은?","c":["아침","점심","오후","해가 진 밤"],"a":3},{"q":"드론 비행 규칙이 필요한 이유가 아닌 것은?","c":["사람의 안전을 지키려고","사생활을 지키려고","비행기와 부딪히지 않으려고","드론을 더 빨리 날리려고"],"a":3},{"q":"산불을 빨리 발견하고 소화탄을 떨어뜨리는 드론은?","c":["소방 드론","낚시 드론","청소 드론","교통 드론"],"a":0},{"q":"물에 빠진 사람에게 구명튜브를 전달하는 드론은?","c":["농사 드론","해양 구조 드론","촬영 드론","배송 드론"],"a":1},{"q":"넓은 논밭에 약을 뿌리는 드론은?","c":["청소 드론","농사 드론","낚시 드론","소방 드론"],"a":1},{"q":"하늘에서 도로가 얼마나 막히는지 살펴보는 드론은?","c":["교통 드론","농사 드론","낚시 드론","구조 드론"],"a":0},{"q":"높은 빌딩 유리창을 닦는 드론은?","c":["촬영 드론","청소 드론","배송 드론","소방 드론"],"a":1},{"q":"물고기가 많은 곳까지 날아가 미끼를 떨어뜨리는 드론은?","c":["교통 드론","청소 드론","낚시 드론","농사 드론"],"a":2},{"q":"영화, 방송, 스포츠 중계에 많이 쓰이는 드론은?","c":["촬영 드론","낚시 드론","청소 드론","농사 드론"],"a":0},{"q":"우리나라 도시에서 드론 택배가 어려운 이유는?","c":["드론이 너무 작아서","집이 빽빽하고 소음·사생활 문제가 있어서","하늘이 없어서","택배가 없어서"],"a":1},{"q":"드론 사고가 왜 일어났는지 조사하는 직업은?","c":["드론 디자이너","드론 레이서","드론 사고 조사관","드론 정비사"],"a":2},{"q":"2016년 두바이 드론 대회에서 초등학교 6학년 때 1등을 한 우리나라 선수는?","c":["김민찬","손흥민","김연아","박지성"],"a":0}]},{"name":"드론기초문제2 — 드론 구조·조종·안전수칙·실습·코딩","qs":[{"q":"드론의 앞쪽을 알려 주는 것은 무엇일까요?","c":["배터리","LED 불빛","프로펠러 가드","전원 버튼"],"a":1},{"q":"프로펠러를 보호해 주는 부품은?","c":["모터","배터리","가드","센서"],"a":2},{"q":"드론에 힘(전기)을 주는 부품은?","c":["배터리","가드","LED","조이스틱"],"a":0},{"q":"드론이 위치와 높이, 기울기를 스스로 재는 부품은?","c":["가드","센서","프로펠러","전원 버튼"],"a":1},{"q":"조종기의 1번 버튼은 무슨 버튼일까요?","c":["이륙","착륙","전원 끄기","사진 찍기"],"a":0},{"q":"조종기의 2번 버튼은 무슨 버튼일까요?","c":["이륙","착륙","연결","음악 켜기"],"a":1},{"q":"드론을 날릴 때 드론은 어떻게 놓아야 할까요?","c":["나를 바라보게","LED가 있는 앞쪽이 앞을 보게","옆으로 눕혀서","뒤집어서"],"a":1},{"q":"드론이 나를 마주 보고 있으면 어떻게 될까요?","c":["더 빨라진다","조종 방향이 반대로 된다","소리가 작아진다","아무 일도 없다"],"a":1},{"q":"왼쪽 스틱을 위아래로 움직이면 드론은?","c":["앞뒤로 간다","옆으로 간다","올라가고 내려간다","사진을 찍는다"],"a":2},{"q":"오른쪽 스틱을 위아래로 움직이면 드론은?","c":["올라간다","앞뒤로 움직인다","제자리에서 돈다","꺼진다"],"a":1},{"q":"오른쪽 스틱을 좌우로 움직이면 드론은?","c":["올라간다","꺼진다","앞뒤로 간다","옆으로 움직인다"],"a":3},{"q":"드론이 앞뒤로 움직이는 조종을 무엇이라고 할까요?","c":["스로틀","요","피치","롤"],"a":2},{"q":"드론을 올리고 내리는 조종을 무엇이라고 할까요?","c":["스로틀","요","피치","롤"],"a":0},{"q":"조종 스틱은 어떻게 움직여야 할까요?","c":["세게 확","살짝, 천천히","마구 흔들며","발로 밟으며"],"a":1},{"q":"드론 안전 수칙으로 옳은 것은?","c":["친구 쪽으로 날린다","드론이 항상 내 눈에 보이게 한다","물을 떨어뜨린다","조종법을 몰라도 날린다"],"a":1},{"q":"드론을 이륙시키기 좋은 곳은?","c":["울퉁불퉁한 돌 위","평평한 바닥","물 위","친구 손바닥 위"],"a":1},{"q":"드론이 엉뚱한 곳으로 날아가면 어떻게 할까요?","c":["소리를 지른다","손으로 잡는다","2번 착륙 버튼을 누른다","조종기를 던진다"],"a":2},{"q":"배터리가 다 되면 드론 앞쪽 LED는 어떻게 될까요?","c":["꺼진다","빨간색으로 켜진다","노란색으로 깜빡인다","무지개색이 된다"],"a":2},{"q":"드론이 벽에 붙어서 안 떨어지는 이유는?","c":["자석 때문에","프로펠러가 만드는 바람 때문에","풀 때문에","벽이 끌어당겨서"],"a":1},{"q":"2인 1조 실습에서 조종자 옆에서 드론을 지켜보는 역할은?","c":["심판","안전 요원","관객","선생님"],"a":1},{"q":"드론이 친구 쪽으로 오면 안전 요원은 무엇으로 막을까요?","c":["손가락","발","책","머리"],"a":2},{"q":"드론과 조종기를 연결하는 것을 무엇이라고 할까요?","c":["이륙","페어링","충전","호버링"],"a":1},{"q":"드론과 조종기를 연결할 때 길게 누르는 버튼은?","c":["1번 버튼","2번 버튼","블루투스 버튼","전원 버튼"],"a":2},{"q":"오늘 드론 코딩에 사용한 프로그램은?","c":["엑셀","그림판","코디니","유튜브"],"a":2},{"q":"코디니는 어떤 방식으로 코딩할까요?","c":["글자만 입력","블록을 끌어와 조립","그림 그리기","말로 명령"],"a":1},{"q":"드론 코드 맨 처음에 넣는 블록은?","c":["자동 착륙","시작 버튼을 클릭했을 때","시작 모드 종료","왼쪽으로 날기"],"a":1},{"q":"드론 코드에서 '멈추기' 블록은 무슨 일을 할까요?","c":["드론을 끈다","다음 동작 전에 기다린다","더 빨리 날게 한다","사진을 찍는다"],"a":1},{"q":"드론이 몸을 돌리며 정사각형을 그릴 때 한 번에 몇 도씩 돌까요?","c":["45도","90도","120도","180도"],"a":1},{"q":"드론이 몸을 돌리며 정삼각형을 그릴 때 한 번에 몇 도씩 돌까요?","c":["60도","90도","120도","360도"],"a":2},{"q":"코드를 실행해 보고 틀린 곳을 고치는 것에 대해 맞는 말은?","c":["한 번에 성공해야 한다","틀리면 그만둔다","실행하고 관찰하고 고치는 것이 코딩이다","친구 것을 그대로 베낀다"],"a":2}]}].map((s,i)=>({id:'b'+i,name:s.name,qs:s.qs,builtin:true}));
+const TC=['#ff5d73','#4d8bff','#ffb703','#2ec4b6','#9b6dff','#3cc46b'];
+const CC=['var(--c1)','var(--c2)','var(--c3)','var(--c4)'];
+const NUM=['①','②','③','④'];
+let D={sets:[],sel:'b0',qn:10,tl:20,shufQ:true,shufC:false,tn:4,teams:['1모둠','2모둠','3모둠','4모둠','5모둠','6모둠']};
+try{const s=JSON.parse(localStorage.getItem(KEY));if(s)D={...D,...s}}catch(e){}
+const save=()=>{try{localStorage.setItem(KEY,JSON.stringify(D))}catch(e){}};
+const allSets=()=>[...BUILTIN,...D.sets];
+const curSet=()=>allSets().find(s=>s.id===D.sel)||BUILTIN[0];
+const shuffle=a=>{a=[...a];for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]]}return a};
+
+/* ---------- 소리 ---------- */
+let AC=null;
+function tone(f,d=.18,v=.2,type='sine',when=0){try{AC=AC||new (window.AudioContext||window.webkitAudioContext)();const t=AC.currentTime+when,o=AC.createOscillator(),g=AC.createGain();o.type=type;o.frequency.value=f;g.gain.setValueAtTime(v,t);g.gain.exponentialRampToValueAtTime(.001,t+d);o.connect(g).connect(AC.destination);o.start(t);o.stop(t+d)}catch(e){}}
+const sfx={tick:()=>tone(700,.05,.08,'square'),reveal:()=>{tone(523,.15);tone(659,.15,.2,'sine',.12);tone(784,.3,.2,'sine',.24)},point:()=>tone(1046,.12,.15,'triangle'),win:()=>[523,659,784,1046,784,1046].forEach((f,i)=>tone(f,.25,.2,'triangle',i*.14))};
+
+/* ---------- 문제 붙여 넣기 해석 ---------- */
+/* 두 가지 모양을 받아요
+   ① 한 줄:   1. 질문 ① 보기 ② ✅정답 ③ 보기 ④ 보기
+   ② 여러 줄: 1. 질문 / ① 보기 / ② 보기 … / 정답: ②   (보기는 1) 2) 또는 (1) (2) 도 돼요) */
+const MARK=/^(✅|\*|✔|☑)\s*|\s*(✅|\*)$/g, IS_OK=/^(✅|\*|✔|☑)|(✅|\*)$/;
+const CIRC='①②③④';
+function splitChoices(s){ // "① a ② b" 또는 "1) a 2) b" → ['a','b']
+  if(/^[①②③④]/.test(s))return s.split(/[①②③④]/).slice(1).map(x=>x.trim()).filter(Boolean);
+  return s.split(/(?:^|\s)\(?[1-4]\)\s*/).map(x=>x.trim()).filter(Boolean);
+}
+function parseSet(txt){
+  const qs=[];let cur=null,no=0;
+  const push=q=>{cur={q,c:[],a:-1,no:++no};qs.push(cur)};
+  const addC=list=>list.forEach(p=>{if(!cur||cur.c.length>=4)return;if(IS_OK.test(p))cur.a=cur.c.length;cur.c.push(p.replace(MARK,'').trim())});
+  txt.replace(/\*\*/g,'').split(/\r?\n/).forEach(raw=>{
+    const line=raw.trim();if(!line)return;
+    let m=line.match(/^(?:해설|설명)\s*[:：]\s*(.+)$/);
+    if(m){if(cur)cur.e=m[1].trim();return}
+    m=line.match(/^(?:정답|답)\s*[:：]\s*(.+)$/);
+    if(m){if(!cur)return;const v=m[1].trim(),k=CIRC.indexOf(v[0]);
+      if(k>=0)cur.a=k;else if(/^[1-4]/.test(v))cur.a=+v[0]-1;else{const i=cur.c.findIndex(c=>c.toUpperCase()===v.toUpperCase()||c===v.replace(/[.。]$/,''));if(i>=0)cur.a=i}return}
+    // 보기만 있는 줄 (질문 다음 줄)
+    if(cur&&cur.c.length<4&&(/^[①②③④]/.test(line)||(/^\(?[1-4]\)/.test(line)&&!/^\d+[.]/.test(line)))){addC(splitChoices(line));return}
+    // 질문 (+ 같은 줄 보기)
+    m=line.match(/^(?:Q\s*|문제\s*)?\d+\s*[.)]\s*(.+)$/);
+    const body=m?m[1]:(!cur||cur.c.length?line:null);
+    if(body===null){cur.q+=' '+line;return} // 질문이 두 줄로 이어질 때
+    const ci=body.search(/\s[①]|^①/), ni=body.search(/\s\(?1\)\s/);
+    if(ci>=0){push(body.slice(0,ci).trim());addC(splitChoices(body.slice(ci).trim()))}
+    else if(ni>=0){push(body.slice(0,ni).trim());addC(splitChoices(body.slice(ni).trim()))}
+    else push(body.trim());
+  });
+  const ok=qs.filter(q=>q.q&&q.c.length>=2&&q.a>=0&&q.a<q.c.length).map(({q,c,a,e})=>e?{q,c,a,e}:{q,c,a});
+  const bad=qs.filter(q=>!(q.q&&q.c.length>=2&&q.a>=0&&q.a<q.c.length)).map(q=>({no:q.no,why:q.c.length<2?'보기를 못 찾음':'정답 표시 없음'}));
+  return{qs:ok,bad};
+}
+
+/* ---------- 설정 화면 ---------- */
+function renderSetup(){
+  $('#sets').innerHTML=allSets().map(s=>`<div class="setrow"><button class="set ${s.id===D.sel?'on':''}" data-set="${s.id}" aria-pressed="${s.id===D.sel}"><span class="grow"><b>${s.builtin?'🚁':'📝'} ${esc(s.name)}</b><span>${s.qs.length}문항${s.builtin?' · 기본 세트':''}</span></span></button>${s.builtin?'':`<button class="del" data-del="${s.id}" aria-label="${esc(s.name)} 세트 지우기" title="세트 지우기">🗑</button>`}</div>`).join('');
+  const n=curSet().qs.length;
+  $('#avail').textContent=`(이 세트에는 ${n}문항)`;
+  const opts=[5,10,15,20].filter(x=>x<n);
+  $('#qn').innerHTML=[...opts.map(x=>[x,x+'문항']),[0,`전부 (${n})`]].map(([v,l])=>`<button class="chip ${D.qn===v||(!opts.includes(D.qn)&&v===0)?'on':''}" data-qn="${v}">${l}</button>`).join('');
+  $('#tl').innerHTML=[[0,'없음'],[10,'10초'],[20,'20초'],[30,'30초'],[60,'1분']].map(([v,l])=>`<button class="chip ${D.tl===v?'on':''}" data-tl="${v}">${l}</button>`).join('');
+  $('#tn').innerHTML=[[0,'점수 없이'],[2,'2모둠'],[3,'3모둠'],[4,'4모둠'],[5,'5모둠'],[6,'6모둠']].map(([v,l])=>`<button class="chip ${D.tn===v?'on':''}" data-tn="${v}">${l}</button>`).join('');
+  $('#teams').innerHTML=Array.from({length:D.tn},(_,i)=>`<input type="text" style="--tc:${TC[i]}" data-team="${i}" value="${esc(D.teams[i])}" maxlength="12" aria-label="${i+1}번 모둠 이름">`).join('');
+  $('#shufQ').checked=D.shufQ;$('#shufC').checked=D.shufC;
+}
+$('#setupView').addEventListener('click',e=>{
+  const del=e.target.closest('[data-del]');
+  if(del){e.stopPropagation();const s=D.sets.find(x=>x.id===del.dataset.del);if(s&&confirm(`'${s.name}' 세트를 지울까요?`)){D.sets=D.sets.filter(x=>x!==s);if(D.sel===s.id)D.sel='b0';save();renderSetup()}return}
+  const b=e.target.closest('button');if(!b)return;const d=b.dataset;
+  if(d.set){D.sel=d.set;save();renderSetup()}
+  else if(d.qn!=null){D.qn=+d.qn;save();renderSetup()}
+  else if(d.tl!=null){D.tl=+d.tl;save();renderSetup()}
+  else if(d.tn!=null){D.tn=+d.tn;save();renderSetup()}
+});
+$('#teams').addEventListener('input',e=>{const i=e.target.dataset.team;if(i!=null){D.teams[i]=e.target.value;save()}});
+$('#shufQ').onchange=e=>{D.shufQ=e.target.checked;save()};
+$('#shufC').onchange=e=>{D.shufC=e.target.checked;save()};
+$('#setSave').onclick=()=>{
+  const name=$('#setName').value.trim(),r=parseSet($('#setText').value),m=$('#setMsg');m.classList.remove('bad');
+  if(!r.qs.length){m.classList.add('bad');m.textContent='문제를 찾지 못했어요. 위의 예시 모양으로 써 주세요.';return}
+  const id='u'+Date.now();D.sets.push({id,name:name||`내 문제 세트 ${D.sets.length+1}`,qs:r.qs});D.sel=id;save();renderSetup();
+  m.textContent=`✅ ${r.qs.length}문항을 저장했어요.`+(r.bad.length?` 빠진 문제: ${r.bad.map(b=>`${b.no}번째(${b.why})`).join(', ')}. 고쳐서 새 세트로 다시 저장해 주세요.`:'');
+  if(r.bad.length)m.classList.add('bad');
+  $('#setText').value='';$('#setName').value='';
+};
+function gPrompt(){const t=$('#gTopic').value.trim()||'(주제)',w=$('#gWho').value.trim()||'초등학생',n=parseInt($('#gN').value)||10;
+  return `${w}이 수업 복습으로 풀 "${t}" 퀴즈를 ${n}문제 만들어 주세요.\n\n- 4지선다 문제로 만들고, 가끔은 O/X 문제(보기 ① O ② X)를 섞어 주세요.\n- 보기는 짧게, 헷갈리지만 정답은 하나만 맞게 써 주세요.\n- 정답 보기 앞에 ✅ 를 붙여 주세요.\n- 문제마다 다음 줄에 "해설:"로 한 문장 설명을 붙여 주세요.\n\n아래 모양 그대로만 써 주세요. 다른 말은 쓰지 마세요.\n1. 질문 ① 보기 ② ✅정답 보기 ③ 보기 ④ 보기\n해설: …`}
+const gUpd=()=>$('#gPrompt').value=gPrompt();['#gTopic','#gWho','#gN'].forEach(s=>$(s).oninput=gUpd);gUpd();
+$('#gCopy').onclick=()=>{const t=$('#gPrompt');(navigator.clipboard?navigator.clipboard.writeText(t.value):Promise.reject()).then(()=>$('#gMsg').textContent='복사했어요! ChatGPT에 붙여 넣으세요.',()=>{t.select();$('#gMsg').textContent='Ctrl+C로 복사하세요.'})};
+
+/* ---------- 게임 ---------- */
+let G=null, timer=null;
+function startGame(){
+  const s=curSet();let qs=s.qs.map(q=>({...q}));if(D.shufQ)qs=shuffle(qs);
+  const n=D.qn&&D.qn<qs.length?D.qn:qs.length;qs=qs.slice(0,n);
+  if(D.shufC)qs=qs.map(q=>{if(q.c.length===2&&/^O$/i.test(q.c[0]))return q;const idx=shuffle(q.c.map((_,i)=>i));return{...q,c:idx.map(i=>q.c[i]),a:idx.indexOf(q.a)}});
+  G={qs,i:0,rev:false,scores:Array(D.tn).fill(0),got:[],teams:D.teams.slice(0,D.tn).map((t,i)=>t.trim()||`${i+1}모둠`)};
+  $('#setupView').hidden=true;$('#foot').hidden=true;$('#end').classList.remove('on');$('#stage').classList.add('on');
+  showQ();
+}
+function showQ(){
+  const q=G.qs[G.i];G.rev=false;G.got=[];
+  $('#qno').textContent=`${G.i+1} / ${G.qs.length}`;
+  $('#qtext').textContent=q.q;
+  const ch=$('#choices');ch.className='ch'+(q.c.length<=2?' two':'');
+  ch.innerHTML=q.c.map((c,i)=>`<div class="c ${i===q.a?'ok':''}" style="--cc:${CC[i]}"><span class="n"><span>${i+1}</span></span><span>${esc(c)}</span></div>`).join('');
+  $('#exp').textContent='';
+  $('#next').textContent='정답 공개';
+  renderScore();startTimer();
+}
+function renderScore(){
+  $('#score').innerHTML=G.teams.map((t,i)=>`<button class="tm ${G.got.includes(i)?'got':''}" style="--tc:${TC[i]}" data-tm="${i}" ${G.rev?'':'disabled'}>${esc(t)} <b>${G.scores[i]}</b></button>`).join('');
+  $('#shint').textContent=G.teams.length?(G.rev?'맞힌 모둠을 누르면 1점! (다시 누르면 취소)':'정답을 공개하면 점수를 줄 수 있어요.'):'';
+}
+function startTimer(){
+  clearInterval(timer);const bar=$('#tbar'),sec=$('#tsec');
+  if(!D.tl){bar.style.visibility='hidden';sec.textContent='';return}
+  bar.style.visibility='visible';const end=performance.now()+D.tl*1000;let last=null;
+  const up=()=>{const r=Math.max(0,(end-performance.now())/1000),w=Math.ceil(r);
+    bar.querySelector('i').style.setProperty('--w',r/D.tl*100+'%');bar.classList.toggle('warn',r<=5);sec.textContent=w+'초';
+    if(w!==last){last=w;if(w<=5&&w>0)sfx.tick()}
+    if(r<=0){clearInterval(timer);sec.textContent='땡!';tone(220,.5,.25,'sawtooth')}};
+  up();timer=setInterval(up,100);
+}
+function reveal(){
+  clearInterval(timer);G.rev=true;$('#choices').classList.add('reveal');
+  const q=G.qs[G.i];$('#exp').textContent=q.e?`💡 ${q.e}`:'';
+  $('#next').textContent=G.i<G.qs.length-1?'다음 문제 →':'🏆 결과 보기';
+  sfx.reveal();renderScore();
+}
+function next(){
+  if(!G.rev)return reveal();
+  $('#choices').classList.remove('reveal');
+  if(G.i<G.qs.length-1){G.i++;showQ()}else showEnd();
+}
+function toggleTeam(i){if(!G||!G.rev||i>=G.teams.length)return;const k=G.got.indexOf(i);if(k<0){G.got.push(i);G.scores[i]++;sfx.point()}else{G.got.splice(k,1);G.scores[i]--}renderScore()}
+$('#score').onclick=e=>{const b=e.target.closest('[data-tm]');if(b)toggleTeam(+b.dataset.tm)};
+$('#next').onclick=next;
+$('#quit').onclick=()=>{if(confirm('퀴즈를 그만하고 설정 화면으로 갈까요?'))toSetup()};
+function toSetup(){clearInterval(timer);if(document.fullscreenElement)document.exitFullscreen();$('#stage').classList.remove('on');$('#end').classList.remove('on');$('#setupView').hidden=false;$('#foot').hidden=false;G=null;renderSetup()}
+function showEnd(){
+  clearInterval(timer);$('#stage').classList.remove('on');const end=$('#end');end.classList.add('on');
+  if(!G.teams.length){$('#endTitle').textContent='🎉 퀴즈 끝! 모두 수고했어요';$('#rank').innerHTML=`<p class="jua" style="font-size:28px">${G.qs.length}문제를 모두 풀었어요.</p>`}
+  else{
+    const order=G.teams.map((t,i)=>({t,i,s:G.scores[i]})).sort((a,b)=>b.s-a.s),max=Math.max(1,...G.scores);
+    let place=0,prev=null;const medal=['🥇','🥈','🥉'];
+    $('#endTitle').textContent=order[0].s>0?`🏆 ${order.filter(o=>o.s===order[0].s).map(o=>o.t).join(', ')} 우승!`:'🏆 최종 순위';
+    $('#rank').innerHTML=order.map((o,k)=>{if(o.s!==prev){place=k;prev=o.s}return `<div class="rk" style="--tc:${TC[o.i]}"><span class="m">${o.s>0?(medal[place]||place+1+'등'):'·'}</span><span>${esc(o.t)}</span><i style="--w:0%" data-w="${o.s/max*100}"></i><span>${o.s}점</span></div>`}).join('');
+    requestAnimationFrame(()=>requestAnimationFrame(()=>$$('#rank i').forEach(i=>i.style.setProperty('--w',i.dataset.w+'%'))));
+  }
+  sfx.win();
+  for(let k=0;k<90;k++){const c=document.createElement('span');c.className='confetti';c.style.left=Math.random()*100+'%';c.style.background=TC[k%TC.length];c.style.animationDuration=2.5+Math.random()*2.5+'s';c.style.animationDelay=Math.random()*1.2+'s';end.appendChild(c);setTimeout(()=>c.remove(),6500)}
+}
+$('#again').onclick=startGame;$('#toSetup').onclick=toSetup;
+$('#start').onclick=startGame;
+function toggleFs(){if(!G)return;const el=$('#play');document.fullscreenElement?document.exitFullscreen():el.requestFullscreen&&el.requestFullscreen().catch(()=>{})}
+$('#fs').onclick=toggleFs;$('#fs2').onclick=toggleFs;
+document.addEventListener('fullscreenchange',()=>{const on=!!document.fullscreenElement;$('#fs').textContent=on?'⤡':'⛶';$('#fs2').textContent=on?'⤡ 작게 보기':'⛶ 크게 보기'});
+document.addEventListener('keydown',e=>{if(!G||e.target.matches('input,textarea'))return;
+  if(e.key===' '||e.key==='ArrowRight'){e.preventDefault();if($('#stage').classList.contains('on'))next()}
+  else if(/^[1-6]$/.test(e.key))toggleTeam(+e.key-1);
+  else if(e.key==='f'||e.key==='F')toggleFs();
+  else if(e.key==='Escape'&&!document.fullscreenElement&&$('#stage').classList.contains('on'))$('#quit').click()});
+
+renderSetup();
+</script>
+</body>
+</html>

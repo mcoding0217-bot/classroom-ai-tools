@@ -1,0 +1,342 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>수업 도우미 · 선생님 도구함</title>
+<meta name="claude:search" content="선생님이 수업 화면에 띄워 쓰는 도구입니다. 반마다 인원 수만 정하면 1번부터 번호로 학생을 나타내고, 결석한 번호를 눌러 뺀 뒤, 큰 원형 수업 타이머(프리셋, 할 일 표시, 끝날 때 소리), 슬롯머신처럼 돌아가는 발표자 뽑기(뽑힌 사람 빼기, 여러 명 뽑기), 모둠 수나 모둠당 인원으로 나누는 랜덤 모둠 편성(모둠장 정하기, 결과 복사)을 한 화면에서 씁니다. 크게 보기를 지원합니다. 수업 타이머, 랜덤 뽑기, 발표자 뽑기, 모둠 나누기, 조 편성이라고도 합니다.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Jua&family=Gowun+Dodum&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:dark;--bg:#16213a;--panel:#1f2d4d;--panel2:#273a61;--chalk:#eef2ff;--mut:#9fb0d6;--line:#34487a;--amber:#ffb703;--teal:#2ec4b6;--red:#ff5d73;--card:#fffdf8;--ink:#16213a}
+*{box-sizing:border-box;min-width:0}
+html,body{margin:0}
+body{background:var(--bg);color:var(--chalk);font:17px/1.55 "Gowun Dodum","Malgun Gothic",system-ui,sans-serif;overflow-x:clip}
+h1,h2,h3,.jua{font-family:Jua,"Gowun Dodum","Malgun Gothic",sans-serif;font-weight:400;line-height:1.15;margin:0}
+a{color:inherit}
+button{font:inherit;color:inherit}
+button:focus-visible,input:focus-visible,textarea:focus-visible,select:focus-visible,a:focus-visible{outline:3px solid var(--amber);outline-offset:2px}
+.top{display:flex;gap:14px;align-items:center;justify-content:space-between;flex-wrap:wrap;padding:12px max(3vw,16px);background:#101a2e;border-bottom:3px solid var(--amber)}
+.brand{font:22px Jua,sans-serif;display:flex;gap:8px;align-items:center}
+.brand small{font:14px "Gowun Dodum",sans-serif;color:var(--mut)}
+.tnav{display:flex;gap:6px;flex-wrap:wrap}
+.tnav a{text-decoration:none;padding:8px 14px;border-radius:999px;border:2px solid var(--line);font-size:15px;color:var(--mut)}
+.tnav a.on{background:var(--amber);border-color:var(--amber);color:var(--ink);font-weight:700}
+.tnav a:hover{border-color:var(--amber)}
+.layout{display:grid;grid-template-columns:300px minmax(0,1fr);gap:20px;padding:20px max(3vw,16px);max-width:1500px;margin:0 auto}
+@media(max-width:900px){.layout{grid-template-columns:minmax(0,1fr)}}
+.panel{background:var(--panel);border-radius:22px;padding:18px;border:2px solid var(--line)}
+/* 명단 */
+.roster h2{font-size:24px;margin-bottom:10px}
+.rowc{display:flex;gap:6px;align-items:center}
+select,input[type=text],input[type=number],textarea{background:var(--bg);color:var(--chalk);border:2px solid var(--line);border-radius:12px;padding:8px 12px;font:16px "Gowun Dodum",sans-serif;min-height:44px}
+select{flex:1}
+textarea{width:100%;min-height:200px;resize:vertical;line-height:1.6}
+.ib{min-width:44px;min-height:44px;border-radius:12px;border:2px solid var(--line);background:var(--panel2);cursor:pointer;font-size:16px;padding:0 10px}
+.ib:hover{border-color:var(--amber)}
+.count{margin:12px 0 8px;font-size:15px;color:var(--mut);display:flex;justify-content:space-between;gap:8px;flex-wrap:wrap}
+.count b{color:var(--chalk)}
+.names{display:flex;flex-wrap:wrap;gap:6px;max-height:52vh;overflow:auto;padding:2px}
+.nm{min-height:38px;padding:4px 12px;border-radius:10px;border:2px solid var(--line);background:var(--panel2);cursor:pointer;font-size:15px}
+.nm.off{opacity:.45;text-decoration:line-through;border-style:dashed}
+.nums{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:6px}
+.nums .nm{padding:0;min-height:44px;font:18px Jua,sans-serif}
+.nums .nm.off{background:transparent;color:var(--red);border-color:var(--red);opacity:.8}
+.cntrow{display:flex;gap:6px;align-items:center;margin-top:12px;font-size:16px}
+.cntrow input{width:76px;text-align:center;font:22px Jua,sans-serif}
+.hint{font-size:14px;color:var(--mut);margin:10px 0 0}
+.edit{margin-top:12px}
+.edit[hidden]{display:none}
+/* 도구 */
+.tabs{display:flex;gap:8px;margin-bottom:16px;flex-wrap:wrap}
+.tab{flex:1 1 150px;min-height:58px;border-radius:16px;border:2px solid var(--line);background:var(--panel);font:21px Jua,sans-serif;cursor:pointer;color:var(--mut)}
+.tab.on{background:var(--chalk);color:var(--ink);border-color:var(--chalk)}
+.stage{position:relative;background:var(--panel);border:2px solid var(--line);border-radius:26px;padding:72px clamp(18px,3vw,34px) clamp(18px,3vw,34px);min-height:560px}
+.stage:fullscreen{border-radius:0;border:0;display:flex;flex-direction:column;justify-content:center;padding:4vh 4vw}
+.fsb{position:absolute;right:16px;top:16px}
+.tool{display:none!important}.tool.on{display:block!important}.tool.on.center{display:flex!important}
+.btn{min-height:52px;padding:10px 24px;border-radius:16px;border:2px solid var(--chalk);background:transparent;font:20px Jua,sans-serif;cursor:pointer}
+.btn.p{background:var(--amber);border-color:var(--amber);color:var(--ink)}
+.btn.t{background:var(--teal);border-color:var(--teal);color:var(--ink)}
+.btn:disabled{opacity:.35;cursor:default}
+.chips{display:flex;flex-wrap:wrap;gap:8px;justify-content:center}
+.chip{min-height:44px;padding:6px 16px;border-radius:999px;border:2px solid var(--line);background:var(--panel2);cursor:pointer;font-size:16px}
+.chip.on{background:var(--chalk);color:var(--ink);border-color:var(--chalk);font-weight:700}
+.chip.big2{min-height:50px;font:18px Jua,sans-serif;padding:6px 18px}
+.center{display:flex;flex-direction:column;align-items:center;gap:18px;text-align:center}
+/* 타이머 */
+.task{background:transparent;border:0;border-bottom:2px dashed var(--line);border-radius:0;text-align:center;font:clamp(22px,3vw,40px) Jua,sans-serif;color:var(--chalk);width:min(100%,640px)}
+.task::placeholder{color:#5f74a6}
+.ring{position:relative;width:min(70vw,52vh,440px);aspect-ratio:1}
+.stage:fullscreen .ring{width:min(80vw,62vh)}
+.ring svg{width:100%;height:100%;transform:rotate(-90deg)}
+.ring circle{fill:none;stroke-width:16}
+.ring .bgc{stroke:var(--panel2)}
+.ring .fgc{stroke:var(--teal);stroke-linecap:round;transition:stroke-dashoffset .25s linear,stroke .3s}
+.ring.warn .fgc{stroke:var(--amber)}.ring.end .fgc{stroke:var(--red)}
+.time{position:absolute;inset:0;display:grid;place-items:center;font:clamp(56px,11vw,150px) Jua,sans-serif;font-variant-numeric:tabular-nums;letter-spacing:.02em}
+.stage:fullscreen .time{font-size:min(17vw,20vh)}
+.ring.end .time{color:var(--red);animation:blink 1s steps(2) infinite}
+@keyframes blink{50%{opacity:.35}}
+.adj{display:flex;gap:6px;flex-wrap:wrap;justify-content:center}
+.ctrl{display:flex;gap:12px;flex-wrap:wrap;justify-content:center}
+.opt{font-size:15px;color:var(--mut);display:flex;gap:8px;align-items:center;cursor:pointer}
+.opt input{width:22px;height:22px;accent-color:var(--amber)}
+/* 뽑기 */
+.slot{width:min(100%,720px);min-height:clamp(200px,32vh,320px);border-radius:30px;background:var(--card);color:var(--ink);display:flex;flex-wrap:wrap;gap:12px 28px;align-items:center;justify-content:center;padding:24px;box-shadow:0 10px 0 #0b1426;font:clamp(48px,9vw,120px)/1.05 Jua,sans-serif}
+.slot.many{font-size:clamp(32px,5vw,70px)}
+.slot.spin{color:#8a95ad}
+.slot.hit{animation:pop .5s cubic-bezier(.3,1.6,.5,1)}
+@keyframes pop{0%{transform:scale(.8)}100%{transform:scale(1)}}
+.slot .ph{font-size:clamp(22px,3vw,34px);color:#8a95ad}
+.picked{display:flex;flex-wrap:wrap;gap:6px;justify-content:center;max-width:900px}
+.picked span{background:var(--panel2);border-radius:10px;padding:4px 10px;font-size:15px}
+.picked span b{color:var(--amber);margin-right:4px}
+.sub{color:var(--mut);font-size:15px}
+/* 모둠 */
+.gopt{display:flex;gap:10px;flex-wrap:wrap;align-items:center;justify-content:center}
+.step{display:flex;align-items:center;gap:6px}
+.step input{width:80px;text-align:center;font:24px Jua,sans-serif}
+.groups{display:grid;grid-template-columns:repeat(auto-fill,minmax(200px,1fr));gap:14px;margin-top:22px}
+.stage:fullscreen .groups{grid-template-columns:repeat(auto-fit,minmax(min(100%,240px),1fr))}
+.g{background:var(--card);color:var(--ink);border-radius:20px;padding:14px 16px;border-top:12px solid var(--c);box-shadow:0 6px 0 #0b1426;animation:pop .4s backwards}
+.g h3{font-size:26px;margin-bottom:6px;display:flex;justify-content:space-between;align-items:baseline}
+.g h3 small{font:15px "Gowun Dodum",sans-serif;color:#6b7590}
+.g ul{list-style:none;margin:0;padding:0;display:grid;gap:2px}
+.g li{font:clamp(18px,1.8vw,26px) Jua,sans-serif}
+.g li.lead::after{content:" ⭐";font-size:.8em}
+.empty{color:var(--mut);text-align:center;margin-top:40px}
+.toast{min-height:22px;font-size:15px;color:var(--teal);text-align:center}
+footer{text-align:center;color:var(--mut);font-size:14px;padding:10px 16px 30px}
+</style>
+</head>
+<body>
+<div class="top">
+  <div class="brand">🧑‍🏫 선생님 도구함 <small>수업 화면에 띄워 쓰는 도구</small></div>
+  <nav class="tnav" aria-label="선생님 도구">
+    <a class="on" href="../class-helper/" aria-current="page">⏱ 수업 도우미</a>
+    <a href="../quiz-show/">🏆 퀴즈 쇼</a>
+    <a href="../certificate/">📜 수료증·상장</a>
+    <a href="../../">← AI 수업 도구 모음</a>
+  </nav>
+</div>
+
+<div class="layout">
+  <aside class="panel roster" aria-label="우리 반 번호">
+    <h2>📋 우리 반 번호</h2>
+    <div class="rowc">
+      <select id="cls" aria-label="반 고르기"></select>
+      <button class="ib" id="addCls" title="새 반 만들기" aria-label="새 반 만들기">＋</button>
+    </div>
+    <div class="cntrow">
+      <span>인원</span>
+      <button class="ib" data-cstep="-1" aria-label="한 명 줄이기">−</button>
+      <input type="number" id="ccount" min="1" max="60" aria-label="학생 수">
+      <button class="ib" data-cstep="1" aria-label="한 명 늘리기">＋</button>
+      <span>명</span>
+    </div>
+    <div class="count"><span>출석 <b id="cnt"></b></span><button class="ib" id="allIn" style="min-height:32px;font-size:14px">모두 출석</button></div>
+    <div class="names nums" id="names"></div>
+    <p class="hint">번호를 누르면 <b>결석</b>으로 바뀌어 뽑기와 모둠에서 빠져요. 다시 누르면 출석이에요.</p>
+    <div class="rowc" style="margin-top:12px;flex-wrap:wrap">
+      <button class="ib" id="renCls">반 이름 바꾸기</button>
+      <button class="ib" id="delCls" aria-label="이 반 지우기">🗑 반 지우기</button>
+    </div>
+  </aside>
+
+  <section>
+    <div class="tabs" role="tablist">
+      <button class="tab on" data-tab="timer" role="tab">⏱ 타이머</button>
+      <button class="tab" data-tab="pick" role="tab">🎯 발표자 뽑기</button>
+      <button class="tab" data-tab="group" role="tab">👥 모둠 만들기</button>
+    </div>
+    <div class="stage" id="stage">
+      <button class="ib fsb" id="fs" title="크게 보기 (F)" aria-label="크게 보기">⛶ 크게</button>
+
+      <div class="tool on center" data-tool="timer">
+        <input class="task" id="task" type="text" placeholder="지금 할 일을 써요 (예: 모둠 토의)" maxlength="30" aria-label="지금 할 일">
+        <div class="chips" id="presets"></div>
+        <div class="ring" id="ring">
+          <svg viewBox="0 0 200 200" aria-hidden="true"><circle class="bgc" cx="100" cy="100" r="88"/><circle class="fgc" id="arc" cx="100" cy="100" r="88"/></svg>
+          <div class="time" id="time" aria-live="off">05:00</div>
+        </div>
+        <div class="adj">
+          <button class="chip" data-add="-60">−1분</button><button class="chip" data-add="-10">−10초</button>
+          <button class="chip" data-add="10">＋10초</button><button class="chip" data-add="60">＋1분</button>
+        </div>
+        <div class="ctrl"><button class="btn p" id="go">▶ 시작</button><button class="btn" id="reset">↺ 다시</button></div>
+        <label class="opt"><input type="checkbox" id="sound" checked> 끝날 때 소리 내기 (3·2·1 알림 포함)</label>
+        <p class="sub">스페이스바: 시작/멈춤</p>
+      </div>
+
+      <div class="tool center" data-tool="pick">
+        <div class="slot" id="slot"><span class="ph">🎯 누가 발표할까요?</span></div>
+        <div class="gopt">
+          <span class="sub">한 번에</span>
+          <div class="chips" id="pickN"></div>
+        </div>
+        <div class="ctrl"><button class="btn p" id="pickGo">🎯 뽑기</button><button class="btn" id="pickReset">↺ 처음부터</button></div>
+        <div class="chips" id="repeatMode" role="group" aria-label="뽑힌 사람 처리"><button class="chip big2" data-rep="1">🚫 뽑힌 사람 빼고 뽑기</button><button class="chip big2" data-rep="0">🔁 뽑힌 사람도 다시 뽑기</button></div>
+        <p class="sub" id="left"></p>
+        <div class="picked" id="picked"></div>
+      </div>
+
+      <div class="tool" data-tool="group">
+        <div class="gopt">
+          <div class="chips"><button class="chip on" data-gmode="n">모둠 수로</button><button class="chip" data-gmode="m">모둠당 인원으로</button></div>
+          <div class="step"><button class="ib" data-gstep="-1" aria-label="하나 줄이기">−</button><input type="number" id="gnum" min="1" max="20" value="4" aria-label="숫자"><button class="ib" data-gstep="1" aria-label="하나 늘리기">＋</button><span id="gunit" class="jua" style="font-size:20px">모둠</span></div>
+          <label class="opt"><input type="checkbox" id="lead" checked> 모둠장 ⭐ 정하기</label>
+          <button class="btn p" id="groupGo">🔀 모둠 만들기</button>
+          <button class="btn" id="groupCopy" style="font-size:17px">📋 복사</button>
+        </div>
+        <p class="toast" id="gmsg" aria-live="polite"></p>
+        <div class="groups" id="groups"></div>
+      </div>
+    </div>
+  </section>
+</div>
+<footer>만든 사람: 유지영 선생님 · 학생 이름은 쓰지 않고 번호만 써요. 반 이름·인원·결석 표시는 이 컴퓨터 브라우저에만 저장돼요.</footer>
+
+<script>
+const $=s=>document.querySelector(s),$$=s=>[...document.querySelectorAll(s)];
+const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const KEY='teacher-class-helper-v2'; // 이름은 저장하지 않고 번호(1번~N번)만 써요
+try{localStorage.removeItem('teacher-class-helper-v1')}catch(e){} // 예전 판에서 저장한 이름 지우기
+const GC=['#ff5d73','#ffb703','#2ec4b6','#4d8bff','#9b6dff','#ff8a3d','#3cc46b','#ff6fb5','#20a4d8','#c08a4a'];
+let D={classes:[{name:'우리 반',count:30,absent:[]}],cur:0,task:'',dur:300,sound:true,noRepeat:true,pickN:1,gmode:'n',gnum:4,lead:true,groups:null,picked:[],tab:'timer'};
+try{const s=JSON.parse(localStorage.getItem(KEY));if(s&&s.classes&&s.classes.length)D={...D,...s}}catch(e){}
+const save=()=>{try{localStorage.setItem(KEY,JSON.stringify(D))}catch(e){}};
+const C=()=>D.classes[D.cur]||D.classes[0];
+const label=i=>`${i}번`;
+const allNums=()=>Array.from({length:C().count},(_,i)=>label(i+1));
+const present=()=>allNums().filter(n=>!C().absent.includes(n));
+const shuffle=a=>{a=[...a];for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]]}return a};
+
+/* ---------- 소리 ---------- */
+let AC=null;
+function beep(f=880,d=.18,v=.25){try{AC=AC||new (window.AudioContext||window.webkitAudioContext)();const o=AC.createOscillator(),g=AC.createGain();o.type='sine';o.frequency.value=f;g.gain.setValueAtTime(v,AC.currentTime);g.gain.exponentialRampToValueAtTime(.001,AC.currentTime+d);o.connect(g).connect(AC.destination);o.start();o.stop(AC.currentTime+d)}catch(e){}}
+
+/* ---------- 명단 ---------- */
+function renderRoster(){
+  $('#cls').innerHTML=D.classes.map((c,i)=>`<option value="${i}" ${i===D.cur?'selected':''}>${esc(c.name)} (${c.count}명)</option>`).join('');
+  const c=C();
+  if(document.activeElement!==$('#ccount'))$('#ccount').value=c.count;
+  $('#names').innerHTML=allNums().map(n=>`<button class="nm ${c.absent.includes(n)?'off':''}" data-nm="${n}" aria-pressed="${c.absent.includes(n)}" aria-label="${n} ${c.absent.includes(n)?'결석':'출석'}">${parseInt(n)}</button>`).join('');
+  const ab=c.absent.length;
+  $('#cnt').textContent=`${present().length} / ${c.count}명`+(ab?` · 결석 ${c.absent.map(n=>parseInt(n)).sort((a,b)=>a-b).join(', ')}번`:'');
+  $('#delCls').disabled=D.classes.length<=1;
+  renderPickInfo();
+}
+function setCount(n){const c=C();n=Math.max(1,Math.min(60,Math.round(+n)||1));if(n===c.count)return;c.count=n;
+  const ok=new Set(allNums());c.absent=c.absent.filter(x=>ok.has(x));D.picked=D.picked.filter(x=>ok.has(x));D.groups=null;save();renderRoster();renderGroups()}
+$('#ccount').onchange=e=>setCount(e.target.value);
+$$('[data-cstep]').forEach(b=>b.onclick=()=>setCount(C().count+ +b.dataset.cstep));
+$('#cls').onchange=e=>{D.cur=+e.target.value;D.picked=[];D.groups=null;save();renderRoster();renderGroups()};
+$('#names').onclick=e=>{const b=e.target.closest('.nm');if(!b)return;const n=b.dataset.nm,a=C().absent,i=a.indexOf(n);i<0?a.push(n):a.splice(i,1);save();renderRoster()};
+$('#allIn').onclick=()=>{C().absent=[];save();renderRoster()};
+$('#addCls').onclick=()=>{const n=prompt('새 반 이름을 써 주세요 (예: 화목 드론반)');if(!n||!n.trim())return;const k=parseInt(prompt('몇 명인가요?','20'))||20;
+  D.classes.push({name:n.trim(),count:Math.max(1,Math.min(60,k)),absent:[]});D.cur=D.classes.length-1;D.picked=[];D.groups=null;save();renderRoster();renderGroups()};
+$('#renCls').onclick=()=>{const n=prompt('반 이름',C().name);if(n&&n.trim()){C().name=n.trim();save();renderRoster()}};
+$('#delCls').onclick=()=>{if(D.classes.length<=1)return;if(!confirm(`'${C().name}' 반을 지울까요?`))return;D.classes.splice(D.cur,1);D.cur=0;D.picked=[];D.groups=null;save();renderRoster();renderGroups()};
+
+/* ---------- 탭 · 크게 보기 ---------- */
+function setTab(t){D.tab=t;save();$$('.tab').forEach(b=>{b.classList.toggle('on',b.dataset.tab===t);b.setAttribute('aria-selected',b.dataset.tab===t)});$$('.tool').forEach(x=>x.classList.toggle('on',x.dataset.tool===t))}
+$$('.tab').forEach(b=>b.onclick=()=>setTab(b.dataset.tab));
+function toggleFs(){const s=$('#stage');document.fullscreenElement?document.exitFullscreen():s.requestFullscreen&&s.requestFullscreen().catch(()=>{})}
+$('#fs').onclick=toggleFs;
+document.addEventListener('fullscreenchange',()=>{$('#fs').textContent=document.fullscreenElement?'✕ 작게':'⛶ 크게'});
+
+/* ---------- 타이머 ---------- */
+const PRE=[[30,'30초'],[60,'1분'],[180,'3분'],[300,'5분'],[600,'10분'],[900,'15분']];
+let remain=D.dur, endAt=0, tick=null, lastWhole=null;
+const CIRC=2*Math.PI*88;$('#arc').style.strokeDasharray=CIRC;
+const fmt=s=>{s=Math.max(0,Math.ceil(s));return String(Math.floor(s/60)).padStart(2,'0')+':'+String(s%60).padStart(2,'0')};
+function drawTimer(){
+  $('#time').textContent=fmt(remain);
+  const r=D.dur?Math.max(0,remain)/D.dur:0;$('#arc').style.strokeDashoffset=CIRC*(1-r);
+  const ring=$('#ring');ring.classList.toggle('end',remain<=0&&D.dur>0);ring.classList.toggle('warn',remain>0&&remain<=10);
+  const g=tick?'⏸ 멈춤':remain<=0?'▶ 다시 시작':'▶ 시작';if($('#go').textContent!==g)$('#go').textContent=g;
+  $$('#presets [data-pre]').forEach(b=>b.classList.toggle('on',D.dur===+b.dataset.pre));
+}
+$('#presets').innerHTML=PRE.map(([s,l])=>`<button class="chip" data-pre="${s}">${l}</button>`).join(''); // 한 번만 그려요 (돌아가는 중에도 눌리게)
+function startT(){if(remain<=0)remain=D.dur;if(remain<=0)return;endAt=performance.now()+remain*1000;lastWhole=Math.ceil(remain);
+  tick=setInterval(()=>{remain=(endAt-performance.now())/1000;const w=Math.ceil(remain);
+    if(w!==lastWhole){lastWhole=w;if(D.sound&&w>=1&&w<=3)beep(660,.12,.18)}
+    if(remain<=0){remain=0;stopT();if(D.sound){beep(988,.35);setTimeout(()=>beep(988,.35),450);setTimeout(()=>beep(1318,.7),900)}}
+    drawTimer()},100);drawTimer()}
+function stopT(){clearInterval(tick);tick=null;drawTimer()}
+$('#go').onclick=()=>{tick?(remain=(endAt-performance.now())/1000,stopT()):startT()};
+$('#reset').onclick=()=>{stopT();remain=D.dur;drawTimer()};
+$('#presets').onclick=e=>{const b=e.target.closest('[data-pre]');if(!b)return;stopT();D.dur=remain=+b.dataset.pre;save();drawTimer()};
+$$('[data-add]').forEach(b=>b.onclick=()=>{const a=+b.dataset.add;
+  if(tick){remain=Math.max(1,(endAt-performance.now())/1000+a);endAt=performance.now()+remain*1000;D.dur=Math.max(D.dur,Math.ceil(remain))}
+  else{remain=Math.max(0,Math.min(5940,Math.ceil(remain)+a));D.dur=remain}
+  save();drawTimer()});
+$('#task').value=D.task;$('#task').oninput=e=>{D.task=e.target.value;save()};
+$('#sound').checked=D.sound;$('#sound').onchange=e=>{D.sound=e.target.checked;save()};
+
+/* ---------- 뽑기 ---------- */
+let spinning=false;
+function pool(){const p=present();return D.noRepeat?p.filter(n=>!D.picked.includes(n)):p}
+function renderPickInfo(){
+  $$('#repeatMode [data-rep]').forEach(b=>{const on=(b.dataset.rep==='1')===D.noRepeat;b.classList.toggle('on',on);b.setAttribute('aria-pressed',on)});
+  $('#pickN').innerHTML=[1,2,3,4].map(n=>`<button class="chip ${D.pickN===n?'on':''}" data-pn="${n}">${n}명</button>`).join('');
+  const p=pool();
+  $('#left').textContent=present().length?(D.noRepeat?`아직 안 뽑힌 사람 ${p.length}명`:`출석 ${present().length}명 중에서 뽑아요`):'명단에 출석한 학생이 없어요.';
+  $('#picked').innerHTML=D.picked.map((n,i)=>`<span><b>${i+1}</b>${esc(n)}</span>`).join('');
+  $('#pickGo').disabled=spinning||!p.length;
+  if(D.noRepeat&&present().length&&!p.length)$('#left').textContent='🎉 모두 한 번씩 뽑혔어요! "처음부터"를 누르면 다시 뽑을 수 있어요.';
+}
+$('#pickN').onclick=e=>{const b=e.target.closest('[data-pn]');if(b){D.pickN=+b.dataset.pn;save();renderPickInfo()}};
+$('#repeatMode').onclick=e=>{const b=e.target.closest('[data-rep]');if(!b)return;D.noRepeat=b.dataset.rep==='1';save();renderPickInfo()};
+$('#pickReset').onclick=()=>{D.picked=[];save();$('#slot').innerHTML='<span class="ph">🎯 누가 발표할까요?</span>';$('#slot').className='slot';renderPickInfo()};
+function pick(){
+  const p=pool();if(spinning||!p.length)return;
+  const k=Math.min(D.pickN,p.length),win=shuffle(p).slice(0,k),all=present(),slot=$('#slot');
+  spinning=true;renderPickInfo();slot.className='slot spin'+(k>1?' many':'');
+  const reduce=matchMedia('(prefers-reduced-motion:reduce)').matches;let t=0,delay=reduce?0:45;
+  const step=()=>{
+    if(delay>320||reduce){slot.className='slot hit'+(k>1?' many':'');slot.innerHTML=win.map(n=>`<span>${esc(n)}</span>`).join('');
+      D.picked.push(...win);save();spinning=false;renderPickInfo();if(D.sound)beep(1046,.4,.22);return}
+    slot.innerHTML=shuffle(all).slice(0,k).map(n=>`<span>${esc(n)}</span>`).join('');if(D.sound)beep(420+Math.random()*120,.03,.06);
+    t++;delay*=1.12;setTimeout(step,delay)};
+  step();
+}
+$('#pickGo').onclick=pick;
+
+/* ---------- 모둠 ---------- */
+function setGmode(m){D.gmode=m;$$('[data-gmode]').forEach(b=>b.classList.toggle('on',b.dataset.gmode===m));$('#gunit').textContent=m==='n'?'모둠':'명씩';save()}
+$$('[data-gmode]').forEach(b=>b.onclick=()=>setGmode(b.dataset.gmode));
+$('#gnum').value=D.gnum;$('#gnum').oninput=e=>{D.gnum=Math.max(1,Math.min(20,+e.target.value||1));save()};
+$$('[data-gstep]').forEach(b=>b.onclick=()=>{D.gnum=Math.max(1,Math.min(20,D.gnum+ +b.dataset.gstep));$('#gnum').value=D.gnum;save()});
+$('#lead').checked=D.lead;$('#lead').onchange=e=>{D.lead=e.target.checked;save();renderGroups()};
+function makeGroups(){
+  const p=shuffle(present());if(!p.length){$('#gmsg').textContent='출석한 학생이 없어요.';return}
+  let n=D.gmode==='n'?D.gnum:Math.ceil(p.length/D.gnum);n=Math.max(1,Math.min(n,p.length));
+  const g=Array.from({length:n},()=>[]);p.forEach((x,i)=>g[i%n].push(x));
+  const byNo=(a,b)=>parseInt(a)-parseInt(b);
+  D.groups=g.map(m=>{const s=shuffle(m);return[s[0],...s.slice(1).sort(byNo)]});save();renderGroups(); // 첫 번째가 모둠장, 나머지는 번호순
+  const sizes=[...new Set(g.map(m=>m.length))].sort((a,b)=>a-b);
+  $('#gmsg').textContent=`${p.length}명을 ${n}모둠으로 나눴어요 (모둠마다 ${sizes.join('~')}명).`;
+  if(D.sound)beep(784,.25,.2);
+}
+function renderGroups(){
+  const el=$('#groups');
+  if(!D.groups){el.innerHTML='<p class="empty">🔀 "모둠 만들기"를 누르면 출석한 학생으로 모둠을 짜요.</p>';return}
+  el.innerHTML=D.groups.map((m,i)=>`<div class="g" style="--c:${GC[i%GC.length]};animation-delay:${i*60}ms"><h3>${i+1}모둠<small>${m.length}명</small></h3><ul>${m.map((x,j)=>`<li class="${D.lead&&j===0?'lead':''}">${esc(x)}</li>`).join('')}</ul></div>`).join('');
+}
+$('#groupGo').onclick=makeGroups;
+$('#groupCopy').onclick=()=>{if(!D.groups)return;const t=D.groups.map((m,i)=>`${i+1}모둠: ${m.map((x,j)=>D.lead&&j===0?x+'(모둠장)':x).join(', ')}`).join('\n');
+  (navigator.clipboard?navigator.clipboard.writeText(t):Promise.reject()).then(()=>$('#gmsg').textContent='📋 모둠 결과를 복사했어요. 메신저나 칠판 메모에 붙여 넣으세요.',()=>{prompt('아래 글을 복사하세요',t)})};
+
+/* ---------- 키보드 ---------- */
+document.addEventListener('keydown',e=>{if(e.target.matches('input,textarea,select'))return;
+  if(e.key===' '&&D.tab==='timer'){e.preventDefault();$('#go').click()}
+  else if(e.key==='Enter'&&D.tab==='pick'&&!e.target.closest('button')){pick()}
+  else if(e.key==='f'||e.key==='F')toggleFs()});
+
+renderRoster();setTab(D.tab);setGmode(D.gmode);drawTimer();renderGroups();
+</script>
+</body>
+</html>

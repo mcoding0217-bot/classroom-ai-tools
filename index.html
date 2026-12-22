@@ -22,6 +22,19 @@ a.card:focus-visible{outline:3px solid #e8435b;outline-offset:3px}
 h2{font-size:26px;line-height:1.15;margin-bottom:8px}
 a.card p{margin:0;color:var(--sub);font-size:15px}
 footer{margin-top:32px;font-size:14px;color:var(--sub)}
+.teacher{background:#16213a;color:#eef2ff;border-top:6px solid #ffb703}
+.teacher .wrap{padding-top:clamp(28px,4vw,48px)}
+.teacher h1{font-size:clamp(28px,4vw,40px);display:flex;gap:10px;align-items:center;flex-wrap:wrap}
+.teacher h1 small{font:15px "Gowun Dodum",sans-serif;background:#ffb703;color:#16213a;border-radius:999px;padding:3px 12px}
+.teacher .lead{color:#9fb0d6;margin-bottom:22px}
+.tgrid{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,300px),1fr));gap:16px}
+a.tcard{display:grid;grid-template-columns:64px minmax(0,1fr);gap:16px;align-items:center;background:#1f2d4d;color:#eef2ff;text-decoration:none;border-radius:20px;padding:18px 20px;border:2px solid #34487a}
+a.tcard:hover{border-color:#ffb703;transform:translateY(-3px)}
+a.tcard:focus-visible{outline:3px solid #ffb703;outline-offset:3px}
+a.tcard .ic{width:64px;height:64px;border-radius:18px;background:#273a61;display:grid;place-items:center;font-size:32px}
+a.tcard h2{font-size:23px;margin-bottom:4px}
+a.tcard p{margin:0;color:#9fb0d6;font-size:15px}
+.teacher footer{color:#9fb0d6}
 </style>
 </head>
 <body>
@@ -41,7 +54,18 @@ footer{margin-top:32px;font-size:14px;color:var(--sub)}
     <a class="card" style="--c:#1fb57a" href="ai-teach/"><h2>AI 가르치기 놀이</h2><p>내가 선생님이 되어 그림으로 AI를 가르치고 시험해요. 예시가 적거나 치우치면 AI가 왜 틀리는지 실험해요.</p></a>
     <a class="card" style="--c:#ff8fa3" href="storybook-maker/"><h2>AI 동화책 만들기</h2><p>이야기 재료를 골라 AI와 그림책 글을 쓰고, 내 말로 다듬은 뒤 그림을 넣어 책장이 넘어가는 동화책을 완성해요.</p></a>
   </div>
-  <footer>만든 사람: 유지영 선생님 · 다른 선생님도 수업에 자유롭게 쓰셔도 돼요.</footer>
 </div>
+<section class="teacher" aria-labelledby="tt">
+  <div class="wrap">
+    <h1 id="tt">🧑‍🏫 선생님 도구함 <small>선생님용</small></h1>
+    <p class="lead">학생 활동 사이트가 아니라, 선생님이 수업 화면에 띄우거나 수업 준비에 쓰는 도구예요.</p>
+    <div class="tgrid">
+      <a class="tcard" href="teacher/class-helper/"><span class="ic">⏱</span><span><h2>수업 도우미</h2><p>이름 없이 1번~30번 번호로 결석생을 빼고, 타이머·발표자 뽑기·모둠 만들기를 한 화면에서 써요.</p></span></a>
+      <a class="tcard" href="teacher/quiz-show/"><span class="ic">🏆</span><span><h2>퀴즈 쇼</h2><p>큰 화면에 문제를 띄워 모둠 대항 퀴즈를 해요. 드론 기초 60문항이 들어 있고 문제 세트도 만들 수 있어요.</p></span></a>
+      <a class="tcard" href="teacher/certificate/"><span class="ic">📜</span><span><h2>수료증·상장 만들기</h2><p>이름 목록만 넣으면 수료증·상장·참가증을 한 장씩 만들어 PDF로 저장하거나 인쇄해요.</p></span></a>
+    </div>
+    <footer>만든 사람: 유지영 선생님 · 다른 선생님도 수업에 자유롭게 쓰셔도 돼요.</footer>
+  </div>
+</section>
 </body>
 </html>
