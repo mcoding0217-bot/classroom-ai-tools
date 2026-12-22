@@ -16,6 +16,7 @@
 | `drone-coding/` | 드론 블록 코딩 시뮬레이터 |
 | `ai-teach/` | AI 가르치기 놀이 (그림 분류기 학습·데이터 편향 실험) |
 | `storybook-maker/` | AI 동화책 만들기 (넘겨 보는 그림책, 읽어 주기, PDF 인쇄) |
+| `ai-emoticon/` | 움직이는 AI 이모티콘 만들기 (감정별 AI 안무, 표정 편집, GIF 저장) |
 
 ### 선생님 도구함 (`teacher/`)
 

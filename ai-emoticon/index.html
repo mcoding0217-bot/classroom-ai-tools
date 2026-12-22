@@ -1,0 +1,829 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>움직이는 AI 이모티콘 만들기</title>
+<meta name="claude:search" content="기분이나 상황을 글로 쓰면 도우미가 표정, 동물 모양, 소품, 움직임을 골라 움직이는 이모티콘을 만들어 주는 웹 도구입니다. 감정 문장을 입력하면 AI가 감정에 맞는 안무(동작 순서)를 짜서 캐릭터가 팔을 흔들며 춤추고, 감정이 바뀌는 단계마다 표정도 바뀝니다. 감정 버튼을 차례로 눌러 춤을 이어 붙일 수도 있습니다. 안무 단계, 눈, 입, 색, 글자를 직접 고치고 GIF 파일로 저장할 수 있습니다. 노란 띠와 귀여운 캐릭터 미리보기가 있는 이모티콘 메이커, 움짤 만들기 도구입니다. 그림 AI에 넣을 프롬프트도 만들어 줍니다.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Jua&family=Noto+Sans+KR:wght@400;700&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#ffffff,#16132a);--panel:light-dark(#f6f4ff,#221e3a);--ink:light-dark(#231f36,#f3f0ff);--mute:light-dark(#5d5873,#b9b3d6);--line:light-dark(#e3def5,#38325a);--y:#ffd23f;--acc:#ff5a5f;--sky:#7cc6fe}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 "Noto Sans KR",system-ui,sans-serif;overflow-x:clip}
+h1,h2,h3{font-family:Jua,"Noto Sans KR",sans-serif;font-weight:400;line-height:1.1;margin:0}
+.wrap{max-width:1240px;margin:0 auto;padding:0 20px}
+header{background:var(--y);color:#231f36;padding:28px 0 26px}
+header h1{font-size:clamp(32px,5vw,50px)}
+header p{margin:8px 0 0;max-width:62ch;font-size:17px}
+main{padding:24px 0 60px}
+section{margin-top:40px}
+section>h2{font-size:30px;margin-bottom:10px}
+.studio{display:grid;grid-template-columns:minmax(0,5fr) minmax(0,6fr);gap:28px;margin-top:0;align-items:start}
+@media(max-width:860px){.studio{grid-template-columns:minmax(0,1fr)}}
+.stage{position:sticky;top:16px}
+@media(max-width:860px){.stage{position:static}}
+.cbox{border-radius:28px;border:3px solid #231f36;aspect-ratio:1;display:grid;place-items:center;overflow:hidden;background:#fff}
+.cbox.clear{background:repeating-conic-gradient(#eee 0 25%,#fff 0 50%) 0 0/24px 24px}
+.cbox canvas{width:100%;height:100%;display:block}
+.row{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin-top:12px}
+button,select,input{font:inherit;color:inherit}
+button{min-height:44px;padding:0 16px;border-radius:14px;border:2px solid var(--line);background:var(--bg);cursor:pointer}
+button:hover{border-color:var(--ink)}
+button:focus-visible,select:focus-visible,input:focus-visible{outline:3px solid var(--sky);outline-offset:2px}
+.primary{background:var(--acc);border-color:var(--acc);color:#fff;font-weight:700}
+.primary:hover{border-color:#231f36}
+select,input[type=text]{min-height:44px;border-radius:14px;border:2px solid var(--line);background:var(--bg);padding:0 12px;font-size:16px}
+.export{margin-top:16px;padding:16px;border-radius:20px;background:var(--panel)}
+.export h3{font-size:22px}
+.export label{font-size:14px;color:var(--mute);display:flex;flex-direction:column;gap:4px}
+#prog{font-size:14px;color:var(--mute);margin-top:8px;min-height:1.4em}
+#result{display:flex;gap:14px;align-items:center;flex-wrap:wrap}
+#result img{width:120px;height:120px;border-radius:16px;border:2px solid var(--line);background:#fff}
+#result p{margin:0;font-size:14px;color:var(--mute);flex:1 1 180px}
+.dl{display:inline-flex;align-items:center;min-height:44px;padding:0 16px;border-radius:14px;background:#231f36;color:#fff;text-decoration:none;font-weight:700}
+.ai{background:var(--sky);color:#14213d;border-radius:24px;padding:18px}
+.ai label{font-family:Jua,sans-serif;font-size:24px;display:block}
+.ai .row{margin-top:8px}
+.ai input{flex:1 1 220px;background:#fff;color:#231f36;border-color:#fff}
+.say{margin:10px 0 0;font-size:15px;min-height:1.5em}
+.grp{padding:14px 0;border-bottom:2px dashed var(--line)}
+.grp h3{font-size:20px;margin-bottom:8px}
+.chips{display:flex;flex-wrap:wrap;gap:6px}
+.chips button{min-height:40px;padding:0 13px;border-radius:999px;font-size:15px}
+.chips button[aria-pressed=true]{background:#231f36;border-color:#231f36;color:#fff}
+:root[data-theme=dark] .chips button[aria-pressed=true]{background:var(--y);border-color:var(--y);color:#231f36}
+@media(prefers-color-scheme:dark){:root:not([data-theme=light]) .chips button[aria-pressed=true]{background:var(--y);border-color:var(--y);color:#231f36}}
+.sw{width:40px;height:40px;min-height:40px;padding:0;border-radius:50%;border:3px solid var(--line)}
+.sw[aria-pressed=true]{border-color:var(--ink);box-shadow:0 0 0 3px var(--bg) inset}
+.two{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:16px}
+@media(max-width:520px){.two{grid-template-columns:minmax(0,1fr)}}
+.tog{display:flex;gap:16px;flex-wrap:wrap}
+.tog label{display:flex;gap:8px;align-items:center;min-height:44px;cursor:pointer}
+.tog input{width:22px;height:22px;accent-color:var(--acc)}
+input[type=range]{width:100%;accent-color:var(--acc);min-height:44px}
+.presets{display:grid;grid-template-columns:repeat(auto-fill,minmax(120px,1fr));gap:12px}
+.presets button{height:auto;padding:8px;border-radius:20px;display:flex;flex-direction:column;align-items:center;gap:4px;background:var(--panel);border-color:transparent}
+.presets button:hover{border-color:var(--ink)}
+.presets canvas{width:100%;aspect-ratio:1;border-radius:14px;background:#fff}
+.presets span{font-size:14px}
+.small{font-size:14px;color:var(--mute)}
+.prompt{background:var(--y);color:#231f36;border-radius:28px;padding:22px}
+.prompt p{margin:0 0 10px;max-width:70ch}
+pre{overflow-x:auto;white-space:pre-wrap;background:#fff;border-radius:16px;padding:14px;margin:0 0 10px;font:15px/1.6 "Noto Sans KR",sans-serif;color:#231f36}
+.prompt button{border-color:#231f36;background:#231f36;color:#fff}
+.helps{list-style:none;padding:0;margin:0;display:grid;grid-template-columns:repeat(auto-fit,minmax(260px,1fr));gap:0 28px}
+.helps li{padding:14px 0;border-top:2px solid var(--line)}
+.helps b{font-family:Jua,sans-serif;font-weight:400;font-size:21px;display:block;color:var(--acc)}
+.helps q{display:block;color:var(--mute);font-size:15px;margin-top:4px}
+.ex{display:flex;flex-wrap:wrap;gap:6px;margin-top:10px}
+.ex button{min-height:36px;padding:0 12px;border-radius:999px;font-size:14px;background:rgba(255,255,255,.7);border-color:transparent;color:#14213d}
+.ex button:hover{border-color:#14213d}
+.dance{margin-top:14px;padding:16px;border-radius:24px;border:3px solid #231f36;background:var(--bg)}
+.dance h3{font-size:22px}
+.dance .note{font-size:14px;color:var(--mute);margin:4px 0 8px}
+#steps{list-style:none;margin:0;padding:0;display:grid;gap:6px}
+#steps li{display:grid;grid-template-columns:28px minmax(0,1fr) minmax(0,1fr) 44px;gap:6px;align-items:center;padding:4px 6px;border-radius:14px}
+#steps li.on{background:var(--y);color:#231f36}
+#steps li b{font-family:Jua,sans-serif;font-weight:400;font-size:18px;text-align:center}
+#steps select{width:100%;min-height:40px;font-size:15px;padding:0 6px}
+#steps li.on select{background:#fff;color:#231f36}
+#steps .x{min-height:40px;padding:0;font-size:20px;line-height:1}
+.mutehint{font-size:14px;color:var(--acc);margin:10px 0 0}
+.pickh{margin:12px 0 0;font-size:15px;font-weight:700}
+.ex.emo button{background:#fff;font-weight:700;min-height:40px}
+.grp.dim .chips{opacity:.45}
+.cbox{max-width:min(100%,60vh);margin-inline:auto}
+@media(max-width:860px){
+  .studio{display:flex;flex-direction:column;gap:14px}
+  .stage,.panel{display:contents}
+  .export{order:5;margin-top:0}
+  .cbox{max-width:min(100%,52vh)}
+  .stage>.row{margin-top:0;justify-content:center}
+}
+@media(max-width:600px){#ex button:nth-child(n+4){display:none}}
+@media(prefers-reduced-motion:reduce){*{transition:none!important}}
+</style>
+</head>
+<body>
+<header><div class="wrap">
+<h1>움직이는 AI 이모티콘 만들기</h1>
+<p>기쁨, 슬픔, 화남, 설렘… 감정이나 상황을 한 줄로 쓰면 AI 안무가가 그 감정에 맞는 춤을 짜 줘요. 감정이 바뀌면 표정도 함께 바뀌어요. 다듬은 뒤 GIF로 저장하세요.</p>
+</div></header>
+
+<main class="wrap">
+<section class="studio">
+  <div class="stage">
+    <div class="cbox" id="cbox"><canvas id="cv" width="480" height="480" aria-label="이모티콘 미리보기"></canvas></div>
+    <div class="row">
+      <button id="play">멈춤</button>
+      <button id="rand">무작위로 만들기</button>
+      <button id="undo">되돌리기</button>
+    </div>
+    <div class="export">
+      <h3>GIF로 저장하기</h3>
+      <div class="row">
+        <label>크기<select id="gsize"><option value="240">240 × 240</option><option value="360" selected>360 × 360 (메신저용)</option></select></label>
+        <label>배경<select id="gbg"><option value="#ffffff">흰색</option><option value="clear">투명</option><option value="#fff4c2">연노랑</option><option value="#e3f3ff">하늘</option></select></label>
+        <button id="gif" class="primary">GIF 만들기</button>
+      </div>
+      <div id="prog"></div>
+      <div id="result"></div>
+    </div>
+  </div>
+
+  <div class="panel">
+    <div class="ai">
+      <label for="mood">AI 안무가에게 감정 말하기</label>
+      <div class="row">
+        <input type="text" id="mood" maxlength="80" placeholder="예: 시험 망쳐서 슬펐는데 친구가 위로해 줘서 기뻐진 곰">
+        <button id="ask" class="primary">안무 짜 줘</button>
+      </div>
+      <div class="ex" id="ex"></div>
+      <p class="pickh">또는 감정 버튼을 차례로 눌러 춤을 이어 붙여요</p>
+      <div class="ex emo" id="emopick"></div>
+      <p class="say" id="say">감정이 여러 개면 순서대로 춤이 이어져요. 동물, 색깔을 넣어도 되고, 따옴표 안의 말은 글자로 들어가요.</p>
+    </div>
+    <div class="dance" id="dance" hidden>
+      <h3 id="dtitle">AI가 짠 안무</h3>
+      <p class="note" id="dnote"></p>
+      <ol id="steps"></ol>
+      <div class="row">
+        <button id="addstep">단계 추가</button>
+        <button id="redo">다시 짜기</button>
+        <button id="stopdance">춤 끄기</button>
+      </div>
+    </div>
+    <p class="mutehint" id="mhint" hidden>춤추는 동안에는 단계마다 감정 표정이 쓰여요. 아래 눈·입·소품·움직임은 ‘춤 끄기’ 뒤에 적용돼요.</p>
+    <div id="groups"></div>
+    <div class="grp two">
+      <div>
+        <h3><label for="txt">글자</label></h3>
+        <input type="text" id="txt" maxlength="10" style="width:100%">
+        <div class="chips" id="tcols" style="margin-top:8px"></div>
+      </div>
+      <div>
+        <h3><label for="spd">빠르기 <span id="spdv"></span></label></h3>
+        <input type="range" id="spd" min="0.5" max="2" step="0.25">
+        <div class="tog">
+          <label><input type="checkbox" id="blush">볼터치</label>
+          <label><input type="checkbox" id="blink">눈 깜빡</label>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section>
+  <h2>예시 이모티콘</h2>
+  <div class="presets" id="presets"></div>
+  <p class="small">누르면 그대로 불러와요. 불러온 뒤 마음대로 고쳐 보세요.</p>
+</section>
+
+<section class="prompt">
+  <h2>그림 AI에게 보낼 프롬프트</h2>
+  <p>지금 만든 캐릭터를 설명하는 문장이에요. 이미지 생성 AI에 붙여 넣으면 같은 콘셉트로 더 정교한 이모티콘 세트를 그려 볼 수 있어요.</p>
+  <pre id="pr"></pre>
+  <div class="row"><button id="copy">프롬프트 복사</button><span id="copied" class="small"></span></div>
+</section>
+
+<section>
+  <h2>이모티콘 만들 때 AI에게 받을 수 있는 도움</h2>
+  <ul class="helps" id="helps"></ul>
+</section>
+</main>
+
+<script>
+{
+const P = Math.PI, INK = '#2a2335';
+const $ = id => document.getElementById(id);
+
+const OPT = {
+  shape: ['모양', [['round','동글이'],['mal','말랑이'],['cat','고양이'],['bear','곰'],['bunny','토끼'],['dog','강아지']]],
+  color: ['몸 색깔', []],
+  eyes:  ['눈', [['dot','콩알'],['big','초롱초롱'],['happy','웃는 눈'],['sleepy','졸린 눈'],['star','별'],['heart','하트'],['cry','눈물'],['angry','화난 눈']]],
+  mouth: ['입', [['smile','미소'],['open','활짝'],['o','오!'],['tongue','메롱'],['cat','냥'],['wavy','삐죽'],['flat','일자'],['frown','시무룩']]],
+  acc:   ['소품', [['none','없음'],['hearts','하트'],['sparkle','반짝이'],['sweat','땀방울'],['question','물음표'],['anger','빠직'],['zzz','쿨쿨'],['notes','음표']]],
+  anim:  ['움직임', [['bounce','통통'],['jump','점프'],['shake','흔들흔들'],['beat','두근두근'],['tremble','덜덜'],['float','둥실'],['spin','빙글'],['none','가만히']]]
+};
+const COLORS = [['#ffd84d','노란'],['#ffb3c7','분홍'],['#9fd8ff','하늘색'],['#a8e6a1','연두'],['#c9b6ff','보라'],['#ffffff','하얀'],['#ffa94d','주황'],['#c8946a','갈색'],['#ff8a8a','빨간'],['#cfcfcf','회색']];
+const TCOL = ['#ff5a5f','#2a2335','#3b82f6','#16a34a','#ffffff','#f59e0b'];
+const DEF = {shape:'cat',color:'#ffd84d',eyes:'happy',mouth:'open',blush:true,blink:true,acc:'sparkle',anim:'bounce',speed:1,text:'야호!',tcol:'#ff5a5f',dance:[]};
+
+/* 감정: 이름, 찾는 낱말, 표정, 어울리는 동작, 빠르기(bpm), 기본 글자, 색 */
+const EMO = {
+  joy:      ['기쁨', /기뻐|기쁘|기쁨|신나|신난|신났|행복|야호|최고|합격|끝났|좋아(?!해)|좋다|좋은|좋았|뿌듯|재밌|재미있|즐거|웃|ㅋㅋ|ㅎㅎ/, {eyes:'happy',mouth:'open',acc:'sparkle'}, ['hop','hop','raise','swayL','spin','hip','clap'], 128, '야호!', '#ffd84d'],
+  love:     ['설렘', /설레|설렘|사랑|좋아해|하트|두근|반했/, {eyes:'heart',mouth:'smile',acc:'hearts'}, ['heart','swayL','hip','spin','float'], 100, '두근두근', '#ffb3c7'],
+  sad:      ['슬픔', /슬퍼|슬픈|슬프|슬펐|눈물|우울|서운|속상|외로|아쉬|그리워|보고 ?싶|혼나|혼났|ㅠ|ㅜ|울었|울어|엉엉|망쳐|망했/, {eyes:'cry',mouth:'frown',acc:'none'}, ['slump','swayL','bow','float','slump'], 70, '흑흑', '#9fd8ff'],
+  angry:    ['화남', /화나|화난|화가|화났|짜증|분노|열받|빡치|억울|싸워|싸웠|약올|분해|미워/, {eyes:'angry',mouth:'wavy',acc:'anger'}, ['stomp','stomp','punch','shiver','hop'], 140, '흥!', '#ff8a8a'],
+  surprise: ['놀람', /놀라|놀란|놀랐|깜짝|헉|당황|어머|신기|대단|우와|와우/, {eyes:'big',mouth:'o',acc:'sweat'}, ['hop','raise','shiver','peek'], 120, '헉!', '#ffffff'],
+  scared:   ['무서움', /무서|무섭|겁나|겁이|떨려|떨린|긴장|오싹|걱정|불안/, {eyes:'big',mouth:'wavy',acc:'sweat'}, ['shiver','peek','slump','shiver'], 110, '무서워', '#cfcfcf'],
+  shy:      ['부끄러움', /부끄|쑥스|수줍|민망/, {eyes:'happy',mouth:'cat',acc:'none'}, ['peek','swayL','tilt','float'], 90, '부끄…', '#ffb3c7'],
+  sleepy:   ['졸림·심심', /졸려|졸린|졸음|피곤|잠이|잠와|잠 ?와|자고 ?싶|지쳐|지친|힘들|쿨쿨|심심|지루/, {eyes:'sleepy',mouth:'o',acc:'zzz'}, ['float','slump','swayL','bow'], 66, '졸려요', '#c9b6ff'],
+  thanks:   ['감사', /고마|감사|땡큐|위로|thank/i, {eyes:'happy',mouth:'smile',acc:'hearts'}, ['bow','bow','heart','swayL'], 96, '감사합니다', '#a8e6a1'],
+  curious:  ['궁금', /궁금|뭐지|왜|모르겠|\?/, {eyes:'dot',mouth:'o',acc:'question'}, ['tilt','tilt','peek','swayL'], 96, '왜요?', '#ffffff'],
+  cheer:    ['응원', /응원|화이팅|파이팅|힘내|할 ?수 ?있/, {eyes:'star',mouth:'open',acc:'sparkle'}, ['punch','raise','hop','spin'], 136, '화이팅!', '#ffa94d'],
+  sorry:    ['미안함', /미안|죄송|쏘리|sorry/i, {eyes:'cry',mouth:'flat',acc:'sweat'}, ['bow','bow','slump'], 80, '미안해요', '#9fd8ff'],
+  hungry:   ['배고픔', /배고|배불|맛있|먹|냠|간식|급식/, {eyes:'happy',mouth:'tongue',acc:'notes'}, ['hip','clap','swayL'], 112, '냠냠', '#ffa94d'],
+  hello:    ['반가움', /안녕|반가|하이|hello/i, {eyes:'big',mouth:'open',acc:'notes'}, ['wave','wave','hop','swayL'], 110, '안녕!', '#ffd84d'],
+  party:    ['축하', /축하|생일|파티|대박|축제/, {eyes:'star',mouth:'open',acc:'sparkle'}, ['spin','hop','clap','raise','hip','slide'], 132, '축하해!', '#ffd84d']
+};
+
+/* 동작: 이름과 자세 함수. u는 0→1, 시작과 끝은 늘 제자리 자세 */
+const MOVES = {
+  hop:   ['콩콩 점프', u => { const e = Math.sin(P * u); return {y: -28 * e, sx: 1 - .05 * e, sy: 1 + .06 * e, aL: .6 + 1.6 * e, aR: .6 + 1.6 * e}; }],
+  swayL: ['왼쪽 흔들', u => { const e = Math.sin(P * u); return {x: -16 * e, rot: -.22 * e, aL: .3 + 1.3 * e, aR: .3}; }],
+  swayR: ['오른쪽 흔들', u => { const e = Math.sin(P * u); return {x: 16 * e, rot: .22 * e, aL: .3, aR: .3 + 1.3 * e}; }],
+  spin:  ['빙글 돌기', u => ({rot: P * 2 * (u < .5 ? 2 * u * u : 1 - 2 * (1 - u) ** 2), c: 1, aL: 1.5, aR: 1.5})],
+  squat: ['쪼그려 앉기', u => { const e = Math.sin(P * u); return {y: 8 * e, sx: 1 + .12 * e, sy: 1 - .18 * e, aL: .3 + .7 * e, aR: .3 + .7 * e}; }],
+  wave:  ['손 흔들기', u => { const e = Math.sin(P * u); return {rot: .06 * Math.sin(2 * P * u), aL: .3, aR: .3 + (2.2 + .45 * Math.sin(4 * P * u)) * Math.min(1, e * 2)}; }],
+  clap:  ['박수', u => { const c = Math.abs(Math.sin(3 * P * u)); return {y: -6 * c, aL: .5 + .9 * c, aR: .5 + .9 * c}; }],
+  hip:   ['씰룩씰룩', u => { const w = Math.sin(4 * P * u); return {x: 8 * w, rot: .12 * w, aL: .8 + .5 * w, aR: .8 - .5 * w}; }],
+  raise: ['만세', u => { const e = Math.sin(P * u); return {y: -10 * e, sx: 1 + .06 * e, sy: 1 + .06 * e, aL: .3 + 2.4 * e, aR: .3 + 2.4 * e}; }],
+  shiver:['덜덜 떨기', u => { const e = Math.sin(P * u); return {x: 3.5 * Math.sin(24 * P * u) * e, aL: .5 + .12 * Math.sin(30 * P * u), aR: .5 - .12 * Math.sin(30 * P * u)}; }],
+  slump: ['축 처지기', u => { const e = Math.sin(P * u); return {y: 12 * e, sy: 1 - .08 * e, rot: .1 * Math.sin(2 * P * u), aL: .3 - .2 * e, aR: .3 - .2 * e}; }],
+  stomp: ['쿵쿵 발 구르기', u => { const s = Math.abs(Math.sin(2 * P * u)); return {y: -14 * s, x: 2 * Math.sin(20 * P * u), sy: 1 - .06 * (1 - s), aL: .4 + 1.6 * Math.sin(P * u), aR: .4 + 1.6 * Math.sin(P * u)}; }],
+  punch: ['주먹 뻗기', u => { const s = Math.sin(2 * P * u); return {x: 4 * s, aL: .5 + 1.2 * Math.max(0, s), aR: .5 + 1.2 * Math.max(0, -s)}; }],
+  heart: ['머리 위 하트', u => { const e = Math.sin(P * u); return {sx: 1 + .07 * Math.abs(Math.sin(4 * P * u)) * e, sy: 1 + .07 * Math.abs(Math.sin(4 * P * u)) * e, aL: .3 + 2.5 * e, aR: .3 + 2.5 * e}; }],
+  bow:   ['꾸벅 인사', u => { const e = Math.sin(P * u); return {y: 10 * e, sy: 1 - .14 * e, aL: .25, aR: .25}; }],
+  tilt:  ['갸우뚱', u => { const e = Math.sin(P * u); return {rot: .3 * Math.sin(2 * P * u), aL: .3, aR: .3 + 1.6 * e}; }],
+  peek:  ['숨었다 빼꼼', u => { const e = Math.sin(P * u); return {y: 22 * e, sy: 1 - .06 * e, aL: .3 + 1.9 * e, aR: .3 + 1.9 * e}; }],
+  slide: ['스르륵 미끄럼', u => { const s = Math.sin(2 * P * u); return {x: 22 * s, rot: -.1 * s, aL: 1.2 + .4 * s, aR: 1.2 - .4 * s}; }],
+  float: ['둥실 떠오르기', u => { const e = Math.sin(P * u); return {y: -10 * e, aL: 1.1 + .4 * Math.sin(2 * P * u), aR: 1.1 - .4 * Math.sin(2 * P * u)}; }]
+};
+const stepDur = st => 120 / (EMO[st.e] || EMO.joy)[4];
+const danceLen = s => s.dance.reduce((a, st) => a + stepDur(st), 0);
+function stepAt(s, t){
+  const D = danceLen(s); let acc = 0;
+  for (let i = 0; i < s.dance.length; i++){
+    const d = stepDur(s.dance[i]);
+    if (t * D < acc + d || i === s.dance.length - 1) return [i, Math.min(1, (t * D - acc) / d)];
+    acc += d;
+  }
+  return [0, 0];
+}
+
+const PRESETS = [
+  ['좋아요', {shape:'bear',color:'#ffb3c7',eyes:'heart',mouth:'smile',acc:'hearts',anim:'beat',text:'좋아요!'}],
+  ['신나요', {shape:'cat',color:'#ffd84d',eyes:'happy',mouth:'open',acc:'sparkle',anim:'bounce',text:'야호!'}],
+  ['졸려요', {shape:'bunny',color:'#c9b6ff',eyes:'sleepy',mouth:'o',acc:'zzz',anim:'float',text:'졸려요'}],
+  ['화나요', {shape:'round',color:'#ff8a8a',eyes:'angry',mouth:'wavy',acc:'anger',anim:'tremble',text:'흥!'}],
+  ['슬퍼요', {shape:'dog',color:'#9fd8ff',eyes:'cry',mouth:'frown',acc:'none',anim:'float',text:'흑흑'}],
+  ['감사해요', {shape:'mal',color:'#a8e6a1',eyes:'happy',mouth:'smile',acc:'hearts',anim:'shake',text:'감사합니다'}],
+  ['궁금해요', {shape:'cat',color:'#ffffff',eyes:'dot',mouth:'o',acc:'question',anim:'shake',text:'왜요?'}],
+  ['화이팅', {shape:'bear',color:'#ffa94d',eyes:'star',mouth:'open',acc:'sparkle',anim:'jump',text:'화이팅!'}]
+].map(([n,s]) => [n, {...DEF, ...s}]);
+
+let S = {...DEF}, colorPicked = false;
+const hist = [];
+
+/* ---------- 그리기 ---------- */
+function shade(h, f){
+  const n = parseInt(h.slice(1), 16), c = v => Math.max(0, Math.min(255, Math.round(v * f)));
+  return `rgb(${c(n >> 16)},${c(n >> 8 & 255)},${c(n & 255)})`;
+}
+function heartPath(c, x, y, s){
+  c.beginPath(); c.moveTo(x, y + s * .9);
+  c.bezierCurveTo(x - s * 1.2, y + s * .1, x - s * .6, y - s * .9, x, y - s * .3);
+  c.bezierCurveTo(x + s * .6, y - s * .9, x + s * 1.2, y + s * .1, x, y + s * .9);
+  c.closePath();
+}
+function starPath(c, x, y, r, n, ir, rot){
+  c.beginPath();
+  for (let i = 0; i < n * 2; i++){ const rr = i % 2 ? r * ir : r, a = rot + i * P / n; c.lineTo(x + Math.cos(a) * rr, y + Math.sin(a) * rr); }
+  c.closePath();
+}
+function ell(c, x, y, rx, ry, r = 0){ c.beginPath(); c.ellipse(x, y, rx, ry, r, 0, P * 2); }
+function fs(c, f){ c.fillStyle = f; c.fill(); c.stroke(); }
+
+function arms(c, col, aL, aR){
+  for (const [d, a] of [[-1, aL], [1, aR]]){
+    const x0 = d * 56, y0 = 20, L = 44, x1 = x0 + d * Math.sin(a) * L, y1 = y0 + Math.cos(a) * L;
+    c.lineCap = 'round';
+    c.beginPath(); c.moveTo(x0, y0); c.lineTo(x1, y1);
+    c.strokeStyle = INK; c.lineWidth = 19; c.stroke();
+    c.strokeStyle = col; c.lineWidth = 10; c.stroke();
+  }
+}
+function body(c, s, T, pose){
+  const col = s.color, dk = shade(col, .8), pink = '#ffadc0';
+  if (pose) arms(c, col, pose.aL ?? .3, pose.aR ?? .3);
+  c.lineWidth = 5; c.strokeStyle = INK; c.lineJoin = 'round'; c.lineCap = 'round';
+  if (s.shape === 'cat') for (const d of [-1, 1]){
+    c.beginPath(); c.moveTo(d * 64, -20); c.lineTo(d * 58, -88); c.lineTo(d * 12, -60); c.closePath(); fs(c, col);
+    c.beginPath(); c.moveTo(d * 52, -36); c.lineTo(d * 52, -72); c.lineTo(d * 26, -56); c.closePath(); c.fillStyle = pink; c.fill();
+  }
+  if (s.shape === 'bear') for (const d of [-1, 1]){ ell(c, d * 52, -50, 22, 22); fs(c, col); ell(c, d * 52, -50, 11, 11); c.fillStyle = dk; c.fill(); }
+  if (s.shape === 'bunny'){
+    const w = Math.sin(T) * .08;
+    for (const d of [-1, 1]){
+      c.save(); c.translate(d * 28, -55); c.rotate(d * (.14 + w));
+      ell(c, 0, -38, 16, 42); fs(c, col); ell(c, 0, -36, 7, 30); c.fillStyle = pink; c.fill();
+      c.restore();
+    }
+  }
+  if (s.shape === 'mal'){ c.beginPath(); c.roundRect(-76, -64, 152, 134, 54); fs(c, col); }
+  else { ell(c, 0, 0, 74, 68); fs(c, col); }
+  if (s.shape === 'dog'){
+    const w = Math.sin(T) * .1;
+    for (const d of [-1, 1]){ c.save(); c.translate(d * 60, -42); c.rotate(d * (.35 + w)); ell(c, 0, 26, 18, 36); fs(c, dk); c.restore(); }
+  }
+}
+
+function eyes(c, s, T, t, closed){
+  c.fillStyle = INK; c.strokeStyle = INK; c.lineWidth = 5; c.lineCap = 'round';
+  for (const d of [-1, 1]){
+    const x = d * 28, y = -8;
+    if (closed){ c.beginPath(); c.arc(x, y - 6, 10, .2 * P, .8 * P); c.stroke(); continue; }
+    switch (s.eyes){
+      case 'dot':
+        ell(c, x, y, 8, 9); c.fillStyle = INK; c.fill(); ell(c, x + 3, y - 3, 2.6, 2.6); c.fillStyle = '#fff'; c.fill(); break;
+      case 'big':
+        c.lineWidth = 3; ell(c, x, y, 14, 15); fs(c, '#fff');
+        ell(c, x + 1, y + 2, 10, 11); c.fillStyle = INK; c.fill();
+        ell(c, x + 5, y - 3, 3.8, 3.8); c.fillStyle = '#fff'; c.fill(); ell(c, x - 3, y + 6, 2, 2); c.fill(); break;
+      case 'happy':
+        c.beginPath(); c.arc(x, y + 6, 11, 1.15 * P, 1.85 * P); c.stroke(); break;
+      case 'sleepy':
+        c.beginPath(); c.moveTo(x - 11, y + 2); c.lineTo(x + 11, y + 2); c.stroke(); break;
+      case 'star':
+        starPath(c, x, y, 14, 5, .45, -P / 2); c.fillStyle = INK; c.fill();
+        ell(c, x - 2, y - 2, 2.5, 2.5); c.fillStyle = '#fff'; c.fill(); break;
+      case 'heart': {
+        const k = 1 + .15 * Math.abs(Math.sin(T * 2));
+        heartPath(c, x, y, 12 * k); c.fillStyle = '#ff4d6d'; c.fill(); c.lineWidth = 3; c.stroke(); break;
+      }
+      case 'cry': {
+        c.beginPath(); c.moveTo(x - 11, y - 1); c.quadraticCurveTo(x, y + 5, x + 11, y - 1); c.stroke();
+        c.fillStyle = '#7cc6fe'; c.beginPath(); c.roundRect(x - 5, y + 4, 10, 30 + Math.sin(T * 2) * 4, 5); c.fill();
+        for (let i = 0; i < 2; i++){
+          const q = (t * 2 + i / 2) % 1; c.globalAlpha = 1 - q;
+          ell(c, x + d * (8 + q * 16), y + 34 + q * 22, 4, 5); c.fill();
+        }
+        c.globalAlpha = 1; break;
+      }
+      case 'angry':
+        ell(c, x, y + 2, 7, 7); c.fill();
+        c.beginPath(); c.moveTo(x + d * 13, y - 19); c.lineTo(x - d * 10, y - 10); c.stroke(); break;
+    }
+  }
+}
+
+function mouth(c, s, T){
+  c.strokeStyle = INK; c.lineWidth = 5; c.lineCap = 'round';
+  const dark = '#5b2333', tongue = '#ff7f9a';
+  switch (s.mouth){
+    case 'smile': c.beginPath(); c.arc(0, 14, 15, .15 * P, .85 * P); c.stroke(); break;
+    case 'open':
+      c.beginPath(); c.moveTo(-17, 18); c.arc(0, 18, 17, 0, P); c.closePath();
+      c.save(); c.fillStyle = dark; c.fill(); c.clip(); ell(c, 0, 34, 10, 8); c.fillStyle = tongue; c.fill(); c.restore();
+      c.lineWidth = 4; c.beginPath(); c.moveTo(-17, 18); c.arc(0, 18, 17, 0, P); c.closePath(); c.stroke(); break;
+    case 'o': ell(c, 0, 24, 7, 9 + Math.sin(T * 2) * 2); c.lineWidth = 4; fs(c, dark); break;
+    case 'tongue':
+      c.lineWidth = 3; c.beginPath(); c.roundRect(-3, 22, 15, 18, 8); fs(c, tongue);
+      c.lineWidth = 5; c.beginPath(); c.arc(0, 10, 15, .15 * P, .85 * P); c.stroke(); break;
+    case 'cat':
+      c.beginPath(); c.arc(-7, 16, 7, 0, P); c.stroke(); c.beginPath(); c.arc(7, 16, 7, 0, P); c.stroke(); break;
+    case 'wavy':
+      c.beginPath(); c.moveTo(-15, 24); [-8, 0, 8, 15].forEach((x, i) => c.lineTo(x, i % 2 ? 24 : 18)); c.stroke(); break;
+    case 'flat': c.beginPath(); c.moveTo(-11, 24); c.lineTo(11, 24); c.stroke(); break;
+    case 'frown': c.beginPath(); c.arc(0, 36, 13, 1.2 * P, 1.8 * P); c.stroke(); break;
+  }
+}
+
+function acc(c, s, t, T){
+  c.strokeStyle = INK; c.lineJoin = 'round';
+  switch (s.acc){
+    case 'hearts':
+      for (let i = 0; i < 3; i++){
+        const p = (t + i / 3) % 1;
+        c.globalAlpha = Math.min(1, (1 - p) * 2.5);
+        heartPath(c, 70 + Math.sin(p * P * 3 + i) * 10, -30 - p * 80, 10 + i * 3);
+        c.fillStyle = '#ff4d6d'; c.lineWidth = 3; c.fill(); c.stroke();
+      }
+      c.globalAlpha = 1; break;
+    case 'sparkle':
+      [[-84, -58, 15], [86, -46, 12], [70, -90, 8], [-72, 46, 9]].forEach(([x, y, r], i) => {
+        const a = Math.abs(Math.sin(T + i * 1.7));
+        starPath(c, x, y, r * (.4 + .8 * a), 4, .32, 0); c.fillStyle = '#ffc61a'; c.lineWidth = 2.5; c.fill(); c.stroke();
+      }); break;
+    case 'sweat': {
+      const x = 66, y = -52 + t * 22;
+      c.globalAlpha = 1 - t * .6;
+      c.beginPath(); c.moveTo(x, y - 16); c.bezierCurveTo(x + 12, y, x + 10, y + 10, x, y + 10); c.bezierCurveTo(x - 10, y + 10, x - 12, y, x, y - 16);
+      c.fillStyle = '#7cc6fe'; c.lineWidth = 3; c.fill(); c.stroke(); c.globalAlpha = 1; break;
+    }
+    case 'question':
+      c.save(); c.translate(78, -76 + Math.sin(T) * 5); c.rotate(.2 + Math.sin(T) * .12);
+      c.font = '54px Jua, sans-serif'; c.textAlign = 'center'; c.textBaseline = 'middle';
+      c.lineWidth = 7; c.strokeText('?', 0, 0); c.fillStyle = '#ff5a5f'; c.fillText('?', 0, 0); c.restore(); break;
+    case 'anger': {
+      const k = 1 + .2 * Math.abs(Math.sin(T * 2));
+      c.save(); c.translate(-58, -52); c.scale(k, k); c.strokeStyle = '#ff3b3b'; c.lineWidth = 5; c.lineCap = 'round';
+      for (let i = 0; i < 4; i++){ c.rotate(P / 2); c.beginPath(); c.arc(13, 13, 9, P, P * 1.5); c.stroke(); }
+      c.restore(); break;
+    }
+    case 'zzz':
+      c.textAlign = 'center'; c.fillStyle = '#6d5dfc';
+      for (let i = 0; i < 3; i++){
+        const p = (t + i / 3) % 1; c.globalAlpha = Math.min(1, (1 - p) * 2);
+        c.font = `${16 + p * 20}px Jua, sans-serif`; c.fillText('Z', 60 + p * 30, -50 - p * 60);
+      }
+      c.globalAlpha = 1; break;
+    case 'notes':
+      c.textAlign = 'center'; c.fillStyle = '#6d5dfc'; c.font = '32px sans-serif';
+      for (let i = 0; i < 2; i++){
+        const p = (t + i / 2) % 1; c.globalAlpha = Math.min(1, (1 - p) * 2);
+        c.fillText(i ? '♫' : '♪', (i ? -76 : 76) + Math.sin(p * P * 2) * 8, -36 - p * 60);
+      }
+      c.globalAlpha = 1; break;
+  }
+}
+
+function draw(c, s, t, px, bg){
+  c.setTransform(1, 0, 0, 1, 0, 0); c.clearRect(0, 0, px, px);
+  const k = px / 240; c.setTransform(k, 0, 0, k, 0, 0);
+  if (bg){ c.fillStyle = bg; c.fillRect(0, 0, 240, 240); }
+  let pose = null, T = P * 2 * t, fx = s;
+  if (s.dance && s.dance.length){
+    const [i, u] = stepAt(s, t), st = s.dance[i], em = EMO[st.e] || EMO.joy;
+    pose = (MOVES[st.m] || MOVES.hop)[1](u);
+    fx = {...s, ...em[2], text: s.text.trim() ? s.text : em[5]};
+    T = P * 2 * u;
+  }
+  const hasT = !!fx.text.trim(), f = hasT ? (pose ? .72 : .8) : (pose ? .82 : .92);
+  let x = 120, y = hasT ? 104 : 124, rot = 0, sx = 1, sy = 1, piv = 70;
+  if (pose){ x += pose.x || 0; y += pose.y || 0; rot = pose.rot || 0; sx = pose.sx || 1; sy = pose.sy || 1; piv = pose.c ? 0 : 70; }
+  else switch (s.anim){
+    case 'bounce': { const b = Math.abs(Math.sin(T)); y -= b * 20; const q = Math.max(0, 1 - b * 3); sx = 1 + .1 * q; sy = 1 - .1 * q; break; }
+    case 'jump': { const v = Math.sin(T); y -= Math.max(0, v) * 34; const q = Math.max(0, -v); sx = 1 + .14 * q; sy = 1 - .14 * q; break; }
+    case 'shake': rot = Math.sin(T) * .2; break;
+    case 'beat': { const b = Math.abs(Math.sin(T * 2)) ** 4; sx = sy = 1 + .1 * b; piv = 0; break; }
+    case 'tremble': x += Math.sin(T * 12) * 3; y += Math.cos(T * 16) * 1.2; break;
+    case 'float': y += Math.sin(T) * 7; rot = Math.sin(T + 1) * .05; piv = 0; break;
+    case 'spin': rot = T; piv = 0; break;
+  }
+  c.save();
+  c.translate(x, y + piv * f); c.rotate(rot); c.scale(sx * f, sy * f); c.translate(0, -piv);
+  body(c, fx, T, pose);
+  if (fx.blush){ c.fillStyle = 'rgba(255,110,140,.45)'; ell(c, -48, 16, 13, 7); c.fill(); ell(c, 48, 16, 13, 7); c.fill(); }
+  const bt = pose ? T / (P * 2) : t;
+  const closed = fx.blink && ['dot', 'big', 'star', 'heart', 'angry'].includes(fx.eyes) && bt > .86 && bt < .94;
+  eyes(c, fx, T, t, closed);
+  mouth(c, fx, T);
+  acc(c, fx, t, T);
+  c.restore();
+  if (hasT){
+    c.save();
+    let size = 36; c.font = `${size}px Jua, sans-serif`;
+    const w = c.measureText(fx.text).width; if (w > 216){ size = size * 216 / w; c.font = `${size}px Jua, sans-serif`; }
+    const sc = 1 + .05 * Math.sin(T * 2);
+    c.translate(120, 212); c.scale(sc, sc); c.textAlign = 'center'; c.textBaseline = 'middle'; c.lineJoin = 'round';
+    c.lineWidth = 8; c.strokeStyle = fx.tcol === '#ffffff' ? INK : '#fff'; c.strokeText(fx.text, 0, 0);
+    c.fillStyle = fx.tcol; c.fillText(fx.text, 0, 0);
+    c.restore();
+  }
+}
+
+/* ---------- 조작판 ---------- */
+const chip = (key, v, label) => `<button data-k="${key}" data-v="${v}" aria-pressed="false">${label}</button>`;
+$('groups').innerHTML = Object.entries(OPT).map(([key, [title, list]]) =>
+  `<div class="grp" data-g="${key}"><h3>${title}</h3><div class="chips">${
+    key === 'color'
+      ? COLORS.map(([c, n]) => `<button class="sw" data-k="color" data-v="${c}" aria-pressed="false" aria-label="${n}" title="${n}" style="background:${c}"></button>`).join('')
+      : list.map(([v, l]) => chip(key, v, l)).join('')
+  }</div></div>`).join('');
+$('tcols').innerHTML = TCOL.map(c => `<button class="sw" data-k="tcol" data-v="${c}" aria-pressed="false" aria-label="글자색 ${c}" style="background:${c}"></button>`).join('');
+
+function sync(){
+  document.querySelectorAll('[data-k]').forEach(b => b.setAttribute('aria-pressed', String(S[b.dataset.k] === b.dataset.v)));
+  if (document.activeElement !== $('txt')) $('txt').value = S.text;
+  $('spd').value = S.speed; $('spdv').textContent = `× ${S.speed}`;
+  $('blush').checked = S.blush; $('blink').checked = S.blink;
+  $('pr').textContent = makePrompt();
+  renderSteps();
+  window.claude?.hot?.snapshot?.(() => ({S, mood: $('mood').value}));
+}
+function set(patch, keepHist){
+  if (!keepHist){ hist.push(JSON.stringify(S)); if (hist.length > 60) hist.shift(); }
+  S = {...S, ...patch}; sync();
+}
+document.addEventListener('click', e => {
+  const b = e.target.closest('[data-k]'); if (!b) return;
+  if (b.dataset.k === 'color') colorPicked = true;
+  set({[b.dataset.k]: b.dataset.v});
+});
+let typing = false;
+$('txt').addEventListener('input', e => { set({text: e.target.value}, typing); typing = true; });
+$('txt').addEventListener('blur', () => typing = false);
+$('spd').addEventListener('input', e => set({speed: +e.target.value}));
+$('blush').addEventListener('change', e => set({blush: e.target.checked}));
+$('blink').addEventListener('change', e => set({blink: e.target.checked}));
+$('undo').addEventListener('click', () => { if (hist.length){ S = JSON.parse(hist.pop()); sync(); } });
+const pick = a => a[Math.floor(Math.random() * a.length)];
+$('rand').addEventListener('click', () => {
+  const r = {}; for (const k of ['shape', 'eyes', 'mouth', 'acc']) r[k] = pick(OPT[k][1])[0];
+  r.anim = pick(OPT.anim[1].slice(0, 7))[0]; r.color = pick(COLORS)[0];
+  r.text = pick(['야호!', '좋아요', '헉!', '감사합니다', '안녕!', '냠냠', '화이팅!', '최고!', 'ㅋㅋㅋ', '']); r.dance = [];
+  set(r); $('say').textContent = '무작위로 섞어 봤어요. 마음에 드는 부분만 남기고 고쳐 보세요.';
+});
+
+/* ---------- AI 안무가 ---------- */
+const ANIMALS = [[/고양이|냥/, 'cat', '고양이'], [/곰/, 'bear', '곰'], [/토끼/, 'bunny', '토끼'], [/강아지|멍멍|댕댕/, 'dog', '강아지'], [/말랑|젤리|떡/, 'mal', '말랑이']];
+const CNAMES = [[/노랑|노란/, '#ffd84d', '노랑'], [/분홍|핑크/, '#ffb3c7', '분홍'], [/파랑|파란|하늘/, '#9fd8ff', '하늘색'], [/초록|연두/, '#a8e6a1', '연두'], [/보라/, '#c9b6ff', '보라'], [/하양|하얀|흰/, '#ffffff', '하양'], [/주황|오렌지/, '#ffa94d', '주황'], [/갈색|브라운/, '#c8946a', '갈색'], [/빨강|빨간/, '#ff8a8a', '빨강'], [/회색/, '#cfcfcf', '회색']];
+const EXAMPLES = ['시험 망쳐서 슬펐는데 친구가 위로해 줘서 기뻐진 곰', '동생이 과자 먹어서 화났다가 미안하다고 해서 웃은 고양이', '좋아하는 친구에게 인사하며 설레는 토끼', '생일 파티에서 신나게 춤추는 강아지', '무서운 영화 보고 덜덜 떠는 말랑이', '발표 앞두고 긴장했지만 응원받고 힘내는 곰'];
+$('ex').innerHTML = EXAMPLES.map((e, i) => `<button data-ex="${i}">${e}</button>`).join('');
+$('ex').addEventListener('click', e => { const b = e.target.closest('[data-ex]'); if (b){ $('mood').value = EXAMPLES[+b.dataset.ex]; ask(); } });
+
+/* 규칙으로 짜는 안무: 문장 속 감정 순서대로, 감정마다 어울리는 동작을 고르고 좌우 흔들기는 짝을 맞춤 */
+function ruleDance(q){
+  const found = [];
+  for (const [k, em] of Object.entries(EMO)){
+    const re = new RegExp(em[1].source, em[1].flags + 'g'); let m;
+    while ((m = re.exec(q))) found.push([m.index, k]);
+  }
+  found.sort((a, b) => a[0] - b[0]);
+  const seq = []; for (const [, k] of found) if (seq[seq.length - 1] !== k && !seq.includes(k)) seq.push(k);
+  const guessed = !seq.length; if (guessed) seq.push(pick(Object.keys(EMO)));
+  const segs = seq.slice(0, 3), per = segs.length === 1 ? 8 : 4, steps = [];
+  for (const e of segs) steps.push(...genSteps(e, per));
+  return {steps, emotions: segs, guessed, why: ''};
+}
+function genSteps(e, per){
+  const pool = EMO[e][3], steps = []; let prev = '';
+  while (steps.length < per){
+    let m = pick(pool); if (m === prev && pool.length > 1) m = pick(pool);
+    if (m === 'swayL'){ steps.push({m: 'swayL', e}); if (steps.length < per) steps.push({m: 'swayR', e}); prev = 'swayR'; continue; }
+    steps.push({m, e}); prev = m;
+  }
+  return steps;
+}
+
+/* 진짜 AI(Claude)로 짜는 안무: 아티팩트로 열었을 때만 쓸 수 있음 */
+let samplerP = null;
+const getSampler = () => samplerP ??= (window.claude?.use ? Promise.race([window.claude.use('sample').catch(() => null), new Promise(r => setTimeout(() => r(null), 4000))]) : Promise.resolve(null));
+async function aiDance(q){
+  const sample = await getSampler(); if (!sample) return null;
+  const emos = Object.entries(EMO).map(([k, e]) => `${k}=${e[0]}`).join(', ');
+  const moves = Object.entries(MOVES).map(([k, m]) => `${k}=${m[0]}`).join(', ');
+  const prompt = `너는 귀여운 이모티콘 캐릭터의 안무가야. 아래 문장에 담긴 감정의 흐름을 읽고, 감정이 바뀌는 순서대로 춤 동작을 짜 줘.
+문장: """${q}"""
+쓸 수 있는 감정 키: ${emos}
+쓸 수 있는 동작 키: ${moves}
+규칙: steps는 6~12개. 각 단계는 {"m":동작 키,"e":감정 키}. 감정마다 그 감정을 몸으로 잘 보여 주는 동작을 고르고, 같은 동작이 3번 넘게 이어지지 않게 해. swayL 뒤에는 되도록 swayR. 감정이 바뀔 때는 이어지는 느낌이 나게.
+title은 안무 이름(12자 이내, 한국어), why는 왜 이렇게 짰는지 초등학생도 알 만한 한두 문장(한국어).
+JSON만 답해: {"title":"","why":"","steps":[{"m":"","e":""}]}`;
+  const r = await sample.json(prompt, {modelTier: 'default'});
+  const steps = (Array.isArray(r?.steps) ? r.steps : []).filter(s => s && MOVES[s.m] && EMO[s.e]).slice(0, 16).map(s => ({m: s.m, e: s.e}));
+  if (steps.length < 2) return null;
+  return {steps, emotions: [...new Set(steps.map(s => s.e))], guessed: false, title: String(r.title || '').slice(0, 20), why: String(r.why || '').slice(0, 200), ai: true};
+}
+
+let lastQ = '', asking = false;
+async function ask(){
+  const q = $('mood').value.trim();
+  if (!q){ $('say').textContent = '먼저 감정이나 상황을 한 줄 써 주세요. 예: 슬펐다가 기뻐진 곰'; $('mood').focus(); return; }
+  if (asking) return; asking = true; lastQ = q;
+  $('ask').disabled = true; $('say').textContent = 'AI 안무가가 감정을 읽고 춤을 짜는 중…';
+  let res = null;
+  try { res = await aiDance(q); } catch (err) { res = null; }
+  if (!res) res = ruleDance(q);
+  if (res.guessed){
+    $('say').textContent = '어떤 감정인지 잘 모르겠어요. ‘기뻐’, ‘속상해’, ‘화나’처럼 감정 낱말을 넣거나, 아래 감정 버튼을 눌러 보세요.';
+    asking = false; $('ask').disabled = false; return;
+  }
+  const patch = {dance: res.steps};
+  const an = ANIMALS.find(a => a[0].test(q)); if (an) patch.shape = an[1];
+  const cn = CNAMES.find(a => a[0].test(q));
+  if (cn) patch.color = cn[1]; else if (!colorPicked) patch.color = EMO[res.emotions[0]][6];
+  const quote = q.match(/["“'‘「](.+?)["”'’」]/);
+  patch.text = quote ? quote[1].slice(0, 10) : '';
+  set(patch);
+  const flow = res.emotions.map(e => EMO[e][0]).join(' → ');
+  $('dtitle').textContent = res.title || `${flow} 안무`;
+  $('dnote').textContent = (res.why ? res.why + ' ' : '') + `감정 흐름: ${flow}. 단계를 바꾸거나 지울 수 있어요.`;
+  $('say').textContent = (res.ai ? 'Claude가 안무를 짰어요. ' : res.guessed ? '감정 낱말을 찾지 못해서 감정 하나를 골라 춤을 짰어요. ' : '문장에서 감정을 읽어 춤을 짰어요. ') +
+    (an ? `모양은 ${an[2]}, ` : '') + `총 ${res.steps.length}단계예요.`;
+  asking = false; $('ask').disabled = false;
+}
+$('ask').addEventListener('click', ask);
+$('mood').addEventListener('keydown', e => { if (e.key === 'Enter' && !e.isComposing && e.keyCode !== 229) ask(); });
+/* 감정 버튼: 누를 때마다 그 감정의 춤 4단계가 뒤에 이어짐 */
+$('emopick').innerHTML = Object.entries(EMO).map(([k, e]) => `<button data-emo="${k}">${e[0]}</button>`).join('');
+$('emopick').addEventListener('click', e => {
+  const b = e.target.closest('[data-emo]'); if (!b) return;
+  const k = b.dataset.emo, add = genSteps(k, 4);
+  const patch = {dance: [...S.dance, ...add].slice(-16)};
+  if (!S.dance.length && !colorPicked) patch.color = EMO[k][6];
+  if (!S.dance.length) patch.text = '';
+  set(patch);
+  const flow = [...new Set(S.dance.map(s => s.e))].map(x => EMO[x][0]).join(' → ');
+  $('dtitle').textContent = `${flow} 안무`;
+  $('dnote').textContent = `감정 흐름: ${flow}. 감정 버튼을 더 누르면 춤이 이어져요.`;
+  $('say').textContent = `‘${EMO[k][0]}’ 춤 4단계를 붙였어요. 지금 ${S.dance.length}단계예요.`;
+});
+$('redo').addEventListener('click', () => { if (!$('mood').value.trim() && lastQ) $('mood').value = lastQ; ask(); });
+$('stopdance').addEventListener('click', () => { set({dance: []}); $('say').textContent = '춤을 껐어요. 이제 아래 움직임 하나가 반복돼요.'; });
+$('addstep').addEventListener('click', () => {
+  const last = S.dance[S.dance.length - 1] || {e: 'joy'};
+  set({dance: [...S.dance, {m: pick(EMO[last.e][3]), e: last.e}]});
+});
+const emoOpts = Object.entries(EMO).map(([k, e]) => `<option value="${k}">${e[0]}</option>`).join('');
+const moveOpts = Object.entries(MOVES).map(([k, m]) => `<option value="${k}">${m[0]}</option>`).join('');
+function renderSteps(){
+  const on = S.dance.length > 0;
+  $('dance').hidden = !on; $('mhint').hidden = !on;
+  document.querySelectorAll('[data-g]').forEach(g => g.classList.toggle('dim', on && ['eyes', 'mouth', 'acc', 'anim'].includes(g.dataset.g)));
+  $('txt').placeholder = on ? '비워 두면 감정마다 다른 글자' : '예: 야호!';
+  if (!on) return;
+  $('steps').innerHTML = S.dance.map((st, i) =>
+    `<li data-i="${i}"><b>${i + 1}</b><select data-f="e" aria-label="${i + 1}단계 감정">${emoOpts}</select><select data-f="m" aria-label="${i + 1}단계 동작">${moveOpts}</select><button class="x" data-del="${i}" aria-label="${i + 1}단계 지우기">×</button></li>`).join('');
+  $('steps').querySelectorAll('li').forEach((li, i) => { li.querySelector('[data-f=e]').value = S.dance[i].e; li.querySelector('[data-f=m]').value = S.dance[i].m; });
+  curStep = -1;
+}
+$('steps').addEventListener('change', e => {
+  const sel = e.target.closest('select'); if (!sel) return;
+  const i = +sel.closest('li').dataset.i, d = S.dance.map(s => ({...s})); d[i][sel.dataset.f] = sel.value; set({dance: d});
+});
+$('steps').addEventListener('click', e => {
+  const b = e.target.closest('[data-del]'); if (!b) return;
+  const d = S.dance.filter((_, i) => i !== +b.dataset.del); set({dance: d});
+});
+let curStep = -1;
+function markStep(t){
+  if (!S.dance.length) return;
+  const [i] = stepAt(S, t); if (i === curStep) return; curStep = i;
+  $('steps').querySelectorAll('li').forEach((li, j) => li.classList.toggle('on', j === i));
+}
+
+/* ---------- 프롬프트 ---------- */
+const lab = (k, v) => (OPT[k][1].find(o => o[0] === v) || [, ''])[1];
+function makePrompt(){
+  const animal = {round:'동글동글한', mal:'말랑말랑한 젤리 같은', cat:'고양이', bear:'곰', bunny:'토끼', dog:'강아지'}[S.shape];
+  const col = (COLORS.find(c => c[0] === S.color) || [, '노란'])[1];
+  const accTxt = S.acc === 'none' ? '' : `, 주변에 ${lab('acc', S.acc)} 효과`;
+  const txt = S.text.trim() ? `, 아래쪽에 "${S.text.trim()}" 글자를 귀여운 손글씨로` : '';
+  if (S.dance.length){
+    const flow = S.dance.map((st, i) => `${i + 1}) ${EMO[st.e][0]} 표정으로 ${MOVES[st.m][0]}`).join(', ');
+    return `${col} ${animal} 캐릭터 이모티콘이 팔을 움직이며 춤추는 장면. 짧은 팔이 있고 분홍 볼터치${txt}.\n` +
+      `안무 순서: ${flow}.\n` +
+      `각 단계를 한 칸씩 그린 ${S.dance.length}칸 스프라이트 시트, 굵고 둥근 검정 외곽선, 단순한 플랫 색, 흰 배경, 칸마다 정사각형.`;
+  }
+  return `${col} ${animal} 캐릭터 이모티콘. ${lab('eyes', S.eyes)}과 ${lab('mouth', S.mouth)} 입${S.blush ? ', 분홍 볼터치' : ''}${accTxt}. ` +
+    `‘${lab('anim', S.anim)}’ 움직임을 4프레임으로 나눈 스프라이트 시트${txt}. ` +
+    `굵고 둥근 검정 외곽선, 단순한 플랫 색, 흰 배경, 정사각형 360×360.\n` +
+    `같은 캐릭터로 기쁨·슬픔·화남·졸림·감사·놀람·응원·인사 8가지 표정 세트도 그려 줘.`;
+}
+$('copy').addEventListener('click', async () => {
+  try { await navigator.clipboard.writeText($('pr').textContent); $('copied').textContent = '복사했어요.'; }
+  catch { $('copied').textContent = '복사가 막혀 있어요. 글자를 직접 드래그해서 복사해 주세요.'; }
+});
+
+const HELPS = [
+  ['아이디어 뽑기', '캐릭터 이름, 성격, 자주 쓰는 상황을 한꺼번에 받아 보세요.', '반에서 쓸 이모티콘 캐릭터 3개를 이름·성격·말버릇과 함께 제안해 줘'],
+  ['문구 다듬기', '이모티콘 글자는 짧을수록 좋아요. 4글자 안팎으로 추천받아요.', '숙제 끝났을 때 쓸 짧고 웃긴 이모티콘 문구 10개'],
+  ['그림 시안 만들기', '이미지 생성 AI에 위 프롬프트를 넣으면 정교한 캐릭터 시안이 나와요.', '이 캐릭터를 같은 그림체로 8가지 표정 세트로 그려 줘'],
+  ['감정 안무 짜기', '감정의 흐름을 말하면 AI가 어울리는 동작 순서를 짜 줘요. 위의 AI 안무가가 바로 이 일을 해요.', '속상했다가 친구 덕분에 기뻐지는 마음을 8단계 춤 동작으로 짜 줘'],
+  ['움직임 설계', '한 동작을 프레임별로 나눠 달라고 하면 움짤이 자연스러워져요.', '손 흔들며 인사하는 동작을 6프레임으로 나눠 설명해 줘'],
+  ['코딩 도움', '이 웹처럼 새 표정이나 움직임을 코드로 추가해 달라고 할 수 있어요.', '이 이모티콘 메이커에 “윙크” 눈과 “빙빙 날기” 움직임을 추가해 줘'],
+  ['점검받기', '이미 있는 캐릭터와 너무 닮지 않았는지, 문구가 누군가를 놀리지 않는지 확인해요.', '이 캐릭터와 문구에서 저작권이나 배려 면에서 고칠 점이 있을까?']
+];
+$('helps').innerHTML = HELPS.map(([h, d, ex]) => `<li><b>${h}</b>${d}<q>${ex}</q></li>`).join('');
+
+/* ---------- 예시 ---------- */
+$('presets').innerHTML = PRESETS.map(([n], i) => `<button data-p="${i}"><canvas width="192" height="192"></canvas><span>${n}</span></button>`).join('');
+const thumbs = [...$('presets').querySelectorAll('canvas')].map(cv => cv.getContext('2d'));
+$('presets').addEventListener('click', e => {
+  const b = e.target.closest('[data-p]'); if (!b) return;
+  const [n, s] = PRESETS[+b.dataset.p]; set({...s}); $('say').textContent = `‘${n}’ 예시를 불러왔어요.`;
+  window.scrollTo({top: 0, behavior: matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth'});
+});
+
+/* ---------- 미리보기 반복 ---------- */
+const main = $('cv').getContext('2d');
+let playing = !matchMedia('(prefers-reduced-motion: reduce)').matches, tt = 0, last = performance.now();
+$('play').textContent = playing ? '멈춤' : '재생';
+$('play').addEventListener('click', () => { playing = !playing; $('play').textContent = playing ? '멈춤' : '재생'; });
+$('gbg').addEventListener('change', e => $('cbox').classList.toggle('clear', e.target.value === 'clear'));
+function loop(now){
+  const D = S.dance.length ? danceLen(S) : 1.2;
+  if (playing) tt = (tt + (now - last) / 1000 * S.speed / D) % 1;
+  last = now;
+  markStep(tt);
+  const bg = $('gbg').value;
+  draw(main, S, tt, 480, bg === 'clear' ? null : bg);
+  thumbs.forEach((c, i) => draw(c, PRESETS[i][1], tt, 192, null));
+  requestAnimationFrame(loop);
+}
+
+/* ---------- GIF 만들기 ---------- */
+const tick = () => new Promise(r => setTimeout(r, 0));
+function palette(frames, trans){
+  const cnt = new Uint32Array(32768), R = new Uint32Array(32768), G = new Uint32Array(32768), B = new Uint32Array(32768);
+  for (const d of frames) for (let j = 0; j < d.length; j += 4){
+    if (trans && d[j + 3] < 128) continue;
+    const k = (d[j] >> 3) << 10 | (d[j + 1] >> 3) << 5 | d[j + 2] >> 3;
+    cnt[k]++; R[k] += d[j]; G[k] += d[j + 1]; B[k] += d[j + 2];
+  }
+  const keys = []; for (let k = 0; k < 32768; k++) if (cnt[k]) keys.push(k);
+  keys.sort((a, b) => cnt[b] - cnt[a]);
+  const pal = keys.slice(0, 255).map(k => [Math.round(R[k] / cnt[k]), Math.round(G[k] / cnt[k]), Math.round(B[k] / cnt[k])]);
+  if (!pal.length) pal.push([255, 255, 255]);
+  const cache = new Int16Array(32768).fill(-1);
+  const index = (r, g, b) => {
+    const k = (r >> 3) << 10 | (g >> 3) << 5 | b >> 3;
+    let v = cache[k];
+    if (v < 0){
+      let e0 = 1e9;
+      for (let i = 0; i < pal.length; i++){
+        const p = pal[i], dr = p[0] - r, dg = p[1] - g, db = p[2] - b, e = 3 * dr * dr + 4 * dg * dg + 2 * db * db;
+        if (e < e0){ e0 = e; v = i; }
+      }
+      cache[k] = v;
+    }
+    return v;
+  };
+  return {pal, index};
+}
+function lzw(ix, out){
+  const sub = []; let cur = 0, bits = 0, size = 9;
+  const emit = c => { cur |= c << bits; bits += size; while (bits >= 8){ sub.push(cur & 255); cur >>>= 8; bits -= 8; } };
+  emit(256);
+  let next = 258, dict = new Map(), w = ix[0];
+  for (let i = 1; i < ix.length; i++){
+    const k = ix[i], key = w << 8 | k, v = dict.get(key);
+    if (v !== undefined){ w = v; continue; }
+    emit(w);
+    if (next === 4096){ emit(256); dict.clear(); next = 258; size = 9; }
+    else { if (next >= (1 << size)) size++; dict.set(key, next++); }
+    w = k;
+  }
+  emit(w); emit(257);
+  if (bits > 0) sub.push(cur & 255);
+  for (let i = 0; i < sub.length; i += 255){ const ch = sub.slice(i, i + 255); out.push(ch.length); for (const b of ch) out.push(b); }
+  out.push(0);
+}
+let busy = false, lastUrl = null, dlP = null;
+const getDl = () => dlP ??= (window.claude?.use ? Promise.race([window.claude.use('downloads').catch(() => null), new Promise(r => setTimeout(() => r(null), 3000))]) : Promise.resolve(null));
+$('gif').addEventListener('click', async () => {
+  if (busy) return; busy = true; $('gif').disabled = true;
+  try {
+    await document.fonts.load('36px Jua');
+    const px = +$('gsize').value, bgv = $('gbg').value, trans = bgv === 'clear';
+    const D = (S.dance.length ? danceLen(S) : 1.2) / S.speed;
+    const N = S.dance.length ? Math.min(120, Math.max(24, Math.round(D * 12))) : 24, delay = Math.max(2, Math.round(D * 100 / N));
+    const cv = document.createElement('canvas'); cv.width = cv.height = px;
+    const c = cv.getContext('2d', {willReadFrequently: true});
+    const frames = [];
+    for (let i = 0; i < N; i++){
+      draw(c, S, i / N, px, trans ? null : bgv);
+      frames.push(c.getImageData(0, 0, px, px).data);
+      $('prog').textContent = `그림 그리는 중… ${Math.round(i / N * 40)}%`; await tick();
+    }
+    const {pal, index} = palette(frames, trans);
+    const out = [], w16 = v => out.push(v & 255, v >> 8 & 255), str = s => { for (const ch of s) out.push(ch.charCodeAt(0)); };
+    str('GIF89a'); w16(px); w16(px); out.push(0xF7, 0, 0);
+    for (let i = 0; i < 256; i++){ const p = pal[i] || [0, 0, 0]; out.push(p[0], p[1], p[2]); }
+    out.push(0x21, 0xFF, 11); str('NETSCAPE2.0'); out.push(3, 1, 0, 0, 0);
+    const n = px * px;
+    for (let f = 0; f < N; f++){
+      const d = frames[f], ix = new Uint8Array(n);
+      for (let i = 0, j = 0; i < n; i++, j += 4) ix[i] = trans && d[j + 3] < 128 ? 255 : index(d[j], d[j + 1], d[j + 2]);
+      out.push(0x21, 0xF9, 4, trans ? 9 : 4); w16(delay); out.push(trans ? 255 : 0, 0);
+      out.push(0x2C); w16(0); w16(0); w16(px); w16(px); out.push(0, 8);
+      lzw(ix, out);
+      $('prog').textContent = `GIF로 묶는 중… ${40 + Math.round((f + 1) / N * 60)}%`; await tick();
+    }
+    out.push(0x3B);
+    const blob = new Blob([new Uint8Array(out)], {type: 'image/gif'});
+    if (lastUrl) URL.revokeObjectURL(lastUrl);
+    lastUrl = URL.createObjectURL(blob);
+    const name = (S.text.trim() || '이모티콘').replace(/[\\/:*?"<>|]/g, '') + '.gif';
+    $('result').innerHTML = `<img alt="만든 GIF"><a class="dl" download>내려받기</a><p>${Math.round(blob.size / 1024)}KB. 내려받기가 안 되면 그림을 우클릭하거나 길게 눌러 저장하세요.</p>`;
+    $('result').querySelector('img').src = lastUrl;
+    const a = $('result').querySelector('a'); a.href = lastUrl; a.download = name;
+    const dl = await getDl();
+    if (dl) a.addEventListener('click', async e => {
+      e.preventDefault();
+      try { await dl.save({filename: name, data: blob}); }
+      catch { $('prog').textContent = '저장이 취소됐거나 막혔어요. 그림을 우클릭해 저장해 보세요.'; }
+    });
+    $('prog').textContent = '완성했어요!';
+  } catch (err) {
+    $('prog').textContent = 'GIF를 만들지 못했어요: ' + err.message;
+  } finally { busy = false; $('gif').disabled = false; }
+});
+
+/* ---------- 시작 ---------- */
+function start(d){
+  if (d && d.S) S = {...DEF, ...d.S};
+  if (d && d.mood) $('mood').value = d.mood;
+  sync(); requestAnimationFrame(loop);
+}
+window.claude?.hot?.ready ? window.claude.hot.ready(start) : start(window.claude?.hot?.data ?? {});
+}
+</script>
+</body>
+</html>
