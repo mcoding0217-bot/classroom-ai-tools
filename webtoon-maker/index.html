@@ -275,12 +275,13 @@ const LK=[
 {k:'size',t:'크기',o:['손바닥만 한','작은','커다란']},
 {k:'color',t:'몸 색 (털·피부 색)',o:['노란','하얀','살구색','갈색','회색','분홍','하늘색','초록','보라','검은','주황']},
 {k:'pattern',t:'몸 무늬',o:['줄무늬','점박이','얼룩무늬','무늬 없음']},
+{k:'hair',t:'머리색 (머리카락이 있을 때)',o:['검은','갈색','노란','주황','빨간','하얀','은색','분홍','하늘색','파란','초록','보라']},
 {k:'feat',t:'생김새 특징 (3개까지)',o:['큰 눈','반짝이는 눈','동그란 볼','뾰족한 귀','축 처진 귀','긴 꼬리','짧은 다리','통통한 몸','주근깨','앞니 두 개','곱슬머리','양갈래 머리'],max:3},
 {k:'cloth',t:'옷',o:['후드티','멜빵바지','티셔츠와 반바지','원피스','우비','잠옷','망토','우주복','앞치마','옷 없음']},
 {k:'ccolor',t:'옷 색',o:['빨간','파란','노란','초록','분홍','보라','하얀','검은']},
 {k:'cpat',t:'옷 무늬',o:['무늬 없음','체크무늬','줄무늬','물방울무늬','별 무늬','하트 무늬']},
 {k:'acc',t:'늘 함께하는 물건 (2개까지)',o:['빨간 책가방','동그란 안경','리본','야구 모자','목도리','운동화','손목시계','반창고','이름표','작은 왕관'],max:2}];
-const DEFLOOK=()=>({size:'',color:'',pattern:'',feat:[],cloth:'',ccolor:'',cpat:'',acc:[],extra:''});
+const DEFLOOK=()=>({size:'',color:'',pattern:'',hair:'',feat:[],cloth:'',ccolor:'',cpat:'',acc:[],extra:''});
 const MOODS=['웃긴','감동적인','깜짝 반전','신나는 모험','안 무서운 미스터리','교훈이 있는'];
 const DEFMOODS=['웃긴','감동적인','깜짝 반전'];
 
@@ -325,7 +326,7 @@ S={...blank(),...S};S.set={...DEF,...S.set};S.ing={...DEFING,...S.ing};S.look={.
 S.cuts=S.cuts.map(mkCut);if(!Array.isArray(S.moods))S.moods=[...DEFMOODS];
 
 /* hero look */
-const hasLook=()=>{const L=S.look;return!!(L.size||L.color||L.pattern||L.cloth||L.ccolor||L.cpat||L.feat.length||L.acc.length||(L.extra||'').trim())};
+const hasLook=()=>{const L=S.look;return!!(L.size||L.color||L.pattern||L.hair||L.cloth||L.ccolor||L.cpat||L.feat.length||L.acc.length||(L.extra||'').trim())};
 function vals(){
   const g=k=>(S.ingc[k]||'').trim()||S.ing[k];
   const h=g('hero');
@@ -334,13 +335,15 @@ function vals(){
 /* for a human hero the chosen body colour (e.g. 살구색) describes the skin of face and body; nothing is added unless chosen */
 const HUMAN=/사람|아이|어린이|초등학생|학생|소년|소녀|남자|여자|선생님|할머니|할아버지|엄마|아빠|언니|오빠|누나|형|동생|친구|아기$/;
 const isHuman=h=>HUMAN.test(h)&&!/고양이|강아지|햄스터|펭귄|공룡|로봇|외계인|연필|우유갑|곰|토끼|돼지|여우|새/.test(h);
-const skinOf=c=>`얼굴과 몸 피부는 ${/색$/.test(c)?c:c+'색'}`;
+const colorN=c=>/색$/.test(c)?c:c+'색';
+const skinOf=c=>`얼굴과 몸 피부는 ${colorN(c)}`;
 function buildLook(){
   const v=vals(),L=S.look,hu=isHuman(v.h);
   if(!hasLook())return v.look;
   const pat=L.pattern&&L.pattern!=='무늬 없음'?L.pattern:'';
   const parts=[[L.size&&L.size+' 크기의',hu?'':L.color,hu?'':pat,v.h].filter(Boolean).join(' ')];
   if(hu&&L.color)parts.push(skinOf(L.color));
+  if(L.hair)parts.push(`머리색은 ${colorN(L.hair)}`);
   if(L.feat.length)parts.push('생김새는 '+L.feat.join(', '));
   if(L.cloth==='옷 없음')parts.push('옷은 입지 않았어요');
   else if(L.cloth||L.ccolor)parts.push('옷차림은 '+[L.ccolor,L.cpat&&L.cpat!=='무늬 없음'?L.cpat:'',L.cloth||'옷'].filter(Boolean).join(' '));
@@ -355,7 +358,8 @@ function logline(){
 }
 const roll=k=>{const g=ING.find(x=>x.k===k),o=g.o.filter(x=>x!==S.ing[k]);S.ing[k]=o[Math.floor(Math.random()*o.length)];S.ingc[k]=''};
 const rollLook=()=>{const r=a=>a[Math.floor(Math.random()*a.length)],o=k=>LK.find(g=>g.k===k).o,sh=a=>[...a].sort(()=>Math.random()-.5);
-  S.look={size:Math.random()<.4?r(o('size')):'',color:r(o('color')),pattern:r(o('pattern')),feat:sh(o('feat')).slice(0,2),cloth:r(o('cloth')),ccolor:r(o('ccolor')),cpat:r(o('cpat')),acc:sh(o('acc')).slice(0,1),extra:S.look.extra||''}};
+  const hu=isHuman(vals().h),feats=hu?o('feat').filter(f=>!/귀|꼬리/.test(f)):o('feat');
+  S.look={size:Math.random()<.4?r(o('size')):'',color:hu?S.look.color:r(o('color')),pattern:hu?'':r(o('pattern')),hair:hu?r(o('hair')):'',feat:sh(feats).slice(0,2),cloth:r(o('cloth')),ccolor:r(o('ccolor')),cpat:r(o('cpat')),acc:sh(o('acc')).slice(0,1),extra:S.look.extra||''}};
 const save=()=>{try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}};
 
 /* prompts */
