@@ -1,0 +1,1065 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>C++ AI 짝꿍 연습장</title>
+<meta name="claude:search" content="C++ 코딩을 배우면서 AI를 똑똑하게 활용하는 연습을 하는 수업용 도구입니다. 브라우저에서 C++ 코드를 진짜 컴파일러(g++)로 실행하고 자동 채점되는 미션 19개(코드 순서 맞추기, cout 출력, 변수와 자료형, cin 입력, 정수 나눗셈, 조건문, 반복문, 배열, 함수, AI가 짠 코드의 버그 찾기)를 풉니다. 실행 전에 결과를 예측하고, 막히면 정답 대신 힌트만 받기, 컴파일 오류 해석, 한 줄씩 설명, 코드 리뷰, 비슷한 문제 받기 같은 AI 질문(프롬프트)을 자동으로 만들어 ChatGPT·Claude·Gemini에 붙여 넣습니다. 영어 컴파일 오류를 쉬운 우리말로 풀어 주고, AI 계정이 없어도 연습용 AI 선생님이 단계별 힌트와 설명을 줍니다. 질문 점검 체크리스트, 나쁜 질문과 좋은 질문 비교, AI 답변 검사기가 있습니다. C++ 입문, 정보 올림피아드 기초, AI 코딩 튜터, 파슨스 문제라고도 합니다.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Jua&family=Gowun+Dodum&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light dark;
+--bg:light-dark(#c4def2,#0b1824);--ink:light-dark(#0f1f33,#e7f1fb);--card:light-dark(#fffdf8,#152a3d);
+--soft:light-dark(#ecf4fb,#1f3a52);--line:light-dark(#c3d8ea,#33536f);--sh:light-dark(#00599c,#050c14);
+--mut:light-dark(#4b5f78,#a6bbd0);--yel:#ffb547;
+--ok:light-dark(#178a50,#5fe0a0);--bad:light-dark(#d23a3a,#ff7b7b);--code:light-dark(#0e1a29,#08111c)}
+*{box-sizing:border-box;min-width:0}
+[hidden]{display:none!important}
+html,body{margin:0}
+body{background:var(--bg);color:var(--ink);font:17px/1.6 "Gowun Dodum","Malgun Gothic",system-ui,sans-serif;overflow-x:clip}
+h1,h2,h3,.jua{font-family:Jua,"Gowun Dodum","Malgun Gothic",sans-serif;font-weight:400;line-height:1.2;margin:0}
+.band{padding:clamp(18px,3vw,36px) max(4vw,16px)}
+.wrap{max-width:1320px;margin:0 auto}
+header .wrap{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:20px;align-items:center}
+h1{font-size:clamp(32px,5vw,52px)}
+header p{margin:8px 0 0;max-width:62ch;color:var(--mut)}
+header svg{width:clamp(100px,13vw,160px);height:auto}
+.prog{margin-top:14px;display:flex;align-items:center;gap:12px;flex-wrap:wrap}
+.bar{flex:0 1 320px;height:14px;background:var(--card);border-radius:99px;overflow:hidden;border:2px solid var(--line)}
+.bar i{display:block;height:100%;width:0;background:var(--yel);transition:width .4s}
+main{padding-top:0}
+main>.wrap{display:grid;grid-template-columns:minmax(0,1.25fr) minmax(0,1fr);gap:22px;align-items:start}
+@media(max-width:980px){main>.wrap{grid-template-columns:minmax(0,1fr)}header svg{display:none}}
+.card{background:var(--card);border-radius:24px;padding:clamp(16px,2.6vw,26px);box-shadow:0 6px 0 var(--sh)}
+.card+.card{margin-top:22px}
+.side{position:sticky;top:16px;max-height:calc(100vh - 32px);overflow:auto;border-radius:24px}
+@media(max-width:980px){.side{position:static;max-height:none}}
+pre,code,.mono{font-family:Consolas,"D2Coding",monospace}
+.lvs{display:grid;gap:8px;margin-bottom:16px}
+.lv{display:flex;align-items:center;gap:8px;flex-wrap:wrap}
+.lv b{font:16px Jua,sans-serif;color:var(--mut);width:96px;flex:none}
+.mb{min-width:46px;min-height:42px;padding:4px 10px;border-radius:12px;border:2px solid var(--line);background:var(--soft);color:var(--ink);font:16px Jua,sans-serif;cursor:pointer}
+.mb:hover{border-color:var(--sh)}
+.mb.on{background:var(--ink);color:var(--card);border-color:var(--ink)}
+.mb.done::after{content:" ✓";color:var(--ok)}
+.mb.on.done::after{color:var(--yel)}
+.tag{display:inline-block;font:14px Jua,sans-serif;padding:2px 10px;border-radius:99px;background:var(--yel);color:#0f1f33;margin-bottom:6px}
+.tag.det{background:#ff8f6b}.tag.pz{background:#8fd8ff}
+#mTitle{font-size:clamp(26px,3.2vw,34px)}
+#mDesc{margin:6px 0 12px}
+.goal{background:var(--soft);border:2px dashed var(--line);border-radius:14px;padding:10px 14px;font-size:15px}
+.goal pre{margin:4px 0 0;font-size:15px;line-height:1.5;white-space:pre-wrap}
+.goal .row{display:flex;gap:18px;flex-wrap:wrap}
+.edhead{display:flex;justify-content:space-between;align-items:center;gap:10px;margin:16px 0 8px;flex-wrap:wrap}
+.edhead h3{font-size:22px}
+.ed{display:grid;grid-template-columns:44px minmax(0,1fr);background:var(--code);border-radius:16px;overflow:hidden;border:3px solid #1d3550}
+.gut{padding:12px 8px 12px 0;text-align:right;color:#5a7298;font:16px/1.55 Consolas,"D2Coding",monospace;user-select:none;overflow:hidden;white-space:pre}
+#code{display:block;width:100%;min-height:300px;resize:vertical;border:0;outline:0;background:transparent;color:#e8f0ff;caret-color:var(--yel);font:16px/1.55 Consolas,"D2Coding",monospace;padding:12px 12px 12px 10px;white-space:pre;overflow:auto;tab-size:4}
+.ed:focus-within{border-color:var(--yel)}
+.par{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:12px}
+@media(max-width:620px){.par{grid-template-columns:minmax(0,1fr)}}
+.par h4{margin:0 0 6px;font:17px Jua,sans-serif}
+.plist{min-height:180px;border-radius:16px;padding:8px;display:flex;flex-direction:column;gap:6px}
+#pool{background:var(--soft);border:2px dashed var(--line)}
+#pans{background:var(--code);border:3px solid #1d3550}
+.pl{display:block;width:100%;text-align:left;border-radius:10px;padding:8px 10px;cursor:pointer;font:16px/1.4 Consolas,"D2Coding",monospace;white-space:pre;overflow-x:auto}
+#pool .pl{background:var(--card);color:var(--ink);border:2px solid var(--line)}
+#pans .pl{background:#18304a;color:#e8f0ff;border:2px solid #2c4c70}
+.pl:hover{border-color:var(--yel)!important}
+.pl .n{color:#7b90b5;margin-right:8px;font-size:13px}
+.frame{font:14px/1.45 Consolas,"D2Coding",monospace;color:#7b90b5;padding:2px 10px;white-space:pre}
+.empty{color:var(--mut);font-size:14px;padding:8px}
+#pans .empty{color:#7b90b5}
+.btns{display:flex;flex-wrap:wrap;gap:10px;margin-top:12px;align-items:center}
+button.big{min-height:50px;padding:8px 20px;border-radius:16px;border:0;font:19px Jua,sans-serif;cursor:pointer;box-shadow:0 4px 0 rgba(0,0,0,.25)}
+button.big:active{transform:translateY(2px);box-shadow:0 2px 0 rgba(0,0,0,.25)}
+button.big:disabled{opacity:.5;cursor:wait}
+.run{background:var(--yel);color:#0f1f33}
+.chk{background:#00599c;color:#fff}
+button.ghost{min-height:44px;padding:6px 14px;border-radius:14px;border:2px solid var(--line);background:var(--soft);color:var(--ink);font:16px "Gowun Dodum",sans-serif;cursor:pointer}
+button.ghost:hover{border-color:var(--sh)}
+.tog{display:flex;align-items:center;gap:6px;font-size:15px;cursor:pointer;user-select:none}
+.tog input{width:20px;height:20px;accent-color:#00599c}
+label.l{display:block;font-weight:700;margin:14px 0 6px;font-size:15px}
+textarea.plain{width:100%;font:16px/1.5 "Gowun Dodum",sans-serif;color:var(--ink);background:var(--soft);border:2px solid var(--line);border-radius:14px;padding:10px 12px;resize:vertical}
+textarea.mono{font-family:Consolas,"D2Coding",monospace}
+textarea:focus-visible,button:focus-visible,select:focus-visible,input:focus-visible{outline:3px solid var(--yel);outline-offset:2px}
+.out{margin-top:14px;background:var(--code);color:#dfe9ff;border-radius:16px;padding:12px 14px;font:15px/1.55 Consolas,"D2Coding",monospace;white-space:pre-wrap;word-break:break-all;min-height:70px;max-height:320px;overflow:auto}
+.out .dim{color:#7b90b5}
+.status{font-size:14px;color:var(--mut);display:flex;align-items:center;gap:8px}
+.dot{width:10px;height:10px;border-radius:50%;background:#9aa9bb;flex:none}
+.dot.ok{background:#2ecc71}.dot.bad{background:#e74c3c}.dot.load{background:#f0a020}
+.err{margin-top:12px;border-radius:16px;padding:12px 14px;background:light-dark(#fff0ef,#3b1f25);border:2px solid var(--bad)}
+.err b{color:var(--bad)}
+.err details{margin-top:8px;font-size:14px}
+.err details pre{margin:6px 0 0;background:var(--code);color:#dfe9ff;border-radius:10px;padding:8px 10px;white-space:pre-wrap;word-break:break-all;font-size:13px;max-height:200px;overflow:auto}
+.tc{margin-top:8px;border-radius:14px;padding:10px 14px;border:2px solid var(--line);background:var(--soft);font-size:15px}
+.tc.ok{border-color:var(--ok)}.tc.bad{border-color:var(--bad)}
+.tc pre{margin:2px 0;font-size:14px;line-height:1.45;white-space:pre-wrap}
+.cols{display:grid;grid-template-columns:repeat(auto-fit,minmax(140px,1fr));gap:10px;margin-top:4px}
+.win{margin-top:12px;border-radius:16px;padding:14px;background:light-dark(#e6fbef,#163a2a);border:2px solid var(--ok);font-size:16px}
+.win h3{font-size:24px;color:var(--ok)}
+.predict{display:none;margin-top:14px;border-radius:18px;padding:14px 16px;background:light-dark(#f3edff,#2a2550);border:3px solid #8a6cf0}
+.predict.show{display:block}
+.predict h3{font-size:22px}
+.predict p{margin:2px 0 8px;font-size:15px;color:var(--mut)}
+.pres{margin-top:12px;border-radius:16px;padding:12px 14px;border:2px solid #8a6cf0;background:light-dark(#f3edff,#2a2550)}
+.pres h3{font-size:21px}
+.pres pre{margin:2px 0;font-size:14px;white-space:pre-wrap}
+.tabs{display:flex;gap:6px;margin-bottom:14px}
+.tabs button{flex:1;min-height:46px;border:2px solid var(--line);background:var(--soft);border-radius:14px;font:16px Jua,sans-serif;color:var(--mut);cursor:pointer;padding:4px 6px}
+.tabs button.on{background:var(--ink);color:var(--card);border-color:var(--ink)}
+.pane{display:none}.pane.on{display:block}
+.side h2{font-size:26px}
+.side .q{color:var(--mut);margin:2px 0 12px;font-size:15px}
+.aud{display:flex;align-items:center;gap:8px;font-size:15px;margin-bottom:10px}
+select{font:16px "Gowun Dodum",sans-serif;color:var(--ink);background:var(--soft);border:2px solid var(--line);border-radius:12px;padding:6px 10px;min-height:42px}
+.ptypes{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:8px}
+.pt{text-align:left;min-height:62px;padding:8px 12px;border-radius:16px;border:2px solid var(--line);background:var(--card);color:var(--ink);cursor:pointer;font:15px/1.35 "Gowun Dodum",sans-serif}
+.pt b{display:block;font:18px Jua,sans-serif}
+.pt:hover{border-color:var(--sh)}
+.pt.on{background:var(--yel);border-color:var(--ink);color:#0f1f33}
+.why{margin:12px 0 0;padding:10px 14px;border-radius:14px;background:var(--soft);font-size:15px;border-left:6px solid var(--yel)}
+#prompt{min-height:200px;font-size:15px}
+.open{display:flex;flex-wrap:wrap;gap:8px;margin-top:10px}
+.open button{flex:1 1 120px}
+.copy{background:var(--ink);color:var(--card)}
+.tutor{margin-top:16px;border-radius:18px;padding:14px;background:light-dark(#eafaf2,#173528);border:2px solid var(--ok)}
+.tutor h3{font-size:20px}
+.tutor .q{margin:2px 0 10px}
+.bub{margin-top:10px;background:var(--card);border-radius:4px 18px 18px 18px;padding:12px 14px;font-size:15px;border:2px solid var(--line)}
+.bub b.who{font:16px Jua,sans-serif;display:block;margin-bottom:4px}
+.bub ol,.bub ul{margin:4px 0;padding-left:22px}
+.bub li{margin:4px 0}
+.bub code{background:var(--soft);padding:1px 6px;border-radius:6px;font-size:14px}
+.bub .ln{display:grid;grid-template-columns:minmax(0,.9fr) minmax(0,1.1fr);gap:10px;padding:6px 0;border-bottom:1px dashed var(--line)}
+.bub .ln pre{margin:0;font-size:13.5px;white-space:pre-wrap;word-break:break-all}
+.bub small{color:var(--mut)}
+.toast{position:fixed;left:50%;bottom:24px;transform:translateX(-50%) translateY(140px);background:var(--ink);color:var(--card);padding:12px 20px;border-radius:16px;font:17px Jua,sans-serif;transition:transform .3s;z-index:9;max-width:90vw;text-align:center}
+.toast.show{transform:translateX(-50%) translateY(0)}
+.note-ok{font-size:14px;color:var(--ok);min-height:1.4em}
+.cl{list-style:none;padding:0;margin:12px 0 0;display:grid;gap:6px}
+.cl li{display:flex;gap:10px;align-items:flex-start;padding:8px 12px;border-radius:12px;background:var(--soft);font-size:15px;border:2px solid transparent}
+.cl li .ic{flex:none;width:24px;text-align:center}
+.cl li.ok{border-color:var(--ok)}
+.cl li small{display:block;color:var(--mut)}
+.stars{font-size:26px;letter-spacing:2px;margin-top:10px}
+.warn{display:none;margin-top:10px;padding:10px 14px;border-radius:14px;background:light-dark(#fff0ef,#3b1f25);border:2px solid var(--bad);font-size:15px}
+.warn.show{display:block}
+.chips{display:flex;flex-wrap:wrap;gap:6px;margin:8px 0}
+.chip{min-height:40px;padding:6px 12px;border-radius:999px;border:2px solid var(--line);background:var(--card);color:var(--ink);font:15px "Gowun Dodum",sans-serif;cursor:pointer}
+.chip.on{background:var(--yel);border-color:var(--ink);color:#0f1f33;font-weight:700}
+.cmp{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:10px}
+@media(max-width:520px){.cmp{grid-template-columns:minmax(0,1fr)}}
+.cmp>div{border-radius:16px;padding:10px 12px;border:2px solid var(--line);font-size:14px}
+.cmp .b{border-color:var(--bad)}.cmp .g{border-color:var(--ok)}
+.cmp h4{margin:0 0 6px;font:17px Jua,sans-serif}
+.cmp .say{background:var(--soft);border-radius:12px;padding:8px 10px;margin:4px 0;white-space:pre-wrap}
+.cmp .ai{background:var(--code);color:#dfe9ff;border-radius:12px;padding:8px 10px;margin:4px 0;white-space:pre-wrap;font-size:13.5px}
+.cmp .rs{margin-top:6px;font-weight:700}
+.cmp .k{font:13px Jua,sans-serif;color:var(--mut)}
+hr.sep{border:0;border-top:2px dashed var(--line);margin:20px 0}
+.rules{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:14px}
+.rules div{background:var(--soft);border-radius:18px;padding:14px 16px}
+.rules h3{font-size:21px;margin-bottom:4px}
+.rules p{margin:0;font-size:15px;color:var(--mut)}
+footer{text-align:center;color:var(--mut);font-size:14px;padding:0 16px 30px}
+</style>
+</head>
+<body>
+<header class="band">
+  <div class="wrap">
+    <div>
+      <h1>C++ AI 짝꿍 연습장</h1>
+      <p>진짜 C++ 컴파일러로 코드를 실행하고, 막히면 AI에게 <b>정답 말고 힌트를</b> 부탁해요. 영어 오류 메시지는 쉬운 말로 풀어 줘요.</p>
+      <div class="prog"><div class="bar"><i id="barFill"></i></div><span class="jua" id="progTxt">0 / 19 해결</span>
+        <span class="status"><span class="dot" id="ccDot"></span><span id="ccStatus">▶ 실행을 누르면 인터넷의 컴파일러가 코드를 실행해요</span></span></div>
+    </div>
+    <svg viewBox="0 0 160 140" aria-hidden="true">
+      <path d="M58 8l48 27v56l-48 27-48-27V35z" fill="#00599c"/>
+      <path d="M58 22l36 20v42l-36 20-36-20V42z" fill="#0a74c4"/>
+      <text x="58" y="78" text-anchor="middle" font-family="Jua,sans-serif" font-size="30" fill="#fff">C++</text>
+      <path d="M96 44h52a10 10 0 0 1 10 10v30a10 10 0 0 1-10 10h-26l-16 14v-14h-10a10 10 0 0 1-10-10V54a10 10 0 0 1 10-10z" fill="#ffb547" stroke="#0f1f33" stroke-width="3"/>
+      <circle cx="110" cy="69" r="5" fill="#0f1f33"/><circle cx="124" cy="69" r="5" fill="#0f1f33"/><circle cx="138" cy="69" r="5" fill="#0f1f33"/>
+    </svg>
+  </div>
+</header>
+
+<main class="band">
+  <div class="wrap">
+    <section>
+      <div class="card">
+        <div class="lvs" id="lvs"></div>
+        <span class="tag" id="mTag">기초</span>
+        <h2 id="mTitle"></h2>
+        <p id="mDesc"></p>
+        <div class="goal" id="mGoal"></div>
+
+        <div class="edhead">
+          <h3 id="edTitle">내 코드</h3>
+          <button class="ghost" id="resetBtn" type="button">↺ 처음 코드로</button>
+        </div>
+        <div class="ed" id="edBox"><div class="gut" id="gut">1</div><textarea id="code" spellcheck="false" autocapitalize="off" autocomplete="off" aria-label="C++ 코드 입력"></textarea></div>
+        <div class="par" id="parBox" hidden>
+          <div><h4>🧩 코드 조각 (누르면 오른쪽으로)</h4><div class="plist" id="pool"></div></div>
+          <div><h4>📜 main 안에 들어갈 코드 (누르면 다시 왼쪽으로)</h4><div class="plist" id="pans"></div></div>
+        </div>
+        <div id="stdinWrap">
+          <label class="l" for="stdin">입력값 (cin으로 들어갈 값, 띄어쓰기나 줄바꿈으로 구분)</label>
+          <textarea class="plain mono" id="stdin" rows="2"></textarea>
+        </div>
+        <div class="btns">
+          <button class="big run" id="runBtn" type="button">▶ 실행</button>
+          <button class="big chk" id="chkBtn" type="button">✔ 채점하기</button>
+          <label class="tog"><input type="checkbox" id="predTog"> 🔮 실행 전에 결과 예측하기</label>
+        </div>
+        <div class="predict" id="predBox">
+          <h3>🔮 실행하기 전에 예측해 보세요</h3>
+          <p>컴퓨터가 화면에 무엇을 출력할까요? 한 줄에 하나씩 적어 보세요. 예측하면 코드를 더 꼼꼼히 읽게 되고, AI가 준 코드도 그냥 믿지 않게 돼요.</p>
+          <textarea class="plain mono" id="predTxt" rows="3" placeholder="예) 35"></textarea>
+          <div class="btns"><button class="big run" id="predGo" type="button">예측 완료! 실행하기</button><button class="ghost" id="predSkip" type="button">이번엔 건너뛰기</button></div>
+        </div>
+        <div class="out" id="out"><span class="dim">여기에 실행 결과가 나와요. (Ctrl+Enter = 실행)</span></div>
+        <div id="predRes"></div>
+        <div id="errBox"></div>
+        <div id="resBox"></div>
+      </div>
+
+      <div class="card">
+        <h2 style="font-size:26px">AI 활용 약속 4가지</h2>
+        <div class="rules" style="margin-top:12px">
+          <div><h3>① 먼저 스스로</h3><p>최소 5분은 혼자 고민하고, 결과를 예측하고, 실행해 본 다음에 AI에게 물어요.</p></div>
+          <div><h3>② 정답 말고 힌트</h3><p>AI가 대신 짜 준 코드는 내 실력이 아니에요. 힌트와 설명을 부탁해요.</p></div>
+          <div><h3>③ AI 답도 확인</h3><p>AI도 틀릴 수 있어요. AI가 준 코드는 꼭 직접 실행해서 맞는지 확인해요.</p></div>
+          <div><h3>④ 내 말로 정리</h3><p>AI 설명을 내 말로 다시 쓸 수 있어야 진짜 내 것이 돼요.</p></div>
+        </div>
+      </div>
+    </section>
+
+    <aside class="side">
+      <div class="card">
+        <div class="tabs" role="tablist">
+          <button class="on" data-tab="ask" type="button">🤖 AI에게 부탁</button>
+          <button data-tab="check" type="button">🧐 질문 점검</button>
+          <button data-tab="verify" type="button">🔎 답변 검사</button>
+        </div>
+
+        <div class="pane on" id="pane-ask">
+          <h2>무엇을 도와 달라고 할까요?</h2>
+          <p class="q">버튼을 고르면 지금 문제와 내 코드가 들어간 질문이 만들어져요.</p>
+          <div class="aud">나는 <select id="aud"><option value="e">초등학생</option><option value="m" selected>중학생</option><option value="h">고등학생</option></select> 이에요.</div>
+          <div class="ptypes" id="ptypes"></div>
+          <p class="why" id="why"></p>
+
+          <div class="tutor">
+            <h3>🧑‍🏫 연습용 AI 선생님 <small style="font:14px 'Gowun Dodum'">(AI 계정이 없어도 돼요)</small></h3>
+            <p class="q">고른 버튼대로 이 사이트 안의 연습용 선생님이 답해 줘요. 미리 준비된 답이라 진짜 AI보다 짧지만, 정답 코드는 절대 주지 않아요.</p>
+            <button class="big chk" id="tutorBtn" type="button">물어보기</button>
+            <div id="tutorOut"></div>
+          </div>
+
+          <label class="l" for="prompt">진짜 AI에게 보낼 질문 (고쳐 써도 돼요)</label>
+          <textarea class="plain" id="prompt"></textarea>
+          <div class="open">
+            <button class="big copy" id="copyBtn" type="button">📋 복사하기</button>
+          </div>
+          <div class="open">
+            <button class="ghost" data-open="https://chatgpt.com/" type="button">ChatGPT 열기</button>
+            <button class="ghost" data-open="https://claude.ai/new" type="button">Claude 열기</button>
+            <button class="ghost" data-open="https://gemini.google.com/app" type="button">Gemini 열기</button>
+          </div>
+          <p class="q" style="margin-top:8px">열기 버튼은 질문을 복사한 다음 새 탭을 열어요. 입력창에 <b>Ctrl+V</b>로 붙여 넣으세요. AI 답을 받으면 <b>🔎 답변 검사</b> 탭에서 확인해 보세요.</p>
+
+          <label class="l" for="myNote">✏️ AI가 알려 준 것을 내 말로 정리하기</label>
+          <textarea class="plain" id="myNote" rows="3" placeholder="예) int끼리 나누면 소수점이 버려진다. 3.5를 얻으려면 double을 써야 한다."></textarea>
+          <div class="note-ok" id="noteOk"></div>
+        </div>
+
+        <div class="pane" id="pane-check">
+          <h2>내가 쓴 질문, 괜찮을까?</h2>
+          <p class="q">AI에게 보낼 질문을 직접 써 보세요. 좋은 질문의 5가지 조건을 채우는지 바로 알려 줘요.</p>
+          <textarea class="plain" id="myQ" rows="6" placeholder="예) 두 수를 더하는 프로그램을 만들고 있어. 3과 5를 넣었는데 8이 아니라 35가 나와. cout 부분을 바꿔 봤는데 그대로야. 정답은 말고 왜 그런지 힌트만 줘."></textarea>
+          <div class="btns"><button class="ghost" id="addCode" type="button">＋ 내 코드 넣기</button><button class="ghost" id="addErr" type="button">＋ 마지막 오류 넣기</button><button class="ghost" id="useQ" type="button">이 질문 복사하기</button></div>
+          <ul class="cl" id="cl"></ul>
+          <div class="stars" id="stars" aria-live="polite">☆☆☆☆☆</div>
+          <div class="warn" id="warn">⚠️ AI에게 <b>정답이나 코드를 대신 짜 달라고</b> 하면 문제는 풀려도 실력은 그대로예요. "힌트만 줘", "왜 그런지 설명해 줘"로 바꿔 볼까요?</div>
+
+          <hr class="sep">
+          <h2>같은 문제, 다른 질문</h2>
+          <p class="q">질문을 어떻게 하느냐에 따라 AI 답과 내 실력이 어떻게 달라지는지 비교해 보세요. (예시 대화예요)</p>
+          <div class="chips" id="cmpChips"></div>
+          <div class="cmp" id="cmpBox"></div>
+        </div>
+
+        <div class="pane" id="pane-verify">
+          <h2>AI 답변 검사기</h2>
+          <p class="q">AI에게 받은 답을 그대로 붙여 넣으세요. 두 가지를 확인해 줘요.<br>① AI가 정답 코드를 통째로 줘 버렸나? ② AI가 준 코드가 정말 맞나?</p>
+          <textarea class="plain" id="aiAns" rows="8" placeholder="AI 답변을 여기에 붙여 넣으세요 (Ctrl+V)"></textarea>
+          <div class="btns"><button class="big chk" id="verBtn" type="button">🔎 검사하기</button><button class="ghost" id="verClear" type="button">지우기</button></div>
+          <div id="verOut"></div>
+          <div class="why" style="margin-top:14px">💡 <b>왜 검사해요?</b> AI는 자신 있게 틀린 답을 말할 때도 있어요. 그리고 정답 코드를 받아 버렸다면, 창을 닫고 스스로 다시 짜 보는 게 진짜 공부예요.</div>
+        </div>
+      </div>
+    </aside>
+  </div>
+</main>
+<footer>코드를 실행하면 인터넷의 무료 컴파일러 서버(Compiler Explorer)로 코드가 보내져요. 코드에 이름이나 전화번호 같은 개인정보는 쓰지 마세요. 내 코드와 정리 노트는 이 브라우저에만 저장돼요.</footer>
+<div class="toast" id="toast"></div>
+
+<script>
+/* =============== 미션 =============== */
+const LV={0:'순서 맞추기',1:'기초',2:'조건문',3:'반복문',4:'배열·함수',5:'AI 코드 탐정'};
+const HEAD='#include <iostream>\n#include <string>\nusing namespace std;\n\nint main() {\n';
+const TAIL='    return 0;\n}\n';
+const tpl=body=>HEAD+body.split('\n').map(l=>l?'    '+l:'').join('\n')+'\n'+TAIL;
+const MISSIONS=[
+ {lv:0,type:'parsons',title:'자기소개 순서 맞추기',concept:'변수를 먼저 선언하고 쓰기',
+  desc:'코드 조각을 눌러 main 안에 올바른 순서로 쌓으세요. C++에서는 변수를 쓰기 전에 먼저 만들어야(선언) 해요.',
+  lines:['cout << "이름: " << name << endl;','string name = "하늘";','cout << "나이: " << age << endl;','int age = 13;'],
+  tests:[{stdin:'',expect:'이름: 하늘\n나이: 13'}],
+  hints:['변수(name, age)는 쓰기 전에 먼저 선언해야 해요.','cout 줄이 string name = … 줄보다 위에 있으면 “was not declared” 오류가 나요.','값을 넣는 두 줄을 먼저, cout 두 줄을 나중에 놓아 보세요.'],
+  similar:['이름과 좋아하는 과목 변수를 만들어 두 줄로 출력하기','가로·세로 int 변수를 만들고 넓이를 출력하기','세 과목 점수 변수를 만들어 총점 출력하기']},
+ {lv:0,type:'parsons',title:'1부터 5까지 더하기 순서',concept:'반복 전 준비, 반복, 반복 후 출력',
+  desc:'1부터 5까지 더한 값(15)을 출력하도록 조각을 쌓으세요. 필요 없는 조각이 하나 섞여 있어요!',
+  lines:['int total = 0;','for (int i = 1; i <= 5; i++) {','    total = total + i;','}','cout << total << endl;','int total = 1;'],
+  tests:[{stdin:'',expect:'15'}],
+  hints:['합을 담을 상자 total은 반복 전에 0으로 시작해야 해요.','int total = 1; 은 필요 없는 조각이에요. 같은 이름을 두 번 선언하면 오류도 나요.','for 줄 → 더하는 줄 → 닫는 } → cout 순서예요.'],
+  similar:['1부터 10까지의 합','1부터 5까지의 곱','2부터 20까지 짝수의 합']},
+ {lv:0,type:'parsons',title:'합격일까? 순서 맞추기',concept:'if-else 구조와 cin',
+  desc:'점수를 입력받아 60점 이상이면 "합격", 아니면 "다시 도전"을 출력하도록 쌓으세요. 함정 조각이 하나 있어요!',
+  lines:['int score;','cin >> score;','if (score >= 60) {','    cout << "합격" << endl;','} else {','    cout << "다시 도전" << endl;','}','cin << score;'],stdin:'75',
+  tests:[{stdin:'75',expect:'합격'},{stdin:'40',expect:'다시 도전'}],
+  hints:['변수 score를 먼저 선언한 다음 cin으로 값을 받아요.','cin은 화살표가 >> 방향이에요. cin << score; 는 함정 조각이에요.','if 줄 → 들여쓴 cout → } else { → 들여쓴 cout → } 순서예요.'],
+  similar:['나이를 입력받아 8세 이상이면 "입장 가능"','온도가 30 이상이면 "더워요"','짝수면 "짝수", 아니면 "홀수"']},
+ {lv:1,title:'안녕, C++!',concept:'cout으로 출력하기',
+  desc:'화면에 "안녕, C++!" 을 출력하세요. 쉼표와 느낌표까지 똑같이!',
+  starter:tpl('// cout << 다음에 화면에 보일 글자를 써요\n// 글자는 큰따옴표(" ")로 감싸고, 문장 끝에는 ; 을 붙여요\n'),
+  tests:[{stdin:'',expect:'안녕, C++!'}],
+  hints:['cout << 다음에 화면에 보일 글자를 써요.','글자는 큰따옴표로 감싸야 해요. 예) "글자"','C++ 문장 끝에는 세미콜론(;)을 꼭 붙여요. 줄을 바꾸려면 << endl 을 붙여요.'],
+  similar:['"코딩은 재밌어!" 출력하기','세 줄로 자기소개 출력하기(endl 사용)','cout 한 줄로 두 단어를 띄어서 출력하기']},
+ {lv:1,title:'사과 값 계산',concept:'int 변수와 곱셈',
+  desc:'사과 한 개는 1200원이에요. 변수 price에 1200, count에 3을 넣고, 둘을 곱한 총 가격을 출력하세요.',
+  starter:tpl('int price = 1200;\n// count 변수를 만들고, price와 count를 곱해서 출력해 보세요\n'),
+  tests:[{stdin:'',expect:'3600'}],must:[{re:'\\*',msg:'곱셈 기호(*)로 계산해야 해요.'},{re:'count',msg:'count 변수를 만들어 써야 해요.'}],
+  hints:['int count = 3; 처럼 자료형(int)을 붙여 변수를 만들어요.','곱하기 기호는 * 예요.','cout << price * count << endl; 처럼 계산식을 출력할 수 있어요.'],
+  similar:['연필 500원짜리 7자루 값','하루 2000원씩 7일 동안 모은 용돈','한 시간에 4km씩 3시간 걸은 거리']},
+ {lv:1,title:'두 수 더하기',concept:'자료형(string과 int)',
+  desc:'숫자 두 개를 입력받아 더한 값을 출력하세요. 처음 코드를 실행해 보면 이상한 결과가 나와요. 왜 그럴까요?',
+  starter:tpl('string a, b;\ncin >> a >> b;\ncout << a + b << endl;'),stdin:'3 5',
+  tests:[{stdin:'3 5',expect:'8'},{stdin:'10 20',expect:'30'}],
+  hints:['35가 나온 건 3과 5를 숫자가 아니라 글자로 이어 붙였기 때문이에요.','string은 글자를 담는 자료형이에요. 글자끼리 + 하면 이어 붙어요.','숫자를 담는 자료형은 int예요. 변수의 자료형을 바꿔 보세요.'],
+  similar:['두 수를 입력받아 곱 출력','나이를 입력받아 10년 뒤 나이 출력','가로·세로를 입력받아 넓이 출력']},
+ {lv:1,title:'피자 나누기의 비밀',concept:'정수 나눗셈과 double',
+  desc:'피자 7조각을 2명이 똑같이 나누면 한 명당 3.5조각이에요. 그런데 처음 코드를 실행하면 3이 나와요. 3.5가 나오도록 고치세요. (숫자를 직접 쓰지 말고 변수로 계산!)',
+  starter:tpl('int pizza = 7;\nint people = 2;\ncout << pizza / people << endl;'),
+  tests:[{stdin:'',expect:'3.5'}],must:[{re:'pizza',msg:'pizza 변수를 써서 계산해야 해요.'},{re:'/',msg:'나눗셈(/)으로 계산해야 해요.'}],
+  hints:['int는 정수(소수점 없는 수)만 담아요.','int끼리 나누면 결과도 정수가 되어서 .5가 버려져요.','소수점까지 담는 자료형은 double이에요. 변수 하나를 double로 바꿔 보세요.'],
+  similar:['10을 4로 나눈 값(2.5) 출력하기','세 과목 점수의 평균을 소수점까지 구하기','7 / 2 와 7 % 2 의 결과를 예측하고 비교하기']},
+ {lv:2,title:'짝수일까 홀수일까',concept:'if와 나머지 연산(%)',
+  desc:'숫자 하나를 입력받아 짝수면 "짝수", 홀수면 "홀수"를 출력하세요.',
+  starter:tpl('int n;\ncin >> n;\n// 2로 나눈 나머지는 n % 2 로 구해요\n'),stdin:'4',
+  tests:[{stdin:'4',expect:'짝수'},{stdin:'7',expect:'홀수'},{stdin:'0',expect:'짝수'}],
+  hints:['짝수는 2로 나눈 나머지가 0인 수예요.','if (n % 2 == 0) 처럼 == 두 개로 같은지 비교해요. 조건은 괄호로 감싸요.','} else { 를 쓰면 나머지 경우(홀수)를 처리할 수 있어요.'],
+  similar:['3의 배수인지 판별하기','양수·음수·0 판별하기','입력한 수가 10보다 큰지 판별하기']},
+ {lv:2,title:'놀이기구 키 제한',concept:'if-else와 비교 연산',
+  desc:'키(cm)를 입력받아 120 이상이면 "탈 수 있어요", 아니면 "키가 더 커야 해요"를 출력하세요.',
+  starter:tpl('int height;\ncin >> height;\n'),stdin:'130',
+  tests:[{stdin:'130',expect:'탈 수 있어요'},{stdin:'120',expect:'탈 수 있어요'},{stdin:'110',expect:'키가 더 커야 해요'}],
+  hints:['“120 이상”은 120도 포함해요.','“이상”은 >= 기호를 써요.','if (height >= 120) { … } else { … } 모양으로 써요.'],
+  similar:['시험 점수 60점 이상이면 "합격"','8세 이상이면 "입장 가능"','온도가 30도 넘으면 "더워요"']},
+ {lv:2,title:'점수로 등급 매기기',concept:'else if로 여러 갈래 나누기',
+  desc:'점수를 입력받아 90 이상 "A", 80 이상 "B", 70 이상 "C", 그 밖에는 "D"를 출력하세요.',
+  starter:tpl('int score;\ncin >> score;\n'),stdin:'85',
+  tests:[{stdin:'95',expect:'A'},{stdin:'85',expect:'B'},{stdin:'70',expect:'C'},{stdin:'42',expect:'D'}],
+  hints:['조건이 여러 개면 if → else if → else if → else 순서로 써요.','위에서부터 차례로 확인하니까, 큰 점수(90)부터 확인해야 해요.','90점은 80 이상이기도 해요. 순서를 거꾸로 쓰면 어떻게 될지 예측해 보세요.'],
+  similar:['나이로 요금(어린이·청소년·어른) 정하기','온도로 옷차림 추천하기','숫자가 양수·0·음수인지 판별하기']},
+ {lv:3,title:'1부터 10까지',concept:'for 반복문',
+  desc:'반복문을 써서 1부터 10까지 한 줄에 하나씩 출력하세요.',
+  starter:tpl('// for (시작; 조건; 변화) { 반복할 일 } 을 떠올려 보세요\n'),
+  tests:[{stdin:'',expect:'1\n2\n3\n4\n5\n6\n7\n8\n9\n10'}],must:[{re:'\\b(for|while)\\b',msg:'반복문(for나 while)을 써야 해요.'}],
+  hints:['for (int i = 1; i <= 10; i++) 는 i를 1부터 10까지 바꿔 가며 반복해요.','i++ 는 i를 1 늘린다는 뜻이에요. 세 부분은 세미콜론(;)으로 나눠요.','반복할 cout << i << endl; 을 중괄호 { } 안에 넣어요.'],
+  similar:['10부터 1까지 거꾸로 출력','1부터 20까지 홀수만 출력','"안녕"을 5번 출력']},
+ {lv:3,title:'구구단 3단',concept:'반복문 안에서 계산하기',
+  desc:'"3 x 1 = 3" 부터 "3 x 9 = 27" 까지 3단을 출력하세요.',
+  starter:tpl('for (int i = 1; i <= 9; i++) {\n    // 여기에 출력 코드를 써 보세요\n}'),
+  tests:[{stdin:'',expect:[1,2,3,4,5,6,7,8,9].map(i=>`3 x ${i} = ${3*i}`).join('\n')}],must:[{re:'\\b(for|while)\\b',msg:'반복문을 써야 해요.'}],
+  hints:['i가 1부터 9까지 바뀌니까 3 * i 를 계산하면 돼요.','cout은 << 로 여러 값을 이어 쓸 수 있어요. 글자 " x " 와 " = " 는 따옴표로 감싸요.','cout << 3 << " x " << i << " = " << 3 * i << endl;'],
+  similar:['입력한 단의 구구단 출력','2단을 9부터 거꾸로 출력','구구단 2단과 3단을 모두 출력(반복문 두 개)']},
+ {lv:3,title:'1부터 100까지 더하기',concept:'누적 합 변수',
+  desc:'반복문으로 1부터 100까지 모두 더한 값을 출력하세요.',
+  starter:tpl('int total = 0;\n// 반복하면서 total에 하나씩 더해 보세요\n\ncout << total << endl;'),
+  tests:[{stdin:'',expect:'5050'}],must:[{re:'\\b(for|while)\\b',msg:'반복문으로 더해야 해요.'}],
+  tip:'수학자 가우스는 (1 + 100) × 100 ÷ 2 로 계산했대요. 반복문 결과와 비교해 보세요.',
+  hints:['total은 반복 전에 0으로 시작해요.','for (int i = 1; i <= 100; i++) 로 1부터 100까지 반복해요.','반복 안에서 total = total + i; (또는 total += i;)'],
+  similar:['1부터 50까지의 합','1부터 100까지 짝수의 합','입력한 n까지의 합']},
+ {lv:4,title:'점수 평균',concept:'배열과 반복, double 나눗셈',
+  desc:'scores 배열에 있는 점수 5개의 평균을 구해 출력하세요. (결과: 86.2)',
+  starter:tpl('int scores[5] = {80, 95, 70, 100, 86};\n'),
+  tests:[{stdin:'',expect:'86.2'}],must:[{re:'scores\\s*\\[',msg:'scores 배열의 칸을 꺼내서 계산해야 해요.'}],
+  tip:'배열 칸 수를 5로 직접 쓰는 대신 const int N = 5; 처럼 이름을 붙이면 고치기 쉬워요.',
+  hints:['평균 = 합계 ÷ 개수예요. 먼저 반복문으로 합계를 구해요.','배열 칸 번호는 0부터 시작해요. scores[0] ~ scores[4]','합계가 int면 나눗셈 결과가 86이 돼요. double을 떠올려 보세요.'],
+  similar:['키 배열의 평균 구하기','최고점과 최저점의 차이 구하기','80점 이상인 사람 수 세기']},
+ {lv:4,title:'가장 높은 점수 찾기',concept:'반복문으로 최댓값 찾기',
+  desc:'max()나 sort() 같은 도구를 쓰지 말고, 반복문으로 배열에서 가장 큰 수를 찾아 출력하세요.',
+  starter:tpl('int scores[5] = {45, 82, 100, 67, 91};\nint best = scores[0];\n'),
+  tests:[{stdin:'',expect:'100'}],must:[{re:'\\b(for|while)\\b',msg:'반복문을 써야 해요.'}],mustNot:[{re:'max\\s*\\(|max_element|sort\\s*\\(',msg:'max(), max_element, sort() 없이 풀어 보세요.'}],
+  hints:['best에 첫 번째 점수를 넣어 두고 시작해요.','for (int i = 1; i < 5; i++) 로 나머지 점수를 하나씩 best와 비교해요.','scores[i]가 best보다 크면 best를 바꿔요. 반복이 끝나면 best를 출력해요.'],
+  similar:['가장 낮은 점수 찾기','가장 큰 수가 몇 번째 칸에 있는지 찾기','배열에서 짝수만 출력하기']},
+ {lv:4,title:'별 계단 함수',concept:'함수 만들기와 중첩 반복',
+  desc:'숫자 n을 받아 별 계단을 출력하는 함수 void stairs(int n)을 만들고, 입력받은 수로 불러 보세요. 3이면 *, **, *** 이 한 줄씩 나와요.',
+  starter:'#include <iostream>\nusing namespace std;\n\nvoid stairs(int n) {\n    // 여기를 채워 보세요\n}\n\nint main() {\n    int n;\n    cin >> n;\n    stairs(n);\n    return 0;\n}\n',stdin:'3',
+  tests:[{stdin:'3',expect:'*\n**\n***'},{stdin:'5',expect:'*\n**\n***\n****\n*****'}],must:[{re:'void\\s+stairs\\s*\\(',msg:'stairs라는 함수를 void stairs(int n) 으로 만들어야 해요.'}],
+  hints:['바깥 반복은 줄 번호(1~n), 안쪽 반복은 그 줄에 찍을 별 개수예요.','i번째 줄에는 별을 i개 찍어요. 안쪽 반복이 끝나면 endl로 줄을 바꿔요.','for (int i = 1; i <= n; i++) 안에 for (int j = 1; j <= i; j++) 를 넣어 보세요.'],
+  similar:['거꾸로 계단(***부터) 함수','숫자 계단 1, 12, 123 출력','이름을 받아 인사하는 hello(string name) 함수']},
+ {lv:5,det:true,title:'배열 밖으로 나간 반복',concept:'배열 칸 번호의 범위',
+  desc:'AI에게 "배열에 든 다섯 수의 합을 구해 줘"라고 했더니 아래 코드를 줬어요. 결과가 이상하게 나와요. 버그를 찾아 고치세요.',
+  starter:'// AI가 만들어 준 코드\n#include <iostream>\nusing namespace std;\n\nint main() {\n    int nums[5] = {10, 20, 30, 40, 50};\n    int sum = 0;\n    for (int i = 0; i <= 5; i++) {\n        sum += nums[i];\n    }\n    cout << "합계: " << sum << endl;\n    return 0;\n}\n',
+  tests:[{stdin:'',expect:'합계: 150'}],mustNot:[{re:'<=\\s*5\\b',msg:'아직 배열 칸 밖을 읽고 있어요.'}],
+  hints:['칸이 5개인 배열의 칸 번호는 0, 1, 2, 3, 4예요.','i <= 5 이면 i가 5일 때 nums[5]를 읽는데, 그런 칸은 없어요.','C++은 배열 밖을 읽어도 오류 없이 엉뚱한 값을 줄 때가 많아서 더 위험해요. 조건을 고쳐 보세요.'],
+  similar:['배열을 거꾸로 출력하는 코드의 범위 버그 찾기','칸이 10개인 배열을 반복하는 조건 쓰기','배열에서 마지막 칸을 꺼내는 코드 쓰기']},
+ {lv:5,det:true,title:'항상 통과하는 비밀번호',concept:'= (넣기)와 == (같은지 비교)',
+  desc:'비밀번호가 1234면 "통과", 아니면 "틀렸어요"를 출력해야 해요. 그런데 AI 코드는 아무 번호나 넣어도 통과래요! 고쳐 보세요.',
+  starter:'// AI가 만들어 준 코드\n#include <iostream>\nusing namespace std;\n\nint main() {\n    int pw;\n    cin >> pw;\n    if (pw = 1234) {\n        cout << "통과" << endl;\n    } else {\n        cout << "틀렸어요" << endl;\n    }\n    return 0;\n}\n',stdin:'1111',
+  tests:[{stdin:'1234',expect:'통과'},{stdin:'1111',expect:'틀렸어요'}],
+  hints:['if 괄호 안을 자세히 보세요. 기호가 몇 개인가요?','= 하나는 “오른쪽 값을 왼쪽에 넣어라”라는 뜻이에요.','같은지 비교할 때는 = 두 개(==)를 써요.'],
+  similar:['if (a = 0) 이 언제나 거짓이 되는 이유 설명하기','입력한 수가 7인지 확인하는 코드 쓰기','점수가 100점이면 "만점!"을 출력하는 코드 쓰기']},
+ {lv:5,det:true,title:'끝나지 않는 카운트다운',concept:'while의 종료 조건',
+  desc:'5부터 1까지 센 다음 "발사!"를 출력해야 하는데, AI 코드를 실행하면 멈추지 않아요. (몇 초 뒤 자동으로 멈춰요) 고쳐 보세요.',
+  starter:'// AI가 만들어 준 코드\n#include <iostream>\nusing namespace std;\n\nint main() {\n    int n = 5;\n    while (n > 0) {\n        cout << n << endl;\n    }\n    cout << "발사!" << endl;\n    return 0;\n}\n',
+  tests:[{stdin:'',expect:'5\n4\n3\n2\n1\n발사!'}],
+  hints:['while은 조건이 참인 동안 계속 반복해요.','반복 안에서 n이 바뀌지 않아서 n > 0이 영원히 참이에요.','cout 다음 줄에, 같은 중괄호 안에서 n을 1씩 줄이는 코드(n--;)를 넣어 보세요.'],
+  similar:['1부터 세어 10에서 멈추는 while 만들기','입력이 0이 될 때까지 계속 더하는 while 만들기','while 대신 for로 카운트다운 바꿔 보기']},
+];
+
+/* =============== 저장 =============== */
+const KEY='cpp-ai-buddy-v1';
+let S={cur:0,code:{},solved:{},notes:{},ai:{},hints:{},par:{},aud:'m',pred:true,predN:0,predHit:0};
+try{Object.assign(S,JSON.parse(localStorage.getItem(KEY)||'{}'))}catch(e){}
+const save=()=>{try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}};
+const $=id=>document.getElementById(id);
+const esc=s=>String(s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+let lastRun=null,lastCheck=null;
+const cur=()=>MISSIONS[S.cur];
+const isPar=m=>m.type==='parsons';
+
+/* =============== 컴파일러 (Compiler Explorer, 안 되면 Wandbox) =============== */
+async function fetchJSON(url,body,ms){
+  const ac=new AbortController();const t=setTimeout(()=>ac.abort(),ms||25000);
+  try{const r=await fetch(url,{method:'POST',headers:{'Content-Type':'application/json',Accept:'application/json'},body:JSON.stringify(body),signal:ac.signal});
+    if(!r.ok)throw new Error('HTTP '+r.status);return await r.json();}
+  finally{clearTimeout(t);}
+}
+const joinTxt=a=>(a||[]).map(x=>x.text).join('\n');
+async function viaGodbolt(src,stdin){
+  const d=await fetchJSON('https://godbolt.org/api/compiler/g132/compile',{source:src,
+    options:{userArguments:'-O0 -std=c++17 -fno-unreachable-traps -fdiagnostics-color=never',executeParameters:{args:[],stdin},
+      compilerOptions:{executorRequest:true,skipAsm:true},filters:{execute:true},tools:[],libraries:[]},
+    lang:'c++',allowStoreCodeDebug:false});
+  const b=d.buildResult||{};
+  if(!d.didExecute){const diag=joinTxt(b.stderr);if(/error/i.test(diag))return{build:false,diag};throw new Error('not executed');}
+  const out=joinTxt(d.stdout);
+  return{build:true,out:out?out+'\n':'',stderr:joinTxt(d.stderr),code:d.code,timedOut:!!d.timedOut||d.code===143||d.code===137,truncated:!!d.truncated};
+}
+async function viaWandbox(src,stdin){
+  const d=await fetchJSON('https://wandbox.org/api/compile.json',{code:src,compiler:'gcc-head',stdin,'compiler-option-raw':'-std=c++17\n-O0\n-fno-unreachable-traps'},30000);
+  const ce=d.compiler_error||'';
+  if(/OCI runtime|Resource temporarily/i.test(ce))throw new Error('wandbox busy');
+  if(/error:/.test(ce)&&!d.program_output&&!d.program_error)return{build:false,diag:ce};
+  const sig=d.signal||'';
+  return{build:true,out:d.program_output||'',stderr:(d.program_error||'')+(sig?`\nProgram terminated with signal ${sig}`:''),code:+d.status,timedOut:/Killed|Terminated|CPU time/i.test(sig),truncated:false};
+}
+async function compileRun(src,stdin){
+  setCC('load');
+  for(const f of [viaGodbolt,viaWandbox]){
+    try{const r=await f(src,stdin);setCC('ok');return r;}catch(e){console.warn(f.name,e);}
+  }
+  setCC('fail');return null;
+}
+function setCC(s){
+  $('ccDot').className='dot'+(s==='ok'?' ok':s==='fail'?' bad':s==='load'?' load':'');
+  $('ccStatus').textContent=s==='ok'?'컴파일러 연결됨':s==='fail'?'컴파일러에 연결하지 못했어요. 인터넷 연결을 확인하고 잠시 뒤 다시 해 보세요.':s==='load'?'컴파일하고 실행하는 중…':'▶ 실행을 누르면 인터넷의 컴파일러가 코드를 실행해요';
+}
+const NET_FAIL='컴파일러 서버에 연결하지 못했어요. 인터넷 연결을 확인하고 잠시 뒤 다시 실행해 보세요.';
+
+/* 채점: 한 번 컴파일해서 시험 여러 개를 한꺼번에 돌린다 */
+function harness(src,tests){
+  const ins=tests.map(t=>JSON.stringify(String(t.stdin||''))).join(',');
+  return '#include <iostream>\n#include <sstream>\n#include <string>\n#define main __user_main\n#line 1\n'+src+
+   '\n#undef main\nstatic const char* __ins[]={'+ins+'};\nint main(){for(int __k=0;__k<'+tests.length+';__k++){std::istringstream __in(__ins[__k]);std::ostringstream __out;'+
+   'std::streambuf* __ib=std::cin.rdbuf(__in.rdbuf());std::streambuf* __ob=std::cout.rdbuf(__out.rdbuf());std::cin.clear();__user_main();'+
+   'std::cin.rdbuf(__ib);std::cout.rdbuf(__ob);std::cout<<"\\n@@CASE"<<__k<<"@@\\n"<<__out.str()<<std::flush;}std::cout<<"\\n@@END@@\\n"<<std::flush;return 0;}';
+}
+async function runTests(src,tests){
+  /* printf·scanf를 쓰면 한꺼번에 돌릴 수 없어서 하나씩 */
+  if(/\b(printf|scanf|puts|putchar|getchar)\s*\(/.test(src)||/\bmain\s*\(\s*int/.test(src)){
+    const rs=await Promise.all(tests.map(t=>compileRun(src,t.stdin||'')));
+    if(rs.some(r=>!r))return{net:true};
+    if(!rs[0].build)return{build:false,diag:rs[0].diag};
+    return{build:true,cases:rs.map(r=>({out:r.out,err:runtimeErr(r)}))};
+  }
+  const r=await compileRun(harness(src,tests),'');
+  if(!r)return{net:true};
+  if(!r.build)return{build:false,diag:r.diag.replace(/__user_main/g,'main')};
+  const parts=r.out.split(/\n?@@CASE(\d+)@@\n/);const got={};
+  for(let k=1;k<parts.length;k+=2)got[+parts[k]]=parts[k+1].replace(/\n?@@END@@\n?$/,'');
+  const ended=/@@END@@/.test(r.out);
+  return{build:true,cases:tests.map((t,k)=>{
+    if(k in got&&(k<tests.length-1?(k+1) in got:ended))return{out:got[k],err:null};
+    if(k in got||(!(k in got)&&(k===0||(k-1) in got)))return{out:'',err:runtimeErr(r)||{type:'Crash',short:'프로그램이 중간에 멈췄어요',last:'crash'}};
+    return{out:'',err:{type:'Skip',short:'앞의 시험에서 멈춰서 실행하지 못했어요',last:'skip'}};
+  })};
+}
+
+/* =============== 오류 풀이 =============== */
+const FRIENDLY={
+ semi:'세미콜론(;)이 빠졌어요. C++은 문장마다 끝에 ; 을 붙여야 해요. 알려 준 줄이나 그 바로 위 줄의 끝을 확인하세요.',
+ std:'cout, cin, endl, string 같은 이름을 컴퓨터가 몰라요. 맨 위에 #include <iostream> 과 using namespace std; 가 있는지 확인하세요.',
+ undeclared:'선언하지 않은 이름을 썼어요. 변수를 만들기(int x; 처럼) 전에 썼거나, 철자가 틀렸거나, 글자에 따옴표를 빠뜨렸을 수 있어요. 중괄호 { } 밖에서 만든 변수인지도 확인하세요.',
+ brace:'중괄호 { } 의 짝이 맞지 않아요. 여는 { 마다 닫는 } 가 하나씩 있는지 세어 보세요.',
+ quote:'따옴표 " 의 짝이 맞지 않아요. 글자는 "글자" 처럼 양쪽을 큰따옴표로 감싸야 해요.',
+ operator:'연산자를 쓸 수 없는 자리예요. cout은 <<, cin은 >> 방향인지, 글자와 숫자를 섞어 계산하지 않았는지 확인하세요.',
+ convert:'자료형이 맞지 않아요. 숫자 변수(int)에 글자("…")를 넣거나, 그 반대로 했을 수 있어요. 글자 하나는 작은따옴표(\'a\'), 글자 여러 개는 큰따옴표("abc")예요.',
+ elseNoIf:'else 앞에 짝이 되는 if가 없어요. if (조건) 바로 뒤에 ; 을 붙였거나, 중괄호가 잘못 닫혔을 수 있어요.',
+ redecl:'같은 이름의 변수를 두 번 만들었어요. 이미 만든 변수에 값을 바꿀 때는 자료형(int 등)을 다시 쓰지 않아요.',
+ syntax:'문법 오류예요. 괄호 ( ), 따옴표, 세미콜론이 빠지거나 짝이 안 맞는지 살펴보세요.',
+ include:'#include 다음의 이름이 틀렸어요. 예) #include <iostream>',
+ func:'함수의 결과(반환값) 모양이 맞지 않아요. void 함수는 값을 돌려주지 않고, int 함수는 return 으로 값을 돌려줘야 해요.',
+ args:'함수에 넣는 값의 개수나 종류가 함수를 만들 때와 달라요.',
+ SIGFPE:'0으로 나누려고 했어요. 수학에서도 0으로는 나눌 수 없어요. 나누는 수가 0이 되지 않는지 확인하세요.',
+ SIGSEGV:'허락되지 않은 메모리를 건드렸어요. 배열 칸 번호가 범위를 벗어나지 않았는지 확인하세요. (칸 번호는 0부터!)',
+ SIGABRT:'프로그램이 스스로 멈췄어요. 문자열이나 배열을 범위 밖으로 쓰지 않았는지 확인하세요.',
+ Crash:'프로그램이 중간에 비정상적으로 멈췄어요. 0으로 나누기나 배열 범위를 확인하세요.'
+};
+const ERR_RULES=[
+ [/expected ['‘]?;['’]? before|expected ['‘]?;['’]? at end/,'semi'],
+ [/['‘](cout|cin|endl|string)['’] was not declared/,'std'],
+ [/was not declared in this scope|has not been declared/,'undeclared'],
+ [/expected ['‘]?\}['’]? at end of input|expected declaration before ['‘]?\}|expected unqualified-id before|a function-definition is not allowed/,'brace'],
+ [/missing terminating ["'] character/,'quote'],
+ [/no match for ['‘]operator|invalid operands/,'operator'],
+ [/cannot convert|invalid conversion|conversion from .* to non-scalar/,'convert'],
+ [/['‘]else['’] without a previous ['‘]if/,'elseNoIf'],
+ [/redeclaration of|conflicting declaration/,'redecl'],
+ [/No such file or directory/,'include'],
+ [/return-statement with|void value not ignored|no return statement/,'func'],
+ [/too (few|many) arguments/,'args'],
+ [/expected|stray/,'syntax'],
+];
+function parseDiag(diag){
+  const ls=String(diag).replace(/\r/g,'').split('\n');
+  let line=null,msg=null;
+  for(const l of ls){const m=l.match(/(?:<source>|prog\.cc|example\.cpp|[\w.-]+\.(?:cpp|cc)):(\d+)(?::\d+)?:\s*(?:fatal )?error:\s*(.*)$/);if(m){line=+m[1];msg=m[2];break;}}
+  if(!msg){const m=ls.find(l=>/error/i.test(l));msg=(m||ls[0]||'컴파일 오류').trim();}
+  msg=msg.replace(/[‘’]/g,"'");
+  const rule=ERR_RULES.find(r=>r[0].test(msg));
+  return{line,type:rule?rule[1]:'other',last:msg,short:(line?`${line}번째 줄: `:'')+msg,full:diag};
+}
+function runtimeErr(r){
+  if(r.timedOut)return TIMEOUT_ERR;
+  const m=(r.stderr||'').match(/SIG[A-Z]+/);
+  if(m)return{type:m[0],short:`프로그램이 멈췄어요 (${m[0]})`,last:m[0]};
+  if(r.code&&r.code!==0&&r.code!==-1)return{type:'Crash',short:`프로그램이 비정상 종료됐어요 (종료 코드 ${r.code})`,last:'exit '+r.code};
+  return null;
+}
+const TIMEOUT_ERR={type:'Timeout',short:'실행이 끝나지 않아 멈췄어요 (무한 반복 의심)',last:'Timeout'};
+function showErr(e){
+  if(!e){$('errBox').innerHTML='';return;}
+  if(e.type==='Net'){$('errBox').innerHTML=`<div class="err"><b>📡 ${esc(NET_FAIL)}</b></div>`;return;}
+  if(e.type==='Timeout'){$('errBox').innerHTML='<div class="err"><b>⏱ 실행이 끝나지 않아 멈췄어요.</b><div style="margin-top:4px">반복문이 끝나지 않는 “무한 반복”일 수 있어요. 반복할 때마다 조건에 쓰인 변수가 바뀌는지 살펴보세요.</div></div>';return;}
+  const head=e.full?'🐞 컴파일 오류 · ':'💥 ';
+  $('errBox').innerHTML=`<div class="err"><b>${head}${esc(e.short)}</b><div style="margin-top:4px">${esc(FRIENDLY[e.type]||'오류 메시지를 잘 읽어 보세요. 모르겠다면 오른쪽에서 “오류·결과 해석”을 골라 물어보세요.')}</div>${e.full?`<details><summary>컴파일러가 보낸 원래 메시지 보기</summary><pre>${esc(e.full)}</pre></details>`:''}</div>`;
+}
+
+/* =============== 화면 =============== */
+function renderNav(){
+  const box=$('lvs');box.innerHTML='';
+  Object.keys(LV).forEach(lv=>{
+    const row=document.createElement('div');row.className='lv';row.innerHTML=`<b>${LV[lv]}</b>`;
+    MISSIONS.forEach((m,i)=>{if(m.lv!=lv)return;
+      const b=document.createElement('button');b.type='button';
+      b.className='mb'+(i===S.cur?' on':'')+(S.solved[i]?' done':'');
+      b.textContent=i+1;b.title=m.title;b.setAttribute('aria-label',`${i+1}번 ${m.title}`);
+      b.onclick=()=>{S.cur=i;save();loadMission();};
+      row.appendChild(b);});
+    box.appendChild(row);
+  });
+  const n=Object.keys(S.solved).length;
+  $('progTxt').textContent=`${n} / ${MISSIONS.length} 해결`;
+  $('barFill').style.width=(n/MISSIONS.length*100)+'%';
+}
+function goalHTML(m){
+  const t=m.tests[0];
+  return `<b>이렇게 나오면 성공!</b><div class="row">${t.stdin?`<div>입력<pre>${esc(t.stdin)}</pre></div>`:''}<div>출력<pre>${esc(t.expect)}</pre></div></div>`;
+}
+function loadMission(){
+  const m=cur(),i=S.cur;
+  $('mTag').textContent=`${i+1}번 · ${LV[m.lv]}`;$('mTag').className='tag'+(m.det?' det':isPar(m)?' pz':'');
+  $('mTitle').textContent=m.title;$('mDesc').textContent=m.desc;$('mGoal').innerHTML=goalHTML(m);
+  $('edBox').hidden=isPar(m);$('parBox').hidden=!isPar(m);
+  $('edTitle').textContent=isPar(m)?'코드 조각 쌓기':'내 코드';
+  $('resetBtn').textContent=isPar(m)?'↺ 다시 섞기':'↺ 처음 코드로';
+  if(isPar(m))renderPar();else{$('code').value=S.code[i]??m.starter;gutter();}
+  const needIn=(m.starter&&/cin\s*>>/.test(m.starter))||m.tests.some(t=>t.stdin);
+  $('stdinWrap').style.display=needIn?'':'none';
+  $('stdin').value=m.stdin||'';
+  $('myNote').value=S.notes[i]||'';$('noteOk').textContent='';
+  $('out').innerHTML='<span class="dim">여기에 실행 결과가 나와요. (Ctrl+Enter = 실행)</span>';
+  showErr(null);$('resBox').innerHTML='';$('predRes').innerHTML='';hidePredict();
+  lastRun=null;lastCheck=null;$('tutorOut').innerHTML='';$('verOut').innerHTML='';
+  renderNav();buildPrompt();
+}
+function gutter(){
+  const n=$('code').value.split('\n').length;
+  $('gut').textContent=Array.from({length:n},(_,k)=>k+1).join('\n');
+  $('gut').scrollTop=$('code').scrollTop;
+}
+function getCode(){
+  const m=cur();
+  if(isPar(m)){const p=parState();return tpl(p.ans.map(k=>m.lines[k]).join('\n'));}
+  return $('code').value;
+}
+
+/* =============== 코드 순서 맞추기 =============== */
+function shuffled(n){
+  let a;do{a=[...Array(n).keys()];for(let i=n-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]];}}while(n>1&&a.every((v,i)=>v===i));
+  return a;
+}
+function parState(){
+  const i=S.cur,m=cur();
+  if(!S.par[i]||S.par[i].order.length!==m.lines.length)S.par[i]={order:shuffled(m.lines.length),ans:[]};
+  return S.par[i];
+}
+function renderPar(){
+  const m=cur(),p=parState();
+  const pool=p.order.filter(k=>!p.ans.includes(k));
+  $('pool').innerHTML=pool.length?pool.map(k=>`<button type="button" class="pl" data-k="${k}">${esc(m.lines[k])}</button>`).join(''):'<div class="empty">조각을 모두 옮겼어요. 필요 없는 조각은 다시 눌러 빼 두세요.</div>';
+  $('pans').innerHTML='<div class="frame">int main() {</div>'+(p.ans.length?p.ans.map((k,n)=>`<button type="button" class="pl" data-k="${k}"><span class="n">${n+1}</span>${esc(m.lines[k])}</button>`).join(''):'<div class="empty">왼쪽 조각을 눌러 위에서부터 차례로 쌓아요.</div>')+'<div class="frame">    return 0;\n}</div>';
+  $('pool').querySelectorAll('.pl').forEach(b=>b.onclick=()=>{p.ans.push(+b.dataset.k);save();renderPar();buildPrompt();});
+  $('pans').querySelectorAll('.pl').forEach(b=>b.onclick=()=>{p.ans=p.ans.filter(k=>k!==+b.dataset.k);save();renderPar();buildPrompt();});
+}
+
+/* =============== 편집기 =============== */
+const code=$('code');
+code.addEventListener('input',()=>{S.code[S.cur]=code.value;save();gutter();});
+code.addEventListener('scroll',()=>{$('gut').scrollTop=code.scrollTop;});
+function insert(txt,caretBack){code.setRangeText(txt,code.selectionStart,code.selectionEnd,'end');if(caretBack){code.selectionStart=code.selectionEnd=code.selectionStart-caretBack;}code.dispatchEvent(new Event('input'));}
+code.addEventListener('keydown',e=>{
+  if(e.key==='Enter'&&(e.ctrlKey||e.metaKey)){e.preventDefault();run();return;}
+  const s=code.selectionStart,st=code.value.lastIndexOf('\n',s-1)+1,before=code.value.slice(st,s);
+  if(e.key==='Tab'){e.preventDefault();
+    if(e.shiftKey){const k=(code.value.slice(st).match(/^ {1,4}/)||[''])[0].length;if(k){code.setRangeText('',st,st+k,'preserve');code.selectionStart=code.selectionEnd=Math.max(st,s-k);code.dispatchEvent(new Event('input'));}}
+    else insert('    ');return;}
+  if(e.key==='}'&&/^ {4,}$/.test(before)&&code.selectionStart===code.selectionEnd){
+    e.preventDefault();code.setRangeText('}',s-4,s,'end');code.dispatchEvent(new Event('input'));return;}
+  if(e.key==='Enter'&&!e.shiftKey&&!e.isComposing){
+    const ind=(before.match(/^\s*/)||[''])[0];
+    e.preventDefault();
+    if(/\{\s*$/.test(before)){
+      if(code.value[code.selectionEnd]==='}')insert('\n'+ind+'    \n'+ind,ind.length+1);
+      else insert('\n'+ind+'    ');
+    }else insert('\n'+ind);}
+});
+document.addEventListener('keydown',e=>{if(e.key==='Enter'&&(e.ctrlKey||e.metaKey)&&isPar(cur())){e.preventDefault();run();}});
+$('resetBtn').onclick=()=>{
+  if(isPar(cur())){delete S.par[S.cur];save();renderPar();buildPrompt();return;}
+  if(!confirm('처음 코드로 되돌릴까요? 지금 쓴 코드는 사라져요.'))return;
+  delete S.code[S.cur];save();code.value=cur().starter;gutter();buildPrompt();
+};
+
+/* =============== 예측하고 실행하기 =============== */
+let predictArmed=false;
+$('predTog').checked=S.pred;
+$('predTog').onchange=e=>{S.pred=e.target.checked;save();if(!S.pred)hidePredict();};
+function showPredict(){$('predBox').classList.add('show');$('predTxt').value='';$('predRes').innerHTML='';$('predTxt').focus();}
+function hidePredict(){$('predBox').classList.remove('show');}
+$('predGo').onclick=()=>{if(!$('predTxt').value.trim()){toast('먼저 예측을 적어 보세요. 모르겠으면 “건너뛰기”를 눌러요.');return;}predictArmed=true;run();};
+$('predSkip').onclick=()=>{hidePredict();run(true);};
+
+/* =============== 실행 / 채점 =============== */
+const norm=s=>String(s).replace(/\r/g,'').split('\n').map(l=>l.replace(/\s+$/,'')).join('\n').trim();
+/* cin 앞에 "숫자: " 같은 안내 문구를 붙여도 통과하도록 너그럽게 비교 */
+function same(got,exp){
+  const g=norm(got).split('\n'),e=norm(exp).split('\n');
+  if(g.join('\n')===e.join('\n'))return true;
+  const g2=g.map(l=>l.replace(/^.*[:?]\s*/,'')).filter(l=>l!=='');
+  return e.every(l=>!/[:?]/.test(l))&&g2.length===e.length&&g2.every((l,i)=>l===e[i]);
+}
+function busy(b){$('runBtn').disabled=$('chkBtn').disabled=$('predGo').disabled=$('verBtn').disabled=b;}
+async function run(skipPredict){
+  const src=getCode();
+  if(!src.trim()){toast('먼저 코드를 써 보세요.');return;}
+  if(isPar(cur())&&!parState().ans.length){toast('먼저 코드 조각을 쌓아 보세요.');return;}
+  if(S.pred&&!predictArmed&&skipPredict!==true){showPredict();return;}
+  const pred=predictArmed?$('predTxt').value:null;predictArmed=false;hidePredict();
+  busy(true);$('out').innerHTML='<span class="dim">컴파일하고 실행하는 중… (몇 초 걸려요)</span>';showErr(null);$('resBox').innerHTML='';$('predRes').innerHTML='';
+  const r=await compileRun(src,$('stdin').value);
+  busy(false);
+  if(!r){$('out').innerHTML='<span class="dim">(실행하지 못함)</span>';showErr({type:'Net'});return;}
+  if(!r.build){const e=parseDiag(r.diag);lastRun={code:src,out:'',err:e};$('out').innerHTML='<span class="dim">(컴파일 오류라서 실행하지 못했어요)</span>';showErr(e);
+    if(pred!==null)showPredResult(pred,null,'(컴파일 오류)');buildPrompt();return;}
+  const e=runtimeErr(r);
+  lastRun={code:src,out:r.out,err:e};
+  let shown=r.out.length>4000?r.out.slice(0,4000)+'\n…(출력이 너무 길어서 잘랐어요)':r.out;
+  $('out').textContent=shown||(e?'':'(출력된 내용이 없어요)');
+  showErr(e);
+  if(pred!==null)showPredResult(pred,e?null:r.out,e&&e.type==='Timeout'?'(끝나지 않음)':null);
+  buildPrompt();
+}
+function showPredResult(pred,out,why){
+  S.predN++;
+  const hit=out!==null&&same(out,pred);
+  const actual=why||(out!==null?(out.trim().slice(0,1500)||'(출력 없음)'):'(오류로 멈춤)');
+  if(hit)S.predHit++;save();
+  $('predRes').innerHTML=`<div class="pres"><h3>${hit?'🎯 예측 성공!':'🤔 예측과 달라요'}</h3>
+   ${hit?'코드를 정확히 읽었어요.':'어디서부터 달라졌는지 찾아보세요. 달라진 곳에 내가 잘못 이해한 부분이 숨어 있어요.'}
+   ${hit?'':`<div class="cols"><div>내 예측<pre>${esc(pred.trim())}</pre></div><div>실제 결과<pre>${esc(actual)}</pre></div></div>`}
+   <div style="font-size:14px;margin-top:6px;color:var(--mut)">지금까지 예측 성공 ${S.predHit} / ${S.predN}</div></div>`;
+}
+async function gradeCode(m,src){
+  const stripped=src.replace(/\/\/.*$/gm,'').replace(/\/\*[\s\S]*?\*\//g,'');
+  const probs=[];
+  (m.must||[]).forEach(r=>{if(!new RegExp(r.re).test(stripped))probs.push(r.msg);});
+  (m.mustNot||[]).forEach(r=>{if(new RegExp(r.re).test(stripped))probs.push(r.msg);});
+  const r=await runTests(src,m.tests);
+  if(r.net)return{net:true,ok:false,probs,cases:[]};
+  if(!r.build)return{ok:false,compile:parseDiag(r.diag),probs,cases:[]};
+  const cases=m.tests.map((t,k)=>{const c=r.cases[k];return{t,out:c.out,err:c.err,ok:!c.err&&same(c.out,t.expect)};});
+  return{ok:!probs.length&&cases.every(c=>c.ok),probs,cases,timeout:cases.some(c=>c.err&&c.err.type==='Timeout')};
+}
+async function check(){
+  const m=cur(),src=getCode();
+  if(!src.trim()||(isPar(m)&&!parState().ans.length)){toast(isPar(m)?'먼저 코드 조각을 쌓아 보세요.':'먼저 코드를 써 보세요.');return;}
+  hidePredict();busy(true);$('resBox').innerHTML='<div class="tc">컴파일하고 채점하는 중… (몇 초 걸려요)</div>';showErr(null);$('predRes').innerHTML='';
+  const g=await gradeCode(m,src);
+  busy(false);
+  if(g.net){$('resBox').innerHTML='';showErr({type:'Net'});return;}
+  let html='',firstFail=null;
+  if(g.compile){
+    showErr(g.compile);firstFail={err:g.compile};
+    html+='<div class="tc bad">🐞 컴파일 오류가 있어서 채점하지 못했어요. 위의 오류 설명을 읽고 고쳐 보세요.</div>';
+  }
+  g.cases.forEach((c,k)=>{
+    if(!c.ok&&!firstFail)firstFail=c.err&&c.err.type==='Timeout'?{timeout:true}:{stdin:c.t.stdin,expect:c.t.expect,got:c.out,err:c.err};
+    html+=`<div class="tc ${c.ok?'ok':'bad'}"><b>${c.ok?'✅':'❌'} 시험 ${k+1}</b>${c.t.stdin?` · 입력: ${esc(c.t.stdin.replace(/\n/g,', '))}`:''}
+      ${c.ok?'':`<div class="cols"><div>기대한 결과<pre>${esc(c.t.expect)}</pre></div><div>내 결과<pre>${c.err?'💥 '+esc(c.err.short):esc(c.out.trim().slice(0,800)||'(출력 없음)')}</pre></div></div>`}</div>`;
+  });
+  g.probs.forEach(p=>html+=`<div class="tc bad">📏 ${esc(p)}</div>`);
+  lastCheck={ok:g.ok,fail:firstFail,probs:g.probs,code:src};
+  if(g.ok){
+    const first=!S.solved[S.cur];S.solved[S.cur]=true;save();renderNav();
+    html+=`<div class="win"><h3>🎉 통과!</h3>${first?'미션을 해결했어요. ':''}이제 오른쪽에서 <b>✅ 코드 리뷰</b>로 더 좋은 방법이 있는지 물어보고, 알게 된 것을 내 말로 정리해 보세요.${S.cur<MISSIONS.length-1?' <button class="ghost" type="button" id="nextBtn">다음 미션 →</button>':''}</div>`;
+  }else html+='<div class="tc">💡 막히면 오른쪽에서 <b>🐞 오류·결과 해석</b>이나 <b>💡 힌트만 받기</b>를 골라 보세요.</div>';
+  $('resBox').innerHTML=html;
+  const nb=$('nextBtn');if(nb)nb.onclick=()=>{S.cur++;save();loadMission();window.scrollTo({top:0,behavior:'smooth'});};
+  selectType(g.ok?'review':'error');
+}
+$('runBtn').onclick=()=>run();$('chkBtn').onclick=check;
+
+/* =============== AI 질문 만들기 =============== */
+const TYPES=[
+ {k:'hint',ic:'💡',name:'힌트만 받기',sub:'정답 없이 한 단계씩',
+  why:'정답을 받으면 그 문제만 끝나지만, 힌트를 받아 스스로 풀면 비슷한 문제도 풀 수 있게 돼요. “한 단계만”이라고 하면 AI가 너무 많이 알려 주지 않아요.'},
+ {k:'error',ic:'🐞',name:'오류·결과 해석',sub:'왜 안 되는지 이해하기',
+  why:'컴파일 오류 메시지나 “기대한 결과와 내 결과”를 그대로 붙이면 AI가 원인을 정확히 찾아요. “고친 코드는 보여 주지 마”라고 하면 내가 직접 고칠 수 있어요.'},
+ {k:'explain',ic:'🔍',name:'한 줄씩 설명',sub:'코드 뜻 이해하기',
+  why:'AI가 준 코드나 친구 코드를 그냥 쓰면 내 것이 아니에요. 한 줄씩 설명을 듣고 마지막 확인 질문에 답해 보면 진짜 이해했는지 알 수 있어요.'},
+ {k:'review',ic:'✅',name:'코드 리뷰',sub:'더 좋게 만들기',
+  why:'정답을 맞힌 다음이 실력이 느는 시간이에요. 잘한 점과 고칠 점을 이유와 함께 들으면 다음에 더 좋은 코드를 쓸 수 있어요.'},
+ {k:'similar',ic:'📝',name:'비슷한 문제 받기',sub:'같은 개념 더 연습',
+  why:'한 번 푼 것으로 끝내지 말고 같은 개념을 다른 문제로 연습하면 오래 기억돼요. 정답은 나중에 달라고 해야 스스로 풀 수 있어요.'},
+];
+let ptype='hint';
+const WHO={e:'초등학생',m:'중학생',h:'고등학생'};
+function renderTypes(){
+  $('ptypes').innerHTML=TYPES.map(t=>`<button type="button" class="pt${t.k===ptype?' on':''}" data-k="${t.k}"><b>${t.ic} ${t.name}</b>${t.sub}</button>`).join('');
+  $('ptypes').querySelectorAll('.pt').forEach(b=>b.onclick=()=>selectType(b.dataset.k));
+}
+function selectType(k){ptype=k;renderTypes();buildPrompt();$('tutorOut').innerHTML='';}
+const fence=c=>'```cpp\n'+c.replace(/\s+$/,'')+'\n```';
+function situation(src){
+  if(lastRun&&lastRun.err&&lastRun.code===src)return{kind:lastRun.err.type==='Timeout'?'timeout':'err',err:lastRun.err};
+  if(lastCheck&&!lastCheck.ok&&lastCheck.code===src){
+    const f=lastCheck.fail;
+    if(f&&f.timeout)return{kind:'timeout'};
+    if(f&&f.err)return{kind:'err',err:f.err,stdin:f.stdin};
+    if(f)return{kind:'diff',f};
+    if(lastCheck.probs.length)return{kind:'probs',probs:lastCheck.probs};
+  }
+  return{kind:'none'};
+}
+function buildPrompt(){
+  const m=cur(),who=WHO[S.aud]||'중학생',src=getCode();
+  const t=m.tests[0];
+  const ex=`(성공 예시${t.stdin?` / 입력: ${t.stdin.replace(/\n/g,', ')}`:''} / 출력:\n${t.expect})`;
+  let head=`나는 C++을 배우고 있는 ${who}이야.\n\n[문제]\n${m.title}: ${m.desc}\n${ex}`;
+  if(isPar(m))head+=`\n\n[주어진 코드 조각]\n${m.lines.join('\n')}\n(main 함수 안에 들어갈 조각의 순서를 맞추는 문제야)`;
+  const empty=isPar(m)&&!parState().ans.length;
+  head+=`\n\n[내 코드]\n${src.trim()&&!empty?fence(src):'(아직 못 썼어)'}`;
+  let body='';const sit=situation(src);
+  if(ptype==='hint'){
+    body=`\n\n[부탁]\n정답 코드는 절대 보여 주지 마. 내가 스스로 풀 수 있도록 힌트를 딱 한 단계만 줘. 내가 "다음 힌트"라고 하면 그때 다음 힌트를 줘.`;
+  }else if(ptype==='error'){
+    if(sit.kind==='err')body=`\n\n[${sit.err.full?'컴파일했더니 나온 오류':'실행했더니 생긴 문제'}]\n${sit.err.short}${sit.stdin?`\n(입력: ${sit.stdin.replace(/\n/g,', ')})`:''}\n\n[부탁]\n이 오류가 무슨 뜻인지 ${who} 눈높이로 쉽게 설명해 줘. 영어 메시지의 뜻도 우리말로 알려 주고, 어느 줄을 살펴봐야 하는지 알려 줘. 고친 코드는 보여 주지 마. 내가 직접 고쳐 볼게.`;
+    else if(sit.kind==='timeout')body=`\n\n[무슨 일이 생겼나]\n실행하면 끝나지 않고 계속 돌아가.\n\n[부탁]\n왜 끝나지 않는지 생각해 볼 수 있는 질문을 해 줘. 고친 코드는 보여 주지 마.`;
+    else if(sit.kind==='diff'){const f=sit.f;body=`\n\n[결과 비교]\n${f.stdin?`입력: ${f.stdin.replace(/\n/g,', ')}\n`:''}기대한 결과:\n${f.expect}\n내 결과:\n${(f.got||'').trim().slice(0,500)||'(출력 없음)'}\n\n[부탁]\n오류는 안 나는데 결과가 달라. 왜 다른지 스스로 찾을 수 있게 생각해 볼 질문을 해 줘. 고친 코드는 보여 주지 마.`;}
+    else if(sit.kind==='probs')body=`\n\n[채점에서 들은 말]\n${sit.probs.join('\n')}\n\n[부탁]\n이 조건을 지키려면 어떤 방법을 떠올려야 하는지 힌트를 줘. 고친 코드는 보여 주지 마.`;
+    else body=`\n\n[무슨 일이 생겼나]\n(여기에 오류 메시지나 이상한 결과를 적어 주세요. ▶ 실행이나 ✔ 채점을 먼저 하면 자동으로 채워져요.)\n\n[부탁]\n왜 이런 일이 생기는지 ${who} 눈높이로 설명해 줘. 고친 코드는 보여 주지 마.`;
+  }else if(ptype==='explain'){
+    body=`\n\n[부탁]\n이 코드를 한 줄씩 ${who} 눈높이로 설명해 줘. #include나 using namespace std; 같은 줄도 왜 필요한지 짧게 말해 줘. 마지막에 내가 제대로 이해했는지 확인하는 질문을 하나 내 줘.`;
+  }else if(ptype==='review'){
+    body=`\n\n[상태]\n${S.solved[S.cur]?'이 코드는 채점을 통과했어.':'아직 채점을 통과하지 못했어.'}\n\n[부탁]\n내 코드를 검토해 줘. 잘한 점 1가지와 더 좋게 만들 수 있는 점 2가지를 이유와 함께 알려 줘. 고친 전체 코드는 보여 주지 마. 내가 직접 고쳐 볼게.`;
+  }else if(ptype==='similar'){
+    body=`\n\n[부탁]\n이 문제와 같은 개념(${m.concept})을 연습할 수 있는 비슷한 C++ 문제 3개를 쉬운 것부터 내 줘. 정답은 내가 풀고 나서 보여 달라고 할 때만 알려 줘.`;
+  }
+  $('prompt').value=head+body;
+  $('why').textContent='💬 왜 이렇게 물어요? '+TYPES.find(x=>x.k===ptype).why;
+}
+
+/* =============== 연습용 AI 선생님 (규칙 기반) =============== */
+function bubble(html){return `<div class="bub"><b class="who">🧑‍🏫 연습용 AI 선생님</b>${html}</div>`;}
+function diffMsg(f){
+  const e=norm(f.expect).split('\n'),gs=norm(f.got||'');
+  if(!gs)return '출력이 하나도 없어요. cout으로 결과를 화면에 보여 줬는지, cout이 if나 반복문 안에 갇혀 있지 않은지 확인해 보세요.';
+  const g=gs.split('\n');
+  const toks=String(f.stdin||'').trim().split(/\s+/).filter(Boolean);
+  if(toks.length>1&&g.length===1&&g[0].endsWith(toks.join('')))return `입력한 ${toks.join('과 ')}가 더해지지 않고 <b>글자처럼 이어 붙었어요</b>(${esc(g[0])}). 변수의 자료형이 숫자일까요, 글자(string)일까요?`;
+  if(e.length===1&&g.length===1&&/^\d+\.\d+$/.test(e[0])&&/^\d+$/.test(g[0].replace(/^.*[:?]\s*/,'')))return `기대한 결과는 소수점이 있는 <b>${esc(e[0])}</b>인데 내 결과는 <b>${esc(g[0])}</b>이에요. 소수점 아래가 어디로 사라졌을까요? int끼리 나누면 어떻게 되는지 떠올려 보세요.`;
+  if(e.length!==g.length)return `기대한 결과는 <b>${e.length}줄</b>인데 내 결과는 <b>${g.length}줄</b>이에요. 반복 횟수, for의 시작값과 조건(&lt; 인지 &lt;= 인지), endl 위치를 살펴보세요.`;
+  const k=e.findIndex((x,i)=>x!==g[i]);
+  return `${k+1}번째 줄이 달라요.<br>기대: <code>${esc(e[k])}</code><br>내 결과: <code>${esc(g[k])}</code><br>숫자, 띄어쓰기, 기호까지 하나씩 비교해 보세요.`;
+}
+function tutorHint(){
+  const m=cur(),i=S.cur;
+  if(S.hints[i]===undefined||S.hints[i]<1)S.hints[i]=1;
+  const n=Math.min(S.hints[i],m.hints.length);save();
+  let h='<ol>'+m.hints.slice(0,n).map(x=>`<li>${esc(x)}</li>`).join('')+'</ol>';
+  h+=n<m.hints.length?`<button class="ghost" type="button" id="moreHint">다음 힌트 (${n}/${m.hints.length})</button> <small>먼저 이 힌트로 고쳐 보고, 그래도 막히면 눌러요.</small>`:'<small>힌트를 다 봤어요. 이제 직접 해 볼 차례예요! 고친 다음 ✔ 채점해 보세요.</small>';
+  $('tutorOut').innerHTML=bubble(h);
+  const b=$('moreHint');if(b)b.onclick=()=>{S.hints[i]++;tutorHint();};
+}
+function tutorError(){
+  const src=getCode(),sit=situation(src),m=cur();
+  let h;
+  if(sit.kind==='err'){const e=sit.err;
+    h=`<p><b>${esc(e.short)}</b></p><p>${esc(FRIENDLY[e.type]||'처음 보는 오류네요. 컴파일러 메시지에서 error: 다음 부분을 천천히 읽어 보세요.')}</p>${e.line?`<p>👉 먼저 <b>${e.line}번째 줄</b>과 그 바로 위 줄을 살펴보세요. C++은 실수한 줄의 다음 줄을 가리킬 때도 많아요.</p>`:''}<p>🤔 생각해 볼 질문: 이 줄에서 컴퓨터가 모르는 것, 또는 할 수 없는 것은 무엇일까요?</p>`;}
+  else if(sit.kind==='timeout')h='<p>코드가 끝나지 않고 계속 돌아갔어요.</p><p>🤔 생각해 볼 질문: 반복할 때마다 조건에 쓰인 변수의 값은 어떻게 바뀌나요? 조건이 언제 거짓이 되어서 반복이 멈출까요?</p>';
+  else if(sit.kind==='diff')h=`<p>오류는 없지만 결과가 달라요.</p><p>${diffMsg(sit.f)}</p><p>🤔 코드를 위에서부터 한 줄씩 따라가며, 그 줄이 끝났을 때 변수에 어떤 값이 들어 있는지 적어 보세요.</p>`;
+  else if(sit.kind==='probs')h=`<p>결과는 맞을 수 있지만 문제의 조건을 지키지 않았어요.</p><ul>${sit.probs.map(p=>`<li>${esc(p)}</li>`).join('')}</ul><p>💡 ${esc(m.hints[0])}</p>`;
+  else h='<p>아직 오류나 틀린 결과가 없어요. 먼저 <b>▶ 실행</b>이나 <b>✔ 채점</b>을 해 보세요. 그러면 무엇이 문제인지 같이 볼 수 있어요.</p>';
+  $('tutorOut').innerHTML=bubble(h);
+}
+const TYPE_KO={int:'정수',double:'소수점 있는 수',float:'소수점 있는 수',string:'글자(문자열)',char:'글자 하나',bool:'참/거짓','long long':'큰 정수'};
+function explainLine(raw){
+  const l=raw.trim();let m;
+  if(!l)return null;
+  if(l.startsWith('//'))return '주석(설명 메모)이에요. 컴퓨터는 이 줄을 무시해요.';
+  if(m=l.match(/^#include\s*<(\w+)>/))return `<code>${esc(m[1])}</code> 도구 모음을 불러와요.${m[1]==='iostream'?' cout(출력)과 cin(입력)이 여기 들어 있어요.':m[1]==='string'?' 글자를 담는 string이 들어 있어요.':''}`;
+  if(/^using\s+namespace\s+std\s*;/.test(l))return '<code>std::cout</code> 대신 <code>cout</code>이라고 짧게 쓸 수 있게 해 줘요.';
+  if(/^int\s+main\s*\(/.test(l))return '프로그램이 <b>시작되는 곳</b>(main 함수)이에요. 중괄호 { } 안의 줄이 위에서부터 차례로 실행돼요.';
+  if(/^return\s+0\s*;/.test(l))return 'main 함수가 끝났고, 프로그램이 잘 끝났다고(0) 알려요.';
+  if(/^\}\s*else\s+if\s*\((.*)\)\s*\{?$/.test(l)){m=l.match(/else\s+if\s*\((.*)\)/);return `앞의 조건이 틀렸을 때, 조건 <code>${esc(m[1])}</code>을(를) 다시 확인해요.`;}
+  if(/^\}\s*else\s*\{?$/.test(l)||/^else\s*\{?$/.test(l))return '앞의 조건이 모두 틀렸을 때 실행할 블록을 열어요.';
+  if(/^\}+;?$/.test(l))return '위에서 연 중괄호 블록을 닫아요.';
+  if(l==='{')return '블록을 열어요.';
+  if(m=l.match(/^for\s*\(\s*(?:int\s+)?(\w+)\s*=\s*([^;]+);\s*([^;]*);\s*([^)]*)\)/)){
+    const up=m[4].trim(),ch=/\+\+|\+=\s*1\b/.test(up)?'1씩 늘리면서':/--|-=\s*1\b/.test(up)?'1씩 줄이면서':`<code>${esc(up)}</code> 하면서`;
+    return `<code>${esc(m[1])}</code>을(를) ${esc(m[2].trim())}부터 시작해서, <code>${esc(m[3].trim())}</code>이(가) 참인 동안 ${ch} 중괄호 안의 줄을 반복해요.`;}
+  if(m=l.match(/^while\s*\((.*)\)/))return `조건 <code>${esc(m[1])}</code>이(가) 참인 동안 중괄호 안의 줄을 계속 반복해요. 언젠가 거짓이 되어야 멈춰요.`;
+  if(m=l.match(/^if\s*\((.*)\)/)){let x=`조건 <code>${esc(m[1])}</code>이(가) 맞으면 중괄호 안의 줄을 실행해요.`;if(/[^=!<>]=[^=]/.test(m[1]))x+=' ⚠️ 그런데 = 하나는 “넣기”예요. 같은지 비교는 == 예요!';return x;}
+  if(m=l.match(/^cin\s*>>\s*(.+);/))return `입력값을 차례로 <code>${esc(m[1].split('>>').map(s=>s.trim()).join(', '))}</code>에 넣어요. 띄어쓰기나 줄바꿈으로 값을 나눠요.`;
+  if(m=l.match(/^cout\s*<<\s*(.+);/))return `<code>${esc(m[1].replace(/<<\s*endl\s*$/,'').trim())}</code>을(를) 화면에 출력해요.${/endl/.test(m[1])?' endl은 줄을 바꿔요.':''}`;
+  if(m=l.match(/^(?!return\b)(void|int|double|string|bool|char)\s+(\w+)\s*\((.*)\)\s*\{?$/))return `<code>${esc(m[2])}</code>라는 함수를 만들어요.${m[3].trim()?` 부를 때 받은 값은 <code>${esc(m[3])}</code>에 들어가요.`:''} ${m[1]==='void'?'돌려주는 값은 없어요(void).':`결과로 ${TYPE_KO[m[1]]} 값을 돌려줘요.`}`;
+  if(m=l.match(/^(?:const\s+)?(long long|int|double|float|string|char|bool)\s+(\w+)\s*\[\s*(\w*)\s*\]\s*(=\s*\{(.*)\})?/))return `${TYPE_KO[m[1]]} 칸 ${esc(m[3]||'여러')}개짜리 배열 <code>${esc(m[2])}</code>을(를) 만들어요.${m[4]?` 칸 번호는 0부터 시작해요.`:''}`;
+  if(m=l.match(/^(?:const\s+)?(long long|int|double|float|string|char|bool)\s+([\w\s,]+?)\s*(=\s*(.+))?;/)){
+    const names=m[2].split(',').map(s=>s.trim());
+    return `${TYPE_KO[m[1]]}을(를) 담는 상자(변수) <code>${esc(names.join(', '))}</code>을(를) 만들어요.${m[4]?` 처음 값은 <code>${esc(m[4])}</code>예요.`:''}`;}
+  if(m=l.match(/^(\w+(?:\[[^\]]*\])?)\s*([+\-*/])=\s*(.+);/))return `<code>${esc(m[1])}</code>에 ${esc(m[3])}을(를) ${{'+':'더한','-':'뺀','*':'곱한','/':'나눈'}[m[2]]} 값을 다시 저장해요.`;
+  if(m=l.match(/^(\w+)\s*(\+\+|--)\s*;|^(\+\+|--)\s*(\w+)\s*;/)){const v=m[1]||m[4],op=m[2]||m[3];return `<code>${esc(v)}</code>을(를) 1 ${op==='++'?'늘려요':'줄여요'}.`;}
+  if(m=l.match(/^(\w+(?:\[[^\]]*\])?)\s*=\s*(?!=)(.+);/))return `<code>${esc(m[1])}</code>에 <code>${esc(m[2])}</code>의 값을 넣어요.`;
+  if(m=l.match(/^return\s*(.*);/))return `함수의 결과로 <code>${esc(m[1])}</code>을(를) 돌려줘요.`;
+  if(m=l.match(/^(\w+)\s*\((.*)\)\s*;/))return `함수 <code>${esc(m[1])}</code>을(를) 불러서 실행해요.`;
+  return '이 줄은 선생님도 설명을 준비하지 못했어요. 직접 실행해 보며 무슨 일을 하는지 알아보세요 🤔';
+}
+function tutorExplain(){
+  const src=getCode();
+  if(!src.trim()){$('tutorOut').innerHTML=bubble('<p>설명할 코드가 아직 없어요. 코드를 먼저 써 보세요.</p>');return;}
+  const rows=src.split('\n').map(l=>{const ex=explainLine(l);if(!ex)return '';
+    return `<div class="ln"><pre>${esc(l.trim())}</pre><div>${ex}</div></div>`;}).join('');
+  let q='중괄호 { } 는 어디서 열리고 어디서 닫히나요? 각 블록은 무슨 일을 하나요?';
+  if(/cin\s*>>/.test(src))q='cin으로 받은 값을 int 변수에 넣을 때와 string 변수에 넣을 때는 어떻게 다를까요?';
+  if(/\/\s*\w/.test(src.replace(/\/\/.*$/gm,'')))q='int끼리 나누면 결과는 어떻게 될까요? 7 / 2 는 얼마일까요?';
+  if(/\bfor\b/.test(src))q='반복문 안의 줄은 모두 몇 번 실행될까요? 마지막 반복에서 변수에는 어떤 값이 들어 있을까요?';
+  if(/\bwhile\b/.test(src))q='반복이 멈추려면 조건이 언제 거짓이 되어야 할까요? 그 일이 정말 일어나나요?';
+  if(/\[\s*\d+\s*\]/.test(src))q='칸이 5개인 배열의 마지막 칸 번호는 몇일까요? 왜 그럴까요?';
+  if(/^\s*void\s+\w+\s*\(/m.test(src))q='함수를 만든 줄과 함수를 부르는 줄은 각각 어디인가요? 부르지 않으면 어떻게 될까요?';
+  $('tutorOut').innerHTML=bubble(rows+`<p style="margin-top:10px">❓ <b>확인 질문</b>: ${esc(q)}</p>`);
+}
+function tutorReview(){
+  const m=cur(),src=getCode();
+  if(!src.trim()){$('tutorOut').innerHTML=bubble('<p>리뷰할 코드가 아직 없어요.</p>');return;}
+  const body=src.replace(/\/\/.*$/gm,'');
+  const lines=src.split('\n').filter(l=>l.trim()&&!l.trim().startsWith('//')&&!/^[{}]+;?$/.test(l.trim()));
+  const good=[],tips=[];
+  good.push(S.solved[S.cur]?'채점을 통과했어요. 끝까지 스스로 완성한 게 가장 잘한 점이에요!':'끝까지 코드를 써 본 점이 좋아요. 채점을 통과하도록 조금만 더 다듬어 봐요.');
+  const vars=[...body.matchAll(/\b(?:int|double|string|char|bool|float)\s+([A-Za-z_]\w*)\s*(?:=|;|,|\[)/g)].map(x=>x[1]);
+  const short=vars.filter(v=>v.length===1&&!'ijkn'.includes(v));
+  if(short.length)tips.push(`변수 이름 ${short[0]} 대신 뜻이 드러나는 이름(예: total, score)을 쓰면 읽기 쉬워요.`);
+  else if(vars.some(v=>v.length>=4))good.push('변수 이름이 뜻을 잘 보여 줘요.');
+  const cnt={};lines.forEach(l=>{const k=l.trim();cnt[k]=(cnt[k]||0)+1;});
+  if(Object.values(cnt).some(c=>c>=3))tips.push('똑같은 줄이 3번 이상 나와요. 반복문으로 줄일 수 있는지 생각해 보세요.');
+  if(/\b(sum|total)\s*\/\s*\d/.test(body))tips.push('개수를 숫자로 직접 쓰면 배열 크기가 바뀔 때 틀려요. 개수를 담은 변수나 상수를 써 보세요.');
+  if(/\(double\)|static_cast<double>/.test(body))good.push('정수 나눗셈 문제를 알고 double로 바꿔 계산했어요.');
+  if(/if\s*\([^)]*[^=!<>]=[^=][^)]*\)/.test(body))tips.push('if 괄호 안에 = 하나가 있어요. 비교하려던 거라면 == 를 써야 해요.');
+  if(/;\s*$/.test((body.match(/^\s*(if|for|while)\s*\(.*\)\s*;\s*$/m)||[''])[0]))tips.push('if/for/while 줄 끝에 ; 을 붙이면 중괄호 안의 줄과 연결이 끊어져요.');
+  if(lines.length>=6&&!/\/\//.test(src))tips.push('주석(// 설명)을 한 줄 달아 두면 나중에 봐도 무슨 코드인지 알 수 있어요.');
+  if(m.tip)tips.push(m.tip);
+  tips.push('같은 문제를 다른 방법으로도 풀어 보세요(예: for 대신 while). 두 방법을 비교하면 실력이 쑥 늘어요.');
+  $('tutorOut').innerHTML=bubble(`<p>👍 <b>잘한 점</b></p><ul>${good.map(x=>`<li>${esc(x)}</li>`).join('')}</ul><p>🛠 <b>더 좋게 만들 점</b></p><ul>${tips.slice(0,2).map(x=>`<li>${esc(x)}</li>`).join('')}</ul><small>고친 코드는 보여 주지 않을게요. 직접 고쳐 보세요!</small>`);
+}
+function tutorSimilar(){
+  const m=cur();
+  $('tutorOut').innerHTML=bubble(`<p>“${esc(m.concept)}”을(를) 연습할 수 있는 문제예요. 쉬운 것부터 풀어 보세요.</p><ol>${m.similar.map(x=>`<li>${esc(x)}</li>`).join('')}</ol><small>정답은 없어요. 직접 짜서 실행해 보고, 맞는지 모르겠으면 코드 리뷰를 부탁해 보세요.</small>`);
+}
+$('tutorBtn').onclick=()=>{countAI();({hint:tutorHint,error:tutorError,explain:tutorExplain,review:tutorReview,similar:tutorSimilar})[ptype]();};
+
+/* =============== 복사·열기 =============== */
+async function copyText(t){
+  try{await navigator.clipboard.writeText(t);return true;}
+  catch(e){const ta=document.createElement('textarea');ta.value=t;document.body.appendChild(ta);ta.select();let ok=false;try{ok=document.execCommand('copy');}catch(_){}ta.remove();return ok;}
+}
+function toast(t){const el=$('toast');el.textContent=t;el.classList.add('show');clearTimeout(toast.t);toast.t=setTimeout(()=>el.classList.remove('show'),2400);}
+function countAI(){S.ai[S.cur]=(S.ai[S.cur]||0)+1;save();}
+$('copyBtn').onclick=async()=>{if(await copyText($('prompt').value)){countAI();toast('복사했어요! AI 입력창에 Ctrl+V로 붙여 넣으세요.');}else toast('복사가 안 됐어요. 질문 칸을 직접 선택해 복사해 주세요.');};
+document.querySelectorAll('[data-open]').forEach(b=>b.onclick=async()=>{
+  const ok=await copyText($('prompt').value);if(ok)countAI();
+  window.open(b.dataset.open,'_blank','noopener');
+  toast(ok?'질문을 복사했어요. 새 탭에서 Ctrl+V로 붙여 넣으세요.':'새 탭을 열었어요. 질문을 직접 복사해 주세요.');
+});
+$('aud').value=S.aud;$('aud').onchange=e=>{S.aud=e.target.value;save();buildPrompt();};
+$('myNote').addEventListener('input',e=>{S.notes[S.cur]=e.target.value;save();
+  $('noteOk').textContent=e.target.value.trim().length>=10?'💾 저장됐어요. 내 말로 정리하면 오래 기억돼요!':'';});
+code.addEventListener('input',()=>{clearTimeout(buildPrompt.t);buildPrompt.t=setTimeout(buildPrompt,300);});
+
+/* =============== 탭 =============== */
+document.querySelectorAll('.tabs button').forEach(b=>b.onclick=()=>{
+  document.querySelectorAll('.tabs button').forEach(x=>x.classList.toggle('on',x===b));
+  document.querySelectorAll('.pane').forEach(p=>p.classList.toggle('on',p.id==='pane-'+b.dataset.tab));
+});
+
+/* =============== 내 질문 점검 =============== */
+const CHECKS=[
+ {ic:'🎯',t:'무엇을 하려는지 말했어요',s:'예) "두 수를 더하는 프로그램을 만들고 있어"',re:/(만들|하려|하고 싶|프로그램|문제|코드인데|출력하|계산하|구하)/},
+ {ic:'📋',t:'내 코드를 보여 줬어요',s:'“내 코드 넣기” 버튼을 눌러 보세요',re:/(```|cout\s*<<|cin\s*>>|#include|\bfor\s*\(|\bif\s*\(|\bint\s+\w+)/},
+ {ic:'🐞',t:'무슨 일이 생겼는지 말했어요',s:'오류 메시지나 “○○가 나와야 하는데 △△가 나와”',re:/(오류|에러|error|나와|나오|결과|멈춰|안\s*끝|틀려|이상해|컴파일)/i},
+ {ic:'🙋',t:'내가 해 본 것을 말했어요',s:'예) "조건을 바꿔 봤는데 그대로야"',re:/(해\s*봤|해봤|했는데|바꿔\s*봤|바꿨|넣어\s*봤|고쳐\s*봤|시도|찾아\s*봤)/},
+ {ic:'🧠',t:'정답 대신 힌트나 설명을 부탁했어요',s:'예) "정답 말고 힌트만 줘", "왜 그런지 설명해 줘"',re:/(힌트|설명|왜|이유|원리|정답\s*(은|는)?\s*말고|보여\s*주지\s*마|알려\s*주지\s*마)/},
+];
+const RED=/(답\s*(만\s*)?(좀\s*)?(알려|가르쳐)|답\s*줘|코드\s*(를|좀)?\s*(다\s*)?(짜|만들어|써)\s*(줘|주세요)|대신\s*(풀|짜|해|만들)|전부\s*(만들|짜)|완성(해|된)\s*코드|고쳐\s*줘|멈추게\s*해\s*줘)/;
+function evalQ(){
+  const q=$('myQ').value;let n=0;const red=RED.test(q);
+  $('cl').innerHTML=CHECKS.map((c,i)=>{let ok=c.re.test(q);if(i===4&&red)ok=false;if(ok)n++;
+    return `<li class="${ok?'ok':''}"><span class="ic">${ok?'✅':c.ic}</span><span>${c.t}<small>${c.s}</small></span></li>`;}).join('');
+  $('stars').textContent='★'.repeat(n)+'☆'.repeat(5-n)+(q.trim()?['',' 조금 더!',' 좋아요',' 훌륭해요',' 거의 완벽!',' 최고의 질문!'][n]:'');
+  $('warn').classList.toggle('show',red);
+}
+$('myQ').addEventListener('input',evalQ);
+function addToQ(t){const q=$('myQ');q.value=(q.value.replace(/\s+$/,'')+(q.value.trim()?'\n\n':'')+t);evalQ();q.focus();}
+$('addCode').onclick=()=>{const c=getCode();if(!c.trim()||(isPar(cur())&&!parState().ans.length))return toast('아직 코드가 없어요.');addToQ(fence(c));};
+$('addErr').onclick=()=>{
+  const sit=situation(getCode());
+  if(sit.kind==='err')addToQ('오류 메시지: '+sit.err.short);
+  else if(sit.kind==='timeout')addToQ('실행하면 끝나지 않고 계속 돌아가.');
+  else if(sit.kind==='diff')addToQ(`기대한 결과: ${sit.f.expect.replace(/\n/g,' / ')}\n내 결과: ${(sit.f.got||'').trim().slice(0,300).replace(/\n/g,' / ')||'(출력 없음)'}`);
+  else toast('아직 오류가 없어요. 먼저 ▶ 실행이나 ✔ 채점을 해 보세요.');
+};
+$('useQ').onclick=async()=>{if(!$('myQ').value.trim())return toast('먼저 질문을 써 보세요.');if(await copyText($('myQ').value)){countAI();toast('복사했어요! AI 입력창에 붙여 넣으세요.');}};
+
+/* =============== 같은 문제, 다른 질문 =============== */
+const COMPARE=[
+ {title:'35가 나올 때',
+  bad:'이거 안 돼. 고쳐 줘.',
+  badA:'다음 코드를 사용하세요.\nint a, b;\ncin >> a >> b;\ncout << a + b << endl;',
+  badR:'복사해서 통과! 하지만 왜 int로 바꾸는지 몰라서, 다음 평균 문제에서 또 막혔어요.',
+  good:'두 수를 더하는 코드인데 3과 5를 넣으면 8이 아니라 35가 나와. cout 부분을 바꿔 봤는데 그대로야. 정답 말고 왜 그런지 힌트만 줘.\n(내 코드 첨부)',
+  goodA:'좋은 질문이에요! 힌트: 변수 a, b의 자료형은 무엇인가요? string은 글자를 담는 상자예요. "3" + "5"처럼 글자끼리 더하면 어떻게 될지 생각해 보세요.',
+  goodR:'“아, string이라 글자로 붙었구나!” 스스로 int를 떠올려 고쳤고, 자료형이 왜 중요한지 알게 됐어요.'},
+ {title:'컴파일 오류가 날 때',
+  bad:'error: expected \';\' before \'int\' 이거 뭐야 고쳐 줘',
+  badA:'4번째 줄 끝에 세미콜론을 추가하세요.\ncout << "안녕" << endl;\nint x = 5;',
+  badR:'고쳐지긴 했는데 오류 메시지 읽는 법은 몰라서, 다음 오류에서도 또 AI를 찾았어요.',
+  good:'C++ 코드를 컴파일했더니 “4번째 줄: expected \';\' before \'int\'”가 나와. 4번째 줄을 봤는데 잘 모르겠어. 이 영어 메시지가 무슨 뜻인지 설명해 주고, 고친 코드는 보여 주지 마.',
+  goodA:'“\'int\' 앞에 \';\'가 와야 한다”는 뜻이에요. 컴퓨터는 int가 나오기 바로 전 문장이 끝나지 않았다고 생각해요. 4번째 줄의 맨 끝을 확인해 보세요.',
+  goodR:'세미콜론이 빠졌다는 걸 스스로 찾았어요. 이제 expected \';\' 오류는 혼자서도 고쳐요.'},
+ {title:'반복이 안 끝날 때',
+  bad:'코드 멈추게 해 줘.',
+  badA:'n--; 를 추가하세요.\nwhile (n > 0) {\n    cout << n << endl;\n    n--;\n}',
+  badR:'고쳐지긴 했는데 왜 안 멈췄는지는 몰라요. while을 쓸 때마다 같은 실수를 해요.',
+  good:'5부터 1까지 세는 while 코드인데 5만 계속 나오고 안 끝나. 조건을 n >= 0으로도 바꿔 봤어. 정답 말고 왜 안 끝나는지 질문으로 힌트를 줘.',
+  goodA:'반복할 때마다 n의 값은 어떻게 변하나요? 조건 n > 0이 거짓이 되려면 n이 어떻게 되어야 할까요?',
+  goodR:'n이 그대로라는 걸 스스로 발견했어요. “반복 조건의 변수는 반복 안에서 바뀌어야 한다”를 배웠어요.'},
+];
+let cmpI=0;
+function renderCmp(){
+  $('cmpChips').innerHTML=COMPARE.map((c,i)=>`<button type="button" class="chip${i===cmpI?' on':''}" data-i="${i}">${esc(c.title)}</button>`).join('');
+  $('cmpChips').querySelectorAll('.chip').forEach(b=>b.onclick=()=>{cmpI=+b.dataset.i;renderCmp();});
+  const c=COMPARE[cmpI];
+  $('cmpBox').innerHTML=`<div class="b"><h4>😕 대충 한 질문</h4><span class="k">나</span><div class="say">${esc(c.bad)}</div><span class="k">AI</span><div class="ai">${esc(c.badA)}</div><div class="rs" style="color:var(--bad)">결과: ${esc(c.badR)}</div></div>
+   <div class="g"><h4>😀 잘 쓴 질문</h4><span class="k">나</span><div class="say">${esc(c.good)}</div><span class="k">AI</span><div class="ai">${esc(c.goodA)}</div><div class="rs" style="color:var(--ok)">결과: ${esc(c.goodR)}</div></div>`;
+}
+
+/* =============== AI 답변 검사기 =============== */
+function extractCode(t){
+  const blocks=[...t.matchAll(/```[a-zA-Z+]*[ \t]*\r?\n([\s\S]*?)```/g)].map(x=>x[1]);
+  if(blocks.length)return blocks.sort((a,b)=>b.length-a.length)[0].replace(/\s+$/,'');
+  const ls=t.replace(/\r/g,'').split('\n');let best=[],run=[];
+  const looks=l=>/^\s*(#include|using\s+namespace|int\s+main|cout\s*<<|cin\s*>>|for\s*\(|while\s*\(|if\s*\(|\}?\s*else\b|return\b|[{}]\s*$|(int|double|string|char|bool|void|float|long)\s+\w+|\w+(\[[^\]]*\])?\s*(=|\+=|-=|\*=|\+\+|--)[^가-힣]*;\s*$)/.test(l);
+  ls.forEach(l=>{if(looks(l))run.push(l);else{if(run.length>best.length)best=run;run=[];}});
+  if(run.length>best.length)best=run;
+  return best.join('\n');
+}
+/* AI가 main 없이 조각만 줬으면 감싸서 실행 */
+function completeProgram(c){
+  if(!/\bmain\s*\(/.test(c)){
+    if(/^\s*(void|int|double|string|bool)\s+\w+\s*\([^)]*\)\s*\{/m.test(c))return null;
+    return tpl(c.replace(/^#.*$/gm,'').replace(/^using namespace.*$/gm,'').trim());
+  }
+  if(!/#include/.test(c))return '#include <bits/stdc++.h>\nusing namespace std;\n'+c;
+  return c;
+}
+$('verClear').onclick=()=>{$('aiAns').value='';$('verOut').innerHTML='';};
+$('verBtn').onclick=async()=>{
+  const t=$('aiAns').value;
+  if(!t.trim())return toast('먼저 AI 답변을 붙여 넣어 주세요.');
+  const m=cur(),c=extractCode(t);
+  if(!c.trim()){
+    $('verOut').innerHTML=`<div class="tc ok"><b>👍 코드 없이 설명·힌트만 줬어요.</b><br>좋은 답이에요. 이제 AI 설명을 바탕으로 직접 코드를 고쳐 보고, 알게 된 것을 내 말로 정리해 보세요.</div>`;return;}
+  const nLines=c.split('\n').filter(l=>l.trim()&&!l.trim().startsWith('//')&&!/^[{}]+;?$/.test(l.trim())).length;
+  let h=`<div class="tc"><b>AI 답에서 찾은 코드 (${nLines}줄)</b><pre>${esc(c)}</pre></div>`;
+  const prog=completeProgram(c);
+  if(!prog||nLines<=2){
+    $('verOut').innerHTML=h+`<div class="tc"><b>🧩 코드 조각을 줬어요.</b><br>이것만으로는 문제가 풀리지 않아요. 내 코드의 <b>어느 줄에, 어떤 중괄호 안에</b> 넣어야 할지 스스로 생각해 보세요. 그게 진짜 공부예요.</div>`;return;}
+  $('verOut').innerHTML=h+'<div class="tc">AI 코드를 컴파일하고 실행해 보는 중…</div>';
+  busy(true);const g=await gradeCode(m,prog);busy(false);
+  if(g.net){$('verOut').innerHTML=h+`<div class="tc bad">📡 ${esc(NET_FAIL)}</div>`;return;}
+  const first=g.cases[0];
+  if(g.compile){
+    h+=`<div class="tc bad"><b>🧐 AI 코드가 컴파일조차 안 돼요!</b><br>AI도 틀릴 수 있어요. 직접 확인한 덕분에 알아냈어요.<pre>${esc(g.compile.short)}</pre><div>👉 AI에게 “네 코드를 컴파일했더니 이런 오류가 나왔어. 왜 그런지 알려 줘”라고 다시 물어보거나, 직접 고쳐 보세요.</div></div>`;
+  }else if(g.ok){
+    h+=`<div class="tc bad"><b>⚠️ AI가 정답 코드를 통째로 줬어요.</b><br>이 코드는 지금 문제의 채점을 통과해요. 복사하고 싶겠지만, 이 창을 닫고 <b>스스로 다시 짜 보세요.</b> 다 짜고 나서 AI 코드와 비교하면 훨씬 많이 배워요.<div class="btns"><button class="ghost" type="button" id="reAsk">“정답 말고 힌트만” 다시 묻는 질문 복사</button></div></div>`;
+  }else{
+    const outHtml=first?(first.err?'💥 '+esc(first.err.short):esc(first.out.trim().slice(0,600)||'(출력 없음)')):'';
+    h+=`<div class="tc bad"><b>🧐 AI 코드도 채점을 통과하지 못했어요!</b><br>AI도 틀릴 수 있어요. 직접 확인한 덕분에 알아냈어요. ${g.probs.length?esc(g.probs.join(' ')):''}
+      ${first&&!first.ok?`<div class="cols"><div>기대한 결과<pre>${esc(first.t.expect)}</pre></div><div>AI 코드 결과<pre>${outHtml}</pre></div></div>`:''}
+      <div style="margin-top:6px">👉 AI에게 “네 코드를 실행했더니 이런 결과가 나왔어. 왜 그런지 알려 줘”라고 다시 물어보거나, 직접 고쳐 보세요.</div></div>`;
+  }
+  $('verOut').innerHTML=h;
+  const b=$('reAsk');if(b)b.onclick=async()=>{const q='방금 준 답에 정답 코드가 다 들어 있어서 내가 스스로 생각할 기회가 없었어. 코드는 보여 주지 말고, 내가 직접 풀 수 있게 힌트를 한 단계만 다시 줘.';if(await copyText(q))toast('복사했어요! AI 대화창에 붙여 넣으세요.');};
+};
+
+/* =============== 시작 =============== */
+if(!(S.cur>=0&&S.cur<MISSIONS.length))S.cur=0;
+renderTypes();renderCmp();loadMission();evalQ();
+</script>
+</body>
+</html>
