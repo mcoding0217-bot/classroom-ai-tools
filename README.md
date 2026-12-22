@@ -9,6 +9,7 @@
 | `hidden-picture-prompt/` | 숨은그림 프롬프트 탐정단 |
 | `shorts-maker/` | 4컷 숏츠 만들기 v1 |
 | `shorts-maker-v2/` | 4컷 숏츠 만들기 v2 (구글 Flow 영상) |
+| `webtoon-maker/` | 4컷 웹툰 애니메이션 만들기 |
 | `poster-prompt/` | 캠페인 포스터 프롬프트 만들기 |
 | `drone-practice/` | 드론 조종기 연습장 |
 | `drone-coding/` | 드론 블록 코딩 시뮬레이터 |
