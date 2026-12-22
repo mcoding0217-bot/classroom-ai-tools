@@ -744,7 +744,7 @@ HEIGHT = 400
 
 def draw():
     screen.fill("navy")
-    screen.draw.text("화면 크기 600 x 400", (20, 20), fontsize=40)
+    screen.draw.text("Size 600 x 400", (20, 20), fontsize=40)
 `,
  tries:['<code>WIDTH</code>를 <code>300</code>으로 바꾸고 실행해 보세요. 게임 화면 아래 “화면 크기” 숫자도 바뀌어요.','가로와 세로가 똑같은 <b>정사각형</b> 화면을 만들어 보세요.','게임 화면 위에 마우스를 올려 보세요. 오른쪽 아래 끝이 (WIDTH, HEIGHT) 근처예요.'],
  chal:'가로 <b>800</b>, 세로 <b>300</b>인 길쭉한 화면으로 바꿔 보세요.',
@@ -780,17 +780,17 @@ if f:
  oops:['<b>따옴표 빼먹기</b> — <code>screen.fill(skyblue)</code>라고 쓰면 NameError가 나요. 색 이름은 <code>"skyblue"</code>처럼 따옴표 안에!','<b>괄호 한 겹</b> — 숫자 색은 <code>screen.fill((255, 200, 0))</code>처럼 괄호가 두 겹이에요.','<b>draw() 밖에 쓰기</b> — 화면을 칠하는 코드는 <code>def draw():</code> 아래에 4칸 들여써야 해요.']},
 
 {id:'text',cat:'screen',title:'글자 쓰기',sum:'화면에 제목, 점수 같은 글자를 써요.',
- what:'<code>screen.draw.text()</code>로 화면에 글자를 써요. 위치, 크기, 색을 정할 수 있어요. 게임 제목, 점수, “GAME OVER” 같은 글자를 쓸 때 써요.',
- syn:[{code:'screen.draw.text("안녕", (50, 30), fontsize=40, color="yellow")',notes:[['"안녕"','쓸 글자'],['(50, 30)','글자의 왼쪽 위 위치 (x, y)'],['fontsize=40','글자 크기'],['color="yellow"','글자 색 (안 쓰면 흰색)']]},
-      {code:'screen.draw.text("가운데", center=(300, 200))',notes:[['center=(300, 200)','글자의 한가운데를 이 점에 맞춰요']]}],
+ what:'<code>screen.draw.text()</code>로 화면에 글자를 써요. 위치, 크기, 색을 정할 수 있어요. 게임 제목, 점수, “GAME OVER” 같은 글자를 쓸 때 써요. 화면에 쓰는 글자는 <b>영어로</b> 써요(진짜 Pygame Zero에서 한글이 깨지지 않게).',
+ syn:[{code:'screen.draw.text("Hello", (50, 30), fontsize=40, color="yellow")',notes:[['"Hello"','쓸 글자 (영어로! 아래 ‘자주 하는 실수’를 보세요)'],['(50, 30)','글자의 왼쪽 위 위치 (x, y)'],['fontsize=40','글자 크기'],['color="yellow"','글자 색 (안 쓰면 흰색)']]},
+      {code:'screen.draw.text("Center", center=(300, 200))',notes:[['center=(300, 200)','글자의 한가운데를 이 점에 맞춰요']]}],
  ex:P`
 WIDTH = 600
 HEIGHT = 400
 
 def draw():
     screen.fill("black")
-    screen.draw.text("나의 첫 게임", center=(300, 150), fontsize=60, color="yellow")
-    screen.draw.text("스페이스를 눌러 시작", (180, 260), fontsize=30)
+    screen.draw.text("My First Game", center=(300, 150), fontsize=60, color="yellow")
+    screen.draw.text("Press SPACE to start", (190, 260), fontsize=30)
 `,
  tries:['제목을 내가 만들 게임 이름으로 바꿔 보세요.','<code>fontsize</code>를 <code>100</code>으로 키워 보세요.','<code>center=</code>를 지우고 <code>(0, 0)</code>을 넣으면 글자가 어디로 갈까요?'],
  chal:'화면 가운데 <code>(300, 200)</code>에 <b>"GAME OVER"</b>를 <b>빨간색(red)</b>으로 써 보세요. <code>center=</code>를 쓰세요.',
@@ -803,7 +803,7 @@ if t:
     T.ok(c[6] == 'red', '글자 색이 빨간색이에요', '지금 글자 색은 %s이에요. color="red"를 넣어 보세요.' % c[6])
     T.ok(c[4] == 'center' and near(c[2], 300) and near(c[3], 200), '화면 가운데 (300, 200)에 있어요', 'center=(300, 200)을 넣어 보세요.')
 `,
- oops:['<b>숫자와 글자 섞기</b> — <code>"점수: " + 10</code>은 오류예요. 숫자는 <code>str()</code>로 글자로 바꿔서 <code>"점수: " + str(score)</code>처럼 써요.','<b>fontsize 띄어쓰기</b> — <code>font size=40</code>이 아니라 <code>fontsize=40</code>으로 붙여 써요.']},
+ oops:['<b>한글로 쓰기</b> — 이 연습장에서는 한글도 보이지만, 진짜 Pygame Zero의 기본 글꼴은 한글을 몰라서 <b>네모(□□)로 깨져요</b>. 화면 글자는 <code>"Score"</code>처럼 영어로 써요. 꼭 한글을 쓰고 싶으면 한글 글꼴 파일(예: nanumgothic.ttf)을 <code>fonts</code> 폴더에 넣고 <code>fontname="nanumgothic"</code>을 붙여요.','<b>숫자와 글자 섞기</b> — <code>"Score: " + 10</code>은 오류예요. 숫자는 <code>str()</code>로 글자로 바꿔서 <code>"Score: " + str(score)</code>처럼 써요.','<b>fontsize 띄어쓰기</b> — <code>font size=40</code>이 아니라 <code>fontsize=40</code>으로 붙여 써요.']},
 
 {id:'shape',cat:'screen',title:'도형 그리기',sum:'원, 네모, 선으로 배경을 그려요.',
  what:'그림 파일이 없어도 원, 네모, 선으로 해님, 땅, 벽돌 같은 배경을 그릴 수 있어요. <b>나중에 그린 것이 위에 덮여요.</b> 그래서 <code>screen.fill()</code>은 맨 처음에 써요.',
@@ -1171,7 +1171,7 @@ number = 1
 def draw():
     screen.fill("white")
     screen.draw.text(str(number), center=(300, 180), fontsize=160, color="black")
-    screen.draw.text("스페이스를 눌러 주사위 굴리기", center=(300, 340), fontsize=30, color="gray")
+    screen.draw.text("Press SPACE to roll", center=(300, 340), fontsize=30, color="gray")
 
 def on_key_down(key):
     global number
@@ -1279,7 +1279,7 @@ T.ok(near(c.x, 100) and near(c.y, 200), '폭탄에 닿으면 고양이가 (100, 
  syn:[{code:'score = 0',notes:[['score = 0','점수 변수 (함수 밖, 맨 위쪽에)']]},
       {code:'    global score',notes:[['global score','함수 안에서 점수를 바꿀 때 꼭']]},
       {code:'    score += 1',notes:[['+= 1','1점 올리기 (-= 1은 깎기)']]},
-      {code:'    screen.draw.text("점수: " + str(score), (10, 10))',notes:[['str(score)','숫자를 글자로 바꿔요'],['+','글자끼리 이어 붙여요']]}],
+      {code:'    screen.draw.text("Score: " + str(score), (10, 10))',notes:[['str(score)','숫자를 글자로 바꿔요'],['+','글자끼리 이어 붙여요']]}],
  ex:P`
 import random
 
@@ -1292,7 +1292,7 @@ score = 0
 def draw():
     screen.fill("midnightblue")
     star.draw()
-    screen.draw.text("점수: " + str(score), (10, 10), fontsize=40)
+    screen.draw.text("Score: " + str(score), (10, 10), fontsize=40)
 
 def on_mouse_down(pos):
     global score
@@ -1312,7 +1312,7 @@ p = (10, 390) if s.distance_to((10, 390)) > 80 else (590, 10)
 T.click(p)
 T.ok(G.get('score') == a - 1, '별이 아닌 곳을 클릭하면 1점 깎여요', '빈 곳을 클릭했는데 점수가 %s예요. if 아래에 else: 를 만들고 score -= 1을 써 보세요.' % G.get('score'))
 `,
- oops:['<b>global 빼먹기</b> — <code>UnboundLocalError</code>가 나면 함수 맨 위에 <code>global score</code>를 썼는지 확인해요.','<b>str 빼먹기</b> — <code>"점수: " + score</code>는 TypeError! <code>str(score)</code>로 바꿔요.','<b>점수를 함수 안에서 0으로</b> — <code>score = 0</code>을 <code>update()</code> 안에 쓰면 계속 0으로 돌아가요.']},
+ oops:['<b>global 빼먹기</b> — <code>UnboundLocalError</code>가 나면 함수 맨 위에 <code>global score</code>를 썼는지 확인해요.','<b>str 빼먹기</b> — <code>"Score: " + score</code>는 TypeError! <code>str(score)</code>로 바꿔요.','<b>점수를 함수 안에서 0으로</b> — <code>score = 0</code>을 <code>update()</code> 안에 쓰면 계속 0으로 돌아가요.']},
 
 {id:'clock',cat:'rule',title:'타이머 (시간)',sum:'clock.schedule_interval로 몇 초마다 함수를 불러요.',
  what:'<code>clock</code>은 게임 속 시계예요. <code>schedule_interval</code>은 정한 시간마다 함수를 계속 불러 주고, <code>schedule</code>은 정한 시간 뒤에 한 번만 불러 줘요. 남은 시간, 적이 나오는 간격에 써요.',
@@ -1333,11 +1333,11 @@ clock.schedule_interval(tick, 1.0)
 def draw():
     screen.fill("black")
     if time_left > 0:
-        screen.draw.text("남은 시간: " + str(time_left), center=(300, 200), fontsize=60)
+        screen.draw.text("Time: " + str(time_left), center=(300, 200), fontsize=60)
     else:
-        screen.draw.text("시간 끝!", center=(300, 200), fontsize=80, color="red")
+        screen.draw.text("Time Up!", center=(300, 200), fontsize=80, color="red")
 `,
- tries:['<code>time_left = 10</code>을 <code>3</code>으로 바꿔 보세요.','“시간 끝!” 대신 다른 말을 써 보세요.'],
+ tries:['<code>time_left = 10</code>을 <code>3</code>으로 바꿔 보세요.','“Time Up!” 대신 다른 영어 말(예: "The End")을 써 보세요.'],
  chal:'시간이 1초가 아니라 <b>0.5초마다</b> 1씩 줄어들게 바꿔 보세요.',
  check:P`
 t0 = G.get('time_left')
@@ -1513,13 +1513,13 @@ clock.schedule_interval(tick, 1.0)
 def draw():
     screen.fill("skyblue")        # 재료: 화면 색
     if game_over:
-        screen.draw.text("끝! 점수: " + str(score), center=(300, 200), fontsize=60, color="red")
+        screen.draw.text("The End! Score: " + str(score), center=(300, 200), fontsize=60, color="red")
         return
     cat.draw()
     for a in apples:
         a.draw()
-    screen.draw.text("점수: " + str(score), (10, 10), fontsize=32, color="black")
-    screen.draw.text("시간: " + str(time_left), (470, 10), fontsize=32, color="black")
+    screen.draw.text("Score: " + str(score), (10, 10), fontsize=32, color="black")
+    screen.draw.text("Time: " + str(time_left), (470, 10), fontsize=32, color="black")
 
 def update():
     global score
@@ -1848,8 +1848,8 @@ cv.addEventListener('mouseleave',()=>{$('mouseXY').textContent='( -, - )';});
 /* 한눈에 보기용 코드: 함수 안에 들어가는 줄은 함수 첫 줄과 함께 4칸 들여쓰기로 보여 줘요 */
 const SHEET={
 text:`def draw():
-    screen.draw.text("안녕", (50, 30), fontsize=40, color="yellow")
-    screen.draw.text("가운데", center=(300, 200))`,
+    screen.draw.text("Hello", (50, 30), fontsize=40, color="yellow")
+    screen.draw.text("Center", center=(300, 200))`,
 shape:`def draw():
     screen.draw.filled_circle((300, 200), 50, "yellow")
     screen.draw.filled_rect(Rect((0, 350), (600, 50)), "green")
@@ -1901,7 +1901,7 @@ def on_mouse_down(pos):
     score += 1
 
 def draw():
-    screen.draw.text("점수: " + str(score), (10, 10))`,
+    screen.draw.text("Score: " + str(score), (10, 10))`,
 clock:`def tick():
     global time_left
     time_left -= 1
