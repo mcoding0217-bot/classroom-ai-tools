@@ -273,7 +273,7 @@ const ING=[
 const DEFING={hero:'아기 고양이',trait:'겁 많은',friend:'단짝 친구',place:'교실',time:'등교 첫날',prop:'마법 지우개',theme:'우정'};
 const LK=[
 {k:'size',t:'크기',o:['손바닥만 한','작은','커다란']},
-{k:'color',t:'몸 색 (털·피부 색)',o:['노란','하얀','갈색','회색','분홍','하늘색','초록','보라','검은','주황']},
+{k:'color',t:'몸 색 (털·피부 색)',o:['노란','하얀','살구색','갈색','회색','분홍','하늘색','초록','보라','검은','주황']},
 {k:'pattern',t:'몸 무늬',o:['줄무늬','점박이','얼룩무늬','무늬 없음']},
 {k:'feat',t:'생김새 특징 (3개까지)',o:['큰 눈','반짝이는 눈','동그란 볼','뾰족한 귀','축 처진 귀','긴 꼬리','짧은 다리','통통한 몸','주근깨','앞니 두 개','곱슬머리','양갈래 머리'],max:3},
 {k:'cloth',t:'옷',o:['후드티','멜빵바지','티셔츠와 반바지','원피스','우비','잠옷','망토','우주복','앞치마','옷 없음']},
@@ -331,10 +331,16 @@ function vals(){
   const h=g('hero');
   return{h,trait:g('trait'),look:(S.ingc.hero||'').trim()||LOOK[h]||h,f:g('friend'),pl:g('place'),time:g('time'),p:g('prop'),theme:g('theme')};
 }
+/* for a human hero the chosen body colour (e.g. 살구색) describes the skin of face and body; nothing is added unless chosen */
+const HUMAN=/사람|아이|어린이|초등학생|학생|소년|소녀|남자|여자|선생님|할머니|할아버지|엄마|아빠|언니|오빠|누나|형|동생|친구|아기$/;
+const isHuman=h=>HUMAN.test(h)&&!/고양이|강아지|햄스터|펭귄|공룡|로봇|외계인|연필|우유갑|곰|토끼|돼지|여우|새/.test(h);
+const skinOf=c=>`얼굴과 몸 피부는 ${/색$/.test(c)?c:c+'색'}`;
 function buildLook(){
-  const v=vals(),L=S.look;if(!hasLook())return v.look;
+  const v=vals(),L=S.look,hu=isHuman(v.h);
+  if(!hasLook())return v.look;
   const pat=L.pattern&&L.pattern!=='무늬 없음'?L.pattern:'';
-  const parts=[[L.size&&L.size+' 크기의',L.color,pat,v.h].filter(Boolean).join(' ')];
+  const parts=[[L.size&&L.size+' 크기의',hu?'':L.color,hu?'':pat,v.h].filter(Boolean).join(' ')];
+  if(hu&&L.color)parts.push(skinOf(L.color));
   if(L.feat.length)parts.push('생김새는 '+L.feat.join(', '));
   if(L.cloth==='옷 없음')parts.push('옷은 입지 않았어요');
   else if(L.cloth||L.ccolor)parts.push('옷차림은 '+[L.ccolor,L.cpat&&L.cpat!=='무늬 없음'?L.cpat:'',L.cloth||'옷'].filter(Boolean).join(' '));
