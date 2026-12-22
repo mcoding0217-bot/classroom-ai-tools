@@ -1,0 +1,570 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>AI 동화책 만들기</title>
+<meta name="claude:search" content="학생이 이야기 재료(주인공, 성격, 모습, 장소, 일어나는 일, 전하고 싶은 말, 읽을 사람, 쪽수)를 고르면 ChatGPT에 보낼 그림책 이야기 프롬프트를 만들어 주고, ChatGPT 답을 붙여 넣으면 쪽마다 글과 그림 장면으로 나눠 주는 수업용 도구입니다. 글을 내 말로 다듬고, 주인공이 모든 그림에서 똑같이 나오도록 표지와 쪽별 그림 프롬프트를 복사한 뒤, 그림을 넣으면 책장이 넘어가는 동화책으로 완성됩니다. 소리 내어 읽어 주기, 자동 넘기기, 크게 보기, A4 가로 PDF 인쇄를 지원합니다. 그림책 만들기, 동화 쓰기, AI 그림책, 이야기 창작 수업이라고도 합니다.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Jua&family=Gowun+Dodum&family=Gowun+Batang:wght@400;700&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light dark;
+--bg:light-dark(#ffc896,#2a1c14);--ink:light-dark(#2b1d14,#f8eee4);--card:light-dark(#fffaf2,#3a2a1f);
+--soft:light-dark(#fff0dc,#4a3628);--line:light-dark(#f0d6b4,#5e4635);--sh:light-dark(#b5663a,#120b07);
+--mut:light-dark(#76584a,#cdb6a5);--acc:light-dark(#d9534f,#ff8a80);--yel:#ffd84d;--paper:#fffaf0;--pink:#ff8fa3}
+*{box-sizing:border-box;min-width:0}
+html,body{margin:0}
+body{background:var(--bg);color:var(--ink);font:17px/1.6 "Gowun Dodum","Malgun Gothic",system-ui,sans-serif;overflow-x:clip}
+h1,h2,h3,.jua{font-family:Jua,"Gowun Dodum","Malgun Gothic",sans-serif;font-weight:400;line-height:1.15;margin:0}
+a{color:inherit}
+.band{padding:clamp(20px,3vw,40px) max(4vw,16px)}
+.wrap{max-width:1280px;margin:0 auto}
+header .wrap{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:20px;align-items:center}
+h1{font-size:clamp(34px,5vw,54px)}
+header p{margin:10px 0 0;max-width:60ch;color:var(--mut)}
+header svg{width:clamp(110px,15vw,190px);height:auto}
+main{padding-top:0}
+#app .wrap.grid{display:grid;grid-template-columns:minmax(0,1.05fr) minmax(0,1fr);gap:24px;align-items:start}
+#app .wrap.grid.final{grid-template-columns:minmax(0,1fr)}
+#app .wrap.grid.final aside{order:-1;position:static}
+@media(max-width:920px){#app .wrap.grid{grid-template-columns:minmax(0,1fr)}header svg{display:none}}
+.card{background:var(--card);border-radius:24px;padding:clamp(18px,3vw,30px);box-shadow:0 6px 0 var(--sh)}
+.dots{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:6px;margin-bottom:18px}
+@media(max-width:560px){.dots{grid-template-columns:repeat(3,minmax(0,1fr))}}
+.dots button{min-height:48px;border:2px solid var(--line);background:var(--soft);border-radius:14px;font:15px/1.15 Jua,sans-serif;color:var(--mut);cursor:pointer;padding:4px}
+.dots button b{display:block;font-size:19px;font-weight:400}
+.dots button{word-break:keep-all}
+.sec{font-size:24px;margin:26px 0 -4px;padding-top:16px;border-top:2px dashed var(--line)}
+.sec:first-of-type{border-top:0;padding-top:0;margin-top:18px}
+.badge{display:inline-block;font:14px "Gowun Dodum",sans-serif;border-radius:999px;padding:2px 10px;margin-left:6px;vertical-align:middle;background:var(--soft);color:var(--mut)}
+.badge.mine{background:#d8f3dc;color:#1b5e33}
+.badge.ai{background:#ffe1e0;color:#9c2b27}
+.stage{font:14px "Gowun Dodum",sans-serif;color:var(--mut)}
+.meter{display:flex;gap:10px;align-items:center;background:var(--soft);border-radius:14px;padding:10px 14px;margin-top:12px;font-size:16px}
+.meter i{flex:1;height:12px;border-radius:6px;background:var(--card);overflow:hidden;position:relative}
+.meter i::after{content:"";position:absolute;inset:0;width:var(--w);background:#4caf6e;border-radius:6px}
+.warnbox{background:#fff3cd;color:#6b4e00;border-radius:14px;padding:10px 14px;margin-top:12px;font-size:16px}
+.dots button.on{background:var(--ink);color:var(--card);border-color:var(--ink)}
+.dots button.done:not(.on){color:var(--ink);border-color:var(--sh)}
+.step h2{font-size:clamp(28px,3.4vw,38px);margin-bottom:6px}
+.help{color:var(--mut);margin:0 0 14px}
+label.l,.l{display:block;font-weight:700;margin:18px 0 8px}
+.l small{font-weight:400;color:var(--mut)}
+.chips{display:flex;flex-wrap:wrap;gap:8px;margin-bottom:8px}
+.chip{min-height:44px;padding:8px 14px;border-radius:999px;border:2px solid var(--line);background:var(--card);color:var(--ink);font:16px "Gowun Dodum",sans-serif;cursor:pointer}
+.chip:hover{border-color:var(--sh)}
+.chip.on{background:var(--yel);border-color:var(--ink);color:#2b1d14;font-weight:700}
+input[type=text],textarea{width:100%;font:16px/1.55 "Gowun Dodum",sans-serif;color:var(--ink);background:var(--soft);border:2px solid var(--line);border-radius:14px;padding:10px 14px;min-height:48px}
+textarea{resize:vertical;min-height:90px}
+textarea[readonly]{background:var(--card);border-style:dashed;border-color:var(--sh)}
+input:focus,textarea:focus,button:focus-visible,a:focus-visible{outline:3px solid var(--acc);outline-offset:2px}
+.row{display:flex;gap:10px;flex-wrap:wrap;align-items:center;margin-top:10px}
+.btn{min-height:48px;padding:10px 20px;border-radius:14px;border:2px solid var(--ink);background:var(--card);color:var(--ink);font:18px Jua,sans-serif;cursor:pointer}
+.btn.p{background:var(--ink);color:var(--card)}
+.btn.r{background:var(--acc);border-color:var(--acc);color:#fff}
+.btn.sm{min-height:44px;padding:6px 14px;font-size:16px}
+.btn:disabled{opacity:.35;cursor:default}
+.nav{display:flex;gap:10px;justify-content:space-between;margin-top:24px;flex-wrap:wrap}
+.tip{background:var(--soft);border-radius:16px;padding:12px 16px;margin-top:18px;font-size:16px;color:var(--mut)}
+.tip b{color:var(--ink)}
+.tip ul,.tip ol{margin:6px 0 0;padding-left:20px}
+.pbox{border:2px solid var(--line);border-radius:18px;padding:14px;margin-top:16px}
+.pbox h3{font-size:21px;margin-bottom:8px;display:flex;gap:8px;align-items:center}
+.num{display:inline-grid;place-items:center;width:30px;height:30px;border-radius:50%;background:var(--acc);color:#fff;font-size:17px;flex:none}
+.toast{font-size:15px;color:var(--mut);min-height:22px;margin:6px 0 0}
+.toast b{color:var(--ink)}
+.pages{display:grid;gap:12px;margin-top:10px}
+.pe{border:2px solid var(--line);border-radius:18px;padding:12px 14px;background:var(--card)}
+.pe.cur{border-color:var(--ink)}
+.pe h3{font-size:20px;margin-bottom:8px;display:flex;justify-content:space-between;gap:8px}
+.pe h3 small{font:14px "Gowun Dodum",sans-serif;color:var(--mut)}
+.pe .sc{margin-top:8px;display:grid;grid-template-columns:auto minmax(0,1fr);gap:8px;align-items:center;font-size:15px;color:var(--mut)}
+.slots{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:12px;margin-top:10px}
+.slot{position:relative;border:3px dashed var(--line);border-radius:16px;background:var(--soft);aspect-ratio:3/2;display:grid;place-items:center;text-align:center;cursor:pointer;overflow:hidden;padding:0;color:var(--mut);font:15px "Gowun Dodum",sans-serif}
+.slot.drag{border-color:var(--acc);background:var(--card)}
+.slot img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
+.slot.has{border-style:solid;border-color:var(--sh)}
+.slot .lb{position:absolute;left:8px;top:8px;background:var(--ink);color:var(--card);border-radius:10px;padding:2px 10px;font:15px Jua,sans-serif;z-index:1}
+.slot .rm{position:absolute;right:6px;top:6px;width:32px;height:32px;border-radius:50%;border:2px solid #fff;background:#2b1d14;color:#fff;cursor:pointer;z-index:1;font-size:14px}
+.slotwrap{display:grid;gap:4px}
+.slotwrap p{margin:0;font-size:13px;color:var(--mut);line-height:1.35;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
+.reflect{display:grid;gap:10px;margin-top:10px}
+.reflect label{font-weight:700}
+/* ---------- 책 ---------- */
+aside{position:sticky;top:16px}
+@media(max-width:920px){aside{position:static}}
+aside h2{font-size:28px;margin-bottom:10px}
+.viewer{background:var(--card);border-radius:20px}
+.viewer:fullscreen{background:#2b1d14;display:grid;place-items:center;padding:3vh 3vw;border-radius:0}
+.viewer:fullscreen .bookbox{width:min(94vw,calc(82vh * 2));}
+.viewer:fullscreen .bnav{color:#fff}
+.bookbox{container-type:inline-size;perspective:1600px;width:100%}
+.book{position:relative;background:var(--paper);color:#2b1d14;border-radius:10px 18px 18px 10px;box-shadow:inset 10px 0 18px -10px rgba(0,0,0,.35),0 10px 0 #e8d3b5,0 12px 24px rgba(0,0,0,.18);aspect-ratio:2/1;overflow:hidden;transform-origin:left center}
+@container (max-width:520px){.book{aspect-ratio:3/4}}
+.book.tn{animation:tn .45s ease}.book.tp{animation:tp .45s ease}
+@keyframes tn{0%{transform:rotateY(0)}45%{transform:rotateY(-14deg);filter:brightness(.92)}100%{transform:rotateY(0)}}
+@keyframes tp{0%{transform:rotateY(0)}45%{transform:rotateY(10deg);filter:brightness(.92)}100%{transform:rotateY(0)}}
+.spread{position:absolute;inset:0;display:grid;grid-template-columns:58% 42%}
+@container (max-width:520px){.spread{grid-template-columns:1fr;grid-template-rows:auto 1fr}}
+.pic{position:relative;overflow:hidden;background:#f3e3cc}
+@container (max-width:520px){.pic{aspect-ratio:3/2}}
+.pic img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
+.ph{position:absolute;inset:0;display:grid;place-items:center;text-align:center;padding:8%;color:#8a6a55;font:clamp(12px,2.2cqi,22px)/1.5 "Gowun Dodum",sans-serif;background:repeating-linear-gradient(45deg,#f6e7d2 0 14px,#f1dfc6 14px 28px)}
+.ph b{display:block;font:clamp(18px,3.6cqi,36px) Jua,sans-serif;color:#b5663a;margin-bottom:6px}
+.txt{position:relative;padding:6% 7%;display:flex;flex-direction:column;justify-content:center;overflow:auto}
+.txt p{margin:0;font:clamp(14px,2.7cqi,30px)/1.75 "Gowun Batang",serif;white-space:pre-wrap;word-break:keep-all}
+@container (max-width:520px){.txt p{font-size:clamp(14px,4.4cqi,24px)}}
+.txt .no{position:absolute;bottom:4%;right:6%;font:clamp(12px,1.8cqi,18px) Jua,sans-serif;color:#b5663a}
+.txt .empty{color:#a8907e;font-style:italic}
+.cover{position:absolute;inset:0}
+.cover .pic{position:absolute;inset:0}
+.cover .ttl{position:absolute;left:50%;top:7%;transform:translateX(-50%);width:max-content;max-width:86%;text-align:center;background:rgba(255,250,240,.9);border:clamp(2px,.5cqi,5px) solid #2b1d14;border-radius:clamp(10px,2cqi,22px);padding:1.5cqi 4cqi;box-shadow:0 .8cqi 0 #2b1d14}
+.cover .ttl h3{font:clamp(20px,5.6cqi,64px)/1.15 Jua,sans-serif;word-break:keep-all}
+.cover .ttl span{display:block;font:clamp(12px,1.9cqi,20px) "Gowun Dodum",sans-serif;margin-top:.6cqi}
+.endp{position:absolute;inset:0;display:grid;place-items:center;text-align:center;padding:6%;background:radial-gradient(circle at 50% 40%,#fff6e3,#f6e0c2)}
+.endp h3{font:clamp(36px,10cqi,110px) Jua,sans-serif;color:#d9534f}
+.endp p{margin:.8cqi 0 0;font:clamp(13px,2.2cqi,24px)/1.6 "Gowun Dodum",sans-serif}
+.endp small{display:block;margin-top:2cqi;font-size:clamp(11px,1.6cqi,17px);color:#8a6a55}
+.bnav{display:flex;gap:8px;align-items:center;justify-content:center;margin-top:18px;flex-wrap:wrap}
+.bnav .pg{min-width:5.5em;text-align:center;font:18px Jua,sans-serif}
+.rbtn{width:52px;height:52px;border-radius:50%;border:2px solid var(--ink);background:var(--card);color:var(--ink);font-size:20px;cursor:pointer}
+.rbtn.on{background:var(--acc);border-color:var(--acc);color:#fff}
+.viewer:fullscreen .rbtn{border-color:#fff}
+.bsub{font-size:14px;color:var(--mut);text-align:center;margin:8px 0 0}
+/* 선생님 안내 */
+#guide .gt{font-size:clamp(30px,4vw,44px);margin:10px 0}
+.lead{max-width:70ch}
+.gcards{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,300px),1fr));gap:18px;margin-top:18px}
+.gcard{background:var(--card);border-radius:22px;padding:22px;box-shadow:0 6px 0 var(--sh)}
+.gcard h3{font-size:24px;margin-bottom:8px}
+.gcard ul,.gcard ol{margin:0;padding-left:20px}
+.gcard li{margin:6px 0}
+.gcard li b{display:block}
+footer{text-align:center;font-size:14px;color:var(--mut)}
+footer p{margin:4px 0}
+#print{display:none}
+@media print{
+  @page{size:A4 landscape;margin:0}
+  body{background:#fff}
+  body>*:not(#print){display:none!important}
+  #print{display:block}
+  .pp{width:297mm;height:210mm;page-break-after:always;break-after:page;position:relative;overflow:hidden;background:#fffaf0;color:#2b1d14;container-type:inline-size}
+  .pp .book{aspect-ratio:auto;height:100%;border-radius:0;box-shadow:none}
+  .pp .txt{overflow:hidden}
+  .pp .txt p{font-size:clamp(12px,2.3cqi,26px)}
+}
+@media(prefers-reduced-motion:reduce){.book.tn,.book.tp{animation:none}}
+</style>
+</head>
+<body>
+<div id="app">
+<header class="band">
+  <div class="wrap">
+    <div>
+      <h1>AI 동화책 만들기</h1>
+      <p>이야기 재료를 고르면 AI가 그림책 글을 함께 써 줘요. 글을 내 말로 다듬고, 그림을 넣으면 책장이 넘어가는 나만의 동화책이 완성돼요.</p>
+    </div>
+    <svg viewBox="0 0 200 170" aria-hidden="true">
+      <path d="M100 40 Q60 22 14 30 V140 Q60 132 100 150 Z" fill="#fffaf0" stroke="#2b1d14" stroke-width="6" stroke-linejoin="round"/>
+      <path d="M100 40 Q140 22 186 30 V140 Q140 132 100 150 Z" fill="#fffaf0" stroke="#2b1d14" stroke-width="6" stroke-linejoin="round"/>
+      <circle cx="58" cy="78" r="20" fill="#ffd84d"/><path d="M30 120 L52 96 L68 112 L80 100 L90 120 Z" fill="#7bc67e"/>
+      <path d="M118 66 H170 M118 84 H164 M118 102 H170 M118 120 H150" stroke="#b5663a" stroke-width="6" stroke-linecap="round"/>
+      <path d="M150 8 l5 11 12 2 -9 8 2 12 -10 -6 -11 6 3 -12 -9 -8 12 -2z" fill="#ff8fa3" stroke="#2b1d14" stroke-width="3" stroke-linejoin="round"/>
+    </svg>
+  </div>
+</header>
+
+<main class="band">
+  <div class="wrap grid" id="grid">
+    <section class="card" aria-label="만들기 단계">
+      <nav class="dots" id="dots" aria-label="단계"></nav>
+      <div id="stepBox"></div>
+    </section>
+    <aside class="card" aria-label="동화책 미리보기">
+      <h2>📖 내 동화책</h2>
+      <div class="viewer" id="viewer">
+        <div class="bookbox"><div class="book" id="book" aria-live="polite"></div></div>
+        <div class="bnav">
+          <button class="rbtn" data-act="prev" aria-label="앞 장">◀</button>
+          <span class="pg" id="pgno"></span>
+          <button class="rbtn" data-act="next" aria-label="다음 장">▶</button>
+          <button class="rbtn" data-act="read" id="readBtn" aria-label="소리 내어 읽어 주기" title="읽어 주기">🔊</button>
+          <button class="rbtn" data-act="full" aria-label="크게 보기" title="크게 보기">⛶</button>
+        </div>
+      </div>
+      <p class="bsub">키보드 ← → 로도 넘길 수 있어요.</p>
+    </aside>
+  </div>
+</main>
+</div>
+
+<section id="guide" class="band" hidden>
+  <div class="wrap">
+    <a href="#">← AI 동화책 만들기로 돌아가기</a>
+    <h2 class="gt">선생님용 안내</h2>
+    <p class="lead">학생이 이야기 재료를 고르고, ChatGPT가 쓴 그림책 초안을 쪽마다 내 말로 다듬은 뒤, 같은 주인공이 계속 나오는 그림을 넣어 넘겨 보는 동화책을 완성하는 도구예요. 초등학생은 ChatGPT에 직접 가입할 수 없으니 <b>프롬프트 복사와 답 붙여 넣기는 선생님 계정으로 함께</b> 해 주세요.</p>
+    <div class="gcards">
+      <div class="gcard"><h3>수업 순서 (2~3차시 예시)</h3><ol>
+        <li><b>이야기 씨앗 고르기</b>①번에서 주인공·장소·사건·주제를 정해요. 모둠이 함께 정해도 좋아요.</li>
+        <li><b>AI 초안 받기</b>②번 프롬프트를 ChatGPT에 보내고 답을 붙여 넣어요. GPT 없이 직접 써도 돼요.</li>
+        <li><b>내 말로 다듬기</b>③번에서 쪽마다 적어도 한 문장은 내 말로 바꿔요. 고친 쪽은 "🤖 AI 글 그대로"가 "✏️ 내 말로 고침"으로 바뀌어서 한눈에 보여요. 이게 이 수업의 핵심이에요.</li>
+        <li><b>그림 만들기</b>④번 프롬프트로 한 대화창에서 표지부터 차례로 그려요. "다음"을 보낼 때마다 한 장씩 나와요.</li>
+        <li><b>책 완성·발표</b>⑤번에서 그림을 넣고 ⑥번에서 크게 보기와 읽어 주기로 친구들에게 발표해요.</li>
+      </ol></div>
+      <div class="gcard"><h3>수업 전에 확인해요</h3><ul>
+        <li>크롬이나 엣지에서 열어 주세요. 읽어 주기 목소리는 컴퓨터마다 달라요.</li>
+        <li>그림은 학생 수 × (쪽수+1)장이 필요해요. 많으면 모둠별로 한 권씩, 또는 6쪽으로 줄여요.</li>
+        <li>ChatGPT 답과 그림은 학급 패들렛이나 메신저로 나눠 주면 학생이 넣기 편해요.</li>
+        <li>그림 없이도 책이 만들어져요. 빈 칸에는 그림 장면 글이 대신 보여요. 학생이 직접 그린 그림을 사진 찍어 넣어도 돼요.</li>
+      </ul></div>
+      <div class="gcard"><h3>함께 생각해 볼 질문</h3><ul>
+        <li>AI가 쓴 글과 내가 고친 글은 어떻게 다른가요?</li>
+        <li>AI 그림에서 주인공이 달라진 장면이 있나요? 왜 그럴까요?</li>
+        <li>이 책을 친구에게 보여 줄 때 "AI와 함께 만들었어요"라고 밝혀야 할까요?</li>
+      </ul></div>
+      <div class="gcard"><h3>자주 묻는 질문</h3><ul>
+        <li><b>붙여 넣었는데 쪽이 안 나뉘어요.</b> 답에 "1쪽 글:", "1쪽 그림:" 같은 줄이 있는지 확인해요. 없다면 ChatGPT에 "정해 준 모양 그대로 다시 써 주세요"라고 보내요.</li>
+        <li><b>PDF로 저장하고 싶어요.</b> ⑥번의 "PDF로 저장 · 인쇄"를 누르고 대상(프린터)에서 "PDF로 저장"을 골라요. A4 가로로 한 쪽씩 나와요.</li>
+        <li><b>여러 반이 같은 컴퓨터를 써요.</b> 글과 그림이 그 컴퓨터 브라우저에 남아요. 다 만든 뒤 ⑥번의 "처음부터"로 지워 주세요.</li>
+      </ul></div>
+    </div>
+  </div>
+</section>
+
+<footer class="band">
+  <p><a href="#teacher">선생님용 안내 보기</a></p>
+  <p>만든 사람: <b>유지영 선생님</b> · 다른 선생님도 수업에 자유롭게 쓰셔도 돼요.</p>
+  <p>ChatGPT는 만 13세 이상만 가입할 수 있어요. 혼자 가입하지 말고 선생님 계정으로 함께 사용해요.</p>
+  <p>쓴 글과 넣은 그림은 이 컴퓨터에만 저장되고 어디에도 보내지 않아요.</p>
+</footer>
+<div id="print" aria-hidden="true"></div>
+
+<script>
+const $=s=>document.querySelector(s), $$=s=>[...document.querySelectorAll(s)];
+const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const KEY='storybook-v1';
+const SEEDS=[
+  {k:'kind',sec:'👤 주인공',q:'주인공은 누구예요?',o:['토끼','고양이','강아지','아기 공룡','꼬마 로봇','펭귄','아기 용','다람쥐','아이']},
+  {k:'name',q:'주인공 이름',ph:'예: 몽이'},
+  {k:'trait',q:'어떤 성격이에요?',o:['겁이 많은','호기심 많은','장난꾸러기','부끄럼 많은','씩씩한','느긋한','욕심 많은']},
+  {k:'want',q:'주인공이 바라는 것은 뭐예요?',sub:'바라는 게 있어야 이야기가 움직여요.',o:['하늘을 날고 싶어요','친구를 사귀고 싶어요','대회에서 이기고 싶어요','집에 돌아가고 싶어요','보물을 찾고 싶어요','칭찬받고 싶어요']},
+  {k:'color',q:'몸 색깔',sub:'아이라면 머리 색이에요.',o:['하얀색','갈색','노란색','분홍색','하늘색','초록색','회색','검은색']},
+  {k:'look',q:'입은 옷이나 소품',sub:'자세할수록 그림마다 똑같이 나와요. 여러 개 골라도 돼요.',o:['노란 비옷','빨간 목도리','동그란 안경','별무늬 가방','줄무늬 양말','파란 모자','꽃 머리핀','작은 망토'],multi:true,ph:'예: 노란 비옷, 분홍 장화'},
+  {k:'place',sec:'🗺 이야기',q:'어디에서 일어나요?',o:['숲속 마을','바닷속','우주 정거장','구름 위 도시','우리 학교','시골 할머니 댁','장난감 가게','눈 덮인 산']},
+  {k:'event',q:'무슨 일이 생겨요?',o:['소중한 물건을 잃어버렸어요','새 친구가 이사 왔어요','길을 잃었어요','큰비가 내려요','대회에 나가요','비밀을 지켜야 해요','이상한 알을 발견했어요']},
+  {k:'theme',q:'읽는 사람에게 전하고 싶은 말',o:['친구는 소중해요','용기를 내요','나누면 기뻐요','달라도 괜찮아요','포기하지 않아요','솔직하게 말해요']},
+  {k:'reader',sec:'📚 책',q:'누가 읽을 책이에요?',o:['유치원 동생','우리 반 친구','엄마 아빠']}
+];
+const READ_GUIDE={'유치원 동생':'1~2문장, 쉬운 낱말로','우리 반 친구':'2~3문장으로','엄마 아빠':'3~4문장으로'};
+const STYLES=[
+  ['🎨 수채화','부드러운 수채화 그림책 스타일, 따뜻하고 포근한 색감'],
+  ['🖍 크레파스','크레파스로 그린 듯한 어린이 그림 느낌, 거친 질감과 밝은 색'],
+  ['✂️ 종이 오리기','색종이를 오려 붙인 콜라주 그림책 스타일'],
+  ['🧸 클레이','찰흙 인형으로 만든 듯한 3D 클레이 스타일'],
+  ['✏️ 색연필','색연필로 그린 따뜻한 그림책 스타일'],
+  ['💻 디지털','선명하고 귀여운 디지털 일러스트 그림책 스타일']
+];
+const FIXES=[
+  ['더 짧고 쉽게','쪽마다 글을 더 짧고 쉬운 낱말로 바꿔 주세요.'],
+  ['대화 넣기','인물들이 주고받는 말(따옴표 대사)을 쪽마다 넣어 주세요.'],
+  ['더 재미있게','중간에 깜짝 놀랄 장면이나 웃긴 장면을 하나 넣어 주세요.'],
+  ['결말 바꾸기','결말을 다른 방법으로 해결되게 바꿔 주세요.'],
+  ['소리 흉내 말','쪽마다 "콩콩", "살랑살랑" 같은 소리·모양 흉내 말을 넣어 주세요.']
+];
+const STEPS=['이야기 씨앗','AI 초안','글 다듬기','그림 프롬프트','그림 넣기','책 완성'];
+const blank=()=>({step:0,seed:{kind:'',name:'',trait:'',want:'',color:'',look:'',place:'',event:'',theme:'',reader:'우리 반 친구',n:6},style:0,title:'',author:'',cast:'',pages:[],paste:'',fix:0,refl:['',''],usedAI:false,disc:null});
+let S=blank();try{const d=JSON.parse(localStorage.getItem(KEY));if(d&&d.seed)S={...blank(),...d}}catch(e){}
+const save=()=>{try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}};
+let view=0, IMG={}, reading=false;
+
+/* ---------- 프롬프트 ---------- */
+const sd=k=>(S.seed[k]||'').trim();
+const heroName=()=>sd('name')||'주인공';
+const heroLook=()=>[sd('color')&&(sd('kind')==='아이'?`${sd('color')} 머리`:`${sd('color')} 몸`),sd('look')].filter(Boolean).join(', ');
+const heroDesc=()=>`${sd('kind')||'동물'} '${heroName()}'${heroLook()?` — ${heroLook()}`:''}`;
+function storyPrompt(){
+  const n=S.seed.n, g=READ_GUIDE[sd('reader')]||'2~3문장으로';
+  const lines=['당신은 어린이 그림책 작가예요. 아래 재료로 '+n+'쪽짜리 그림책 이야기를 써 주세요.','',
+    `- 주인공: ${heroName()} (${sd('kind')||'자유롭게'})${sd('trait')?`, ${sd('trait')} 성격`:''}`,
+    sd('want')?`- 주인공이 바라는 것: ${sd('want')}`:null,
+    heroLook()?`- 주인공 모습: ${heroLook()}`:null,
+    `- 장소: ${sd('place')||'자유롭게'}`,
+    `- 일어나는 일: ${sd('event')||'자유롭게'}`,
+    `- 전하고 싶은 말: ${sd('theme')||'자유롭게'}`,
+    `- 읽을 사람: ${sd('reader')||'초등학생'} → 한 쪽에 ${g} 써 주세요.`,
+    '- "~했어요" 말투로, 소리 내어 읽기 좋게 써 주세요.',
+    '- 처음(소개) → 문제가 생겨요 → 애쓰고 위기를 맞아요 → 해결해요 → 따뜻한 마무리 순서로 써 주세요.',
+    '- 전하고 싶은 말을 글에 그대로 쓰지 말고, 주인공의 행동으로 느껴지게 해 주세요.',
+    '- 너무 무섭거나 슬픈 장면은 넣지 말아 주세요.',
+    '- "그림:" 줄에는 누가, 어디서, 무엇을 하는지 보이게 써 주세요.','',
+    '아래 모양 그대로만 써 주세요. 다른 설명은 쓰지 마세요. (제가 웹사이트에 붙여 넣을 거예요)','','제목: …',
+    '등장인물: (주인공 말고 나오는 인물의 이름과 생김새. 없으면 "없음")'];
+  for(let i=1;i<=n;i++)lines.push(`${i}쪽 글: …`,`${i}쪽 그림: …`);
+  return lines.filter(l=>l!==null).join('\n');
+}
+function fixPrompt(){return `${FIXES[S.fix][1]}\n쪽수와 주인공은 그대로 두고, 아까와 똑같은 모양(제목:, 1쪽 글:, 1쪽 그림: …)으로 다시 써 주세요.`}
+function sheetPrompt(){return `그림책 주인공 설정 그림을 그려 주세요.\n- 주인공: ${heroDesc()}${sd('trait')?`, ${sd('trait')} 성격`:''}\n- 앞모습, 옆모습, 뒷모습과 웃는·놀란·슬픈 표정을 한 장에 그려 주세요.\n- 흰 배경, ${STYLES[S.style][1]}\n- 글자는 넣지 마세요.`}
+function picPrompt(){
+  const L=['지금부터 그림책 그림을 차례로 그려 주세요. 한 번에 한 장씩만 그리고, 제가 "다음"이라고 보내면 다음 장을 그려 주세요.','',
+    `- 그림 스타일: ${STYLES[S.style][1]}`,'- 가로로 긴 3:2 비율',
+    `- 주인공: ${heroDesc()}. 모든 그림에서 주인공의 생김새, 색깔, 옷이 똑같아야 해요.`,
+    S.cast.trim()?`- 함께 나오는 인물: ${S.cast.trim().replace(/\s*\n\s*/g,' / ')}. 이 인물들도 모든 그림에서 똑같이 그려 주세요.`:null,
+    '- 그림 속에 글자, 말풍선, 쪽 번호는 넣지 마세요.','',
+    `표지: 제목 「${S.title||'(제목)'}」에 어울리는 표지 그림. 주인공이 크게 나오고, 위쪽에 제목을 얹을 빈 공간을 남겨 주세요.`];
+  S.pages.forEach((p,i)=>L.push(`${i+1}쪽: ${(p.s||p.t||'(장면)').replace(/\s+/g,' ').trim()}`));
+  L.push('','지금은 표지만 그려 주세요.');return L.filter(l=>l!==null).join('\n');
+}
+
+/* ---------- 붙여 넣기 해석 ---------- */
+function parseStory(txt){
+  txt=txt.replace(/\\([~!*#_\-.()\[\]])/g,'$1').replace(/\*\*/g,'');
+  const out={title:'',cast:'',pages:[]};let cur=null;
+  for(const raw of txt.split(/\r?\n/)){
+    const line=raw.trim();if(!line)continue;
+    let m=line.match(/^#*\s*제목\s*[:：]\s*(.*)$/);
+    if(m){out.title=m[1].replace(/^["'「『《<]+|["'」』》>]+$/g,'').trim();cur=null;continue}
+    m=line.match(/^#*\s*등장\s*인물\s*[:：]\s*(.*)$/);
+    if(m){out.cast=/^없음\.?$/.test(m[1].trim())?'':m[1].trim();cur='cast';continue}
+    if(cur==='cast'){if(/^\d+\s*쪽/.test(line.replace(/^[-•*]\s*/,'')))cur=null;else{out.cast+=(out.cast?'\n':'')+line.replace(/^[-•*]\s*/,'');continue}}
+    m=line.match(/^[-•*]?\s*(\d+)\s*쪽\s*(글|그림|장면)\s*[:：]\s*(.*)$/);
+    if(m){const i=+m[1]-1;if(i<0||i>29)continue;out.pages[i]=out.pages[i]||{t:'',s:''};const k=m[2]==='글'?'t':'s';out.pages[i][k]=m[3].trim();cur=[i,k];continue}
+    if(cur){const p=out.pages[cur[0]];p[cur[1]]+=(p[cur[1]]?'\n':'')+line}
+  }
+  out.pages=Array.from(out.pages,p=>p||{t:'',s:''}).map(p=>({...p,ai:p.t}));
+  return out;
+}
+
+/* ---------- 단계 화면 ---------- */
+function chipGroup(f){
+  const v=sd(f.k), has=o=>f.multi?v.split(/\s*,\s*/).includes(o):v===o;
+  return `${f.sec?`<h3 class="sec">${f.sec}</h3>`:''}<div class="l">${f.q}${f.sub?` <small>${f.sub}</small>`:''}</div>
+  ${f.o?`<div class="chips">${f.o.map(o=>`<button class="chip ${has(o)?'on':''}" data-seed="${f.k}" data-v="${esc(o)}">${esc(o)}</button>`).join('')}</div>`:''}
+  <input type="text" data-f="${f.k}" value="${esc(S.seed[f.k])}" placeholder="${esc(f.ph||'직접 써도 돼요')}" aria-label="${esc(f.q)}" maxlength="80">`;
+}
+function pbox(id,title,val,rows=8,extra=''){
+  return `<div class="pbox"><h3>${title}</h3><textarea readonly id="${id}" rows="${rows}" aria-label="${esc(title.replace(/<[^>]+>/g,''))}">${esc(val)}</textarea>
+  <div class="row"><button class="btn p sm" data-copy="${id}">📋 복사</button><span class="toast" data-msg="${id}"></span></div>${extra}</div>`;
+}
+const norm=s=>String(s||'').replace(/\s+/g,'');
+function badge(p){return p.ai==null?['mine','✍️ 내가 씀']:norm(p.t)!==norm(p.ai)?['mine','✏️ 내 말로 고침']:['ai','🤖 AI 글 그대로']}
+function stage(i,n){if(i===0)return'처음';if(i===n-1)return'마무리';const r=i/(n-1);return r<.4?'문제가 생겨요':r<.7?'애쓰고 위기':'해결'}
+function mineCount(){return S.pages.filter(p=>badge(p)[0]==='mine').length}
+function meter(){const n=S.pages.length,m=mineCount();return `<span>내 손길이 닿은 쪽 <b>${m} / ${n}</b></span><i style="--w:${n?m/n*100:0}%"></i>${n&&m===n?'<span>🎉</span>':''}`}
+const NOPAGES='<div class="warnbox">아직 이야기가 없어요. ②번에서 AI 초안을 넣거나, 빈 책으로 직접 써 주세요.</div>';
+function disc(){return S.disc||{t:!!S.usedAI,g:Object.keys(IMG).length>0}} // 직접 고르기 전에는 쓴 대로 추측
+function discText(){const d=disc();return d.t&&d.g?'이 책은 AI(ChatGPT)의 도움을 받아 글과 그림을 만들었어요.':d.t?'이 책은 AI(ChatGPT)의 도움을 받아 글을 썼어요.':d.g?'이 책의 그림은 AI(ChatGPT)의 도움을 받아 만들었어요.':''}
+function renderStep(){
+  const s=S.step;let h='';
+  if(s===0){
+    h=`<h2>이야기 씨앗을 골라요</h2><p class="help">버튼을 누르거나 직접 써요. 고르기 어려우면 주사위를 굴려 봐요.</p>
+    <div class="row" style="margin-top:0"><button class="btn sm" data-act="dice">🎲 아무거나 골라 줘</button></div>
+    ${SEEDS.map(chipGroup).join('')}
+    <div class="l">몇 쪽짜리 책이에요? <small>표지와 끝 장은 따로 있어요.</small></div>
+    <div class="chips">${[4,6,8,10].map(n=>`<button class="chip ${S.seed.n===n?'on':''}" data-n="${n}">${n}쪽</button>`).join('')}</div>
+    <div class="tip">💡 <b>좋은 그림책의 비밀:</b> 주인공이 <b>바라는 것</b>이 있고, 그걸 <b>방해하는 일</b>이 생겨야 이야기가 재미있어져요.</div>
+    <div class="nav"><span></span><button class="btn p" data-go="1">AI에게 초안 받으러 가기 →</button></div>`;
+  }else if(s===1){
+    h=`<h2>AI에게 이야기 초안을 받아요</h2><p class="help">프롬프트를 복사해 ChatGPT에 보내고, 답을 통째로 붙여 넣으면 쪽마다 나눠져요.</p>
+    ${pbox('pStory','<span class="num">1</span>이 프롬프트를 복사해 ChatGPT에 보내요',storyPrompt(),10)}
+    <div class="pbox"><h3><span class="num">2</span>ChatGPT의 답을 통째로 붙여 넣어요</h3>
+      <textarea id="paste" rows="7" aria-label="ChatGPT 답 붙여 넣기" placeholder="제목: …&#10;1쪽 글: …&#10;1쪽 그림: …">${esc(S.paste)}</textarea>
+      <div class="row"><button class="btn r" data-act="split">📖 책에 넣기</button><span class="toast" id="mpaste" aria-live="polite"></span></div></div>
+    <div class="pbox"><h3>마음에 안 들면? 고쳐 달라고 해요</h3>
+      <div class="chips">${FIXES.map((f,i)=>`<button class="chip ${S.fix===i?'on':''}" data-fix="${i}">${f[0]}</button>`).join('')}</div>
+      <textarea readonly id="pFix" rows="3" aria-label="고쳐 달라는 프롬프트">${esc(fixPrompt())}</textarea>
+      <div class="row"><button class="btn sm" data-copy="pFix">📋 복사</button><span class="toast" data-msg="pFix"></span></div>
+      <p class="toast">같은 ChatGPT 대화창에 이어서 보내고, 새 답을 ②번 칸에 다시 붙여 넣어요.</p></div>
+    <div class="tip">✍️ ChatGPT 없이 내가 다 쓰고 싶다면? <button class="btn sm" data-act="selfwrite" style="margin-left:6px">빈 책으로 직접 쓰기</button></div>
+    <div class="nav"><button class="btn" data-go="0">← 이전</button><button class="btn p" data-go="2">글 다듬으러 가기 →</button></div>`;
+  }else if(s===2){
+    h=`<h2>내 말로 다듬어요</h2><p class="help">AI가 쓴 글은 <b>초안</b>일 뿐이에요. 쪽마다 적어도 한 문장은 <b>내 말</b>로 바꿔 보세요. 쓰는 동안 책 미리보기에 바로 보여요.</p>
+    ${S.pages.length?`<div class="meter" id="meter">${meter()}</div>`:''}
+    <label class="l" for="title">책 제목 <small>AI가 지은 제목을 내 마음에 들게 바꿔도 돼요.</small></label><input type="text" id="title" data-top="title" value="${esc(S.title)}" placeholder="예: 몽이의 노란 우산" maxlength="40">
+    <label class="l" for="author">지은이 <small>실명 대신 별명을 써도 돼요.</small></label><input type="text" id="author" data-top="author" value="${esc(S.author)}" placeholder="예: 3학년 별빛반 하늘" maxlength="30">
+    <div class="l">쪽마다 글과 그림 장면</div>
+    ${S.pages.length?`<div class="pages">${S.pages.map((p,i)=>`<div class="pe ${view===i+1?'cur':''}" data-pe="${i}">
+      <h3><span>${i+1}쪽 <span class="stage">· ${stage(i,S.pages.length)}</span><span class="badge ${badge(p)[0]}" data-badge>${badge(p)[1]}</span></span><small>${p.t.length}자</small></h3>
+      <textarea data-pt="${i}" rows="3" aria-label="${i+1}쪽 글" placeholder="이 쪽에 들어갈 이야기">${esc(p.t)}</textarea>
+      <div class="sc"><span>🖼 그림 장면</span><input type="text" data-ps="${i}" value="${esc(p.s)}" placeholder="그림에 보일 장면 한 문장" aria-label="${i+1}쪽 그림 장면"></div></div>`).join('')}</div>`
+      :NOPAGES}
+    <div class="row"><button class="btn sm" data-act="addp">＋ 쪽 추가</button><button class="btn sm" data-act="delp" ${S.pages.length?'':'disabled'}>마지막 쪽 빼기</button></div>
+    <div class="tip">✅ <b>다듬기 체크리스트</b><ul><li>처음 → 문제 → 해결 → 마무리 흐름이 보이나요?</li><li>주인공의 마음(기쁨, 걱정, 용기)이 드러나는 문장이 있나요?</li><li>소리 내어 읽었을 때 어색한 곳은 없나요? 🔊 버튼으로 들어 봐요.</li></ul></div>
+    <div class="nav"><button class="btn" data-go="1">← 이전</button><button class="btn p" data-go="3">그림 프롬프트 만들기 →</button></div>`;
+  }else if(s===3){
+    h=`<h2>그림 프롬프트를 복사해요</h2><p class="help">그림 스타일을 고르고, 한 ChatGPT 대화창에서 차례로 그려요. 같은 대화창에서 그려야 주인공이 똑같이 나와요.</p>
+    <div class="l">그림 스타일</div>
+    ${S.pages.length?'':NOPAGES}
+    <div class="chips">${STYLES.map((t,i)=>`<button class="chip ${S.style===i?'on':''}" data-style="${i}">${t[0]}</button>`).join('')}</div>
+    <label class="l" for="cast">함께 나오는 인물 모습 <small>AI 초안에서 자동으로 채워져요. 고쳐도 돼요.</small></label>
+    <textarea id="cast" data-top="cast" rows="2" placeholder="예: 다람쥐 '토리' — 갈색 털, 초록 조끼">${esc(S.cast)}</textarea>
+    ${pbox('pSheet','<span class="num">1</span>먼저 주인공 설정 그림 (추천)',sheetPrompt(),6,'<p class="toast">주인공의 앞·옆·뒤 모습을 먼저 그려 두면 쪽마다 훨씬 똑같이 나와요.</p>')}
+    ${pbox('pPic','<span class="num">2</span>같은 대화창에 이어서: 표지와 쪽 그림',picPrompt(),10)}
+    <div class="tip">🖼 <b>이렇게 해요</b><ol><li>②번을 붙여 넣으면 <b>표지</b>가 먼저 나와요.</li><li>"다음"을 보낼 때마다 1쪽, 2쪽… 차례로 나와요.</li><li>주인공이 달라졌다면 "주인공을 설정 그림과 똑같이 다시 그려 주세요"라고 보내요.</li><li>그림을 저장해 ⑤번 칸에 넣어요.</li></ol></div>
+    <div class="nav"><button class="btn" data-go="2">← 이전</button><button class="btn p" data-go="4">그림 넣으러 가기 →</button></div>`;
+  }else if(s===4){
+    const slots=[['c','표지',S.title||'표지 그림'],...S.pages.map((p,i)=>['p'+i,`${i+1}쪽`,p.s||p.t])];
+    h=`<h2>그림을 넣어요</h2><p class="help">칸을 눌러 그림을 고르거나 끌어다 놓아요. ChatGPT에서 <b>그린 순서대로(표지 → 1쪽 → …) 저장했다면</b> 여러 장을 한꺼번에 골라도 알아서 차례로 들어가요. 복사한 그림은 <b>Ctrl+V</b>로 빈 칸에 붙여 넣을 수 있어요.</p>
+    ${S.pages.length?'':NOPAGES}
+    <div class="row" style="margin-top:0"><label class="btn sm" style="display:inline-flex;align-items:center">📁 여러 장 한꺼번에 넣기<input type="file" accept="image/*" multiple hidden data-multi="1"></label></div>
+    <div class="slots">${slots.map(([k,lb,cap])=>`<div class="slotwrap"><label class="slot ${IMG[k]?'has':''}" data-slot="${k}"><span class="lb">${lb}</span>
+      ${IMG[k]?`<img src="${IMG[k]}" alt="${lb} 그림"><button class="rm" data-rm="${k}" aria-label="${lb} 그림 빼기">✕</button>`:'<span>＋<br>눌러서 그림 넣기</span>'}
+      <input type="file" accept="image/*" hidden data-file="${k}"></label><p>${esc(cap)}</p></div>`).join('')}</div>
+    <div class="tip">🖍 AI 그림 대신 <b>직접 그린 그림을 사진 찍어</b> 넣어도 멋진 책이 돼요.</div>
+    <div class="nav"><button class="btn" data-go="3">← 이전</button><button class="btn p" data-go="5">책 완성하기 →</button></div>`;
+  }else{
+    h=`<h2>🎉 동화책 완성!</h2><p class="help">위에서 책장을 넘겨 보고, 친구들 앞에서 읽어 줘요.</p>
+    <div class="row" style="margin-top:0">
+      <button class="btn r" data-act="autoread">🔊 처음부터 읽어 주기</button>
+      <button class="btn" data-act="full">⛶ 크게 보기</button>
+      <button class="btn" data-act="print">🖨 PDF로 저장 · 인쇄</button>
+    </div>
+    <p class="toast">PDF는 인쇄 창의 대상(프린터)에서 "PDF로 저장"을 고르면 돼요. A4 가로로 한 쪽씩 나와요.</p>
+    <div class="pbox"><h3>AI 도움 밝히기</h3>
+      <p class="toast" style="margin-top:0">AI와 함께 만든 책은 읽는 사람에게 솔직하게 알려 주는 게 좋아요. 어디에 AI의 도움을 받았나요? 고른 대로 책 마지막 장에 적혀요.</p>
+      <div class="chips"><button class="chip ${disc().t?'on':''}" data-disc="t">✍️ 글</button><button class="chip ${disc().g?'on':''}" data-disc="g">🖼 그림</button></div></div>
+    <div class="pbox"><h3>돌아보기</h3>${S.pages.length?`<p class="toast" style="margin-top:0">${S.pages.length}쪽 중 <b>${mineCount()}쪽</b>에 내 손길이 닿았어요.</p>`:''}<div class="reflect">
+      <label for="r0">AI가 써 준 글에서 내가 바꾼 부분은 어디예요? 왜 바꿨나요?</label><textarea id="r0" data-refl="0" rows="2">${esc(S.refl[0])}</textarea>
+      <label for="r1">AI와 함께 만들어 보니 어땠나요? 좋은 점과 아쉬운 점은?</label><textarea id="r1" data-refl="1" rows="2">${esc(S.refl[1])}</textarea>
+    </div></div>
+    <div class="nav"><button class="btn" data-go="4">← 그림 넣기</button><button class="btn sm" data-act="reset">🗑 처음부터 (모두 지우기)</button></div>`;
+  }
+  $('#stepBox').innerHTML=`<div class="step">${h}</div>`;
+  $('#dots').innerHTML=STEPS.map((t,i)=>`<button class="${i===s?'on':''} ${done(i)?'done':''}" data-go="${i}"><b>${i+1}</b>${t}</button>`).join('');
+  $('#grid').classList.toggle('final',s===5);
+}
+function done(i){return[ !!(sd('kind')&&sd('place')), S.pages.length>0, !!S.title&&S.pages.some(p=>p.t), false, !!IMG.c, false][i]}
+function refreshPrompts(){const m={pStory:storyPrompt,pFix:fixPrompt,pSheet:sheetPrompt,pPic:picPrompt};for(const k in m){const t=document.getElementById(k);if(t)t.value=m[k]()}}
+
+/* ---------- 책 보기 ---------- */
+const last=()=>S.pages.length+1;
+function picHTML(k,cap){return IMG[k]?`<img src="${IMG[k]}" alt="">`:`<div class="ph"><div><b>🖼 그림 자리</b>${esc(cap||'')}</div></div>`}
+function pageHTML(v){
+  if(v===0)return `<div class="cover"><div class="pic">${picHTML('c','표지 그림')}</div><div class="ttl"><h3>${esc(S.title||'제목을 지어 주세요')}</h3>${S.author?`<span>글 ${esc(S.author)}</span>`:''}</div></div>`;
+  if(v>=last())return `<div class="endp"><div><h3>끝</h3><p>${esc(S.title||'')}</p>${S.author?`<p>지은이 ${esc(S.author)}</p>`:''}<small>${discText()?discText()+'<br>':''}${new Date().toLocaleDateString('ko-KR')}</small></div></div>`;
+  const p=S.pages[v-1];
+  return `<div class="spread"><div class="pic">${picHTML('p'+(v-1),p.s)}</div><div class="txt">${p.t?`<p>${esc(p.t)}</p>`:'<p class="empty">이 쪽의 글을 써 주세요.</p>'}<span class="no">${v}</span></div></div>`;
+}
+function showBook(anim){
+  if(view>last())view=last();if(view<0)view=0;
+  const b=$('#book');b.innerHTML=pageHTML(view);
+  $('#pgno').textContent=view===0?'표지':view>=last()?'끝':`${view} / ${S.pages.length}쪽`;
+  if(anim){b.classList.remove('tn','tp');void b.offsetWidth;b.classList.add(anim)}
+}
+function turn(d){const v=view+d;if(v<0||v>last())return false;view=v;showBook(d>0?'tn':'tp');markCur();return true}
+function markCur(){$$('.pe').forEach(e=>e.classList.toggle('cur',+e.dataset.pe===view-1))}
+
+/* ---------- 읽어 주기 ---------- */
+function speakText(v){if(v===0)return `${S.title||''}. ${S.author?'글, '+S.author:''}`;if(v>=last())return '끝.';return S.pages[v-1].t||''}
+function stopRead(){reading=false;try{speechSynthesis.cancel()}catch(e){}$('#readBtn').classList.remove('on')}
+function readFrom(auto){
+  if(!('speechSynthesis' in window)){alert('이 브라우저는 읽어 주기를 지원하지 않아요. 크롬이나 엣지에서 열어 주세요.');return}
+  speechSynthesis.cancel();reading=true;$('#readBtn').classList.add('on');
+  const u=new SpeechSynthesisUtterance(speakText(view));u.lang='ko-KR';u.rate=.92;
+  const vo=speechSynthesis.getVoices().find(v=>v.lang&&v.lang.startsWith('ko'));if(vo)u.voice=vo;
+  u.onend=()=>{if(!reading)return;if(auto&&view<last()){setTimeout(()=>{if(reading&&turn(1))readFrom(true)},700)}else stopRead()};
+  u.onerror=()=>stopRead();
+  speechSynthesis.speak(u);
+}
+
+/* ---------- 그림 저장 (IndexedDB) ---------- */
+const IDB={db:null,
+  open(){return new Promise(r=>{try{const q=indexedDB.open('storybook-imgs',1);q.onupgradeneeded=()=>q.result.createObjectStore('img');q.onsuccess=()=>{this.db=q.result;r(q.result)};q.onerror=()=>r(null)}catch(e){r(null)}})},
+  async run(mode,fn){const db=this.db||await this.open();if(!db)return null;return new Promise(r=>{try{const t=db.transaction('img',mode),q=fn(t.objectStore('img'));t.oncomplete=()=>r(q.result);t.onerror=t.onabort=()=>r(null)}catch(e){r(null)}})},
+  put(k,b){return this.run('readwrite',s=>s.put(b,k))},del(k){return this.run('readwrite',s=>s.delete(k))},clear(){return this.run('readwrite',s=>s.clear())},
+  keys(){return this.run('readonly',s=>s.getAllKeys())},get(k){return this.run('readonly',s=>s.get(k))}};
+const isImg=f=>f&&f.type&&f.type.startsWith('image/');
+function shrink(file){return new Promise(res=>{const u=URL.createObjectURL(file),im=new Image();
+  im.onload=()=>{const m=1600,sc=Math.min(1,m/Math.max(im.width,im.height)),c=document.createElement('canvas');c.width=Math.round(im.width*sc);c.height=Math.round(im.height*sc);
+    c.getContext('2d').drawImage(im,0,0,c.width,c.height);URL.revokeObjectURL(u);c.toBlob(b=>res(b||file),'image/jpeg',.88)};
+  im.onerror=()=>{URL.revokeObjectURL(u);res(null)};im.src=u})}
+function setURL(k,blob){if(IMG[k])URL.revokeObjectURL(IMG[k]);IMG[k]=URL.createObjectURL(blob)}
+async function putImg(k,file){if(!isImg(file))return;const b=await shrink(file);if(!b)return;setURL(k,b);IDB.put(k,b);
+  view=k==='c'?0:+k.slice(1)+1;if(S.step===4)renderStep();showBook('tn')}
+function slotKeys(){return['c',...S.pages.map((p,i)=>'p'+i)]}
+async function placeMany(list){const fs=[...list].filter(isImg).sort((a,b)=>a.name.localeCompare(b.name,undefined,{numeric:true}));
+  const free=slotKeys().filter(k=>!IMG[k]),keys=free.length>=fs.length?free:slotKeys();
+  for(let i=0;i<fs.length&&i<keys.length;i++)await putImg(keys[i],fs[i])}
+
+/* ---------- 이벤트 ---------- */
+function go(s){stopRead();S.step=s;save();renderStep();window.scrollTo({top:$('main').offsetTop-8,behavior:'smooth'})}
+function copy(id,btn){const ta=document.getElementById(id),msg=document.querySelector(`[data-msg="${id}"]`);
+  const ok=r=>{if(msg)msg.innerHTML=r?'<b>복사했어요!</b> ChatGPT에 붙여 넣으세요.':'글이 선택됐어요. Ctrl+C를 눌러 복사하세요.'};
+  if(navigator.clipboard&&navigator.clipboard.writeText)navigator.clipboard.writeText(ta.value).then(()=>ok(true),()=>{ta.select();ok(false)});else{ta.select();ok(false)}}
+function applyPaste(){
+  const txt=$('#paste').value;S.paste=txt;save();const r=parseStory(txt),m=$('#mpaste');
+  if(!txt.trim()){m.textContent='먼저 ChatGPT의 답을 위 칸에 붙여 넣어 주세요.';return}
+  if(!r.pages.length){m.textContent='쪽을 찾지 못했어요. "1쪽 글:", "1쪽 그림:" 같은 줄이 있는지 확인해 주세요.';return}
+  if(S.pages.some(p=>p.t.trim())&&!confirm('지금까지 다듬은 글이 새 답으로 바뀌어요. 바꿀까요?'))return;
+  S.pages=r.pages;if(r.title)S.title=r.title;if(r.cast)S.cast=r.cast;S.usedAI=true;save();view=0;showBook('tn');
+  m.innerHTML=`<b>${r.pages.length}쪽</b>으로 나눴어요${r.title?` · 제목 「${esc(r.title)}」`:''}! 책 미리보기를 넘겨 보고, ③번에서 내 말로 다듬어요.`;
+}
+document.addEventListener('click',e=>{
+  const t=e.target.closest('button,[data-go]');if(!t)return;const d=t.dataset;
+  if(d.go!=null)return go(+d.go);
+  if(d.seed){const f=SEEDS.find(x=>x.k===d.seed);let v=S.seed[d.seed];
+    if(f.multi){const a=v.split(/\s*,\s*/).filter(Boolean),i=a.indexOf(d.v);i<0?a.push(d.v):a.splice(i,1);v=a.join(', ')}else v=v===d.v?'':d.v;
+    S.seed[d.seed]=v;save();renderStep();return}
+  if(d.n){S.seed.n=+d.n;save();renderStep();return}
+  if(d.fix){S.fix=+d.fix;save();$$('[data-fix]').forEach(b=>b.classList.toggle('on',b===t));refreshPrompts();return}
+  if(d.style){S.style=+d.style;save();$$('[data-style]').forEach(b=>b.classList.toggle('on',b===t));refreshPrompts();return}
+  if(d.copy)return copy(d.copy,t);
+  if(d.disc){S.disc={...disc(),[d.disc]:!disc()[d.disc]};save();t.classList.toggle('on',S.disc[d.disc]);showBook();return}
+  if(d.rm){e.preventDefault();URL.revokeObjectURL(IMG[d.rm]);delete IMG[d.rm];IDB.del(d.rm);renderStep();showBook();return}
+  const a=d.act;
+  if(a==='prev'){stopRead();turn(-1)}else if(a==='next'){stopRead();turn(1)}
+  else if(a==='read'){reading?stopRead():readFrom(false)}
+  else if(a==='autoread'){view=0;showBook('tp');readFrom(true)}
+  else if(a==='full'){const v=$('#viewer');document.fullscreenElement?document.exitFullscreen():v.requestFullscreen&&v.requestFullscreen().catch(()=>{})}
+  else if(a==='print')doPrint();
+  else if(a==='split')applyPaste();
+  else if(a==='selfwrite'){if(S.pages.some(p=>p.t.trim())&&!confirm('지금 있는 글을 지우고 빈 책으로 시작할까요?'))return;S.pages=Array.from({length:S.seed.n},()=>({t:'',s:''}));save();view=1;showBook('tn');go(2)}
+  else if(a==='addp'){S.pages.push({t:'',s:''});save();view=S.pages.length;renderStep();showBook('tn')}
+  else if(a==='delp'){const p=S.pages.at(-1);if(p&&(p.t||p.s)&&!confirm(`${S.pages.length}쪽을 뺄까요?`))return;S.pages.pop();save();renderStep();showBook()}
+  else if(a==='dice'){SEEDS.forEach(f=>{if(f.o&&f.k!=='reader'){const r=f.o[Math.floor(Math.random()*f.o.length)];S.seed[f.k]=f.multi?[r,f.o[(f.o.indexOf(r)+3)%f.o.length]].join(', '):r}});
+    if(!sd('name'))S.seed.name=['몽이','콩이','별이','두리','토토','바다'][Math.floor(Math.random()*6)];save();renderStep()}
+  else if(a==='reset'){if(!confirm('글, 그림, 고른 재료를 모두 지울까요? 되돌릴 수 없어요.'))return;stopRead();
+    Object.values(IMG).forEach(u=>URL.revokeObjectURL(u));IMG={};IDB.clear();S=blank();save();view=0;renderStep();showBook()}
+});
+document.addEventListener('input',e=>{const t=e.target,d=t.dataset;
+  if(d.f){S.seed[d.f]=t.value;const f=SEEDS.find(x=>x.k===d.f);if(f&&f.o){const v=t.value.trim();t.previousElementSibling.querySelectorAll('.chip').forEach(c=>c.classList.toggle('on',f.multi?v.split(/\s*,\s*/).includes(c.dataset.v):v===c.dataset.v))}}
+  else if(d.top){S[d.top]=t.value;if(view!==0&&d.top==='title'){view=0}showBook()}
+  else if(d.pt!=null){const p=S.pages[d.pt];p.t=t.value;const pe=t.closest('.pe'),b=badge(p),bg=pe.querySelector('[data-badge]');
+    pe.querySelector('h3 small').textContent=t.value.length+'자';bg.className='badge '+b[0];bg.textContent=b[1];const mt=$('#meter');if(mt)mt.innerHTML=meter();if(view!==+d.pt+1){view=+d.pt+1;markCur()}showBook()}
+  else if(d.ps!=null){S.pages[d.ps].s=t.value;if(view!==+d.ps+1){view=+d.ps+1;markCur()}showBook()}
+  else if(d.refl!=null)S.refl[d.refl]=t.value;
+  else if(t.id==='paste')S.paste=t.value;
+  else return;
+  save();refreshPrompts();
+});
+document.addEventListener('focusin',e=>{const pe=e.target.closest&&e.target.closest('.pe');if(pe&&view!==+pe.dataset.pe+1){view=+pe.dataset.pe+1;showBook();markCur()}});
+document.addEventListener('change',e=>{const t=e.target;
+  if(t.dataset.multi){placeMany(t.files);t.value=''}
+  else if(t.dataset.file){t.files.length>1?placeMany(t.files):putImg(t.dataset.file,t.files[0]);t.value=''}});
+document.addEventListener('dragover',e=>{const s=e.target.closest&&e.target.closest('.slot');if(s){e.preventDefault();s.classList.add('drag')}});
+document.addEventListener('dragleave',e=>{const s=e.target.closest&&e.target.closest('.slot');if(s)s.classList.remove('drag')});
+document.addEventListener('drop',e=>{const s=e.target.closest&&e.target.closest('.slot');if(s){e.preventDefault();s.classList.remove('drag');const fl=e.dataTransfer.files;fl.length>1?placeMany(fl):putImg(s.dataset.slot,fl[0])}});
+document.addEventListener('paste',e=>{
+  if(e.target.id==='paste'){setTimeout(applyPaste,0);return}
+  if(S.step!==4)return;const f=[...(e.clipboardData||{}).items||[]].map(i=>i.kind==='file'&&i.getAsFile()).find(isImg);
+  if(f){e.preventDefault();const k=slotKeys().find(k=>!IMG[k])||'c';putImg(k,f)}});
+document.addEventListener('keydown',e=>{if(e.target.matches('input,textarea')||!$('#guide').hidden)return;
+  if(e.key==='ArrowRight'){stopRead();turn(1)}else if(e.key==='ArrowLeft'){stopRead();turn(-1)}});
+
+/* ---------- 인쇄 ---------- */
+async function doPrint(){
+  stopRead();const pr=$('#print'),n=last();
+  pr.innerHTML=Array.from({length:n+1},(_,v)=>`<div class="pp"><div class="book">${pageHTML(v)}</div></div>`).join('');
+  await Promise.all([...pr.querySelectorAll('img')].map(i=>i.decode().catch(()=>{})));
+  window.print();
+}
+
+function route(){const g=location.hash==='#teacher';$('#guide').hidden=!g;$('#app').hidden=g;if(g)window.scrollTo(0,0)}
+window.addEventListener('hashchange',route);
+if('speechSynthesis' in window)speechSynthesis.getVoices();
+
+renderStep();showBook();route();
+IDB.keys().then(async ks=>{if(!ks)return;for(const k of ks){const b=await IDB.get(k);if(b)setURL(k,b)}if(ks.length){showBook();renderStep()}});
+</script>
+</body>
+</html>
