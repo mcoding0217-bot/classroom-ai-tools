@@ -14,13 +14,34 @@ body{margin:0;background:var(--bg);color:var(--ink);font:17px/1.6 "Gowun Dodum",
 .wrap{max-width:1100px;margin:0 auto;padding:clamp(28px,5vw,60px) max(5vw,16px)}
 h1,h2{font-family:Jua,"Malgun Gothic",sans-serif;font-weight:400;margin:0}
 h1{font-size:clamp(34px,5vw,52px);line-height:1.05}
-.lead{margin:10px 0 28px;color:var(--sub);max-width:36em}
-.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,240px),1fr));gap:20px}
-a.card{display:block;background:var(--card);color:var(--ink);text-decoration:none;border-radius:26px;padding:24px;box-shadow:0 6px 0 var(--sh);border-top:12px solid var(--c)}
-a.card:hover{transform:translateY(-3px)}
-a.card:focus-visible{outline:3px solid #e8435b;outline-offset:3px}
+.lead{margin:10px 0 18px;color:var(--sub);max-width:36em;word-break:keep-all}
+html{scroll-behavior:smooth}
+@media (prefers-reduced-motion:reduce){html{scroll-behavior:auto}}
+.jump{display:flex;flex-wrap:wrap;gap:8px;margin-bottom:24px}
+.jump a{background:var(--card);color:var(--ink);text-decoration:none;border-radius:999px;padding:7px 14px;font-size:15px;line-height:1.4}
+.jump a:hover{box-shadow:inset 0 0 0 2px var(--ink)}
+.groups{display:grid;gap:16px}
+.group{display:grid;grid-template-columns:210px minmax(0,1fr);background:var(--card);border-radius:22px;box-shadow:0 5px 0 var(--sh);overflow:hidden;scroll-margin-top:16px}
+.ghead{background:var(--c);color:#fff;padding:18px 20px;display:flex;flex-direction:column;justify-content:center}
+.ghead .em{font-size:28px;line-height:1.2}
+.ghead h2{font-size:23px;margin:4px 0 2px;word-break:keep-all}
+.ghead p{margin:0;font-size:14px;line-height:1.4;word-break:keep-all}
+.items{display:grid;grid-template-columns:repeat(auto-fit,minmax(190px,1fr));gap:10px;padding:12px;margin:0;list-style:none}
+.items li{display:grid}
+.items a{display:block;background:light-dark(#fff8df,#343760);color:var(--ink);text-decoration:none;border-radius:16px;padding:14px;word-break:keep-all;overflow-wrap:anywhere}
+.items a:hover{background:light-dark(#ffe99a,#454a7c)}
+.items h3{font:400 19px/1.25 Jua,"Malgun Gothic",sans-serif;margin:0 0 5px}
+.items p{margin:0;color:var(--sub);font-size:15px;line-height:1.45}
+.jump a:focus-visible,.items a:focus-visible{outline:3px solid #e8435b;outline-offset:-3px}
+@media (max-width:760px){
+.group{grid-template-columns:minmax(0,1fr)}
+.ghead{display:grid;grid-template-columns:auto minmax(0,1fr);column-gap:12px;align-items:center;padding:12px 18px}
+.ghead .em{grid-row:1/3}
+.ghead h2{margin:0}
+.items{grid-template-columns:minmax(0,1fr)}
+.items a{padding:11px 12px}
+}
 h2{font-size:26px;line-height:1.15;margin-bottom:8px}
-a.card p{margin:0;color:var(--sub);font-size:15px}
 footer{margin-top:32px;font-size:14px;color:var(--sub)}
 .teacher{background:#16213a;color:#eef2ff;border-top:6px solid #ffb703}
 .teacher .wrap{padding-top:clamp(28px,4vw,48px)}
@@ -40,31 +61,100 @@ a.tcard p{margin:0;color:#9fb0d6;font-size:15px}
 <body>
 <div class="wrap">
   <h1>AI 수업 도구 모음</h1>
-  <p class="lead">초중고 학생이 AI에게 그림, 포스터, 영상을 부탁하는 방법을 배우는 수업용 웹사이트예요. 하나를 골라 시작해 보세요.</p>
-  <div class="grid">
-    <a class="card" style="--c:#306998" href="python-ai-buddy/"><h2>파이썬 AI 짝꿍 연습장</h2><p>파이썬 미션 17개를 풀며 결과를 예측하고, 막히면 정답 대신 힌트를 달라는 AI 질문을 만들어요. AI 계정이 없어도 연습용 선생님이 힌트를 주고, AI 답이 맞는지 직접 검사해요.</p></a>
-    <a class="card" style="--c:#8a6200" href="python-editor/"><h2>파이썬 에디터</h2><p>파이썬 코드를 자유롭게 쓰고 바로 실행해요. 한 줄씩 보기로 변수가 바뀌는 모습을 따라가고, 오류가 나면 쉬운 말로 알려 줘요. 기본 문법 설명과 복사할 수 있는 예제도 있어요.</p></a>
-    <a class="card" style="--c:#00599c" href="cpp-ai-buddy/"><h2>C++ AI 짝꿍 연습장</h2><p>진짜 C++ 컴파일러로 미션 19개를 실행하고 자동 채점받아요. 영어 컴파일 오류를 쉬운 말로 풀어 주고, 정답 대신 힌트를 달라는 AI 질문을 만들며 AI 코드의 버그도 찾아요.</p></a>
-    <a class="card" style="--c:#ff8a3d" href="pgzero-ai-buddy/"><h2>게임 만들기 재료</h2><p>파이썬 파이게임 제로로 게임을 만들 때 꼭 필요한 문법 23가지(화면 크기·색, 캐릭터, 움직이기, 키보드·마우스, 랜덤, 충돌, 점수, 타이머…)를 문법 카드와 바로 실행되는 예제로 배우고, 고쳐 보며 도전해요.</p></a>
-    <a class="card" style="--c:#e08a2c" href="cat-fish-game/"><h2>고양이 생선 먹기 게임 만들기</h2><p>Pygame Zero로 게임을 9단계로 차근차근 만들어요. 코드 블록을 끌어다 놓으며 화면 그리기부터 마우스 조종, 점수, 시간 제한까지 완성하고, 오류가 나면 어디를 고치면 되는지 힌트를 받아요.</p></a>
-    <a class="card" style="--c:#3b5bdb" href="space-bomb-game/"><h2>우주선 폭탄 피하기 게임 만들기</h2><p>Pygame Zero로 슈팅 게임을 9단계로 만들어요. 코드 블록을 끌어다 놓으며 키보드로 우주선 조종, 떨어지는 폭탄 피하기, 스페이스바로 레이저 쏘기, 점수와 점점 빨라지는 폭탄까지 완성해요.</p></a>
-    <a class="card" style="--c:#5468d4" href="vibe-bomb-game/"><h2>AI와 바이브코딩: 우주선 폭탄 피하기</h2><p>게임 조건은 내가 고르고 코드는 AI에게 부탁해요. 기본틀에서 시작해 단계마다 AI에게 질문하고, 받은 코드를 바로 실행하고 고치며 나만의 게임을 완성해요.</p></a>
-    <a class="card" style="--c:#17709c" href="vibe-jump-game/"><h2>AI와 바이브코딩 2탄: 점프점프 폭탄 넘기</h2><p>오른쪽에서 오는 폭탄을 스페이스바로 뛰어넘는 게임을 AI에게 부탁해서 만들어요. 숫자 실험실에서 뛰는 힘과 중력을 바꿔 보며 나만의 점프를 정하고, 단계마다 질문하고 실행하며 완성해요.</p></a>
-    <a class="card" style="--c:#3f7420" href="vibe-mole-game/"><h2>AI와 바이브코딩 3탄: 두더지를 잡아라</h2><p>랜덤 자리에서 랜덤 시간으로 나왔다 숨는 두더지를 마우스로 잡는 게임을 AI에게 부탁해서 만들어요. 랜덤 실험실에서 시간을 바꿔 보고, 황금 두더지와 함정을 넣고, 내 기록을 분석하며 완성해요.</p></a>
-    <a class="card" style="--c:#2b59c3" href="goods-prompt/"><h2>굿즈 프롬프트 만들기</h2><p>질문에 답하며 스티커·키링 같은 굿즈 그림 프롬프트를 완성해요.</p></a>
-    <a class="card" style="--c:#2f55d4" href="prompt-practice/"><h2>그림 프롬프트 연습장</h2><p>그림을 보고 AI가 똑같이 그릴 수 있게 설명하는 연습을 해요.</p></a>
-    <a class="card" style="--c:#e8435b" href="hidden-picture-prompt/"><h2>숨은그림 프롬프트 탐정단</h2><p>숨은그림찾기 그림을 만드는 프롬프트를 짜요.</p></a>
-    <a class="card" style="--c:#ff6058" href="shorts-maker/"><h2>4컷 숏츠 만들기 v1</h2><p>네 장면으로 이야기를 짜고 그림 네 장으로 세로 영상을 만들어요.</p></a>
-    <a class="card" style="--c:#6a5cff" href="shorts-maker-v2/"><h2>4컷 숏츠 만들기 v2</h2><p>구글 Flow로 진짜 움직이는 캐릭터 영상 네 개를 만들고, 장면마다 수정사항을 적어 고친 뒤 자막을 넣어 이어요.</p></a>
-    <a class="card" style="--c:#e9572a" href="ad-shorts-maker/"><h2>광고 쇼츠 만들기</h2><p>직접 찍은 실제 사진을 올려 장면마다 그대로 쓰거나 구글 Flow로 움직이게 만들고, 자막을 넣어 세로 광고 영상을 완성해요. 음식점 메뉴도 고를 수 있어요.</p></a>
-    <a class="card" style="--c:#4f7cff" href="webtoon-maker/"><h2>4컷 웹툰 애니메이션 만들기</h2><p>GPT가 제안한 이야기 3가지 중 하나를 골라, 그림 네 장에 말풍선과 효과음을 붙여 움직이는 웹툰 영상을 만들어요.</p></a>
-    <a class="card" style="--c:#3fc58a" href="poster-prompt/"><h2>캠페인 포스터 프롬프트</h2><p>산불 조심, 스마트폰 줄이기처럼 알리고 싶은 주제로 표어를 짓고 포스터 프롬프트를 만들어요.</p></a>
-    <a class="card" style="--c:#4fb0e6" href="drone-practice/"><h2>드론 조종기 연습장</h2><p>키보드로 조종기 스틱을 움직이며 드론이 어떻게 뜨고, 돌고, 움직이는지 미리 연습해요.</p></a>
-    <a class="card" style="--c:#8b6cf0" href="drone-coding/"><h2>드론 블록 코딩 시뮬레이터</h2><p>이륙·앞으로·돌기·반복 블록을 쌓아 코드를 짜고, 3D 드론으로 링 통과 미션에 도전해요.</p></a>
-    <a class="card" style="--c:#1fb57a" href="ai-teach/"><h2>AI 가르치기 놀이</h2><p>내가 선생님이 되어 그림으로 AI를 가르치고 시험해요. 예시가 적거나 치우치면 AI가 왜 틀리는지 실험해요.</p></a>
-    <a class="card" style="--c:#ff8fa3" href="storybook-maker/"><h2>AI 동화책 만들기</h2><p>이야기 재료를 골라 AI와 그림책 글을 쓰고, 내 말로 다듬은 뒤 그림을 넣어 책장이 넘어가는 동화책을 완성해요.</p></a>
-    <a class="card" style="--c:#ffb020" href="ai-emoticon/"><h2>움직이는 AI 이모티콘 만들기</h2><p>감정을 한 줄로 쓰거나 감정 버튼을 누르면 AI가 그 감정에 맞는 춤을 짜 줘요. 표정과 춤을 다듬어 GIF로 저장해요.</p></a>
-    <a class="card" style="--c:#d32f2b" href="my-font-letter/"><h2>내 글씨 폰트로 편지 쓰기</h2><p>종이에 쓴 70글자를 사진으로 찍어 나만의 폰트를 만들어요. 내 글씨로 편지를 쓰고 AI 그림으로 배경을 꾸민 뒤, 글씨가 움직이는 동영상으로 저장해요.</p></a>
+  <p class="lead">배우고 싶은 주제를 누르면 그 묶음으로 바로 가요.</p>
+  <nav class="jump" aria-label="주제 바로가기">
+    <a href="#draw">🎨 그림 프롬프트 연습</a>
+    <a href="#image">🖼️ 이미지 프롬프트</a>
+    <a href="#video">🎬 동영상 프롬프트</a>
+    <a href="#pygame">🎮 파이썬 파이게임</a>
+    <a href="#vibe">🤖 AI 바이브코딩</a>
+    <a href="#shorts">📱 숏츠 프롬프트</a>
+    <a href="#python">🐍 파이썬 코딩 연습</a>
+    <a href="#cpp">⚙️ C++ 코딩 연습</a>
+    <a href="#story">📖 이야기·편지 만들기</a>
+    <a href="#drone">🚁 드론</a>
+    <a href="#ai">🧠 AI 원리</a>
+    <a href="#tt">🧑‍🏫 선생님 도구함</a>
+  </nav>
+  <div class="groups">
+    <section class="group" id="draw" style="--c:#2f55d4" aria-labelledby="draw-t">
+      <div class="ghead"><span class="em" aria-hidden="true">🎨</span><h2 id="draw-t">그림 프롬프트 연습</h2><p>그림을 말로 설명하기</p></div>
+      <ul class="items">
+        <li><a href="prompt-practice/"><h3>그림 프롬프트 연습장</h3><p>그림을 보고 AI가 똑같이 그리도록 설명해요.</p></a></li>
+        <li><a href="hidden-picture-prompt/"><h3>숨은그림 프롬프트 탐정단</h3><p>숨은그림찾기 그림을 만드는 프롬프트를 짜요.</p></a></li>
+      </ul>
+    </section>
+    <section class="group" id="image" style="--c:#c2314a" aria-labelledby="image-t">
+      <div class="ghead"><span class="em" aria-hidden="true">🖼️</span><h2 id="image-t">이미지 프롬프트</h2><p>쓸모 있는 그림 만들기</p></div>
+      <ul class="items">
+        <li><a href="goods-prompt/"><h3>굿즈 프롬프트 만들기</h3><p>질문에 답하며 스티커·키링 그림을 만들어요.</p></a></li>
+        <li><a href="poster-prompt/"><h3>캠페인 포스터 프롬프트</h3><p>표어를 짓고 알리는 포스터를 만들어요.</p></a></li>
+      </ul>
+    </section>
+    <section class="group" id="video" style="--c:#7a4fd0" aria-labelledby="video-t">
+      <div class="ghead"><span class="em" aria-hidden="true">🎬</span><h2 id="video-t">동영상 프롬프트</h2><p>움직이는 그림 만들기</p></div>
+      <ul class="items">
+        <li><a href="webtoon-maker/"><h3>4컷 웹툰 애니메이션 만들기</h3><p>그림 네 장에 말풍선과 효과음을 붙여요.</p></a></li>
+        <li><a href="ai-emoticon/"><h3>움직이는 AI 이모티콘 만들기</h3><p>감정에 맞는 춤을 짜서 GIF로 저장해요.</p></a></li>
+      </ul>
+    </section>
+    <section class="group" id="pygame" style="--c:#b3560a" aria-labelledby="pygame-t">
+      <div class="ghead"><span class="em" aria-hidden="true">🎮</span><h2 id="pygame-t">파이썬 파이게임</h2><p>블록과 예제로 게임 만들기</p></div>
+      <ul class="items">
+        <li><a href="pgzero-ai-buddy/"><h3>게임 만들기 재료</h3><p>게임에 필요한 문법 23가지를 먼저 익혀요.</p></a></li>
+        <li><a href="cat-fish-game/"><h3>고양이 생선 먹기 게임 만들기</h3><p>마우스로 움직이는 게임을 9단계로 만들어요.</p></a></li>
+        <li><a href="space-bomb-game/"><h3>우주선 폭탄 피하기 게임 만들기</h3><p>키보드로 움직이는 슈팅 게임을 9단계로 만들어요.</p></a></li>
+      </ul>
+    </section>
+    <section class="group" id="vibe" style="--c:#17709c" aria-labelledby="vibe-t">
+      <div class="ghead"><span class="em" aria-hidden="true">🤖</span><h2 id="vibe-t">AI 바이브코딩</h2><p>AI에게 부탁해 게임 만들기</p></div>
+      <ul class="items">
+        <li><a href="vibe-bomb-game/"><h3>1탄: 우주선 폭탄 피하기</h3><p>게임 조건을 고르고 단계마다 AI에게 질문해요.</p></a></li>
+        <li><a href="vibe-jump-game/"><h3>2탄: 점프점프 폭탄 넘기</h3><p>스페이스바로 폭탄을 뛰어넘는 게임이에요.</p></a></li>
+        <li><a href="vibe-mole-game/"><h3>3탄: 두더지를 잡아라</h3><p>랜덤으로 나오는 두더지를 마우스로 잡아요.</p></a></li>
+      </ul>
+    </section>
+    <section class="group" id="shorts" style="--c:#c23a22" aria-labelledby="shorts-t">
+      <div class="ghead"><span class="em" aria-hidden="true">📱</span><h2 id="shorts-t">숏츠 프롬프트</h2><p>세로 영상 만들기</p></div>
+      <ul class="items">
+        <li><a href="shorts-maker/"><h3>4컷 숏츠 만들기 v1</h3><p>그림 네 장으로 이야기 영상을 만들어요.</p></a></li>
+        <li><a href="shorts-maker-v2/"><h3>4컷 숏츠 만들기 v2</h3><p>구글 Flow로 진짜 움직이는 영상을 만들어요.</p></a></li>
+        <li><a href="ad-shorts-maker/"><h3>광고 쇼츠 만들기</h3><p>직접 찍은 사진으로 광고 영상을 만들어요.</p></a></li>
+      </ul>
+    </section>
+    <section class="group" id="python" style="--c:#306998" aria-labelledby="python-t">
+      <div class="ghead"><span class="em" aria-hidden="true">🐍</span><h2 id="python-t">파이썬 코딩 연습</h2><p>파이썬 배우고 실행하기</p></div>
+      <ul class="items">
+        <li><a href="python-ai-buddy/"><h3>파이썬 AI 짝꿍 연습장</h3><p>미션 17개를 풀고, 막히면 힌트를 받아요.</p></a></li>
+        <li><a href="python-editor/"><h3>파이썬 에디터</h3><p>코드를 자유롭게 쓰고 한 줄씩 실행해 봐요.</p></a></li>
+      </ul>
+    </section>
+    <section class="group" id="cpp" style="--c:#00599c" aria-labelledby="cpp-t">
+      <div class="ghead"><span class="em" aria-hidden="true">⚙️</span><h2 id="cpp-t">C++ 코딩 연습</h2><p>C++ 배우고 실행하기</p></div>
+      <ul class="items">
+        <li><a href="cpp-ai-buddy/"><h3>C++ AI 짝꿍 연습장</h3><p>미션 19개를 풀고 자동 채점을 받아요.</p></a></li>
+      </ul>
+    </section>
+    <section class="group" id="story" style="--c:#b03a6b" aria-labelledby="story-t">
+      <div class="ghead"><span class="em" aria-hidden="true">📖</span><h2 id="story-t">이야기·편지 만들기</h2><p>글과 그림으로 작품 만들기</p></div>
+      <ul class="items">
+        <li><a href="storybook-maker/"><h3>AI 동화책 만들기</h3><p>AI와 글을 쓰고 넘겨 보는 그림책을 만들어요.</p></a></li>
+        <li><a href="my-font-letter/"><h3>내 글씨 폰트로 편지 쓰기</h3><p>내 손글씨로 폰트를 만들어 편지를 써요.</p></a></li>
+      </ul>
+    </section>
+    <section class="group" id="drone" style="--c:#6246c9" aria-labelledby="drone-t">
+      <div class="ghead"><span class="em" aria-hidden="true">🚁</span><h2 id="drone-t">드론</h2><p>조종하고 코딩하기</p></div>
+      <ul class="items">
+        <li><a href="drone-practice/"><h3>드론 조종기 연습장</h3><p>키보드로 조종기 스틱을 움직여 연습해요.</p></a></li>
+        <li><a href="drone-coding/"><h3>드론 블록 코딩 시뮬레이터</h3><p>블록을 쌓아 3D 드론 미션에 도전해요.</p></a></li>
+      </ul>
+    </section>
+    <section class="group" id="ai" style="--c:#14794f" aria-labelledby="ai-t">
+      <div class="ghead"><span class="em" aria-hidden="true">🧠</span><h2 id="ai-t">AI 원리</h2><p>AI는 어떻게 배울까</p></div>
+      <ul class="items">
+        <li><a href="ai-teach/"><h3>AI 가르치기 놀이</h3><p>그림으로 AI를 가르치고, 왜 틀리는지 실험해요.</p></a></li>
+      </ul>
+    </section>
   </div>
 </div>
 <section class="teacher" aria-labelledby="tt">
