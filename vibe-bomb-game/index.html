@@ -349,6 +349,30 @@ ZRect = Rect
 def _pair(a, b):
     return property(lambda s: (getattr(s, a), getattr(s, b)), lambda s, p: (setattr(s, a, p[0]), setattr(s, b, p[1])))
 
+for _n, _a, _b in (('topright', 'right', 'top'), ('bottomleft', 'left', 'bottom'), ('bottomright', 'right', 'bottom'),
+                   ('midtop', 'centerx', 'top'), ('midbottom', 'centerx', 'bottom'), ('midleft', 'left', 'centery'), ('midright', 'right', 'centery')):
+    setattr(Rect, _n, _pair(_a, _b))
+
+def _rect_clamp(s, o):
+    r = s.copy()
+    r.x = o.x + (o.w - r.w) / 2 if r.w >= o.w else max(o.x, min(r.x, o.right - r.w))
+    r.y = o.y + (o.h - r.h) / 2 if r.h >= o.h else max(o.y, min(r.y, o.bottom - r.h))
+    return r
+def _rect_clamp_ip(s, o):
+    s.topleft = _rect_clamp(s, o).topleft
+def _rect_inflate_ip(s, dx, dy):
+    r = s.inflate(dx, dy)
+    s.x, s.y, s.w, s.h = r
+Rect.clamp = _rect_clamp
+Rect.clamp_ip = _rect_clamp_ip
+Rect.inflate_ip = _rect_inflate_ip
+Rect.contains = lambda s, o: s.x <= o.x and s.y <= o.y and s.right >= o.right and s.bottom >= o.bottom
+Rect.collidelistall = lambda s, items: [i for i, o in enumerate(items) if s.colliderect(o)]
+Rect.__eq__ = lambda s, o: isinstance(o, Rect) and tuple(s) == tuple(o)
+Rect.__hash__ = None
+Rect.__getitem__ = lambda s, i: tuple(s)[i]
+Rect.__len__ = lambda s: 4
+
 class Actor:
     def __init__(self, image, pos=None, anchor=None, **kw):
         self.image = image
@@ -1132,7 +1156,7 @@ const VAGUE=[[/멋지게|멋있게|예쁘게|이쁘게|재미있게|재밌게/,'
  [/빠르게|빨리|느리게|천천히/,'얼마나요? “한 번에 5씩”처럼 숫자로 말해 보세요.',/\d/],[/많이|여러 개|조금(?!씩)/,'몇 개인가요? 숫자로 말해 보세요.',/\d/],[/크게|작게/,'얼마나 크게요? 숫자나 “화면의 절반”처럼 말해 보세요.',/\d|절반|GAME OVER/],
  [/이상해|안 ?돼(?!야)|안 ?되/,'무엇을 했을 때 화면이 어떻게 되는지 본 그대로 말해 보세요.',/때|되던/],[/(^|\s)(그거|이거|저거|그것|이것)/,'“그거” 대신 이름을 써 주세요. 예) 폭탄, 레이저']];
 function vague(t){return VAGUE.filter(v=>v[0].test(t)&&!(v[2]&&v[2].test(t))).slice(0,2).map(v=>`<div class="tip">🔍 <b>“${esc(t.match(v[0])[0].trim())}”</b> ${v[1]}</div>`).join('');}
-const HAS=[/줘|주세요|싶어|해라/,/위|아래|가운데|왼쪽|오른쪽|화면|하늘|바닥|머리|때|동안|마다/,/\d|한 개|하나|두 개|세 개|씩|키로|마우스|색/,/만약|(하|으|되|나|가|이|오|르|리|치|지|으|닿으|맞으|먹으)면(\s|,)/];
+const HAS=[/줘|주세요|싶어|해라|만들어|나와라/,/위|아래|가운데|왼쪽|오른쪽|화면|배경|하늘|바닥|머리|구석|때|동안|마다|누르면/,/\d|(한|두|세|네|다섯|여섯|일곱|여덟|아홉|열)\s?(개|번|발|점|칸|배)|하나|씩|키로|키보드|마우스|색|빨간|노란|파란|초록|하얀|검은/,/만약|경우|[^화장]면(\s|,)/];
 const hasIng=t=>HAS.map(r=>r.test(t));
 const MISS=['무엇을 해 달라는 부탁인지 “~해 줘”로 써 보세요.','자리나 때를 넣어 보세요. 어디에서? 언제?','숫자나 방법을 넣어 보세요. 몇 개? 얼마나? 무엇으로?','특별한 일이 생기면 어떻게 할지 “만약 ~하면”으로 써 보세요.'];
 function pills(t){const h=hasIng(t),i=h.indexOf(false);
@@ -1254,8 +1278,9 @@ function diff(a,b){
 }
 function put(c){
   const old=code.value;push();stopGame();code.value=c;code.scrollTop=0;onCode();showErr(null);$('resBox').innerHTML='';
+  const nm=t=>[...t.matchAll(/^(?:def\s+(\w+)|([A-Za-z_]\w*)\s*=[^=])/gm)].map(m=>m[1]?m[1]+'()':m[2]),now=nm(c),gone=[...new Set(nm(old))].filter(x=>!now.includes(x));
   const d=diff(old,c),p=d.filter(x=>x[0]==='+').length;
-  $('pasteBox').innerHTML=d.length?`<div class="note"><b>새 코드를 넣었어요.</b> ${p}줄이 새로 생기고 ${d.length-p}줄이 없어졌어요. 실행해 보세요.<details><summary>달라진 줄 보기</summary><pre class="box">${d.map(x=>x[0]==='+'?`<ins>+ ${esc(x[1])}</ins>`:`<del>- ${esc(x[1])}</del>`).join('')}</pre></details></div>`:'<div class="note">바로 앞 코드와 똑같아요. AI의 새 답을 복사했는지 확인하세요.</div>';
+  $('pasteBox').innerHTML=d.length?`<div class="note"><b>새 코드를 넣었어요.</b> ${p}줄이 새로 생기고 ${d.length-p}줄이 없어졌어요. 실행해 보세요.${gone.length?`<div class="tip">⚠️ 앞에 있던 <b>${esc(gone.join(', '))}</b> 이(가) 사라졌어요. 이름만 바뀐 것일 수도 있으니, 앞 단계에서 되던 것이 그대로 되는지 꼭 확인하세요. 안 되면 “↩ 바꾸기 전 코드로”를 누르고 다시 부탁하세요.</div>`:''}<details><summary>달라진 줄 보기</summary><pre class="box">${d.map(x=>x[0]==='+'?`<ins>+ ${esc(x[1])}</ins>`:`<del>- ${esc(x[1])}</del>`).join('')}</pre></details></div>`:'<div class="note">바로 앞 코드와 똑같아요. AI의 새 답을 복사했는지 확인하세요.</div>';
 }
 function take(t){
   const c=pickCode(t);
