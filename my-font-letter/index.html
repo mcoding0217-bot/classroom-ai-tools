@@ -1,0 +1,762 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>내 글씨 폰트로 편지 쓰기</title>
+<meta name="claude:search" content="종이에 쓴 한글 70글자를 사진으로 올리면 자음과 모음을 나누어 모든 한글을 쓸 수 있는 손글씨 폰트(ttf)를 만들고, 그 폰트로 편지를 쓰고, 그림 AI에 보낼 배경 프롬프트를 만들어 편지지 배경까지 꾸미는 수업용 도구예요. 연습지 인쇄, 글자 고쳐 그리기, 글씨가 타자처럼 찍히거나 위에서 아래로 나타나는 애니메이션, 동영상과 PNG 저장, 인쇄를 할 수 있어요.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Jua&family=Gowun+Dodum&family=Nanum+Pen+Script&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#ffd447,#1b2342);--ink:light-dark(#1d2b53,#f3f1e6);--card:light-dark(#fff,#28325a);--soft:light-dark(#fff4c9,#343f6b);--line:light-dark(#e3c65a,#54619a);--mut:light-dark(#525c7c,#c0c7e2);--red:light-dark(#d32f2b,#ff8d82);--onred:light-dark(#fff,#1b2342)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}html,body{margin:0}
+body{background:var(--bg);color:var(--ink);font:17px/1.6 "Gowun Dodum","Malgun Gothic",sans-serif;overflow-x:clip;word-break:keep-all}
+h1,h2,h3{font-family:Jua,"Malgun Gothic",sans-serif;font-weight:400;line-height:1.15;margin:0}
+.air{height:14px;background:repeating-linear-gradient(115deg,#d32f2b 0 26px,#fff 26px 44px,#2456b8 44px 70px,#fff 70px 88px)}
+.wrap{max-width:1240px;margin:0 auto;padding:clamp(18px,3vw,34px) max(4vw,16px)}
+h1{font-size:clamp(32px,5vw,50px)}header p{margin:8px 0 18px;max-width:62ch}
+nav{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px;margin-bottom:16px}
+nav button{min-height:54px;border:2px solid var(--ink);border-radius:14px;background:transparent;color:var(--ink);font:18px/1.15 Jua,sans-serif;cursor:pointer;padding:6px}
+nav button[aria-current=step]{background:var(--ink);color:var(--bg)}
+nav button:disabled{opacity:.5;cursor:not-allowed}
+@media(max-width:560px){nav{grid-template-columns:repeat(2,minmax(0,1fr))}}
+.panel{background:var(--card);border-radius:22px;padding:clamp(16px,3vw,30px)}
+.two{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:clamp(18px,3vw,36px);align-items:start}
+@media(max-width:860px){.two{grid-template-columns:minmax(0,1fr)}}
+h2{font-size:clamp(26px,3.4vw,36px);margin-bottom:8px}h3{font-size:21px;margin:22px 0 8px}
+p{margin:0 0 12px;max-width:65ch}.mut{color:var(--mut);font-size:15px}
+.row{display:flex;gap:10px;flex-wrap:wrap;align-items:center;margin:12px 0}
+.btn{min-height:48px;padding:9px 18px;border-radius:14px;border:2px solid var(--ink);background:transparent;color:var(--ink);font:18px/1.2 Jua,sans-serif;cursor:pointer;text-decoration:none;display:inline-flex;align-items:center}
+.btn.p{background:var(--red);border-color:var(--red);color:var(--onred)}.btn:disabled{opacity:.5;cursor:not-allowed}
+.chip{min-height:44px;padding:6px 14px;border-radius:999px;border:2px solid var(--line);background:transparent;color:var(--ink);font:16px "Gowun Dodum",sans-serif;cursor:pointer}
+.chip[aria-pressed=true]{background:var(--ink);color:var(--card);border-color:var(--ink)}
+:is(button,a,input,textarea,select,canvas):focus-visible{outline:3px solid var(--red);outline-offset:2px}
+label.l{display:block;font-weight:700;margin:14px 0 6px}
+input[type=text],textarea,select{width:100%;min-height:46px;font:16px/1.6 "Gowun Dodum",sans-serif;color:var(--ink);background:var(--soft);border:2px solid var(--line);border-radius:12px;padding:8px 12px}
+textarea{resize:vertical}input[type=range]{width:100%;height:32px;accent-color:var(--red)}input[type=color]{width:56px;height:44px;border:2px solid var(--line);border-radius:10px;background:none;padding:3px}
+canvas{max-width:100%;display:block}
+.sheet canvas,#letter{width:100%;height:auto;background:#fff;box-shadow:0 10px 26px rgba(20,25,60,.28)}
+.sheet{max-width:430px;margin:0 auto}
+#photo{width:100%;height:auto;touch-action:none;border-radius:10px;cursor:grab}
+.note{background:var(--soft);border-radius:12px;padding:10px 14px;margin:12px 0}.note:empty{display:none}
+#cells{display:grid;grid-template-columns:repeat(14,minmax(0,1fr));gap:5px}
+@media(max-width:700px){#cells{grid-template-columns:repeat(7,minmax(0,1fr))}}
+#cells button{border:2px solid var(--line);border-radius:9px;background:#fff;color:#525c7c;padding:0;cursor:pointer;font:13px/1.5 "Gowun Dodum",sans-serif}
+#cells button.no{border-color:#d32f2b;background:#ffe5e2}#cells canvas{width:100%;height:auto}
+#try{font-size:34px;line-height:1.45;min-height:130px;background:#fff;color:#1d2b53;word-break:break-word}
+dialog{border:0;border-radius:20px;background:var(--card);color:var(--ink);padding:20px;width:min(420px,94vw)}dialog::backdrop{background:rgba(15,20,45,.6)}
+#pad{width:100%;height:auto;background:#fff;border-radius:12px;touch-action:none;cursor:crosshair}
+.bgs{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px}.bgs button{padding:0;border:3px solid var(--line);border-radius:12px;overflow:hidden;background:none;color:var(--ink);font:14px/1.7 "Gowun Dodum",sans-serif;cursor:pointer}
+.bgs button[aria-pressed=true]{border-color:var(--red)}.bgs canvas{width:100%;height:auto}
+.side{position:sticky;top:12px}@media(max-width:860px){.side{position:static;order:-1}}
+#letter{touch-action:pan-y;max-width:560px;margin:0 auto}
+#printme{display:none}[hidden]{display:none!important}
+@page{size:A4 portrait;margin:0}
+@media print{body>*:not(#printme){display:none!important}body{background:#fff}#printme{display:block}#printme img{display:block;width:210mm;height:296mm}}
+</style>
+</head>
+<body>
+<div class="air"></div>
+<div class="wrap">
+<header><h1>내 글씨 폰트로 편지 쓰기</h1><p>종이에 쓴 70글자로 나만의 폰트를 만들어요. 그 글씨로 편지를 쓰고, AI가 그린 그림을 배경으로 깔아 꾸며요.</p></header>
+<nav id="nav"></nav>
+<main class="panel">
+<section id="s0" class="two">
+ <div><h2>종이에 70글자를 써요</h2>
+ <p>연습지를 인쇄해서 칸마다 한 글자씩 크게 써요. 진한 사인펜이나 네임펜이 가장 잘 돼요.</p>
+ <div class="row"><button class="btn p" id="printSheet">연습지 인쇄</button><button class="btn" id="saveSheet">연습지 그림 저장</button></div>
+ <h3>잘 쓰는 법</h3>
+ <p>칸 가운데에 크게 쓰고 선에 닿지 않게 해요. 자음과 모음 사이를 살짝 띄우면 다른 글자를 만들 때 더 예쁘게 나와요.</p>
+ <h3>연습지가 없다면</h3>
+ <p>흰 종이에 아래처럼 한 줄에 14글자씩 5줄을 써도 돼요. 글자 사이는 넉넉히 띄워요.</p>
+ <p class="note" id="order"></p>
+ <div class="row"><button class="btn" data-go="1">다 썼어요, 사진 올리기</button><button class="btn" id="demo">예시 글씨로 먼저 해보기</button></div></div>
+ <div class="sheet" id="sheetBox"></div>
+</section>
+<section id="s1" class="two" hidden>
+ <div><h2>사진을 올려요</h2>
+ <p>종이를 위에서 똑바로 찍어요. 네 모서리가 다 보이고 그림자가 적을수록 좋아요. 사진은 이 컴퓨터 안에서만 처리돼요.</p>
+ <label class="l">어떤 종이에 썼나요?</label><div class="row" id="modes"><button class="chip" data-m="print">인쇄한 연습지</button><button class="chip" data-m="free">흰 종이 (14글자 5줄)</button></div>
+ <div class="row"><label class="btn p" for="file" tabindex="0">사진 고르기</label><input id="file" type="file" accept="image/*" hidden><button class="btn" id="turn" disabled>사진 돌리기</button></div>
+ <div class="note" id="photoMsg" role="status">아직 올린 사진이 없어요.</div>
+ <label class="l" for="thr">글씨 진하기</label><input type="range" id="thr" min="50" max="88" value="72">
+ <p class="mut">글씨가 끊기면 오른쪽으로, 얼룩이 생기면 왼쪽으로 옮겨요.</p>
+ <button class="btn p" id="make" disabled>이 사진으로 폰트 만들기</button></div>
+ <div><canvas id="photo" width="600" height="420" aria-label="올린 사진. 빨간 점 네 개를 글자판 모서리에 맞춰요"></canvas></div>
+</section>
+<section id="s2" hidden>
+ <h2>내 폰트를 확인해요</h2>
+ <div class="note" id="fontMsg" role="status"></div>
+ <p>이상한 글자를 누르면 직접 고쳐 그릴 수 있어요.</p>
+ <div id="cells"></div>
+ <div class="two"><div><label class="l" for="try">아무 말이나 써 보세요</label><textarea id="try">안녕! 받침 있는 글자도 내 글씨로 쓸 수 있어. 2026</textarea></div>
+ <div><label class="l" for="fname">폰트 이름</label><input type="text" id="fname" maxlength="20" value="나의손글씨">
+ <div class="row"><button class="btn" id="ttf">폰트 파일(.ttf) 저장</button><button class="btn p" data-go="3">이 폰트로 편지 쓰기</button></div>
+ <p class="mut">저장한 파일을 두 번 눌러 설치하면 한글이나 파워포인트에서도 쓸 수 있어요. 숫자와 문장부호는 프로그램이 내 글씨 굵기에 맞춰 넣었고, 영어는 기본 글씨로 나와요.</p></div></div>
+</section>
+<section id="s3" class="two" hidden>
+ <div><h2>편지를 쓰고 꾸며요</h2>
+ <label class="l" for="to">받는 사람</label><input type="text" id="to" maxlength="30">
+ <label class="l" for="body">하고 싶은 말</label><textarea id="body" rows="8"></textarea>
+ <label class="l" for="from">보내는 사람</label><input type="text" id="from" maxlength="30">
+ <h3>글씨</h3>
+ <label class="l" for="size">글씨 크기</label><input type="range" id="size" min="36" max="100">
+ <label class="l" for="gap">줄 간격</label><input type="range" id="gap" min="115" max="220">
+ <div class="row"><label for="color">글씨 색</label><input type="color" id="color"></div>
+ <h3>글씨 움직이기</h3><div class="row" id="fx"></div>
+ <label class="l" for="speed">빠르기</label><input type="range" id="speed" min="1" max="10">
+ <div class="row"><button class="btn p" id="play">움직여 보기</button><button class="btn" id="video">동영상 저장</button></div>
+ <h3>AI로 배경 그림 만들기</h3>
+ <p>원하는 느낌을 고르면 그림 AI에게 보낼 부탁말이 만들어져요.</p>
+ <div id="picks"></div>
+ <label class="l" for="extra">꼭 넣고 싶은 것</label><input type="text" id="extra" maxlength="60" placeholder="예: 목도리를 한 고양이">
+ <label class="l" for="prompt">AI에게 보낼 부탁말</label><textarea id="prompt" rows="7"></textarea>
+ <div class="row"><button class="btn p" id="copy">부탁말 복사</button><a class="btn" href="https://chatgpt.com/" target="_blank" rel="noopener">ChatGPT 열기</a></div>
+ <p>그림이 나오면 저장한 다음 여기에 올려요. 그림을 복사해서 Ctrl+V로 붙여 넣어도 돼요.</p>
+ <label class="btn p" for="bgfile" tabindex="0">AI 그림 올리기</label><input id="bgfile" type="file" accept="image/*" hidden>
+ <h3>바로 쓰는 배경</h3><div class="bgs" id="bgs"></div>
+ <label class="l" for="veil">글씨 뒤 흰 종이 진하기</label><input type="range" id="veil" min="0" max="100">
+ <h3>스티커</h3><div class="row" id="stk"></div>
+ <p class="mut">스티커는 편지 위에서 끌어 옮겨요.</p><button class="btn" id="unstk">마지막 스티커 빼기</button></div>
+ <div class="side"><canvas id="letter" width="1240" height="1754" aria-label="완성된 편지 미리보기"></canvas>
+ <div class="row" style="justify-content:center"><button class="btn p" id="png">편지 그림 저장</button><button class="btn" id="printLetter">편지 인쇄</button></div><div class="note" id="letMsg" role="status"></div></div>
+</section>
+</main></div>
+<dialog id="dlg"><h3 id="dlgT" style="margin-top:0"></h3><canvas id="pad" width="512" height="512"></canvas>
+<div class="row"><button class="chip" id="pen" aria-pressed="true">그리기</button><button class="chip" id="era" aria-pressed="false">지우기</button><button class="chip" id="clr">모두 지우기</button></div>
+<label class="l" for="pw">펜 굵기</label><input type="range" id="pw" min="4" max="24" value="9">
+<div class="row"><button class="btn p" id="ok">이 글자로 바꾸기</button><button class="btn" id="no">그만두기</button></div></dialog>
+<div id="printme"></div>
+<script>
+/* 손글씨 사진 → 글자 조각 → 진짜 트루타입(.ttf) 폰트. 외부 라이브러리 없이 동작해요. */
+const HF = (() => {
+  const N = 128;                                   // 글자 한 칸의 해상도
+  const CONS = [...'ㄱㄴㄷㄹㅁㅂㅅㅇㅈㅊㅋㅌㅍㅎ'], VOW = [...'ㅏㅓㅗㅜㅣ'];
+  const CHO = [...'ㄱㄲㄴㄷㄸㄹㅁㅂㅃㅅㅆㅇㅈㅉㅊㅋㅌㅍㅎ'];
+  const JUNG = [...'ㅏㅐㅑㅒㅓㅔㅕㅖㅗㅘㅙㅚㅛㅜㅝㅞㅟㅠㅡㅢㅣ'];
+  const JONG = ['', ...'ㄱㄲㄳㄴㄵㄶㄷㄹㄺㄻㄼㄽㄾㄿㅀㅁㅂㅄㅅㅆㅇㅈㅊㅋㅌㅍㅎ'];
+  const PAIR = {ㄲ:'ㄱㄱ',ㄸ:'ㄷㄷ',ㅃ:'ㅂㅂ',ㅆ:'ㅅㅅ',ㅉ:'ㅈㅈ',ㄳ:'ㄱㅅ',ㄵ:'ㄴㅈ',ㄶ:'ㄴㅎ',ㄺ:'ㄹㄱ',ㄻ:'ㄹㅁ',ㄼ:'ㄹㅂ',ㄽ:'ㄹㅅ',ㄾ:'ㄹㅌ',ㄿ:'ㄹㅍ',ㅀ:'ㄹㅎ',ㅄ:'ㅂㅅ'};
+  const MIX = {ㅘ:'ㅗㅏ',ㅙ:'ㅗㅐ',ㅚ:'ㅗㅣ',ㅝ:'ㅜㅓ',ㅞ:'ㅜㅔ',ㅟ:'ㅜㅣ',ㅢ:'ㅡㅣ'};
+  const syl = (c, v, j = 0) => String.fromCharCode(0xAC00 + (CHO.indexOf(c) * 21 + JUNG.indexOf(v)) * 28 + j);
+  const CHARS = VOW.flatMap(v => CONS.map(c => syl(c, v)));
+  const med = a => a.length ? [...a].sort((x, y) => x - y)[a.length >> 1] : 0;
+
+  /* ---------- 사진 처리 ---------- */
+  function homography(from, to) {                  // from[i] → to[i] (점 4개)
+    const A = [];
+    from.forEach(([x, y], i) => {
+      const [u, v] = to[i];
+      A.push([x, y, 1, 0, 0, 0, -u * x, -u * y, u], [0, 0, 0, x, y, 1, -v * x, -v * y, v]);
+    });
+    for (let i = 0; i < 8; i++) {
+      let p = i; for (let r = i; r < 8; r++) if (Math.abs(A[r][i]) > Math.abs(A[p][i])) p = r;
+      [A[i], A[p]] = [A[p], A[i]];
+      for (let r = 0; r < 8; r++) if (r !== i) { const f = A[r][i] / A[i][i]; for (let c = i; c < 9; c++) A[r][c] -= f * A[i][c]; }
+    }
+    const h = A.map((r, i) => r[8] / r[i]);
+    return (x, y) => { const w = h[6] * x + h[7] * y + 1; return [(h[0] * x + h[1] * y + h[2]) / w, (h[3] * x + h[4] * y + h[5]) / w]; };
+  }
+  function toGray(img) {
+    const {width: w, height: h, data: d} = img, g = new Float32Array(w * h);
+    for (let i = 0; i < g.length; i++) g[i] = (d[i * 4] * .3 + d[i * 4 + 1] * .59 + d[i * 4 + 2] * .11) / 255;
+    return {w, h, g};
+  }
+  function relative({w, h, g}, r) {                // 주변 종이 밝기에 견준 밝기 (그림자 보정)
+    const S = new Float64Array((w + 1) * (h + 1)), W = w + 1;
+    for (let y = 0; y < h; y++) { let s = 0; for (let x = 0; x < w; x++) { s += g[y * w + x]; S[(y + 1) * W + x + 1] = S[y * W + x + 1] + s; } }
+    const o = new Float32Array(w * h);
+    for (let y = 0; y < h; y++) for (let x = 0; x < w; x++) {
+      const a = Math.max(0, x - r), b = Math.min(w, x + r + 1), c = Math.max(0, y - r), e = Math.min(h, y + r + 1);
+      const m = (S[e * W + b] - S[c * W + b] - S[e * W + a] + S[c * W + a]) / ((b - a) * (e - c));
+      o[y * w + x] = g[y * w + x] / (m + .02);
+    }
+    return o;
+  }
+  function components(ink, w, h) {
+    const lab = new Int32Array(w * h), list = [], st = [];
+    for (let s = 0; s < ink.length; s++) if (ink[s] && !lab[s]) {
+      const c = {id: list.length + 1, n: 0, x0: w, y0: h, x1: 0, y1: 0};
+      st.push(s); lab[s] = c.id;
+      while (st.length) {
+        const p = st.pop(), x = p % w, y = (p - x) / w;
+        c.n++; if (x < c.x0) c.x0 = x; if (x > c.x1) c.x1 = x; if (y < c.y0) c.y0 = y; if (y > c.y1) c.y1 = y;
+        for (let dy = -1; dy <= 1; dy++) for (let dx = -1; dx <= 1; dx++) {
+          const X = x + dx, Y = y + dy, q = Y * w + X;
+          if (X >= 0 && Y >= 0 && X < w && Y < h && ink[q] && !lab[q]) { lab[q] = c.id; st.push(q); }
+        }
+      }
+      list.push(c);
+    }
+    return {lab, list};
+  }
+  /* 연습지: 칸 168×240mm, 네 모서리 표시는 칸에서 6mm 바깥 */
+  const GW = 168, GH = 240, MO = 6;
+  function findCorners(gray, mode) {
+    const {w, h} = gray, rel = relative(gray, Math.round(Math.min(w, h) / 14));
+    const {list} = components(rel.map(v => v < .68 ? 1 : 0), w, h);
+    if (mode === 'print') {
+      const sq = list.filter(c => { const a = c.x1 - c.x0 + 1, b = c.y1 - c.y0 + 1; return a > w * .008 && a < w * .07 && a / b > .6 && a / b < 1.7 && c.n / (a * b) > .68; })
+        .map(c => ({x: (c.x0 + c.x1) / 2, y: (c.y0 + c.y1) / 2, n: c.n}));
+      const pick = [[0, 0], [w, 0], [w, h], [0, h]].map(([X, Y]) => sq.reduce((b, s) => { const d = Math.hypot(s.x - X, s.y - Y); return !b || d < b.d ? {...s, d} : b; }, null));
+      if (pick.every(Boolean) && new Set(pick.map(p => p.x + ',' + p.y)).size === 4) {
+        const ns = pick.map(p => p.n), width = pick[1].x - pick[0].x, height = pick[3].y - pick[0].y;
+        if (Math.max(...ns) < 3.5 * Math.min(...ns) && width > w * .3 && height > h * .3) {
+          const f = homography([[-MO, -MO], [GW + MO, -MO], [GW + MO, GH + MO], [-MO, GH + MO]], pick.map(p => [p.x, p.y]));
+          return {found: true, pts: [f(0, 0), f(GW, 0), f(GW, GH), f(0, GH)]};
+        }
+      }
+      return {found: false, pts: [[.1, .13], [.9, .13], [.9, .95], [.1, .95]].map(([a, b]) => [a * w, b * h])};
+    }
+    const big = list.filter(c => c.n > w * h * 2e-5 && c.x0 > 2 && c.y0 > 2 && c.x1 < w - 3 && c.y1 < h - 3 && c.x1 - c.x0 < w * .3 && c.y1 - c.y0 < h * .4);
+    if (big.length < 20) return {found: false, pts: [[.05, .1], [.95, .1], [.95, .9], [.05, .9]].map(([a, b]) => [a * w, b * h])};
+    const x0 = Math.min(...big.map(c => c.x0)), x1 = Math.max(...big.map(c => c.x1)), y0 = Math.min(...big.map(c => c.y0)), y1 = Math.max(...big.map(c => c.y1));
+    const px = (x1 - x0) * .012, py = (y1 - y0) * .025;
+    return {found: true, pts: [[x0 - px, y0 - py], [x1 + px, y0 - py], [x1 + px, y1 + py], [x0 - px, y1 + py]]};
+  }
+  const bboxOf = (f, w, h, t = .5) => {
+    let x0 = w, y0 = h, x1 = -1, y1 = -1;
+    for (let y = 0; y < h; y++) for (let x = 0; x < w; x++) if (f[y * w + x] > t) { if (x < x0) x0 = x; if (x > x1) x1 = x; if (y < y0) y0 = y; if (y > y1) y1 = y; }
+    return x1 < 0 ? null : {x0, y0, x1: x1 + 1, y1: y1 + 1};
+  };
+  function extract(gray, pts, mode, thr) {         // → 글자 70개의 칸(Float32 N×N) 배열
+    const cols = mode === 'print' ? 7 : 14, rows = 70 / cols, d = (a, b) => Math.hypot(a[0] - b[0], a[1] - b[1]);
+    const W = cols * N, qw = (d(pts[0], pts[1]) + d(pts[3], pts[2])) / 2, qh = (d(pts[0], pts[3]) + d(pts[1], pts[2])) / 2;
+    const H = mode === 'print' ? rows * N : Math.round(Math.min(W * 1.5, Math.max(W * .15, W * qh / qw)));
+    const f = homography([[0, 0], [W, 0], [W, H], [0, H]], pts), flat = new Float32Array(W * H), {w, h, g} = gray;
+    for (let y = 0; y < H; y++) for (let x = 0; x < W; x++) {
+      const [u, v] = f(x + .5, y + .5), X = Math.min(w - 2, Math.max(0, u - .5)), Y = Math.min(h - 2, Math.max(0, v - .5));
+      const i = X | 0, j = Y | 0, a = X - i, b = Y - j, p = j * w + i;
+      flat[y * W + x] = (g[p] * (1 - a) + g[p + 1] * a) * (1 - b) + (g[p + w] * (1 - a) + g[p + w + 1] * a) * b;
+    }
+    const rel = relative({w: W, h: H, g: flat}, 56), ink = new Float32Array(W * H);
+    for (let i = 0; i < ink.length; i++) ink[i] = Math.min(1, Math.max(0, .5 + (thr - rel[i]) * 4));
+    const count = (x0, x1, y0, y1) => { let s = 0; for (let y = y0 | 0; y < y1; y++) for (let x = x0 | 0; x < x1; x++) if (ink[y * W + x] > .5) s++; return s; };
+    const snap = (size, n, cost) => {              // 빈 종이: 잉크가 가장 적은 곳에서 칸을 나눔
+      const e = [0], step = size / n;
+      for (let i = 1; i < n; i++) {
+        let best = Infinity, at = i * step;
+        for (let o = -Math.round(step * .36); o <= step * .36; o++) { const p = Math.round(i * step + o); if (p <= e[i - 1] + step * .3) continue; const c = cost(p) + Math.abs(o) / step * 1.5; if (c < best) { best = c; at = p; } }
+        e.push(at);
+      }
+      return [...e, size];
+    };
+    const free = mode !== 'print', ye = free ? snap(H, rows, y => count(0, W, y - 1, y + 2) / 6) : Array.from({length: rows + 1}, (_, i) => i * N);
+    const cells = [];
+    for (let r = 0; r < rows; r++) {
+      const xe = free ? snap(W, cols, x => count(x - 1, x + 2, ye[r], ye[r + 1])) : Array.from({length: cols + 1}, (_, i) => i * N);
+      for (let c = 0; c < cols; c++) {
+        const pad = free ? 0 : 5, x0 = Math.round(xe[c]) + pad, y0 = Math.round(ye[r]) + pad, cw = Math.round(xe[c + 1]) - pad - x0, ch = Math.round(ye[r + 1]) - pad - y0;
+        const m = new Float32Array(cw * ch);
+        for (let y = 0; y < ch; y++) for (let x = 0; x < cw; x++) m[y * cw + x] = ink[(y + y0) * W + x + x0];
+        const {lab, list} = components(m.map(v => v > .5 ? 1 : 0), cw, ch), bad = new Set();
+        for (const k of list) {
+          const edge = k.x0 < 1 || k.y0 < 1 || k.x1 > cw - 2 || k.y1 > ch - 2, thin = Math.min(k.x1 - k.x0, k.y1 - k.y0) < 7;
+          if (k.n < 14 || (edge && thin) || (edge && k.n < 60) || (!free && k.x1 < cw * .27 && k.y1 < ch * .22)) bad.add(k.id);
+        }
+        const keep = new Uint8Array(cw * ch);      // 남길 획과 그 가장자리 2픽셀
+        for (let y = 0; y < ch; y++) for (let x = 0; x < cw; x++) { const l = lab[y * cw + x]; if (l && !bad.has(l)) for (let b = -2; b <= 2; b++) for (let a = -2; a <= 2; a++) if (x + a >= 0 && x + a < cw && y + b >= 0 && y + b < ch) keep[(y + b) * cw + x + a] = 1; }
+        for (let i = 0; i < m.length; i++) if (!keep[i]) m[i] = 0;
+        cells.push({m, w: cw, h: ch, b: bboxOf(m, cw, ch)});
+      }
+    }
+    const dims = cells.filter(c => c.b).map(c => Math.max(c.b.x1 - c.b.x0, c.b.y1 - c.b.y0)).sort((a, b) => a - b);
+    const typ = dims[Math.floor(dims.length * .6)] || N;
+    return cells.map(({m, w, h, b}) => {           // 크기를 고르게 맞추고 칸 가운데로
+      const o = new Float32Array(N * N); if (!b) return o;
+      const big = Math.max(b.x1 - b.x0, b.y1 - b.y0), rel = Math.min(1.1, Math.max(.86, big / typ)), s = N * .84 * rel / big;
+      const cx = (b.x0 + b.x1) / 2, cy = (b.y0 + b.y1) / 2;
+      for (let y = 0; y < N; y++) for (let x = 0; x < N; x++) {
+        const X = (x + .5 - N / 2) / s + cx - .5, Y = (y + .5 - N / 2) / s + cy - .5, i = Math.floor(X), j = Math.floor(Y), a = X - i, e = Y - j;
+        const g = (i, j) => i < 0 || j < 0 || i >= w || j >= h ? 0 : m[j * w + i];
+        o[y * N + x] = (g(i, j) * (1 - a) + g(i + 1, j) * a) * (1 - e) + (g(i, j + 1) * (1 - a) + g(i + 1, j + 1) * a) * e;
+      }
+      return blur(o);
+    });
+  }
+  function blur(m) {
+    const o = new Float32Array(N * N), g = (x, y) => x < 0 || y < 0 || x >= N || y >= N ? 0 : m[y * N + x];
+    for (let y = 0; y < N; y++) for (let x = 0; x < N; x++) o[y * N + x] = (g(x, y) * 4 + 2 * (g(x - 1, y) + g(x + 1, y) + g(x, y - 1) + g(x, y + 1)) + g(x - 1, y - 1) + g(x + 1, y - 1) + g(x - 1, y + 1) + g(x + 1, y + 1)) / 16;
+    return o;
+  }
+
+  /* ---------- 외곽선 따기 ---------- */
+  const EDGE = {8:[[0,3]],4:[[1,0]],2:[[2,1]],1:[[3,2]],12:[[1,3]],6:[[2,0]],3:[[3,1]],9:[[0,2]],14:[[2,3]],13:[[1,2]],11:[[0,1]],7:[[3,0]],10:[[0,3],[2,1]],5:[[1,0],[3,2]]};
+  function trace(m) {                              // 잉크가 진행 방향 오른쪽 → 트루타입 방향
+    const W = N + 2, g = (x, y) => x < 1 || y < 1 || x > N || y > N ? 0 : m[(y - 1) * N + x - 1], next = new Map(), pos = new Map();
+    const t = (a, b) => (.5 - a) / (b - a);
+    for (let y = 0; y < W - 1; y++) for (let x = 0; x < W - 1; x++) {
+      const a = g(x, y), b = g(x + 1, y), c = g(x + 1, y + 1), d = g(x, y + 1), k = (a > .5) * 8 + (b > .5) * 4 + (c > .5) * 2 + (d > .5);
+      if (!EDGE[k]) continue;
+      const id = [2 * (y * W + x), 2 * (y * W + x + 1) + 1, 2 * ((y + 1) * W + x), 2 * (y * W + x) + 1];
+      const pt = [() => [x + t(a, b), y], () => [x + 1, y + t(b, c)], () => [x + t(d, c), y + 1], () => [x, y + t(a, d)]];
+      for (const [p, q] of EDGE[k]) { next.set(id[p], id[q]); pos.set(id[p], pt[p]().map(v => v - .5)); }
+    }
+    const out = [];
+    while (next.size) {
+      const s = next.keys().next().value, c = []; let e = s;
+      while (next.has(e)) { c.push(pos.get(e)); const n = next.get(e); next.delete(e); e = n; }
+      if (Math.abs(area(c)) > 6) out.push(simplify(c));
+    }
+    return out.filter(c => c.length > 2);
+  }
+  const area = c => c.reduce((s, [x, y], i) => { const [u, v] = c[(i + 1) % c.length]; return s + x * v - u * y; }, 0) / 2;
+  const length = c => c.reduce((s, [x, y], i) => { const [u, v] = c[(i + 1) % c.length]; return s + Math.hypot(u - x, v - y); }, 0);
+  function simplify(c, eps = .4) {
+    const dp = (a, b, out) => {
+      const [x, y] = c[a], [u, v] = c[b % c.length], L = Math.hypot(u - x, v - y) || 1e-6; let k = -1, best = eps;
+      for (let i = a + 1; i < b; i++) { const d = Math.abs((c[i][0] - x) * (v - y) - (c[i][1] - y) * (u - x)) / L; if (d > best) { best = d; k = i; } }
+      if (k < 0) out.push(c[a]); else { dp(a, k, out); dp(k, b, out); }
+    };
+    let far = 0, D = 0; c.forEach((p, i) => { const d = Math.hypot(p[0] - c[0][0], p[1] - c[0][1]); if (d > D) { D = d; far = i; } });
+    const o = []; if (!far) return o; dp(0, far, o); dp(far, c.length, o); return o;
+  }
+
+  /* ---------- 자음·모음 나누기 ---------- */
+  function split(m, axis, inward) {                // axis 'x': 오른쪽 모음, 'y': 아래 모음
+    const at = axis === 'x' ? (a, b) => m[b * N + a] > .5 : (a, b) => m[a * N + b] > .5, bb = bboxOf(m, N, N); if (!bb) return null;
+    const [a0, a1, b0, b1] = axis === 'x' ? [bb.x0, bb.x1, bb.y0, bb.y1] : [bb.y0, bb.y1, bb.x0, bb.x1], ext = b1 - b0, len = a1 - a0;
+    const c = [], wide = [];
+    for (let a = 0; a < N; a++) { let n = 0, k = 0; for (let b = b0; b < b1; b++) { if (at(a, b)) n++; for (let o = -4; o <= 4; o++) if (a + o >= 0 && a + o < N && at(a + o, b)) { k++; break; } } c.push(n); wide.push(k); }
+    const lo = Math.round(a0 + len * .4); let p = a1 - 1;
+    while (p > lo && wide[p] < ext * .55) p--;
+    if (p <= lo) { p = lo; for (let a = lo; a < a1; a++) if (wide[a] >= wide[p]) p = a; }
+    let peak = p; for (let a = p; a > p - 16 && a > lo; a--) if (c[a] > c[peak]) peak = a;
+    const stop = Math.max(a0 + 4, Math.round(peak - len * .42)); let cut = -1;
+    for (let a = peak; a > stop; a--) if (!c[a]) { let e = a; while (e > stop && !c[e - 1]) e--; cut = (a + e) >> 1; break; }
+    if (cut < 0) {
+      let mn = Infinity; for (let a = peak - 2; a > stop; a--) if (c[a] < mn) { mn = c[a]; cut = a; }
+      if (inward) { let a = cut; while (a > stop && c[a - 1] <= mn * 1.45 + 1) a--; cut = a; }
+    }
+    const {lab, list} = components(m.map(v => v > .5 ? 1 : 0), N, N), side = {};
+    for (const k of list) side[k.id] = [0, 0];
+    for (let y = 0; y < N; y++) for (let x = 0; x < N; x++) { const l = lab[y * N + x]; if (l) side[l][(axis === 'x' ? x : y) > cut ? 1 : 0]++; }
+    const A = new Float32Array(N * N), B = new Float32Array(N * N);
+    for (let y = 0; y < N; y++) for (let x = 0; x < N; x++) {
+      const i = y * N + x; if (!m[i]) continue;
+      let l = lab[i]; for (let r = -1; !l && r <= 1; r++) for (let q = -1; q <= 1; q++) l = l || (x + q >= 0 && x + q < N && y + r >= 0 && y + r < N ? lab[i + r * N + q] : 0);
+      let s = (axis === 'x' ? x : y) > cut;
+      if (l) { const [u, v] = side[l]; if (u > (u + v) * .85) s = false; else if (v > (u + v) * .85) s = true; }
+      (s ? B : A)[i] = m[i];
+    }
+    return bboxOf(A, N, N) && bboxOf(B, N, N) ? {cons: A, vow: B} : null;
+  }
+  function tickSplit(m, dir) {                     // 모음을 긴 획과 짧은 획으로
+    const vert = dir === 'l' || dir === 'r', bb = bboxOf(m, N, N), ext = vert ? bb.y1 - bb.y0 : bb.x1 - bb.x0, c = new Array(N).fill(0);
+    for (let y = 0; y < N; y++) for (let x = 0; x < N; x++) if (m[y * N + x] > .5) c[vert ? x : y]++;
+    const mx = Math.max(...c), t = Math.max(mx * .4, Math.min(ext * .3, mx)), hit = c.map((v, i) => v >= t ? i : -1).filter(i => i >= 0), a = hit[0], b = hit[hit.length - 1];
+    const base = m.slice(), tick = new Float32Array(N * N), out = dir === 'r' || dir === 'd';
+    for (let y = 0; y < N; y++) for (let x = 0; x < N; x++) {
+      const p = vert ? x : y, i = y * N + x;
+      if (out ? p > b : p < a) base[i] = 0;
+      if (out ? p > b - 3 : p < a + 3) tick[i] = m[i];
+    }
+    const {lab, list} = components(tick.map(v => v > .5 ? 1 : 0), N, N);
+    const reach = k => out ? (vert ? k.x1 : k.y1) - b : a - (vert ? k.x0 : k.y0), best = list.filter(k => reach(k) > 2).sort((p, q) => q.n - p.n)[0];
+    if (!best) return {base, tick: null};
+    for (let y = 0; y < N; y++) for (let x = 0; x < N; x++) if (x < best.x0 - 1 || x > best.x1 + 1 || y < best.y0 - 1 || y > best.y1 + 1) tick[y * N + x] = 0;
+    return {base, tick};
+  }
+
+  /* ---------- 조각 = 외곽선 묶음 ---------- */
+  const bounds = cs => { let x0 = 1e9, y0 = 1e9, x1 = -1e9, y1 = -1e9; for (const c of cs) for (const [x, y] of c) { x0 = Math.min(x0, x); y0 = Math.min(y0, y); x1 = Math.max(x1, x); y1 = Math.max(y1, y); } return {x0, y0, x1, y1, w: x1 - x0, h: y1 - y0}; };
+  const stroke = cs => { let a = 0, l = 0; for (const c of cs) { a += area(c); l += length(c); } return Math.abs(2 * a / l) * 1.08; };
+  const part = m => { const cs = m && trace(m); return cs && cs.length ? {cs, sw: stroke(cs)} : null; };
+  const move = (p, dx, dy) => p.cs.map(c => c.map(([x, y]) => [x + dx, y + dy]));
+  function place(p, [x0, y0, x1, y1], mode, T) {   // 상자에 맞추되 획 굵기는 T로 유지
+    const b = bounds(p.cs), W = (x1 - x0) * N, H = (y1 - y0) * N; let sx = W / Math.max(b.w, 1), sy = H / Math.max(b.h, 1);
+    if (mode === 'v') sx = Math.min(sx, sy * 1.15); else if (mode === 'h') sy = Math.min(sy, sx * 1.15);
+    else { sx = Math.min(sx, sy * 1.5); sy = Math.min(sy, sx * 1.5); }
+    const lim = v => Math.max(-2.5, Math.min(3.5, v)), ox = lim((T - p.sw * sx) / 2), oy = lim((T - p.sw * sy) / 2);
+    const cx = (x0 + x1) / 2 * N, cy = (y0 + y1) / 2 * N, mx = (b.x0 + b.x1) / 2, my = (b.y0 + b.y1) / 2;
+    const cs = p.cs.map(c => {
+      const q = c.map(([x, y]) => [(x - mx) * sx + cx, (y - my) * sy + cy]);
+      return q.map(([x, y], i) => {
+        const a = q[(i + q.length - 1) % q.length], d = q[(i + 1) % q.length], u = [x - a[0], y - a[1]], v = [d[0] - x, d[1] - y], lu = Math.hypot(...u) || 1, lv = Math.hypot(...v) || 1;
+        let nx = u[1] / lu + v[1] / lv, ny = -(u[0] / lu + v[0] / lv); const l = Math.hypot(nx, ny) || 1;
+        return [x + nx / l * ox, y + ny / l * oy];
+      });
+    });
+    return {cs, sw: T};
+  }
+  const join = (...ps) => ({cs: ps.flatMap(p => p.cs), sw: med(ps.map(p => p.sw))});
+  const beside = (a, b, gap) => { const p = bounds(a.cs), q = bounds(b.cs), s = p.h / q.h; const r = b.cs.map(c => c.map(([x, y]) => [p.x1 + gap + (x - q.x0) * s, p.y0 + (y - q.y0) * s])); return join(a, {cs: r, sw: b.sw * s}); };
+
+  /* ---------- 숫자와 문장부호(획 굵기만 내 글씨에 맞춤) ---------- */
+  const SIGN = {'0':[50,'M25 12C8 12 6 88 25 88S42 12 25 12Z'],'1':[40,'M12 26L24 12V88'],'2':[50,'M9 30C12 6 42 8 40 32C38 52 14 70 8 88H43'],'3':[50,'M10 18C24 6 42 16 38 32C36 44 26 47 20 47C34 46 44 56 41 70C38 90 16 92 8 78'],'4':[52,'M30 12L7 62H46M34 42V90'],'5':[50,'M40 13H15L11 46C26 36 42 46 41 66C40 88 18 92 8 80'],'6':[50,'M36 12C18 24 8 48 9 68C10 92 40 92 40 68C40 46 14 48 10 66'],'7':[48,'M8 14H41C31 36 24 60 21 88'],'8':[50,'M25 47C8 38 10 12 25 12S42 38 25 47C6 56 6 88 25 88S44 56 25 47Z'],'9':[50,'M40 32C38 10 10 8 10 32C10 54 36 54 40 32C41 54 38 74 30 89'],
+    '.':[26,'M12 86L13 87'],',':[26,'M14 84C15 91 12 95 8 99'],'!':[28,'M14 12L13 64M13 86L14 87'],'?':[46,'M8 28C10 6 40 8 37 30C35 44 21 46 21 64M21 86L22 87'],'~':[56,'M7 54C16 40 24 42 29 50S42 58 49 45'],'-':[44,'M9 52H35'],"'":[22,'M11 12L9 28'],'"':[34,'M11 12L9 28M24 12L22 28'],'(':[32,'M25 6C6 30 6 72 25 98'],')':[32,'M8 6C27 30 27 72 8 98'],':':[26,'M12 38L13 39M12 78L13 79'],';':[26,'M12 38L13 39M14 76C15 84 12 88 8 92'],'^':[44,'M8 34L22 16L36 34'],'/':[44,'M36 8L8 94'],'+':[52,'M25 30V74M6 52H45'],'=':[52,'M7 42H44M7 62H44'],'*':[40,'M20 16V44M8 22L32 38M32 22L8 38'],'%':[70,'M52 12L18 90M18 14C6 14 6 40 18 40S30 14 18 14ZM52 60C40 60 40 88 52 88S64 60 52 60Z'],'…':[84,'M14 86L15 87M41 86L42 87M68 86L69 87'],'♥':[92,'M46 84C6 54 8 20 28 20C38 20 45 28 46 36C47 28 54 20 64 20C84 20 86 54 46 84Z',1],'♡':[92,'M46 84C6 54 8 20 28 20C38 20 45 28 46 36C47 28 54 20 64 20C84 20 86 54 46 84Z'],'‘':[22,'M12 12L9 28'],'’':[22,'M11 12L9 28'],'“':[34,'M12 12L9 28M25 12L22 28'],'”':[34,'M11 12L9 28M24 12L22 28'],'·':[26,'M12 50L13 51']};
+  function signMask([, d, fill], T) {
+    const c = document.createElement('canvas'); c.width = c.height = N; const g = c.getContext('2d', {willReadFrequently: true});
+    g.scale(N / 100, N / 100); g.lineWidth = T * 100 / N; g.lineCap = g.lineJoin = 'round'; const p = new Path2D(d); g.stroke(p); if (fill) g.fill(p);
+    return Float32Array.from({length: N * N}, ((a) => (_, i) => a[i * 4 + 3] / 255)(g.getImageData(0, 0, N, N).data));
+  }
+
+  /* ---------- 폰트 만들기 ---------- */
+  function build(masks, name) {
+    const has = masks.map(m => !!bboxOf(m, N, N)), whole = masks.map((m, i) => has[i] ? part(m) : null);
+    const T = Math.max(3, Math.min(16, med(whole.filter(Boolean).map(p => p.sw)))), idx = (c, v) => VOW.indexOf(v) * 14 + CONS.indexOf(c);
+    const memo = {}, sp = (c, v) => memo[c + v] ??= (has[idx(c, v)] && split(masks[idx(c, v)], 'ㅗㅜ'.includes(v) ? 'y' : 'x', 'ㅓㅗ'.includes(v))) || {};
+    const side = {}, top = {}, miss = [];
+    for (const c of CONS) {
+      const get = vs => { for (const v of vs) { const p = part(sp(c, v).cons); if (p) return p; } };
+      side[c] = get('ㅣㅏㅓㅜㅗ'); top[c] = get('ㅜㅗㅣㅏㅓ'); if (!side[c]) miss.push(c);
+    }
+    const V = {}, base = {}, tick = {};
+    for (const [v, dir] of [['ㅏ', 'r'], ['ㅓ', 'l'], ['ㅗ', 'u'], ['ㅜ', 'd'], ['ㅣ', '']]) {
+      for (const c of ['ㅇ', ...CONS]) {
+        const m = sp(c, v).vow; if (!m) continue; const p = part(m); if (!p) continue;
+        if (!dir) { V[v] = p; break; }
+        const t = tickSplit(m, dir), tp = part(t.tick), bp = part(t.base); if (!tp || !bp) continue;
+        V[v] = p; base[v] = bp; tick[v] = tp; break;
+      }
+      if (!V[v]) miss.push(v);
+    }
+    if (miss.length) return {missing: miss};
+    const twin = (v, vert) => { const b = bounds(base[v].cs), t = bounds(tick[v].cs), L = vert ? b.h : b.w, c0 = vert ? (t.y0 + t.y1) / 2 - b.y0 : (t.x0 + t.x1) / 2 - b.x0, sh = f => vert ? move(tick[v], 0, L * f - c0) : move(tick[v], L * f - c0, 0); return {cs: [...base[v].cs, ...sh(vert ? .33 : .32), ...sh(vert ? .6 : .68)], sw: V[v].sw}; };
+    V.ㅑ = twin('ㅏ', true); V.ㅕ = twin('ㅓ', true); V.ㅛ = twin('ㅗ', false); V.ㅠ = twin('ㅜ', false); V.ㅡ = base.ㅜ;
+    V.ㅐ = beside(V.ㅏ, V.ㅣ, -T * .35); V.ㅒ = beside(V.ㅑ, V.ㅣ, -T * .35); V.ㅔ = beside(V.ㅓ, V.ㅣ, T * .9); V.ㅖ = beside(V.ㅕ, V.ㅣ, T * .9);
+    const cons = (set, c, [x0, y0, x1, y1], k = 1) => {
+      if (!PAIR[c]) return place(set[c], [x0, y0, x1, y1], 'c', T * k);
+      const [a, b] = PAIR[c], w = x1 - x0;
+      return join(place(set[a], [x0, y0, x0 + w * .47, y1], 'c', T * k * .88), place(set[b], [x1 - w * .47, y0, x1, y1], 'c', T * k * .88));
+    };
+    /* 배치표: 모음 모양과 받침 유무에 따라 */
+    const kind = v => MIX[v] ? 'M' : 'ㅗㅛㅜㅠㅡ'.includes(v) ? 'B' : 'ㅐㅒㅔㅖ'.includes(v) ? 'W' : 'ㅓㅕ'.includes(v) ? 'L' : v === 'ㅣ' ? 'I' : 'R';
+    const choBox = {R: [[.06, .17, .53, .78], [.08, .07, .52, .5]], L: [[.05, .17, .48, .78], [.07, .07, .48, .5]], I: [[.09, .17, .62, .78], [.11, .07, .62, .5]], W: [[.04, .17, .43, .78], [.05, .07, .43, .5]], B: [[.2, .07, .8, .47], [.2, .03, .8, .33]], M: [[.08, .08, .56, .45], [.08, .04, .55, .33]]};
+    const vBox = {R: [.58, .95], L: [.5, .88], I: [.72, .86], W: [.47, .97]};
+    const jungOf = (v, f) => {
+      const k = kind(v), t = T * (f ? .92 : 1);
+      if (vBox[k]) return place(V[v], [vBox[k][0], f ? .03 : .06, vBox[k][1], f ? .58 : .95], 'v', t);
+      if (k === 'B') { const y = v === 'ㅡ' ? (f ? [.44, .52] : [.66, .76]) : 'ㅗㅛ'.includes(v) ? (f ? [.35, .56] : [.5, .86]) : (f ? [.4, .63] : [.56, .96]); return place(V[v], [.05, y[0], .95, y[1]], 'h', t); }
+      const [h, s] = MIX[v], y = h === 'ㅡ' ? (f ? [.42, .5] : [.62, .72]) : h === 'ㅗ' ? (f ? [.36, .55] : [.5, .78]) : (f ? [.39, .59] : [.54, .86]), wide = 'ㅐㅔ'.includes(s);
+      return join(place(V[h], [.04, y[0], wide ? .56 : .62, y[1]], 'h', t * .95), place(V[s], [s === 'ㅣ' ? .74 : wide ? .58 : .64, f ? .03 : .05, s === 'ㅣ' ? .86 : .98, f ? .59 : .95], 'v', t * .95));
+    };
+    /* 글리프 목록 */
+    const G = [], map = [], add = (o, code) => { if (code != null) map.push([code, G.length]); G.push(o); return G.length - 1; }, ADV = 940;
+    const u = (cs, dx = -30) => cs.map(c => c.map(([x, y]) => [x / N * 1000 + dx, 880 - y / N * 1000]));
+    add({cs: [[[80, 0], [80, 760], [560, 760], [560, 0]], [[130, 50], [510, 50], [510, 710], [130, 710]]], adv: 640});
+    add({cs: [], adv: 380}, 32); map.push([0xA0, 1]);
+    for (const [ch, s] of Object.entries(SIGN)) add({cs: u(part(signMask(s, T)).cs, 20), adv: s[0] * 10 + 40}, ch.codePointAt(0));
+    for (let c = 0x3131; c <= 0x3163; c++) {
+      const j = String.fromCharCode(c), p = JUNG.includes(j) ? (MIX[j] ? jungOf(j, false) : place(V[j], [.12, .15, .88, .88], 'ㅗㅛㅜㅠㅡ'.includes(j) ? 'h' : 'v', T)) : cons(top, j, [.14, .24, .86, .86]);
+      add({cs: u(p.cs), adv: ADV}, c);
+    }
+    const first = G.length, total = 11172, comp = [], cid = {}, cp = (key, make) => cid[key] ??= (comp.push({cs: u(make().cs), adv: ADV}), first + total + comp.length - 1);
+    CHO.forEach((c, i) => JUNG.forEach((v, j) => JONG.forEach((f, k) => {
+      const code = 0xAC00 + (i * 21 + j) * 28 + k, n = CONS.includes(c) && VOW.includes(v) && !f ? idx(c, v) : -1;
+      if (n >= 0 && whole[n]) return add({cs: u(whole[n].cs), adv: ADV}, code);
+      const K = kind(v), q = f ? 1 : 0, set = K === 'B' || K === 'M' ? top : side;
+      const parts = [cp('c' + c + K + q, () => cons(set, c, choBox[K][q], q ? .92 : 1)), cp('v' + v + q, () => jungOf(v, q))];
+      if (f) parts.push(cp('f' + f, () => cons(top, f, [.2, .64, .86, .97], .92)));
+      add({parts, adv: ADV}, code);
+    })));
+    G.push(...comp);
+    return {buffer: writeTTF(G, map, name || '나의손글씨'), glyphs: total + Object.keys(SIGN).length + 51, stroke: T};
+  }
+
+  /* ---------- 트루타입 파일 쓰기 ---------- */
+  function curve(c) {                              // 꼭짓점마다 짧은 곡선으로 둥글림
+    const R = 34, o = [];
+    c.forEach(([x, y], i) => {
+      const a = c[(i + c.length - 1) % c.length], b = c[(i + 1) % c.length];
+      for (const [q, on] of [[a, 1], [null, 0], [b, 1]]) {
+        if (!q) { o.push([Math.round(x), Math.round(y), 0]); continue; }
+        const L = Math.hypot(q[0] - x, q[1] - y) || 1, k = Math.min(.5, R / L), p = [Math.round(x + (q[0] - x) * k), Math.round(y + (q[1] - y) * k), on], z = o[o.length - 1];
+        if (!(z && z[2] && z[0] === p[0] && z[1] === p[1])) o.push(p);
+      }
+    });
+    return o;
+  }
+  class Buf {
+    constructor(n = 1024) { this.b = new Uint8Array(n); this.n = 0; }
+    u8(...v) { for (const x of v) { if (this.n >= this.b.length) { const t = new Uint8Array(this.b.length * 2); t.set(this.b); this.b = t; } this.b[this.n++] = x & 255; } return this; }
+    u16(...v) { for (const x of v) this.u8(x >> 8, x); return this; }
+    u32(...v) { for (const x of v) this.u8(x >>> 24, x >>> 16, x >>> 8, x); return this; }
+    pad() { while (this.n % 4) this.u8(0); return this; }
+    done() { return this.b.slice(0, this.n); }
+  }
+  function writeTTF(G, map, name) {
+    const glyf = new Buf(1 << 20), loca = new Buf(1 << 16), hmtx = new Buf(1 << 16); let mp = 0, mc = 0, cp = 0, cc = 0;
+    for (const g of G) if (!g.parts) { g.q = g.cs.map(curve); let a = 1e9, b = 1e9, c = -1e9, d = -1e9; for (const k of g.q) for (const [x, y] of k) { a = Math.min(a, x); b = Math.min(b, y); c = Math.max(c, x); d = Math.max(d, y); } g.bb = g.q.length ? [a, b, c, d] : [0, 0, 0, 0]; g.np = g.q.reduce((s, k) => s + k.length, 0); }
+    for (const g of G) {
+      loca.u32(glyf.n);
+      if (g.parts) {
+        const ps = g.parts.map(i => G[i]);
+        g.bb = [0, 1, 2, 3].map(i => Math[i < 2 ? 'min' : 'max'](...ps.map(p => p.bb[i])));
+        cp = Math.max(cp, ps.reduce((s, p) => s + p.np, 0)); cc = Math.max(cc, ps.reduce((s, p) => s + p.q.length, 0));
+        glyf.u16(-1, ...g.bb); g.parts.forEach((id, i) => glyf.u16(2 | (i < g.parts.length - 1 ? 0x20 : 0), id).u8(0, 0));
+      } else if (g.q.length) {
+        mp = Math.max(mp, g.np); mc = Math.max(mc, g.q.length); glyf.u16(g.q.length, ...g.bb);
+        let e = -1; for (const k of g.q) glyf.u16(e += k.length); glyf.u16(0);
+        const pts = g.q.flat(); for (const p of pts) glyf.u8(p[2]);
+        for (const i of [0, 1]) { let z = 0; for (const p of pts) { glyf.u16(p[i] - z); z = p[i]; } }
+      }
+      glyf.pad(); hmtx.u16(g.adv, g.bb[0]);
+    }
+    loca.u32(glyf.n);
+    const all = [0, 1, 2, 3].map(i => G.reduce((s, g) => Math[i < 2 ? 'min' : 'max'](s, g.bb[i]), 0));
+    map.sort((a, b) => a[0] - b[0]); const seg = [];
+    for (const [c, g] of map) { const s = seg[seg.length - 1]; if (s && c === s.e + 1 && g - c === s.d) s.e = c; else seg.push({s: c, e: c, d: g - c}); }
+    seg.push({s: 65535, e: 65535, d: 1});
+    const sc = seg.length, lg = Math.floor(Math.log2(sc)), sr = 2 * 2 ** lg, cmap = new Buf().u16(0, 1, 3, 1).u32(12).u16(4, 16 + sc * 8, 0, sc * 2, sr, lg, sc * 2 - sr, ...seg.map(s => s.e), 0, ...seg.map(s => s.s), ...seg.map(s => s.d), ...seg.map(() => 0));
+    const str = {1: name, 2: 'Regular', 3: name + ' ' + Date.now(), 4: name, 5: 'Version 1.000', 6: 'MyHandwriting-Regular'}, recs = [0x409, 0x412].flatMap(l => Object.entries(str).map(([i, s]) => [l, +i, s])), nm = new Buf().u16(0, recs.length, 6 + recs.length * 12); let off = 0;
+    for (const [l, i, s] of recs) { nm.u16(3, 1, l, i, s.length * 2, off); off += s.length * 2; } for (const r of recs) for (let i = 0; i < r[2].length; i++) nm.u16(r[2].charCodeAt(i));
+    const secs = Math.floor(Date.now() / 1000) + 2082844800, T = {
+      'OS/2': new Buf().u16(4, 900, 400, 5, 0, 650, 700, 0, 140, 650, 700, 0, 480, 50, 300, 0).u8(0, 0, 0, 0, 0, 0, 0, 0, 0, 0).u32(1, 0x01000000 | 1 << 20, 0, 0).u8(32, 32, 32, 32).u16(0x40, 32, 0xD7A3, 880, -120, 100, 900, 200).u32(1 | 1 << 19, 0).u16(500, 700, 0, 32, 1),
+      cmap, glyf, head: new Buf().u32(0x10000, 0x10000, 0, 0x5F0F3CF5).u16(3, 1000).u32(Math.floor(secs / 2 ** 32), secs >>> 0, Math.floor(secs / 2 ** 32), secs >>> 0).u16(...all, 0, 8, 2, 1, 0),
+      hhea: new Buf().u32(0x10000).u16(900, -200, 100, Math.max(...G.map(g => g.adv)), all[0], 0, all[2], 1, 0, 0, 0, 0, 0, 0, 0, G.length),
+      hmtx, loca, maxp: new Buf().u32(0x10000).u16(G.length, mp, mc, cp, cc, 2, 0, 0, 0, 0, 0, 0, 3, 1), name: nm, post: new Buf().u32(0x30000, 0).u16(-100, 50).u32(0, 0, 0, 0, 0)
+    };
+    const tags = Object.keys(T), n = tags.length, out = new Buf(glyf.n + 200000).u32(0x10000).u16(n, 128, 3, n * 16 - 128); let at = 12 + n * 16; const body = []; let headAt = 0;
+    const sum = b => { let s = 0; for (let i = 0; i < b.length; i += 4) s = (s + ((b[i] << 24 | b[i + 1] << 16 | b[i + 2] << 8 | b[i + 3]) >>> 0)) >>> 0; return s; };
+    for (const t of tags) { const len = T[t].n, b = T[t].pad().done(); if (t === 'head') headAt = at; out.u8(...[...t].map(c => c.charCodeAt(0))).u32(sum(b), at, len); at += b.length; body.push(b); }
+    const file = new Uint8Array(at); file.set(out.done()); let p = 12 + n * 16; for (const b of body) { file.set(b, p); p += b.length; }
+    new DataView(file.buffer).setUint32(headAt + 8, (0xB1B0AFBA - sum(file)) >>> 0);
+    return file.buffer;
+  }
+  return {N, CHARS, CONS, VOW, GW, GH, MO, toGray, findCorners, extract, build, bboxOf, split};
+})();
+
+</script>
+<script>
+{
+const $ = s => document.querySelector(s), $$ = s => [...document.querySelectorAll(s)], N = HF.N, KEY = 'my-font-letter-v1';
+const S = {mode: 'print', masks: null, demo: false, step: 0, to: '사랑하는 할머니께', body: '할머니, 안녕하세요?\n제 글씨로 만든 폰트로 편지를 써요.\n\n지난번에 끓여 주신 떡국이 정말 맛있었어요. 방학하면 또 놀러 갈게요.\n추운 겨울 건강하게 보내세요. 사랑해요!', from: '손주 올림', size: 66, gap: 150, color: '#1d2b53', bg: 'snow', veil: 84, stk: [], fname: '나의손글씨', fx: 'type', speed: 5, pick: {}, extra: ''};
+let photo = null, gray = null, pts = null, fam = '', face = null, ttf = null, bgImg = null, seq = 0;
+
+/* 저장 */
+let st; const save = () => { clearTimeout(st); st = setTimeout(() => { try {
+  let atlas = S.atlas; if (S.masks && !atlas) { const c = mk(14 * N, 5 * N), g = c.getContext('2d'); S.masks.forEach((m, i) => g.drawImage(maskCanvas(m, true), i % 14 * N, (i / 14 | 0) * N)); atlas = S.atlas = c.toDataURL(); }
+  localStorage.setItem(KEY, JSON.stringify({...S, masks: undefined, atlas})); } catch (e) {} }, 400); };
+const mk = (w, h) => Object.assign(document.createElement('canvas'), {width: w, height: h});
+function maskCanvas(m, white) { const c = mk(N, N), g = c.getContext('2d'), d = g.createImageData(N, N); for (let i = 0; i < m.length; i++) { const v = 255 - m[i] * 255; d.data.set(white ? [v, v, v, 255] : [29, 43, 83, m[i] * 255], i * 4); } g.putImageData(d, 0, 0); return c; }
+const readMask = c => { const t = mk(N, N), g = t.getContext('2d', {willReadFrequently: true}); g.fillStyle = '#fff'; g.fillRect(0, 0, N, N); g.drawImage(c, 0, 0, N, N); const d = g.getImageData(0, 0, N, N).data; return Float32Array.from({length: N * N}, (_, i) => 1 - d[i * 4] / 255); };
+const dl = (blob, name) => { const a = document.createElement('a'); a.href = URL.createObjectURL(blob); a.download = name; a.click(); setTimeout(() => URL.revokeObjectURL(a.href), 9000); };
+const loadImg = src => new Promise((r, j) => { const i = new Image(); i.onload = () => r(i); i.onerror = j; i.src = src; });
+async function printCanvas(c) { const i = await loadImg(c.toDataURL('image/png')); $('#printme').replaceChildren(i); window.print(); }
+
+/* 단계 */
+const STEPS = ['종이에 쓰기', '사진 올리기', '폰트 확인', '편지 꾸미기'];
+$('#nav').innerHTML = STEPS.map((t, i) => `<button data-go="${i}">${i + 1}. ${t}</button>`).join('');
+function go(i) { if (i > 1 && !S.masks) i = 1; if (i > 2 && !fam) i = 2; S.step = i; STEPS.forEach((_, k) => { $('#s' + k).hidden = k !== i; }); nav(); if (i === 3) draw(); else stop(); save(); }
+function nav() { $$('#nav button').forEach((b, k) => { b.toggleAttribute('aria-current', k === S.step); if (k === S.step) b.setAttribute('aria-current', 'step'); b.disabled = k === 2 && !S.masks || k === 3 && !fam; }); }
+document.addEventListener('click', e => { const b = e.target.closest('[data-go]'); if (b) { go(+b.dataset.go); scrollTo({top: 0}); } });
+$$('label.btn').forEach(l => l.onkeydown = e => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); l.click(); } });
+
+/* 연습지 (1mm = k픽셀) */
+function drawSheet(k, write) {
+  const c = mk(210 * k, 297 * k), g = c.getContext('2d'); g.scale(k, k); g.fillStyle = '#fff'; g.fillRect(0, 0, 210, 297);
+  const X = 21, Y = 42; g.textAlign = 'center'; g.textBaseline = 'middle';
+  g.fillStyle = '#1d2b53'; g.font = '8px Jua,"Malgun Gothic"'; g.fillText('나만의 폰트 연습지', 105, 16);
+  g.font = '4px "Gowun Dodum","Malgun Gothic"'; g.fillText('칸마다 작은 글자를 보고 크게 써요. 네 모서리의 검은 네모가 모두 보이게 찍어요.', 105, 26);
+  g.fillStyle = '#000'; for (const [x, y] of [[-HF.MO, -HF.MO], [HF.GW + HF.MO, -HF.MO], [HF.GW + HF.MO, HF.GH + HF.MO], [-HF.MO, HF.GH + HF.MO]]) g.fillRect(X + x - 2.5, Y + y - 2.5, 5, 5);
+  g.strokeStyle = '#bcd3f5'; g.lineWidth = .3; for (let i = 0; i <= 7; i++) { g.beginPath(); g.moveTo(X + i * 24, Y); g.lineTo(X + i * 24, Y + 240); g.stroke(); } for (let i = 0; i <= 10; i++) { g.beginPath(); g.moveTo(X, Y + i * 24); g.lineTo(X + 168, Y + i * 24); g.stroke(); }
+  HF.CHARS.forEach((ch, i) => { const x = X + i % 7 * 24, y = Y + (i / 7 | 0) * 24; g.fillStyle = '#a9c4ee'; g.font = '4px "Gowun Dodum","Malgun Gothic"'; g.fillText(ch, x + 3.2, y + 3.2); write?.(g, ch, x + 12.5, y + 13, i); });
+  return c;
+}
+$('#order').innerHTML = [0, 1, 2, 3, 4].map(r => HF.CHARS.slice(r * 14, r * 14 + 14).join('')).join('<br>');
+$('#printSheet').onclick = () => printCanvas(drawSheet(8)); $('#saveSheet').onclick = () => drawSheet(8).toBlob(b => dl(b, '나만의폰트_연습지.png'));
+$('#demo').onclick = async () => {
+  try { await document.fonts.load('20px "Nanum Pen Script"', HF.CHARS.join('')); } catch (e) {}
+  const sh = drawSheet(7, (g, ch, x, y, i) => { g.save(); g.translate(x, y); g.rotate(Math.sin(i * 7) * .05); g.fillStyle = '#22252e'; g.font = '25px "Nanum Pen Script","Malgun Gothic"'; g.fillText(ch, 0, 0); g.restore(); });
+  const c = mk(1700, 2300), g = c.getContext('2d'); g.fillStyle = '#8a6b4d'; g.fillRect(0, 0, 1700, 2300); g.translate(850, 1150); g.rotate(.025); g.drawImage(sh, -735, -1040); g.setTransform(1, 0, 0, 1, 0, 0);
+  const s = g.createLinearGradient(0, 0, 1700, 2300); s.addColorStop(0, 'rgba(0,0,0,0)'); s.addColorStop(1, 'rgba(30,20,10,.35)'); g.fillStyle = s; g.fillRect(0, 0, 1700, 2300);
+  setMode('print'); usePhoto(c, true); go(1);
+};
+
+/* 사진 */
+function setMode(m) { S.mode = m; $$('#modes button').forEach(b => b.setAttribute('aria-pressed', b.dataset.m === m)); if (gray) corners(); }
+$('#modes').onclick = e => { const b = e.target.closest('button'); if (b) setMode(b.dataset.m); };
+function usePhoto(src, demo) {
+  const w = src.naturalWidth || src.width, h = src.naturalHeight || src.height, k = Math.min(1, 2200 / Math.max(w, h)); photo = mk(Math.round(w * k), Math.round(h * k)); photo.demo = !!demo;
+  const g = photo.getContext('2d', {willReadFrequently: true}); g.fillStyle = '#fff'; g.fillRect(0, 0, photo.width, photo.height); g.drawImage(src, 0, 0, photo.width, photo.height);
+  gray = HF.toGray(g.getImageData(0, 0, photo.width, photo.height)); $('#make').disabled = $('#turn').disabled = false; corners();
+}
+function corners() { const r = HF.findCorners(gray, S.mode); pts = r.pts; $('#photoMsg').textContent = (photo.demo ? '컴퓨터 글씨로 만든 예시 사진이에요. ' : '') + (r.found ? '글자판을 찾았어요. 빨간 점이 글자판 네 모서리에 맞는지 봐 주세요.' : '글자판을 찾지 못했어요. 빨간 점 네 개를 글자판 모서리로 끌어 주세요.'); drawPhoto(); }
+function drawPhoto() {
+  const c = $('#photo'); if (!photo) return; c.width = photo.width; c.height = photo.height; const g = c.getContext('2d'), u = photo.width / 100; g.drawImage(photo, 0, 0);
+  g.strokeStyle = '#e0302b'; g.lineWidth = u * .5; g.beginPath(); pts.forEach((p, i) => i ? g.lineTo(...p) : g.moveTo(...p)); g.closePath(); g.stroke();
+  for (const p of pts) { g.beginPath(); g.arc(...p, u * 2.2, 0, 7); g.fillStyle = 'rgba(224,48,43,.45)'; g.fill(); g.stroke(); }
+}
+const posOn = (c, e) => { const r = c.getBoundingClientRect(); return [(e.clientX - r.left) * c.width / r.width, (e.clientY - r.top) * c.height / r.height]; };
+let grab = -1;
+$('#photo').onpointerdown = e => { if (!pts) return; const p = posOn(e.target, e), d = pts.map(q => Math.hypot(q[0] - p[0], q[1] - p[1])); grab = d.indexOf(Math.min(...d)); if (d[grab] > photo.width * .12) grab = -1; else e.target.setPointerCapture(e.pointerId); };
+$('#photo').onpointermove = e => { if (grab < 0) return; const p = posOn(e.target, e); pts[grab] = [Math.max(0, Math.min(photo.width, p[0])), Math.max(0, Math.min(photo.height, p[1]))]; drawPhoto(); };
+$('#photo').onpointerup = $('#photo').onpointercancel = () => { grab = -1; };
+async function fromFile(f, use) { const u = URL.createObjectURL(f); try { await use(await loadImg(u)); return true; } catch (e) { return false; } finally { setTimeout(() => URL.revokeObjectURL(u), 1000); } }
+$('#file').onchange = async e => { const f = e.target.files[0]; e.target.value = ''; if (f && !await fromFile(f, i => usePhoto(i))) $('#photoMsg').textContent = '이 파일은 열 수 없어요. JPG나 PNG 사진으로 올려 주세요. (아이폰 HEIC 사진은 JPG로 바꿔 주세요.)'; };
+$('#turn').onclick = () => { const c = mk(photo.height, photo.width), g = c.getContext('2d'); g.translate(c.width, 0); g.rotate(Math.PI / 2); g.drawImage(photo, 0, 0); usePhoto(c, photo.demo); };
+$('#make').onclick = () => { $('#photoMsg').textContent = '폰트를 만들고 있어요…'; setTimeout(async () => {
+  S.masks = HF.extract(gray, pts, S.mode, $('#thr').value / 100); S.demo = photo.demo; S.atlas = null; corners0(); await rebuild(); go(2); scrollTo({top: 0}); }, 30); };
+const corners0 = () => { $('#photoMsg').textContent = '폰트를 만들었어요. 모서리나 진하기를 바꿔 다시 만들 수도 있어요.'; };
+
+/* 폰트 */
+const full = m => { let n = 0; for (const v of m) if (v > .5) n++; return n > 60; };
+async function rebuild() {
+  cells(); const my = ++seq, r = HF.build(S.masks, S.fname.trim()), blank = HF.CHARS.filter((_, i) => !full(S.masks[i]));
+  if (r.missing) { fam = ''; ttf = null; $('#fontMsg').textContent = `${r.missing.join(', ')} 모양을 찾지 못했어요. 이 자음이나 모음이 들어간 글자를 눌러 다시 그려 주세요.`; $('#ttf').disabled = true; nav(); return; }
+  const name = 'MyHand' + Date.now(), f = new FontFace(name, r.buffer.slice(0));
+  try { await f.load(); } catch (e) { fam = ''; $('#fontMsg').textContent = '폰트를 만들다가 문제가 생겼어요. 진하기를 바꿔 다시 만들어 주세요.'; console.error(e); nav(); return; }
+  if (my !== seq) return; if (face) document.fonts.delete(face); document.fonts.add(f); face = f; fam = name; ttf = r.buffer;
+  $('#fontMsg').textContent = '폰트가 완성됐어요! 70글자의 자음과 모음을 조합해 한글 11,172자를 모두 쓸 수 있어요.' + (blank.length ? ` 비어 있는 글자(${blank.join(' ')})는 다른 글자에서 가져와 채웠어요.` : '') + (S.demo ? ' 지금은 예시 글씨예요. 내 글씨 사진을 올리면 파일로 저장할 수 있어요.' : '');
+  $('#ttf').disabled = S.demo; $('#try').style.fontFamily = `${name},"Gowun Dodum",sans-serif`; nav(); draw(); save();
+}
+function cells() { $('#cells').replaceChildren(...S.masks.map((m, i) => { const b = document.createElement('button'); b.className = full(m) ? '' : 'no'; b.setAttribute('aria-label', HF.CHARS[i] + ' 고치기'); b.append(maskCanvas(m), HF.CHARS[i]); b.onclick = () => edit(i); return b; })); }
+let nt; $('#fname').oninput = e => { S.fname = e.target.value; clearTimeout(nt); nt = setTimeout(rebuild, 600); };
+$('#ttf').onclick = () => { clearTimeout(nt); const r = HF.build(S.masks, S.fname.trim()); if (r.buffer) dl(new Blob([r.buffer], {type: 'font/ttf'}), (S.fname.trim().replace(/[\\/:*?"<>|]/g, '') || '나의손글씨') + '.ttf'); };
+
+/* 고쳐 그리기 */
+let cur = 0, erase = false, last = null; const pad = $('#pad'), pg = pad.getContext('2d');
+function edit(i) { cur = i; $('#dlgT').textContent = `‘${HF.CHARS[i]}’ 고쳐 그리기`; pg.fillStyle = '#fff'; pg.fillRect(0, 0, 512, 512); pg.drawImage(maskCanvas(S.masks[i], true), 0, 0, 512, 512); $('#dlg').showModal(); }
+const tool = v => { erase = v; $('#pen').setAttribute('aria-pressed', !v); $('#era').setAttribute('aria-pressed', v); };
+$('#pen').onclick = () => tool(false); $('#era').onclick = () => tool(true); $('#clr').onclick = () => { pg.fillStyle = '#fff'; pg.fillRect(0, 0, 512, 512); tool(false); };
+const ink = p => { pg.strokeStyle = erase ? '#fff' : '#000'; pg.lineWidth = $('#pw').value * 4 * (erase ? 1.6 : 1); pg.lineCap = pg.lineJoin = 'round'; pg.beginPath(); pg.moveTo(...last); pg.lineTo(p[0] + .01, p[1]); pg.stroke(); last = p; };
+pad.onpointerdown = e => { pad.setPointerCapture(e.pointerId); last = posOn(pad, e); ink(last); }; pad.onpointermove = e => { if (last) ink(posOn(pad, e)); }; pad.onpointerup = pad.onpointercancel = () => { last = null; };
+$('#ok').onclick = async () => { S.masks[cur] = readMask(pad); S.atlas = null; $('#dlg').close(); await rebuild(); }; $('#no').onclick = () => $('#dlg').close();
+
+/* 배경 */
+const rnd = s => () => (s = (s * 16807) % 2147483647) / 2147483647;
+const W = 1240, H = 1754, grad = (g, ...c) => { const l = g.createLinearGradient(0, 0, 0, H); c.forEach((x, i) => l.addColorStop(i / (c.length - 1), x)); g.fillStyle = l; g.fillRect(0, 0, W, H); };
+const dot = (g, x, y, r, c) => { g.fillStyle = c; g.beginPath(); g.arc(x, y, r, 0, 7); g.fill(); };
+const hill = (g, y, a, c, p = 0) => { g.fillStyle = c; g.beginPath(); g.moveTo(0, H); for (let x = 0; x <= W; x += 20) g.lineTo(x, y + Math.sin(x / 210 + p) * a); g.lineTo(W, H); g.fill(); };
+const tree = (g, x, y, s) => { g.fillStyle = '#5a3b2a'; g.fillRect(x - 9 * s, y - 20 * s, 18 * s, 40 * s); for (let i = 0; i < 3; i++) { const t = y - (20 + i * 62) * s, w = (92 - i * 20) * s; for (const [c, k] of [['#1f6b52', 0], ['#eef6ff', 1]]) { g.fillStyle = c; g.beginPath(); g.moveTo(x, t - 105 * s); g.lineTo(x + w * (k ? .36 : 1), t - (k ? 67 : 0) * s); if (k) g.lineTo(x, t - 56 * s); g.lineTo(x - w * (k ? .36 : 1), t - (k ? 67 : 0) * s); g.fill(); } } };
+const flower = (g, x, y, r, c, a) => { for (let i = 0; i < 5; i++) dot(g, x + Math.cos(a + i * 1.257) * r, y + Math.sin(a + i * 1.257) * r, r * .72, c); dot(g, x, y, r * .42, '#ffd447'); };
+const BG = {
+  line: ['줄 편지지', g => { grad(g, '#fffdf5', '#fffdf5'); g.strokeStyle = '#d9e4f7'; g.lineWidth = 3; for (let y = 190; y < 1650; y += 82) { g.beginPath(); g.moveTo(90, y); g.lineTo(1150, y); g.stroke(); } const n = 40; for (let i = 0; i < n; i++) { g.fillStyle = i % 2 ? '#2456b8' : '#d32f2b'; for (const y of [0, H - 34]) { g.beginPath(); g.moveTo(i * 44, y); g.lineTo(i * 44 + 24, y); g.lineTo(i * 44 + 12, y + 34); g.lineTo(i * 44 - 12, y + 34); g.fill(); } } }],
+  snow: ['눈 오는 밤', g => { grad(g, '#16285a', '#35579b', '#9dc0ec'); dot(g, 1010, 200, 92, '#fff3c4'); hill(g, 1400, 46, '#cfe1fa'); tree(g, 150, 1480, 1.5); tree(g, 1080, 1500, 1.7); tree(g, 900, 1450, .95); hill(g, 1550, 36, '#fff', 2); const r = rnd(7); for (let i = 0; i < 170; i++) dot(g, r() * W, r() * H * .92, 3 + r() * 8, 'rgba(255,255,255,.85)'); }],
+  bloom: ['벚꽃', g => { grad(g, '#bfe6fb', '#fdeff4'); g.strokeStyle = '#6b4637'; g.lineCap = 'round'; for (const [w, ...p] of [[34, -20, 90, 380, 150, 800, 70], [20, 330, 130, 470, 260, 640, 270], [30, 1260, 1690, 900, 1600, 560, 1680]]) { g.lineWidth = w; g.beginPath(); g.moveTo(p[0], p[1]); g.quadraticCurveTo(...p.slice(2)); g.stroke(); } const r = rnd(11), c = ['#ffb7cd', '#ff9dba', '#ffd3e0']; for (let i = 0; i < 95; i++) { const t = i % 3; flower(g, t ? r() * 860 : 480 + r() * 760, t ? 40 + r() * 230 : 1560 + r() * 180, 15 + r() * 17, c[i % 3], r() * 6); } for (let i = 0; i < 40; i++) dot(g, r() * W, 300 + r() * 1200, 5 + r() * 8, '#ffb7cd'); }],
+  sea: ['여름 바다', g => { grad(g, '#58c1f0', '#c9f0fb', '#c9f0fb'); dot(g, 220, 230, 105, '#ffd447'); for (const [x, y] of [[820, 230], [1010, 420]]) for (const [a, b, r] of [[0, 0, 62], [70, -24, 76], [146, 4, 56]]) dot(g, x + a, y + b, r, '#fff'); hill(g, 1230, 14, '#2c8fd0'); hill(g, 1340, 18, '#1f78bb', 2); g.fillStyle = '#fff'; g.beginPath(); g.moveTo(930, 1020); g.lineTo(930, 1210); g.lineTo(1060, 1210); g.fill(); g.fillStyle = '#d32f2b'; g.beginPath(); g.moveTo(810, 1222); g.lineTo(1080, 1222); g.lineTo(1030, 1290); g.lineTo(860, 1290); g.fill(); hill(g, 1530, 22, '#fff', 1); hill(g, 1550, 22, '#f6dc9c', 1); }],
+};
+const paintBg = k => { const c = mk(W, H); (BG[k] || BG.snow)[1](c.getContext('2d')); return c; }; const cache = {};
+$('#bgs').innerHTML = Object.entries(BG).map(([k, v]) => `<button data-b="${k}"><canvas width="155" height="219"></canvas>${v[0]}</button>`).join('');
+$$('#bgs button').forEach(b => { b.querySelector('canvas').getContext('2d').drawImage(cache[b.dataset.b] = paintBg(b.dataset.b), 0, 0, 155, 219); b.onclick = () => { S.bg = b.dataset.b; draw(); save(); }; });
+async function useBg(f) { const ok = await fromFile(f, i => { const k = Math.min(1, 1800 / Math.max(i.width, i.height)), c = mk(Math.round(i.width * k), Math.round(i.height * k)); c.getContext('2d').drawImage(i, 0, 0, c.width, c.height); bgImg = c; }); if (ok) { S.bg = 'mine'; draw(); save(); } $('#letMsg').textContent = ok ? '올린 그림을 배경으로 깔았어요.' : '이 그림은 열 수 없어요. PNG나 JPG로 올려 주세요.'; }
+$('#bgfile').onchange = e => { const f = e.target.files[0]; e.target.value = ''; if (f) useBg(f); };
+document.addEventListener('paste', e => { const f = [...e.clipboardData.files].find(f => f.type.startsWith('image/')); if (!f) return; if (S.step === 3) { e.preventDefault(); useBg(f); } else if (S.step === 1) { e.preventDefault(); fromFile(f, i => usePhoto(i)); } });
+
+/* AI 부탁말 */
+const PICK = {계절: ['겨울', '봄', '여름', '가을'], 장소: ['눈 덮인 마을', '꽃밭', '바닷가', '밤하늘', '우리 동네', '숲속'], 느낌: ['따뜻한', '신나는', '차분한', '신비로운'], 그림: ['수채화', '색연필 그림', '동화책 그림', '종이 오리기']};
+function picks() { $('#picks').innerHTML = Object.entries(PICK).map(([k, a]) => `<div class="row" style="margin:6px 0"><b style="width:3em">${k}</b>${a.map(v => `<button class="chip" data-k="${k}" data-v="${v}" aria-pressed="${(S.pick[k] || a[0]) === v}">${v}</button>`).join('')}</div>`).join(''); }
+function ask() { const p = k => S.pick[k] || PICK[k][0]; $('#prompt').value = `편지지 배경으로 쓸 그림을 그려 줘.\n- 계절과 장소: ${p('계절')}, ${p('장소')}\n- 느낌: ${p('느낌')} 느낌\n- 그림 방식: ${p('그림')}\n${S.extra.trim() ? `- 꼭 넣을 것: ${S.extra.trim()}\n` : ''}- 세로로 긴 모양(2:3 비율)으로 그려 줘.\n- 그림은 가장자리와 아래쪽에 두고, 가운데는 글씨를 쓸 수 있게 연한 색으로 비워 줘.\n- 그림 안에 글자나 숫자는 넣지 마.`; }
+$('#picks').onclick = e => { const b = e.target.closest('button'); if (b) { S.pick[b.dataset.k] = b.dataset.v; picks(); ask(); save(); } };
+$('#extra').oninput = e => { S.extra = e.target.value; ask(); save(); };
+$('#copy').onclick = async e => { const b = e.currentTarget; try { await navigator.clipboard.writeText($('#prompt').value); } catch (x) { $('#prompt').select(); document.execCommand('copy'); } b.textContent = '복사했어요'; setTimeout(() => { b.textContent = '부탁말 복사'; }, 1600); };
+
+/* 편지 */
+const L = $('#letter'), lg = L.getContext('2d');
+function wrap(text, w) {
+  const out = []; for (const para of text.split('\n')) { let line = ''; for (const word of para.split(/(?<= )/)) {
+    if (lg.measureText(line + word.trimEnd()).width <= w) { line += word; continue; } if (line.trim()) { out.push(line); line = ''; }
+    for (const ch of word) { if (line && lg.measureText(line + ch).width > w) { out.push(line); line = ''; } line += ch; } } out.push(line); } return out;
+}
+/* draw: 배경은 base에, 글자 위치는 lay에 담아 두고 frame()이 그림 (anim.js) */
+const base = mk(W, H), bg2 = base.getContext('2d'); let lay = null;
+const letterFont = z => `${z}px ${fam || 'x'},"Gowun Dodum","Malgun Gothic",sans-serif`;
+function draw() {
+  stop(); $$('#bgs button').forEach(b => b.setAttribute('aria-pressed', b.dataset.b === S.bg)); if (S.step !== 3) return;
+  const im = S.bg === 'mine' && bgImg || cache[S.bg] || cache.snow, k = Math.max(W / im.width, H / im.height); bg2.clearRect(0, 0, W, H); bg2.drawImage(im, (W - im.width * k) / 2, (H - im.height * k) / 2, im.width * k, im.height * k);
+  const x = 90, y = 110, w = W - 180, h = H - 300, m = 65; bg2.fillStyle = `rgba(255,255,255,${S.veil / 100})`; bg2.beginPath(); bg2.roundRect(x, y, w, h, 36); bg2.fill();
+  let size = +S.size, lines, lh; for (;; size -= 2) { lg.font = letterFont(size); lh = size * S.gap / 100; lines = wrap(S.body, w - m * 2); const need = (lines.length + (S.to ? 1.4 : 0) + (S.from ? 1.4 : 0)) * lh; if (need <= h - m * 1.6 || size <= 20) break; }
+  const chars = [], put = (t, X, Y) => { let pre = ''; for (const ch of t) { const l = X + lg.measureText(pre).width; pre += ch; chars.push({ch, x: l, y: Y, w: lg.measureText(ch).width}); } };
+  let cy = y + m * .8 + lh / 2; if (S.to) { put(S.to, x + m, cy); cy += lh * 1.4; } for (const l of lines) { put(l, x + m, cy); cy += lh; } if (S.from) put(S.from, x + w - m - lg.measureText(S.from).width, cy + lh * .4);
+  lay = {chars, size, lh}; frame(Infinity);
+  $('#letMsg').textContent = size < S.size ? '편지가 길어서 글씨를 조금 줄였어요.' : '';
+}
+for (const id of ['to', 'body', 'from', 'size', 'gap', 'color', 'veil']) $('#' + id).oninput = e => { S[id] = e.target.value; draw(); save(); };
+$('#stk').innerHTML = [...'💌🌸⭐🎄🎁🐱🐶🌈🍀🎂'].map(e => `<button class="chip" style="font-size:22px" aria-label="${e} 스티커 붙이기">${e}</button>`).join('');
+$('#stk').onclick = e => { const b = e.target.closest('button'); if (!b) return; const n = S.stk.length; S.stk.push({e: b.textContent, x: 180 + n * 170 % 900, y: 1560 - (n / 6 | 0) % 4 * 130}); draw(); save(); };
+$('#unstk').onclick = () => { S.stk.pop(); draw(); save(); };
+let hold = null; L.onpointerdown = e => { const p = posOn(L, e); hold = [...S.stk].reverse().find(s => Math.hypot(s.x - p[0], s.y - p[1]) < 85) || null; if (hold) { L.setPointerCapture(e.pointerId); e.preventDefault(); } };
+L.addEventListener('touchstart', e => { const p = posOn(L, e.touches[0]); if (S.stk.some(s => Math.hypot(s.x - p[0], s.y - p[1]) < 85)) e.preventDefault(); }, {passive: false});
+L.onpointermove = e => { if (hold) { [hold.x, hold.y] = posOn(L, e); draw(); } }; L.onpointerup = L.onpointercancel = () => { if (hold) save(); hold = null; };
+$('#png').onclick = () => { still(); L.toBlob(b => dl(b, '내글씨편지.png')); }; $('#printLetter').onclick = () => { still(); printCanvas(L); };
+/* 글씨 애니메이션: 글자마다 step초 간격으로 시작해 dur초 동안 움직임 */
+let raf = 0, rec = null;
+const FX = {type: '타자처럼 찍히기', wipe: '위에서 아래로', write: '손으로 쓰듯이', drop: '위에서 떨어지기', rise: '아래에서 떠오르기', fade: '스르르 나타나기', pop: '통통 튀어나오기', fly: '흩어졌다 모이기'};
+function timing() {
+  const n = lay.chars.length, step = (S.fx === 'write' ? .55 : .3) / S.speed ** .9, dur = {type: 0, write: step, pop: .45, fly: 1.3}[S.fx] ?? .6;
+  return {step, dur, total: n * step + dur};
+}
+function frame(t) {                                // t초일 때의 편지 한 장면
+  const g = lg, {chars, size, lh} = lay, {step, dur, total} = timing(), fx = S.fx;
+  g.globalAlpha = 1; g.drawImage(base, 0, 0); g.font = letterFont(size); g.textAlign = 'left'; g.textBaseline = 'middle'; g.fillStyle = S.color;
+  if (t >= total || !chars.length) for (const c of chars) g.fillText(c.ch, c.x, c.y);
+  else if (fx === 'wipe') {
+    const top = chars[0].y - lh / 2, end = chars[chars.length - 1].y + lh / 2, soft = lh * .9, edge = top + (end + soft - top) * t / total;
+    for (const c of chars) {
+      const a = c.y - lh / 2; if (a >= edge) continue;
+      g.save(); g.beginPath(); g.rect(0, a - lh * .2, W, Math.min(lh * 1.4, edge - a + lh * .2)); g.clip();
+      g.globalAlpha = Math.min(1, (edge - a) / soft); g.fillText(c.ch, c.x, c.y); g.restore();
+    }
+  } else {
+    let tip = null;
+    chars.forEach((c, i) => {
+      const u = t - i * step; if (u < 0) return; tip = c;
+      const p = dur ? Math.min(1, u / dur) : 1, e = 1 - (1 - p) ** 3, mx = c.x + c.w / 2;
+      if (p === 1) { g.fillText(c.ch, c.x, c.y); return; }
+      g.save();
+      if (fx === 'write') { g.beginPath(); g.rect(c.x - size * .1, c.y - size, (c.w + size * .2) * p, size * 2); g.clip(); g.fillText(c.ch, c.x, c.y); }
+      else if (fx === 'pop') { const q = p - 1, z = 1 + 2.7 * q ** 3 + 1.7 * q * q; g.translate(mx, c.y); g.scale(z, z); g.fillText(c.ch, -c.w / 2, 0); }
+      else if (fx === 'drop') { const q = p < .7 ? (p / .7) ** 2 : 1 - .06 * Math.sin((p - .7) / .3 * Math.PI); g.globalAlpha = Math.min(1, p * 3); g.fillText(c.ch, c.x, c.y - 420 * (1 - q)); }
+      else if (fx === 'rise') { g.globalAlpha = p; g.fillText(c.ch, c.x, c.y + 110 * (1 - e)); }
+      else if (fx === 'fly') { const a = i * 2.4, r = (500 + i * 97 % 400) * (1 - e); g.globalAlpha = p; g.translate(mx + Math.cos(a) * r, c.y + Math.sin(a) * r); g.rotate((1 - e) * (i % 2 ? 2 : -2)); g.fillText(c.ch, -c.w / 2, 0); }
+      else { g.globalAlpha = p; g.fillText(c.ch, c.x, c.y); }
+      g.restore();
+    });
+    if (fx === 'type') { const c = tip || {...chars[0], w: 0}; g.fillRect(c.x + c.w + size * .08, c.y - size * .45, Math.max(4, size * .07), size * .9); }
+  }
+  g.textAlign = 'center'; g.fillStyle = '#000'; g.font = '120px "Segoe UI Emoji","Apple Color Emoji","Noto Color Emoji",sans-serif';
+  for (const s of S.stk) g.fillText(s.e, s.x, s.y);
+}
+const say = t => { $('#letMsg').textContent = t; };
+function stop() {
+  cancelAnimationFrame(raf); raf = 0; $('#play').textContent = '움직여 보기'; $('#video').disabled = false;
+  if (rec) { const r = rec; rec = null; r.cancelled = true; if (r.state !== 'inactive') r.stop(); say('동영상 만들기를 멈췄어요.'); }
+}
+const still = () => { stop(); frame(Infinity); };  // 움직임을 멈추고 완성된 편지로
+function run(tail, end) {
+  const box = L.getBoundingClientRect(); if (box.bottom < 250 || box.top > innerHeight - 250) L.scrollIntoView();   // 휴대폰: 편지가 보이게
+  const t0 = performance.now(), {total} = timing();
+  const tick = now => { const t = Math.max(0, (now - t0) / 1000); frame(t); if (t < total + tail) raf = requestAnimationFrame(tick); else end(); };
+  frame(0); $('#play').textContent = '멈추기'; raf = requestAnimationFrame(tick);
+}
+const play = () => { stop(); if (lay.chars.length) run(0, still); else say('먼저 편지를 써 주세요.'); };
+$('#play').onclick = () => raf ? still() : (say(''), play());
+const showFx = () => { $('#fx').innerHTML = Object.entries(FX).map(([k, v]) => `<button class="chip" data-f="${k}" aria-pressed="${S.fx === k}">${v}</button>`).join(''); };
+$('#fx').onclick = e => { const b = e.target.closest('button'); if (!b) return; S.fx = b.dataset.f; showFx(); save(); play(); };
+$('#speed').oninput = e => { S.speed = e.target.value; save(); still(); };
+$('#speed').onchange = () => play();
+$('#video').onclick = () => {
+  const type = window.MediaRecorder && L.captureStream && ['video/mp4;codecs=avc1.640033', 'video/mp4', 'video/webm;codecs=vp9', 'video/webm'].find(t => MediaRecorder.isTypeSupported(t));
+  if (!type) { say('이 브라우저에서는 동영상을 저장할 수 없어요. 크롬이나 엣지에서 열어 주세요.'); return; }
+  if (!lay.chars.length) { say('먼저 편지를 써 주세요.'); return; }
+  stop(); frame(0);
+  const stream = L.captureStream(30), r = new MediaRecorder(stream, {mimeType: type, videoBitsPerSecond: 8e6}), bits = [];
+  const fail = () => { r.cancelled = true; if (rec === r) still(); say('동영상을 만들지 못했어요. 다시 눌러 주세요.'); };
+  r.ondataavailable = e => { if (e.data.size) bits.push(e.data); };
+  r.onerror = fail;
+  r.onstop = () => {
+    stream.getTracks().forEach(t => t.stop()); if (r.cancelled) return;
+    dl(new Blob(bits, {type: type.split(';')[0]}), '움직이는편지.' + (type.includes('mp4') ? 'mp4' : 'webm')); say('동영상을 저장했어요.');
+  };
+  rec = r;
+  try { r.start(); } catch (e) { fail(); return; }
+  say(`동영상을 만들고 있어요. 약 ${Math.ceil(timing().total + 2)}초 동안 이 화면을 그대로 두세요.`);
+  run(2, () => { rec = null; r.stop(); still(); });   // 완성된 편지를 2초 더 보여 주고 끝
+  $('#video').disabled = true;
+};
+
+
+/* 시작 */
+(async () => {
+  let old = null; try { old = JSON.parse(localStorage.getItem(KEY)); } catch (e) {}
+  if (old) { Object.assign(S, old, {masks: null}); if (S.bg === 'mine') S.bg = 'snow'; }
+  for (const id of ['to', 'body', 'from', 'size', 'gap', 'color', 'veil', 'speed', 'fname', 'extra']) $('#' + id).value = S[id];
+  setMode(S.mode); picks(); showFx(); ask(); nav(); const sheet = () => $('#sheetBox').replaceChildren(drawSheet(5)); sheet(); document.fonts.load('20px Jua', '나').then(() => document.fonts.load('20px "Gowun Dodum"', HF.CHARS.join(''))).then(sheet).catch(() => {});
+  if (S.atlas) try { const im = await loadImg(S.atlas); S.masks = HF.CHARS.map((_, i) => { const c = mk(N, N); c.getContext('2d').drawImage(im, -(i % 14) * N, -(i / 14 | 0) * N); return readMask(c); }); const s = S.step; await rebuild(); go(s); } catch (e) { S.masks = null; go(0); } else go(S.step > 1 ? 0 : S.step);
+})();
+}
+</script>
+</body>
+</html>
