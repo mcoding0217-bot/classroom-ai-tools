@@ -1,0 +1,1570 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>AI와 바이브코딩 3탄: 두더지를 잡아라</title>
+<meta name="description" content="기본틀 코드에서 시작해 게임 조건을 직접 고르고, 단계마다 AI에게 질문하며 랜덤으로 나왔다 숨는 두더지를 마우스로 잡는 게임을 완성하는 파이썬 바이브코딩 수업 도구">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Jua&family=Gowun+Dodum&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light dark;
+--bg:light-dark(#e4f1cf,#141d10);--ink:light-dark(#22301a,#f0f8e6);--card:light-dark(#fefffb,#212e1a);
+--soft:light-dark(#eef6e0,#33442a);--line:light-dark(#c3d9a3,#587046);--sh:light-dark(#3f7420,#0a1007);
+--mut:light-dark(#52634a,#c0d1b2);--yel:#ffcf3f;--ok:light-dark(#13774a,#5fe0a0);--bad:light-dark(#c42f2f,#ff8585);--code:light-dark(#18220f,#0d1409)}
+*{box-sizing:border-box;min-width:0}
+[hidden]{display:none!important}
+html,body{margin:0}
+body{background:var(--bg);color:var(--ink);font:17px/1.6 "Gowun Dodum","Malgun Gothic",system-ui,sans-serif;overflow-x:clip;word-break:keep-all;overflow-wrap:anywhere}
+h1,h2,h3{font-family:Jua,"Malgun Gothic",sans-serif;font-weight:400;line-height:1.25;margin:0}
+.band{padding:clamp(14px,2.2vw,26px) max(3vw,14px)}
+.wrap{max-width:1400px;margin:0 auto}
+header .wrap{display:flex;justify-content:space-between;align-items:center;gap:16px}
+h1{font-size:clamp(27px,4vw,44px)}
+header p{margin:6px 0 0;color:var(--mut);max-width:62ch}
+.status{font-size:14px;color:var(--mut);display:flex;align-items:center;gap:8px;margin-top:8px}
+.dot{width:10px;height:10px;border-radius:50%;background:#f0a020;flex:none}
+.dot.ok{background:#2ecc71}.dot.bad{background:#e74c3c}
+.hero{font-size:clamp(40px,7vw,76px);line-height:1;white-space:nowrap;flex:none}
+@media(max-width:600px){.hero{display:none}}
+.steps{display:flex;gap:8px;overflow-x:auto;padding:4px 2px 10px}
+.st{flex:1 0 112px;min-height:62px;border:3px solid var(--line);background:var(--card);border-radius:18px;padding:6px 10px;text-align:left;cursor:pointer;color:var(--ink);font:15px/1.25 "Gowun Dodum",sans-serif}
+.st b{display:block;font:15px Jua,sans-serif;color:var(--mut)}
+.st.on{border-color:var(--sh);background:var(--yel);color:#171b3a}.st.on b{color:#171b3a}
+.st.fin b::after{content:" ✓";color:var(--ok)}.st.on.fin b::after{color:#13552f}
+main{padding-top:0}
+.cols{display:grid;grid-template-columns:460px minmax(0,1fr);gap:20px;align-items:start}
+.cols.plan{grid-template-columns:minmax(0,1fr) 440px}
+@media(max-width:1040px){.cols,.cols.plan{grid-template-columns:minmax(0,1fr)}}
+.card{background:var(--card);border-radius:24px;padding:clamp(14px,2vw,22px);box-shadow:0 6px 0 var(--sh)}
+.card+.card{margin-top:20px}
+.cols>.card+.card{margin-top:0}
+.tag{display:inline-block;font:14px Jua,sans-serif;padding:2px 10px;border-radius:99px;background:var(--yel);color:#171b3a;margin-bottom:6px}
+h2{font-size:clamp(23px,2.6vw,30px)}
+.num{display:flex;align-items:center;gap:10px;font-size:22px;margin:0 0 8px}
+.num i{font-style:normal;flex:none;width:34px;height:34px;border-radius:50%;background:var(--sh);color:#fff;display:grid;place-items:center;font-size:19px}
+p{margin:6px 0 10px}
+.mut{color:var(--mut);font-size:15px}
+.demo{margin:10px 0 0;border-radius:18px;padding:10px;background:var(--soft)}
+.dh{display:flex;justify-content:space-between;align-items:center;gap:8px;font:17px Jua,sans-serif;margin-bottom:6px}
+.dbox{position:relative;border-radius:12px;overflow:hidden;background:#000}
+.dbox canvas{display:block;width:100%;height:auto}
+.dwait{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;text-align:center;color:#fff;font:16px Jua,sans-serif;background:rgba(0,0,0,.6)}
+.learn{background:var(--soft);border-radius:14px;padding:10px 14px;font-size:15px;margin-top:12px}
+code{font-family:Consolas,"D2Coding",monospace;background:var(--soft);border-radius:5px;padding:0 4px}
+/* 조건 */
+.conds{display:grid;gap:14px}
+.plan .conds{grid-template-columns:repeat(auto-fit,minmax(300px,1fr));gap:20px 24px}
+.cond{border:0;padding:0;margin:0}
+.cond legend,.lab{font:17px Jua,sans-serif;padding:0;margin-bottom:6px;display:block}
+.opts{display:flex;flex-wrap:wrap;gap:8px}
+.opt{min-height:44px;padding:6px 14px;border-radius:14px;border:2px solid var(--line);background:var(--card);color:var(--ink);font:16px "Gowun Dodum",sans-serif;cursor:pointer}
+.opt[aria-pressed=true]{background:var(--sh);border-color:var(--sh);color:#fff}
+@media(prefers-color-scheme:dark){.opt[aria-pressed=true]{background:var(--yel);border-color:var(--yel);color:#171b3a}.num i{background:var(--yel);color:#171b3a}}
+.sw{display:inline-block;width:16px;height:16px;border-radius:50%;border:2px solid #8aa5b2;margin-right:6px;vertical-align:-2px}
+input[type=text],textarea.say{width:100%;border:2px solid var(--line);border-radius:14px;background:var(--card);color:var(--ink);font:17px/1.5 "Gowun Dodum",sans-serif;padding:10px 12px}
+textarea.say{min-height:104px;resize:vertical;display:block}
+::placeholder{color:var(--mut);opacity:.85}
+.sl{display:grid;grid-template-columns:1fr auto;gap:0 10px;margin-top:12px;font:17px Jua,sans-serif}
+.sl .mut{font-family:"Gowun Dodum",sans-serif}
+.sl output{font-size:22px;line-height:1.2}
+.sl input{grid-column:1/-1;width:100%;height:36px;margin:0;accent-color:var(--sh);cursor:pointer}
+@media(prefers-color-scheme:dark){.sl input{accent-color:var(--yel)}}
+/* 질문 */
+.modes{display:grid;grid-template-columns:repeat(3,1fr);gap:6px;background:var(--soft);padding:5px;border-radius:16px;margin-bottom:12px}
+.modes button{min-height:44px;border:0;border-radius:12px;background:transparent;color:var(--ink);font:16px Jua,sans-serif;cursor:pointer}
+.modes button[aria-pressed=true]{background:var(--yel);color:#171b3a}
+.frag{display:grid;gap:6px;margin:8px 0 12px}
+.frag button{text-align:left;min-height:42px;border:2px dashed var(--line);border-radius:12px;background:transparent;color:var(--ink);font:15px/1.4 "Gowun Dodum",sans-serif;padding:6px 12px;cursor:pointer}
+.frag button:hover,.opt:hover,button.ghost:hover{border-color:var(--sh)}
+details{margin-top:12px}
+summary{cursor:pointer;font:16px Jua,sans-serif;min-height:36px;padding:4px 0}
+pre.box{background:var(--code);color:#dfe6ff;border-radius:12px;padding:12px;margin:6px 0 0;font:13.5px/1.55 Consolas,"D2Coding",monospace;white-space:pre-wrap;overflow-wrap:anywhere;max-height:340px;overflow:auto}
+pre.box ins{display:block;text-decoration:none;color:#8df0b8}pre.box del{display:block;color:#ff9f9f}
+/* 프롬프트 도우미 */
+.bx{border:0;margin:0 0 14px;padding:0}
+.bx label{font:17px/1.3 Jua,sans-serif;display:block}
+.bx label b{font-weight:400;color:var(--ok);margin-left:4px}
+.bx .q{color:var(--mut);font-size:15px;margin:2px 0 5px}
+.chips{display:flex;flex-wrap:wrap;gap:6px;margin-top:6px}
+.chips button,.pick{min-height:40px;border:2px dashed var(--line);border-radius:12px;background:transparent;color:var(--ink);font:15px/1.35 "Gowun Dodum",sans-serif;padding:5px 11px;cursor:pointer;text-align:left}
+.chips button:hover,.pick:hover{border-color:var(--sh)}
+.pills{display:flex;flex-wrap:wrap;gap:6px;margin:8px 0}
+.pills span{border:2px solid var(--line);border-radius:12px;padding:2px 10px;font-size:15px;color:var(--mut)}
+.pills .y{border-color:var(--ok);color:var(--ok)}
+.tip{background:light-dark(#fff6d8,#3d3417);border-radius:12px;padding:8px 12px;font-size:15px;margin:8px 0}
+.mine{background:var(--soft);border-radius:12px;padding:10px 12px;margin:0 0 12px;white-space:pre-wrap}
+.weak{background:var(--soft);border-radius:14px;padding:10px 14px;margin-bottom:14px}
+.weak summary{min-height:30px;padding:0}.weak details{margin-top:4px}
+.pick{border-style:solid;width:100%;font-size:16px;padding:9px 13px}
+.pick[aria-pressed=true]{border-color:var(--sh);background:var(--soft)}
+.qz{margin:0 0 18px}.qz .two{display:grid;gap:8px}
+.ing{display:grid;grid-template-columns:104px minmax(0,1fr);gap:6px 12px;margin:0 0 14px}
+.ing dt{font:17px/1.6 Jua,sans-serif}.ing dd{margin:0;color:var(--mut)}
+.recs{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:12px}
+.recs label{font:16px Jua,sans-serif}
+.recs input{display:block;width:100%;min-height:46px;margin-top:4px;border:2px solid var(--line);border-radius:14px;background:var(--card);color:var(--ink);font:20px "Gowun Dodum",sans-serif;padding:6px 12px}
+.rt{width:100%;border-collapse:collapse;margin-top:12px;font-size:15px}
+.rt th,.rt td{padding:6px 4px;border-bottom:1px solid var(--line);text-align:right;font-variant-numeric:tabular-nums}.rt th{font:15px Jua,sans-serif;font-weight:400;color:var(--mut)}.rt :first-child{text-align:left}
+/* 버튼 */
+.btns{display:flex;flex-wrap:wrap;gap:10px;margin-top:12px;align-items:center}
+.big{min-height:50px;padding:8px 20px;border-radius:16px;border:0;font:19px Jua,sans-serif;cursor:pointer;box-shadow:0 4px 0 rgba(0,0,0,.25)}
+.big:active{transform:translateY(2px);box-shadow:0 2px 0 rgba(0,0,0,.25)}
+.big:disabled{opacity:.5;cursor:default}
+.run{background:var(--yel);color:#171b3a}.stop{background:#c93f35;color:#fff}.next{background:#1f7d48;color:#fff}.ask{background:#4356c9;color:#fff}
+.ghost{display:inline-flex;align-items:center;min-height:44px;padding:6px 14px;border-radius:14px;border:2px solid var(--line);background:var(--soft);color:var(--ink);font:16px "Gowun Dodum",sans-serif;cursor:pointer;text-decoration:none}
+:focus-visible{outline:3px solid #f0a020;outline-offset:2px}
+.edhead{display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap;margin-bottom:10px}
+.edhead .btns{margin:0}
+.ed{display:grid;grid-template-columns:44px minmax(0,1fr);background:var(--code);border-radius:16px;overflow:hidden;border:3px solid #2c3560}
+.ed:focus-within{border-color:var(--yel)}
+.gut{padding:12px 8px 12px 0;text-align:right;color:#7f8ab8;font:16px/1.55 Consolas,"D2Coding",monospace;user-select:none;overflow:hidden;white-space:pre;height:0;min-height:100%}
+#code{display:block;width:100%;height:380px;min-height:200px;resize:vertical;border:0;outline:0;background:transparent;color:#eef2ff;caret-color:var(--yel);font:16px/1.55 Consolas,"D2Coding",monospace;padding:12px 12px 12px 10px;white-space:pre;overflow:auto;tab-size:4}
+.stagebox{margin-top:14px;position:relative;background:#000;border-radius:16px;overflow:hidden;border:3px solid #2c3560}
+.stagebox.focus{border-color:var(--yel)}
+#stage{cursor:crosshair;touch-action:manipulation;display:block;width:100%;height:auto;outline:0}
+.overlay{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;text-align:center;padding:20px;color:#fff;font:18px Jua,sans-serif;background:rgba(0,0,0,.55);pointer-events:none}
+.stagebar{display:flex;justify-content:space-between;gap:10px;flex-wrap:wrap;font-size:14px;color:var(--mut);margin-top:6px}
+.out{margin-top:10px;background:var(--code);color:#dff0ff;border-radius:14px;padding:10px 14px;font:14px/1.5 Consolas,monospace;white-space:pre-wrap;max-height:140px;overflow:auto}
+.err,.note{margin-top:12px;border-radius:18px;padding:14px 16px}
+.err{background:light-dark(#fff0ef,#3b1f2b);border:2px solid var(--bad)}
+.err h3{font-size:21px;color:var(--bad)}
+.err pre{background:var(--code);color:#ffd9d6;border-radius:10px;padding:6px 10px;margin:8px 0;font:14px/1.5 Consolas,monospace;white-space:pre-wrap}
+.err small{display:block;color:var(--mut);margin-top:8px}
+.note{background:var(--soft);border:2px solid var(--line)}
+.chk{display:flex;gap:10px;align-items:flex-start;padding:8px 0;cursor:pointer}
+.chk input{width:24px;height:24px;flex:none;margin:2px 0 0;accent-color:#1f7d48}
+.sum{list-style:none;margin:0;padding:0}
+.sum li{display:flex;gap:12px;padding:7px 0;border-bottom:1px solid var(--line)}
+.sum b{flex:0 0 112px;font:16px/1.6 Jua,sans-serif;color:var(--mut)}
+.log{margin:0;padding-left:22px}.log li{margin:6px 0}
+.toast{position:fixed;left:50%;bottom:24px;transform:translate(-50%,160px);visibility:hidden;background:var(--ink);color:var(--card);padding:12px 20px;border-radius:16px;font:17px Jua,sans-serif;transition:transform .3s,visibility .3s;z-index:9;width:max-content;max-width:90vw;text-align:center}
+.toast.show{transform:translate(-50%,0);visibility:visible}
+footer{text-align:center;color:var(--mut);font-size:14px;padding:0 16px 30px}
+@media(prefers-reduced-motion:reduce){*{transition:none!important}}
+</style>
+</head>
+<body>
+<header class="band"><div class="wrap"><div>
+  <h1>AI와 바이브코딩 3탄: 두더지를 잡아라</h1>
+  <p>랜덤 자리에, 랜덤 시간으로 나왔다 숨는 두더지를 마우스로 클릭해서 잡는 게임이에요. 게임 조건은 <b>내가</b> 정하고, 코드는 <b>AI에게 부탁해서</b> 만들어요. 한 단계씩 질문하고, 실행하고, 확인하세요.</p>
+  <div class="status"><span class="dot" id="pyDot"></span><span id="pyStatus" role="status">파이썬 준비 중…</span></div>
+</div><div class="hero" aria-hidden="true"><img src="data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHdpZHRoPSIxMTIiIGhlaWdodD0iMTEyIiB2aWV3Qm94PSIwIDAgMTEyIDExMiI+PGVsbGlwc2UgY3g9IjU2IiBjeT0iNjIiIHJ4PSI0MyIgcnk9IjQ1IiBmaWxsPSIjN2E1MjM2IiBzdHJva2U9IiMzYjI0MTUiIHN0cm9rZS13aWR0aD0iNCIvPjxlbGxpcHNlIGN4PSI1NiIgY3k9Ijc4IiByeD0iMjciIHJ5PSIyNSIgZmlsbD0iI2M5OWI3NCIvPjxjaXJjbGUgY3g9IjM3IiBjeT0iNDYiIHI9IjciIGZpbGw9IiMxZDEyMGEiLz48Y2lyY2xlIGN4PSI3NSIgY3k9IjQ2IiByPSI3IiBmaWxsPSIjMWQxMjBhIi8+PGNpcmNsZSBjeD0iMzkuNTAwIiBjeT0iNDMuNTAwIiByPSIyLjQwMCIgZmlsbD0iI2ZmZiIvPjxjaXJjbGUgY3g9Ijc3LjUwMCIgY3k9IjQzLjUwMCIgcj0iMi40MDAiIGZpbGw9IiNmZmYiLz48cGF0aCBkPSJNMzAgNjZsLTIwLTVNMzAgNzJsLTIxIDNNODIgNjZsMjAtNU04MiA3MmwyMSAzIiBzdHJva2U9IiMzYjI0MTUiIHN0cm9rZS13aWR0aD0iMyIgc3Ryb2tlLWxpbmVjYXA9InJvdW5kIi8+PGVsbGlwc2UgY3g9IjU2IiBjeT0iNjIiIHJ4PSIxMiIgcnk9IjkiIGZpbGw9IiNmMDdmOTMiIHN0cm9rZT0iIzhkM2E0YiIgc3Ryb2tlLXdpZHRoPSIzIi8+PGVsbGlwc2UgY3g9IjUyIiBjeT0iNTkiIHJ4PSIzLjUwMCIgcnk9IjIuMjAwIiBmaWxsPSIjZmZkMGQ4Ii8+PHBhdGggZD0iTTQ1IDc3cTExIDkgMjIgMCIgZmlsbD0ibm9uZSIgc3Ryb2tlPSIjM2IyNDE1IiBzdHJva2Utd2lkdGg9IjMiIHN0cm9rZS1saW5lY2FwPSJyb3VuZCIvPjxyZWN0IHg9IjUwIiB5PSI4MCIgd2lkdGg9IjEyIiBoZWlnaHQ9IjEwIiByeD0iMiIgZmlsbD0iI2ZmZiIgc3Ryb2tlPSIjM2IyNDE1IiBzdHJva2Utd2lkdGg9IjIiLz48cGF0aCBkPSJNMTIgOTRxMi0xNCAxMy0xMyAxMSAwIDExIDE0ek03NiA5NXEwLTE0IDExLTE0IDExLTEgMTMgMTN6IiBmaWxsPSIjZjNiNDhlIiBzdHJva2U9IiMzYjI0MTUiIHN0cm9rZS13aWR0aD0iMyIgc3Ryb2tlLWxpbmVqb2luPSJyb3VuZCIvPjwvc3ZnPg==" alt="" style="height:1em;vertical-align:-.12em">💬🖱️</div></div></header>
+
+<div class="band" style="padding-top:0;padding-bottom:6px"><div class="wrap"><nav class="steps" id="steps" aria-label="단계"></nav></div></div>
+
+<main class="band"><div class="wrap">
+
+  <!-- 1단계: 조건 고르기 -->
+  <div class="cols plan" id="vPlan">
+    <section class="card">
+      <span class="tag">1단계</span><h2>내 게임 조건 고르기</h2>
+      <p>바이브코딩은 “무엇을 만들지” 또렷하게 정하는 것부터 시작해요. 고를 때마다 미리보기가 바뀌어요. 나중에 각 단계에서 다시 바꿀 수도 있어요.</p>
+      <label class="lab" for="gname">게임 이름</label>
+      <input type="text" id="gname" maxlength="24" autocomplete="off" style="max-width:420px;margin-bottom:20px">
+      <div class="conds" id="planConds"></div>
+      <div class="btns"><button class="big next" type="button" data-next>이 조건으로 시작 →</button><button class="ghost" type="button" id="dice">🎲 아무거나 골라 줘</button><button class="ghost" type="button" id="wipe">처음부터 다시 하기</button></div>
+    </section>
+    <aside class="card"><h2>내 게임 기획서</h2><div data-demo></div><ul class="sum" data-sum style="margin-top:10px"></ul></aside>
+  </div>
+
+  <!-- 프롬프트 배우기 -->
+  <div class="cols plan" id="vLearn" hidden>
+    <section class="card">
+      <span class="tag" id="lTag"></span><h2>AI에게 잘 부탁하는 법</h2>
+      <p>AI에게 하는 부탁을 <b>프롬프트</b>라고 해요. AI는 내 머릿속을 볼 수 없어서, 말하지 않은 것은 마음대로 정해요. 재료를 하나씩 넣으면서 두더지가 어떻게 달라지는지 보세요.</p>
+      <div class="mine" id="mixTxt" aria-live="polite"></div>
+      <div class="opts" id="mix"></div>
+      <div class="dbox" style="margin-top:12px"><canvas id="mixCv" width="600" height="400" aria-label="프롬프트에 따라 달라지는 두더지"></canvas></div>
+      <div class="tip" id="mixCap" aria-live="polite"></div>
+      <h3 style="font-size:22px;margin:20px 0 8px">프롬프트 재료 4가지</h3>
+      <dl class="ing"><dt>무엇을</dt><dd>만들고 싶은 것 하나. “두더지가 나왔다 숨게 해 줘”</dd><dt>어디서·언제</dt><dd>자리나 때. “화면 아무 곳에나”, “마우스로 클릭할 때”</dd><dt>얼마나·어떻게</dt><dd>숫자와 방법. “0.5초에서 2초 사이로 랜덤하게”, “1점씩”</dd><dt>만약</dt><dd>특별한 일이 생기면. “만약 빈 곳을 클릭하면 아무 일도 없게 해 줘”</dd></dl>
+    </section>
+    <aside>
+      <div class="card"><h2>어느 쪽이 더 좋은 프롬프트일까?</h2><div id="quiz" style="margin-top:12px"></div></div>
+      <div class="card"><h2>직접 고쳐 써 보기</h2>
+        <div class="mine" style="margin-top:8px">두더지가 랜덤으로 나오게 해 줘.</div>
+        <p>무엇이 랜덤인가요? 자리인가요, 시간인가요? 가장 짧으면 몇 초, 가장 길면 몇 초인가요? 못 잡으면요?</p>
+        <label class="lab" for="prac">내가 고친 프롬프트</label><textarea class="say" id="prac"></textarea>
+        <div id="pracChk" aria-live="polite"></div>
+        <div class="btns"><button class="big next" type="button" data-next>이제 게임 만들기 →</button></div></div>
+    </aside>
+  </div>
+
+  <!-- 만들기 단계 -->
+  <div class="cols" id="vWork" hidden>
+    <aside>
+      <div class="card">
+        <span class="tag" id="sTag"></span><h2 id="sTitle"></h2><p id="sDesc"></p>
+        <div data-demo></div>
+        <div class="learn" id="sLearn"></div>
+      </div>
+      <div class="card" id="labCard" hidden>
+        <h3 style="font-size:22px">🧪 랜덤 실험실</h3>
+        <p>랜덤에도 범위가 있어요. 막대를 움직이며 나오는 느낌이 어떻게 달라지는지 보세요.</p>
+        <div class="dbox"><canvas id="labCv" width="600" height="400" aria-label="랜덤 시간으로 나왔다 숨는 모습과 12초 시간표"></canvas></div>
+        <p class="mut" style="margin:6px 0 0">아래 줄은 12초 시간표예요. 노란 칸은 나와 있는 시간, 회색 칸은 숨어 있는 시간이에요.</p>
+        <h4 class="lab" style="font-weight:400;margin:14px 0 0">숨어 있는 시간</h4>
+        <div class="sl"><label for="labA">가장 짧을 때</label><output id="labA_o" for="labA"></output><input type="range" id="labA" min="0.2" max="5" step="0.1"></div>
+        <div class="sl"><label for="labB">가장 길 때</label><output id="labB_o" for="labB"></output><input type="range" id="labB" min="0.2" max="5" step="0.1"></div>
+        <h4 class="lab" style="font-weight:400;margin:14px 0 0">나와 있는 시간</h4>
+        <div class="sl"><label for="labC">가장 짧을 때</label><output id="labC_o" for="labC"></output><input type="range" id="labC" min="0.4" max="4" step="0.1"></div>
+        <div class="sl"><label for="labD">가장 길 때</label><output id="labD_o" for="labD"></output><input type="range" id="labD" min="0.4" max="4" step="0.1"></div>
+        <div class="tip" id="labMsg" role="status"></div>
+        <pre class="box" id="labCode"></pre>
+        <div class="btns"><button class="big ask" type="button" id="labSet">이 숫자로 정하기</button><button class="ghost" type="button" id="labRoll">🎲 시간표 다시 뽑기</button></div>
+        <div class="learn"><b>이런 느낌을 만들어 보세요</b><br>· 번쩍 나왔다 사라지는 번개 두더지<br>· 한참 숨어서 애태우는 두더지<br>· 언제 나올지 다 맞힐 수 있는 로봇 두더지</div>
+      </div>
+      <div class="card" id="condCard"><h3 class="num"><i>1</i>조건 정하기</h3><div class="conds" id="stepConds"></div></div>
+      <div class="card">
+        <h3 class="num"><i>2</i>AI에게 질문하기</h3>
+        <div class="modes" id="modes" role="group" aria-label="질문 종류">
+          <button type="button" data-m="make">✨ 만들어 줘</button><button type="button" data-m="fix">🔧 고쳐 줘</button><button type="button" data-m="tell">📘 설명해 줘</button></div>
+        <div class="weak" id="weak"></div>
+        <div id="boxes"></div>
+        <div id="freeBox"><label class="lab" for="say" id="sayLab"></label><textarea class="say" id="say"></textarea></div>
+        <div id="chk" aria-live="polite"></div>
+        <button class="ghost" type="button" id="freeBtn" style="margin-bottom:12px"></button><br>
+        <div class="weak" id="backBox"><b>🙋 AI가 먼저 물어보게 하기</b>
+          <p style="margin:4px 0 8px">내 부탁에서 헷갈리는 점을 AI가 2가지 물어봐요. 코드는 아직 만들지 않아요.</p>
+          <button class="ghost" type="button" id="backBtn">📋 되묻기 질문 복사하기</button>
+          <div id="ansBox" style="margin-top:12px"><label class="lab" for="ans">AI가 물어본 것에 대한 내 답</label>
+          <textarea class="say" id="ans" style="min-height:76px" aria-describedby="ansHelp" placeholder="예) 한 번에 한 마리만, 잡으면 바로 숨어."></textarea>
+          <p class="mut" id="ansHelp" style="margin:6px 0 0">여기에 쓴 답은 내 부탁에 저절로 더해져요. 다 썼으면 아래 단추로 완성된 질문을 복사하세요.</p></div></div>
+        <button class="big ask" type="button" id="askBtn">📋 질문 복사하기</button>
+        <p class="mut" style="margin-top:12px">내 게임 조건과 지금 코드는 질문에 저절로 붙어요. 복사한 다음 AI를 열어 <b>Ctrl+V</b>로 붙여 넣으세요.</p>
+        <div class="btns" style="margin-top:0"><a class="ghost" href="https://chatgpt.com/" target="_blank" rel="noopener">ChatGPT 열기</a><a class="ghost" href="https://gemini.google.com/" target="_blank" rel="noopener">Gemini 열기</a><a class="ghost" href="https://claude.ai/new" target="_blank" rel="noopener">Claude 열기</a></div>
+        <details id="pvBox"><summary>AI에게 보내는 질문 전체 보기</summary><pre class="box" id="pv"></pre></details>
+      </div>
+    </aside>
+    <section>
+      <div class="card">
+        <div class="edhead"><h3 class="num" style="margin:0"><i>3</i>AI가 준 코드 넣고 실행하기</h3>
+          <div class="btns"><button class="ghost" id="undoBtn" type="button">↩ 바꾸기 전 코드로</button></div></div>
+        <p>AI 답의 코드를 복사한 뒤 아래 버튼을 누르거나, 코드 칸을 클릭하고 <b>Ctrl+V</b> 하세요. 코드가 통째로 새것으로 바뀌어요.</p>
+        <div class="btns" style="margin:0 0 12px"><button class="big ask" id="pasteBtn" type="button">📥 AI 코드 붙여넣기</button></div>
+        <div class="ed"><div class="gut" id="gut">1</div><textarea id="code" spellcheck="false" autocapitalize="off" autocomplete="off" aria-label="파이썬 게임 코드"></textarea></div>
+        <div id="pasteBox"></div>
+        <div class="btns"><button class="big run" id="runBtn" type="button">▶ 게임 실행</button><button class="big stop" id="stopBtn" type="button" disabled>■ 멈춤</button></div>
+        <div id="errBox"></div><div id="resBox"></div>
+        <div class="stagebox" id="stageBox"><canvas id="stage" width="600" height="400" tabindex="0" aria-label="게임 화면"></canvas><div class="overlay" id="overlay"></div></div>
+        <div class="stagebar"><span id="stageInfo"></span><span>마우스로 클릭해서 잡으세요 (터치 화면은 손가락으로 톡) · 코드 칸에서 Ctrl+Enter = 실행</span></div>
+        <div class="out" id="out" hidden></div>
+      </div>
+      <div class="card">
+        <h3 class="num"><i>4</i>조건대로 됐는지 확인하기</h3>
+        <p class="mut">AI도 틀릴 수 있어요. 직접 플레이해 보고, 되는 것만 체크하세요.</p>
+        <div id="checks"></div>
+        <div class="btns"><button class="big next" type="button" data-next id="nextBtn"></button><button class="ghost" type="button" id="toFix">🔧 안 되는 게 있어요</button></div>
+        <details><summary>AI를 못 쓰거나 많이 밀렸다면</summary><p class="mut">내가 고른 조건으로 이 단계까지 만든 예시 코드를 넣어요. 지금 코드는 “↩ 바꾸기 전 코드로”로 되돌릴 수 있어요.</p><button class="ghost" type="button" id="refBtn">예시 코드 넣기</button></details>
+      </div>
+      <div class="card" id="recCard" hidden>
+        <h3 style="font-size:22px">📊 내 기록 분석하기</h3>
+        <p>게임을 한 판 끝내고, 화면에 나온 숫자를 옮겨 적어 보세요.</p>
+        <div class="recs"><label>잡은 수 (Caught)<input type="number" id="recA" min="0" max="999" step="1" inputmode="numeric"></label><label>놓친 수 (Missed)<input type="number" id="recB" min="0" max="999" step="1" inputmode="numeric"></label><label>평균 반응 시간 (초)<input type="number" id="recC" min="0" max="10" step="0.01" inputmode="decimal"></label></div>
+        <div class="btns"><button class="big ask" type="button" id="recBtn">분석하기</button><button class="ghost" type="button" id="recGo">🧪 랜덤 실험실로 가기</button></div>
+        <div id="recOut" aria-live="polite"></div>
+      </div>
+    </section>
+  </div>
+
+  <!-- 마지막: 발표 -->
+  <div class="cols plan" id="vEnd" hidden>
+    <section class="card">
+      <span class="tag" id="eTag"></span><h2>내 게임 발표하기</h2>
+      <p>게임이 완성됐어요. AI와 어떻게 만들었는지 정리해서 친구들에게 소개해 보세요.</p>
+      <label class="lab" for="r0">AI에게 한 질문 중 가장 잘 통한 것은?</label><textarea class="say" id="r0"></textarea>
+      <label class="lab" for="r1" style="margin-top:14px">AI가 틀려서 다시 부탁하거나 내가 고친 것은?</label><textarea class="say" id="r1"></textarea>
+      <label class="lab" for="r2" style="margin-top:14px">내 게임에서 가장 자랑하고 싶은 것은?</label><textarea class="say" id="r2"></textarea>
+      <div class="btns"><button class="big ask" type="button" id="cardBtn">📋 발표 글 복사하기</button><button class="big run" type="button" id="dlBtn">💾 게임 저장 (.py)</button><button class="ghost" type="button" id="imgBtn">🖼 그림 파일 받기</button></div>
+      <p class="mut">저장한 게임을 컴퓨터의 Pygame Zero에서 돌리려면, 코드 파일 옆에 <b>images</b> 폴더를 만들고 그림 파일을 넣으세요.</p>
+    </section>
+    <aside class="card"><h2>내 게임 기획서</h2><ul class="sum" data-sum></ul><h3 style="font-size:20px;margin:18px 0 6px">AI에게 한 질문 <span id="logN"></span></h3><ol class="log" id="log"></ol></aside>
+  </div>
+</div></main>
+<footer>코드와 답은 이 컴퓨터의 브라우저에만 저장돼요. AI에게 질문할 때 이름, 학교, 전화번호는 쓰지 마세요.</footer>
+<div class="toast" id="toast" role="status"></div>
+
+<script type="text/plain" id="prelude">
+import sys, types, math, random, inspect, traceback, json
+
+EMOJI = {'alien': '👾', 'ship': '🚀', 'coin': '🪙', 'star': '⭐', 'apple': '🍎', 'cat': '🐱', 'dog': '🐶',
+         'bee': '🐝', 'heart': '❤️', 'ball': '⚽', 'rock': '🪨', 'fish': '🐟', 'ghost': '👻', 'robot': '🤖',
+         'car': '🚗', 'rabbit': '🐰', 'carrot': '🥕', 'bomb': '💣', 'tree': '🌳', 'flower': '🌸', 'dino': '🦖',
+         'ufo': '🛸', 'monster': '👹', 'gem': '💎', 'fire': '🔥', 'cloud': '☁️', 'sun': '☀️', 'moon': '🌙',
+         'penguin': '🐧', 'frog': '🐸', 'mole': '🐹', 'gold_mole': '🐭'}
+SIZE = 56
+
+class _GameError(Exception):
+    pass
+
+class _Stop(Exception):
+    pass
+
+class _World:
+    def __init__(self):
+        self.cmds = []
+        self.pressed = set()
+        self.t = 0.0
+        self.timers = []
+        self.anims = []
+        self.frame = 0
+
+W = _World()
+G = {}
+
+def _num(v):
+    if isinstance(v, bool) or not isinstance(v, (int, float)):
+        raise TypeError('위치나 크기는 숫자로 써야 해요 (지금 값: %r)' % (v,))
+    return v
+
+def _xy(p):
+    try:
+        x, y = p
+    except Exception:
+        raise TypeError('위치는 (x, y)처럼 숫자 두 개로 써요 (지금 값: %r)' % (p,))
+    return _num(x), _num(y)
+
+def _col(c):
+    if isinstance(c, (tuple, list)) and len(c) >= 3:
+        return 'rgb(%d,%d,%d)' % tuple(int(v) for v in c[:3])
+    if isinstance(c, str):
+        return c.replace(' ', '').lower()
+    raise TypeError('색은 "red" 같은 이름이나 (255, 0, 0) 같은 숫자 세 개로 써요')
+
+class Rect:
+    def __init__(self, *a):
+        if len(a) == 1:
+            a = a[0]
+            if isinstance(a, (Rect, Actor)):
+                a = (a.left, a.top, a.width, a.height)
+            a = tuple(a)
+        if len(a) == 2:
+            (x, y), (w, h) = a
+        elif len(a) == 4:
+            x, y, w, h = a
+        else:
+            raise TypeError('Rect는 Rect(x, y, 너비, 높이) 또는 Rect((x, y), (너비, 높이))로 만들어요')
+        self.x, self.y, self.w, self.h = x, y, w, h
+    width = property(lambda s: s.w, lambda s, v: setattr(s, 'w', v))
+    height = property(lambda s: s.h, lambda s, v: setattr(s, 'h', v))
+    left = property(lambda s: s.x, lambda s, v: setattr(s, 'x', v))
+    top = property(lambda s: s.y, lambda s, v: setattr(s, 'y', v))
+    right = property(lambda s: s.x + s.w, lambda s, v: setattr(s, 'x', v - s.w))
+    bottom = property(lambda s: s.y + s.h, lambda s, v: setattr(s, 'y', v - s.h))
+    centerx = property(lambda s: s.x + s.w / 2, lambda s, v: setattr(s, 'x', v - s.w / 2))
+    centery = property(lambda s: s.y + s.h / 2, lambda s, v: setattr(s, 'y', v - s.h / 2))
+    center = property(lambda s: (s.centerx, s.centery), lambda s, p: (setattr(s, 'centerx', p[0]), setattr(s, 'centery', p[1])))
+    topleft = property(lambda s: (s.x, s.y), lambda s, p: (setattr(s, 'x', p[0]), setattr(s, 'y', p[1])))
+    size = property(lambda s: (s.w, s.h), lambda s, p: (setattr(s, 'w', p[0]), setattr(s, 'h', p[1])))
+    def colliderect(self, o):
+        o = o if isinstance(o, Rect) else Rect(o)
+        return self.x < o.x + o.w and o.x < self.x + self.w and self.y < o.y + o.h and o.y < self.y + self.h
+    def collidepoint(self, *p):
+        x, y = _xy(p[0] if len(p) == 1 else p)
+        return self.x <= x < self.x + self.w and self.y <= y < self.y + self.h
+    def collidelist(self, items):
+        for i, o in enumerate(items):
+            if self.colliderect(o):
+                return i
+        return -1
+    def move(self, dx, dy):
+        return Rect(self.x + dx, self.y + dy, self.w, self.h)
+    def move_ip(self, dx, dy):
+        self.x += dx
+        self.y += dy
+    def inflate(self, dx, dy):
+        return Rect(self.x - dx / 2, self.y - dy / 2, self.w + dx, self.h + dy)
+    def copy(self):
+        return Rect(self.x, self.y, self.w, self.h)
+    def __iter__(self):
+        return iter((self.x, self.y, self.w, self.h))
+    def __repr__(self):
+        return 'Rect(%g, %g, %g, %g)' % (self.x, self.y, self.w, self.h)
+
+ZRect = Rect
+
+def _pair(a, b):
+    return property(lambda s: (getattr(s, a), getattr(s, b)), lambda s, p: (setattr(s, a, p[0]), setattr(s, b, p[1])))
+
+for _n, _a, _b in (('topright', 'right', 'top'), ('bottomleft', 'left', 'bottom'), ('bottomright', 'right', 'bottom'),
+                   ('midtop', 'centerx', 'top'), ('midbottom', 'centerx', 'bottom'), ('midleft', 'left', 'centery'), ('midright', 'right', 'centery')):
+    setattr(Rect, _n, _pair(_a, _b))
+
+def _rect_clamp(s, o):
+    r = s.copy()
+    r.x = o.x + (o.w - r.w) / 2 if r.w >= o.w else max(o.x, min(r.x, o.right - r.w))
+    r.y = o.y + (o.h - r.h) / 2 if r.h >= o.h else max(o.y, min(r.y, o.bottom - r.h))
+    return r
+def _rect_clamp_ip(s, o):
+    s.topleft = _rect_clamp(s, o).topleft
+def _rect_inflate_ip(s, dx, dy):
+    r = s.inflate(dx, dy)
+    s.x, s.y, s.w, s.h = r
+Rect.clamp = _rect_clamp
+Rect.clamp_ip = _rect_clamp_ip
+Rect.inflate_ip = _rect_inflate_ip
+Rect.contains = lambda s, o: s.x <= o.x and s.y <= o.y and s.right >= o.right and s.bottom >= o.bottom
+Rect.collidelistall = lambda s, items: [i for i, o in enumerate(items) if s.colliderect(o)]
+Rect.__eq__ = lambda s, o: isinstance(o, Rect) and tuple(s) == tuple(o)
+Rect.__hash__ = None
+Rect.__getitem__ = lambda s, i: tuple(s)[i]
+Rect.__len__ = lambda s: 4
+
+class Actor:
+    def __init__(self, image, pos=None, anchor=None, **kw):
+        self.image = image
+        self.angle = 0
+        self.width = SIZE
+        self.height = SIZE
+        self._ox, self._oy = self._anchor_offset(anchor)
+        self.x = SIZE / 2 + self._ox
+        self.y = SIZE / 2 + self._oy
+        if pos is not None:
+            self.pos = pos
+        for k, v in kw.items():
+            setattr(self, k, v)
+    @property
+    def image(self):
+        return self._img
+    @image.setter
+    def image(self, name):
+        if name not in EMOJI:
+            raise ValueError("'%s' 그림은 이 연습장에 없어요. 쓸 수 있는 그림: %s" % (name, ', '.join(EMOJI)))
+        self._img = name
+    def _setpos(self, p):
+        self.x, self.y = _xy(p)
+    pos = property(lambda s: (s.x, s.y), _setpos)
+    # anchor: pos가 그림의 어느 점인지 (가운데에서 떨어진 만큼을 _ox, _oy에 둔다)
+    def _anchor_offset(self, a):
+        if a is None:
+            return 0, 0
+        ax, ay = a
+        ax = {'left': 0, 'center': 0.5, 'middle': 0.5, 'right': 1}[ax] * SIZE if isinstance(ax, str) else _num(ax)
+        ay = {'top': 0, 'center': 0.5, 'middle': 0.5, 'bottom': 1}[ay] * SIZE if isinstance(ay, str) else _num(ay)
+        return ax - SIZE / 2, ay - SIZE / 2
+    def __getattr__(self, n):
+        if n.startswith('_') or not hasattr(Rect, n):
+            raise AttributeError("'Actor' object has no attribute '%s'" % n)
+        return getattr(self._rect(), n)
+    def move_ip(self, dx, dy):
+        self.x += dx
+        self.y += dy
+    centerx = property(lambda s: s.x - s._ox, lambda s, v: setattr(s, 'x', v + s._ox))
+    centery = property(lambda s: s.y - s._oy, lambda s, v: setattr(s, 'y', v + s._oy))
+    center = _pair('centerx', 'centery')
+    left = property(lambda s: s.centerx - s.width / 2, lambda s, v: setattr(s, 'centerx', v + s.width / 2))
+    right = property(lambda s: s.centerx + s.width / 2, lambda s, v: setattr(s, 'centerx', v - s.width / 2))
+    top = property(lambda s: s.centery - s.height / 2, lambda s, v: setattr(s, 'centery', v + s.height / 2))
+    bottom = property(lambda s: s.centery + s.height / 2, lambda s, v: setattr(s, 'centery', v - s.height / 2))
+    topleft = _pair('left', 'top')
+    topright = _pair('right', 'top')
+    bottomleft = _pair('left', 'bottom')
+    bottomright = _pair('right', 'bottom')
+    midtop = _pair('centerx', 'top')
+    midbottom = _pair('centerx', 'bottom')
+    midleft = _pair('left', 'centery')
+    midright = _pair('right', 'centery')
+    def _rect(self):
+        return Rect(self.left, self.top, self.width, self.height)
+    def colliderect(self, other):
+        return self._rect().colliderect(other)
+    def collidepoint(self, *p):
+        return self._rect().collidepoint(*p)
+    def collidelist(self, items):
+        return self._rect().collidelist(items)
+    def _target(self, t):
+        return t.pos if isinstance(t, Actor) else _xy(t)
+    def distance_to(self, t):
+        tx, ty = self._target(t)
+        return math.hypot(tx - self.x, ty - self.y)
+    def angle_to(self, t):
+        tx, ty = self._target(t)
+        return math.degrees(math.atan2(self.y - ty, tx - self.x))
+    def draw(self):
+        W.cmds.append(['actor', EMOJI[self._img], self.centerx, self.centery, self.width, self.angle])
+    def __repr__(self):
+        return "<Actor '%s' pos=(%g, %g)>" % (self._img, self.x, self.y)
+
+class _Draw:
+    def text(self, text, pos=None, **kw):
+        size = kw.get('fontsize', 24)
+        color = _col(kw.get('color', 'white'))
+        anchor = 'topleft'
+        for k in ('center', 'topleft', 'midtop', 'topright', 'midleft', 'midright', 'bottomleft', 'midbottom', 'bottomright'):
+            if k in kw:
+                anchor, pos = k, kw[k]
+        x, y = _xy(pos if pos is not None else (0, 0))
+        W.cmds.append(['text', str(text), x, y, anchor, size, color])
+    def textbox(self, text, rect, **kw):
+        r = rect if isinstance(rect, Rect) else Rect(rect)
+        kw.setdefault('fontsize', max(12, int(min(r.h * 0.8, r.w * 1.6 / max(1, len(str(text)))))))
+        for k in ('pos', 'topleft'):
+            kw.pop(k, None)
+        kw['center'] = r.center
+        self.text(text, **kw)
+    def circle(self, pos, radius, color, width=1):
+        x, y = _xy(pos)
+        W.cmds.append(['circle', x, y, _num(radius), _col(color), width])
+    def filled_circle(self, pos, radius, color):
+        x, y = _xy(pos)
+        W.cmds.append(['fcircle', x, y, _num(radius), _col(color)])
+    def rect(self, rect, color, width=1):
+        r = rect if isinstance(rect, Rect) else Rect(rect)
+        W.cmds.append(['rect', r.x, r.y, r.w, r.h, _col(color), width])
+    def filled_rect(self, rect, color):
+        r = rect if isinstance(rect, Rect) else Rect(rect)
+        W.cmds.append(['frect', r.x, r.y, r.w, r.h, _col(color)])
+    def line(self, start, end, color, width=1):
+        x1, y1 = _xy(start)
+        x2, y2 = _xy(end)
+        W.cmds.append(['line', x1, y1, x2, y2, _col(color), width])
+
+class _Screen:
+    draw = _Draw()
+    def clear(self):
+        W.cmds.append(['fill', 'black', 'clear'])
+    def fill(self, color, gcolor=None):
+        W.cmds.append(['fill', _col(color), 'fill'])
+    def blit(self, image, pos):
+        x, y = _xy(pos)
+        if image not in EMOJI:
+            raise ValueError("'%s' 그림은 이 연습장에 없어요." % image)
+        W.cmds.append(['actor', EMOJI[image], x + SIZE / 2, y + SIZE / 2, SIZE, 0])
+    width = property(lambda s: G.get('WIDTH', 800))
+    height = property(lambda s: G.get('HEIGHT', 600))
+
+class _Keyboard:
+    def __getattr__(self, n):
+        if n.startswith('_'):
+            raise AttributeError(n)
+        return n.lower() in W.pressed
+    def __getitem__(self, k):
+        return str(k).lower() in W.pressed
+
+class keys:
+    LEFT = 'left'; RIGHT = 'right'; UP = 'up'; DOWN = 'down'; SPACE = 'space'
+    RETURN = 'return'; ESCAPE = 'escape'; LSHIFT = 'lshift'; RSHIFT = 'rshift'; BACKSPACE = 'backspace'; TAB = 'tab'
+for _c in 'abcdefghijklmnopqrstuvwxyz':
+    setattr(keys, _c.upper(), _c)
+for _c in '0123456789':
+    setattr(keys, 'K_' + _c, 'k_' + _c)
+
+class mouse:
+    LEFT = 1; MIDDLE = 2; RIGHT = 3; WHEEL_UP = 4; WHEEL_DOWN = 5
+
+class _Clock:
+    def schedule(self, fn, delay):
+        W.timers.append([W.t + delay, 0, fn])
+    def schedule_unique(self, fn, delay):
+        self.unschedule(fn)
+        self.schedule(fn, delay)
+    def schedule_interval(self, fn, interval):
+        W.timers.append([W.t + interval, interval, fn])
+    def unschedule(self, fn):
+        W.timers = [x for x in W.timers if x[2] != fn]
+    def _tick(self):
+        for tm in list(W.timers):
+            while any(x is tm for x in W.timers) and tm[0] <= W.t + 1e-6:
+                if tm[1]:
+                    tm[0] += tm[1]
+                else:
+                    W.timers = [x for x in W.timers if x is not tm]
+                tm[2]()
+
+def _ease(name, p):
+    if name == 'accelerate':
+        return p * p
+    if name == 'decelerate':
+        return 1 - (1 - p) ** 2
+    if name == 'accel_decel':
+        return 2 * p * p if p < 0.5 else 1 - 2 * (1 - p) ** 2
+    return p
+
+def _lerp(a, b, p):
+    if isinstance(a, tuple):
+        return tuple(_lerp(x, y, p) for x, y in zip(a, b))
+    return a + (b - a) * p
+
+class _Anim:
+    def __init__(self, obj, tween, duration, on_finished, targets):
+        self.obj, self.tween, self.d, self.t, self.done = obj, tween, max(duration, 1e-6), 0, on_finished
+        self.start = {k: getattr(obj, k) for k in targets}
+        self.end = targets
+        self.running = True
+    def stop(self, complete=False):
+        if complete:
+            for k, v in self.end.items():
+                setattr(self.obj, k, v)
+        self.running = False
+        W.anims = [a for a in W.anims if a is not self]
+
+def animate(obj, tween='linear', duration=1, on_finished=None, **targets):
+    a = _Anim(obj, tween, duration, on_finished, targets)
+    W.anims.append(a)
+    return a
+
+def _anim_tick(dt):
+    for a in list(W.anims):
+        a.t += dt
+        p = min(1, a.t / a.d)
+        e = _ease(a.tween, p)
+        for k in a.end:
+            setattr(a.obj, k, _lerp(a.start[k], a.end[k], e))
+        if p >= 1:
+            a.stop()
+            if a.done:
+                a.done()
+
+class _Silent:
+    def __getattr__(self, n):
+        if n.startswith('_'):
+            raise AttributeError(n)
+        return _Silent()
+    def __call__(self, *a, **k):
+        return _Silent()
+
+screen = _Screen()
+keyboard = _Keyboard()
+clock = _Clock()
+sounds = _Silent()
+music = _Silent()
+images = _Silent()
+tone = _Silent()
+
+_pgzrun = types.ModuleType('pgzrun')
+_pgzrun.go = lambda: None
+_pz = types.ModuleType('pgzero')
+_pzb = types.ModuleType('pgzero.builtins')
+_pz.builtins = _pzb
+_pg = types.ModuleType('pygame')
+_pg.Rect = Rect
+sys.modules['pygame'] = _pg
+sys.modules['pgzrun'] = _pgzrun
+sys.modules['pgzero'] = _pz
+sys.modules['pgzero.builtins'] = _pzb
+
+def _new_globals():
+    global W, G
+    W = _World()
+    names = dict(Actor=Actor, Rect=Rect, ZRect=Rect, screen=screen, keyboard=keyboard, keys=keys, keymods=keys,
+                 mouse=mouse, clock=clock, animate=animate, sounds=sounds, music=music, images=images, tone=tone)
+    G = {'__name__': '__main__'}
+    G.update(names)
+    _pzb.__dict__.update(names)
+    return G
+
+def _fmt(e):
+    line = None
+    if isinstance(e, SyntaxError) and e.filename == '<game>':
+        line = e.lineno
+    for fr in traceback.extract_tb(e.__traceback__):
+        if fr.filename == '<game>':
+            line = fr.lineno
+    return {'type': type(e).__name__, 'line': line, 'msg': '%s: %s' % (type(e).__name__, e)}
+
+def _start(src):
+    _new_globals()
+    try:
+        exec(compile(src, '<game>', 'exec'), G)
+        w, h = int(G.get('WIDTH', 800)), int(G.get('HEIGHT', 600))
+    except BaseException as e:
+        return json.dumps({'err': _fmt(e)}, ensure_ascii=False)
+    W.cmds = []
+    return json.dumps({'W': w, 'H': h, 'title': str(G.get('TITLE', ''))}, ensure_ascii=False)
+
+def _call(fn, **avail):
+    try:
+        names = list(inspect.signature(fn).parameters)
+    except (TypeError, ValueError):
+        return fn()
+    if all(n in avail for n in names):
+        return fn(**{n: avail[n] for n in names})
+    return fn(*list(avail.values())[:len(names)])
+
+def _handler(name, **avail):
+    h = G.get(name)
+    if callable(h):
+        _call(h, **avail)
+
+def _step(dt, pressed, events):
+    W.pressed = set(pressed)
+    for ev in events:
+        k = ev[0]
+        if k == 'keydown':
+            W.pressed.add(ev[1])
+            _handler('on_key_down', key=ev[1], mod=0, unicode='')
+        elif k == 'keyup':
+            _handler('on_key_up', key=ev[1], mod=0)
+        elif k == 'mousedown':
+            _handler('on_mouse_down', pos=(ev[1], ev[2]), button=ev[3])
+        elif k == 'mouseup':
+            _handler('on_mouse_up', pos=(ev[1], ev[2]), button=ev[3])
+        elif k == 'mousemove':
+            _handler('on_mouse_move', pos=(ev[1], ev[2]), rel=(0, 0), buttons=set())
+    W.t += dt
+    clock._tick()
+    _anim_tick(dt)
+    _handler('update', dt=dt)
+    W.cmds = []
+    _handler('draw')
+    W.frame += 1
+    return W.cmds
+
+def _frame(dt, pressed_json, events_json):
+    try:
+        c = _step(dt, json.loads(pressed_json), json.loads(events_json))
+        return json.dumps({'c': c}, ensure_ascii=False)
+    except BaseException as e:
+        return json.dumps({'c': W.cmds, 'err': _fmt(e)}, ensure_ascii=False)
+
+def _demo(src, plan_json):
+    # 고른 조건의 완성 코드를 컴퓨터가 대신 플레이해 프레임을 모은다
+    p = json.loads(plan_json)
+    random.seed(p.get('seed', 3))
+    r = json.loads(_start(src))
+    if 'err' in r:
+        return json.dumps({'err': r['err']}, ensure_ascii=False)
+    mode, out = p['mode'], []
+    mx, my, wait, go, was, count, press, end = 300, 370, 0, False, False, 0, 0, None
+    try:
+        if mode == 'again':
+            # 여러 번 실행하는 모습: 자리가 매번 달라진다
+            for i in range(6):
+                _start(src)
+                out += [{'c': _step(1 / 60, [], []), 'm': None}] * 27
+            return json.dumps({'f': out}, ensure_ascii=False)
+        for i in range(p['n']):
+            ev, t = [], G.get('target')
+            on = mode == 'play' and bool(G.get('showing')) and t is not None
+            if on and not was:
+                count += 1
+                wait, go = 12, t.image != 'bomb' and not (p.get('miss') and count % 3 == 0)
+            was = on
+            if on and go:
+                wait -= 1
+                if wait < 0:
+                    mx += (t.x - mx) * 0.2
+                    my += (t.y - my) * 0.2
+                    if math.hypot(t.x - mx, t.y - my) < 14:
+                        ev.append(['mousedown', round(mx), round(my), 1])
+                        go, press = False, 10
+            c = _step(1 / 60, [], ev)
+            if i % 2 == 0:
+                out.append({'c': c, 'm': [round(mx), round(my)] if mode == 'play' else None, 'p': press > 0})
+            press -= 1
+            if end is None and G.get('end_text'):
+                end = i
+            if end is not None and i > end + p.get('hold', 60):
+                break
+    except BaseException as e:
+        return json.dumps({'err': _fmt(e)}, ensure_ascii=False)
+    return json.dumps({'f': out[-p.get('tail', 0):]}, ensure_ascii=False)
+</script>
+
+<script type="text/plain" id="wsrc">
+async function loadPy(bases){
+  let last=null;
+  for(const b of bases){
+    try{
+      if(typeof loadPyodide!=='function')importScripts(b+'pyodide.js');
+      const p=await loadPyodide({indexURL:b});
+      postMessage({type:'source',base:b});
+      return p;
+    }catch(e){last=e;}
+  }
+  throw last||new Error('pyodide');
+}
+let py=null,quiet=false,fns={},ready=null;
+onmessage=async e=>{
+  const d=e.data;
+  if(d.type==='init'){
+    ready=(async()=>{
+      py=await loadPy(d.bases);
+      const out=s=>{if(!quiet)postMessage({type:'print',s});};
+      py.setStdout({batched:out});py.setStderr({batched:out});
+      py.runPython(d.prelude);
+      for(const n of ['_start','_frame','_demo'])fns[n]=py.globals.get(n);
+      postMessage({type:'ready'});
+    })().catch(err=>postMessage({type:'fail',msg:String(err)}));
+    return;
+  }
+  await ready;if(!py)return;
+  if(d.type==='start'){quiet=false;postMessage({type:'reply',id:d.id,r:fns._start(d.code)});}
+  else if(d.type==='frame'){postMessage({type:'frame',r:fns._frame(d.dt,d.keys,d.events)});}
+  else if(d.type==='demo'){quiet=true;let r;try{r=fns._demo(d.code,d.plan);}finally{quiet=false;}postMessage({type:'reply',id:d.id,r});}
+};
+</script>
+<script>
+const $=id=>document.getElementById(id);
+const $$=q=>[...document.querySelectorAll(q)];
+const esc=s=>String(s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+function toast(t){const el=$('toast');el.textContent=t;el.classList.add('show');clearTimeout(toast.t);toast.t=setTimeout(()=>el.classList.remove('show'),3800);}
+let lastRun=null;
+function buildPrompt(){preview();}
+function run(){runGame();}
+
+/*GEN-START*/
+/* =============== 게임 조건: [값, 단추 글자, AI에게 전할 말] =============== */
+const DELAY={short:[0.3,1],mid:[0.5,2],long:[1,3]},STAY={long:[1.5,2.5],mid:[0.8,1.8],short:[0.5,1.2]};
+const sec=r=>`${r[0]}초~${r[1]}초`;
+const COND={
+ target:{t:'잡을 것',o:[['mole','🐾 두더지','두더지 (그림 이름 "mole")'],['ghost','👻 유령','유령 (그림 이름 "ghost")'],['gem','💎 보석','보석 (그림 이름 "gem")'],['alien','👾 외계인','외계인 (그림 이름 "alien")']]},
+ place:{t:'나오는 자리 (랜덤)',o:[['free','화면 아무 곳이나','점수판 아래 화면의 아무 곳이나 랜덤으로'],['holes','구멍 9개 중 하나','가로 3개, 세로 3개로 놓인 구멍 9개 중 랜덤으로 한 곳']]},
+ bg:{t:'배경',o:[['yellowgreen','풀밭'],['burlywood','모래밭'],['lightcyan','눈밭'],['midnightblue','밤']].map(x=>[x[0],x[1],`${x[1]} ("${x[0]}")`])},
+ delay:{t:'숨어 있는 시간 (랜덤)',o:[['short','짧게'],['mid','보통'],['long','길게']].map(x=>[x[0],`${x[1]} ${sec(DELAY[x[0]])}`,`${sec(DELAY[x[0]])} 사이에서 매번 랜덤 (이만큼 기다렸다가 나옴)`])},
+ stay:{t:'나와 있는 시간 (랜덤)',o:[['long','길게'],['mid','보통'],['short','짧게']].map(x=>[x[0],`${x[1]} ${sec(STAY[x[0]])}`,`${sec(STAY[x[0]])} 사이에서 매번 랜덤 (이만큼 보이다가 숨음)`])},
+ fx:{t:'잡았을 때 효과',o:[['text','“POP!” 글자','잡은 자리에 "POP!" 글자를 0.5초 보여 주기'],['star','⭐ 별 반짝','잡은 자리에 별 (그림 이름 "star")을 0.5초 보여 주기'],['none','그냥 사라지기','효과 없이 바로 사라지기']]},
+ point:{t:'점수',o:[['one','잡을 때마다 1점','1마리 잡을 때마다 1점'],['quick','빨리 잡으면 3점','나온 지 0.7초 안에 잡으면 3점, 늦게 잡으면 1점']]},
+ miss:{t:'놓쳤을 때',o:[['none','괜찮아요','아무 일 없음'],['score','점수 -1','점수가 1점 줄어듦 (0점 아래로는 안 내려감)'],['life','목숨 -1 (3개)','목숨 3개로 시작해서 1개 줄고, 0이 되면 GAME OVER']]},
+ time:{t:'제한 시간',o:[30,45,60].map(n=>[n,n+'초',`${n}초 (화면에 남은 시간을 보여 주고 0이 되면 TIME OVER)`])},
+ goal:{t:'이기는 조건',o:[...[10,15,20].map(n=>[n,n+'점 얻기',`제한 시간 안에 ${n}점을 얻으면 YOU WIN!`]),['none','최고 점수 도전','없음 (시간이 끝날 때까지 점수를 많이 얻기)']]},
+ hard:{t:'점점 어려워지기',o:[['stay','점점 빨리 숨기','점수가 1점 오를 때마다 나와 있는 시간이 0.05초씩 짧아지기 (가장 짧아도 0.4초)'],['delay','점점 자주 나오기','점수가 1점 오를 때마다 숨어 있는 시간이 0.05초씩 짧아지기 (가장 짧아도 0.2초)'],['run','옆으로 도망가기','점수가 1점 오를 때마다 0.3씩 더 빠르게 옆으로 도망가기 (최대 5, 화면 끝에서는 방향 바꾸기)'],['none','그대로','없음']]},
+ gold:{t:'황금 두더지 ✨',o:[['five','10번에 1번, 5점','10번에 1번꼴로 황금 두더지 (그림 이름 "gold_mole")가 대신 나오고, 잡으면 5점'],['often','5번에 1번, 3점','5번에 1번꼴로 황금 두더지 (그림 이름 "gold_mole")가 대신 나오고, 잡으면 3점'],['time','10번에 1번, 시간 +5초','10번에 1번꼴로 황금 두더지 (그림 이름 "gold_mole")가 대신 나오고, 잡으면 보통 점수에 더해 남은 시간이 5초 늘어남'],['none','없음','없음']]},
+ trap:{t:'함정 폭탄 💣',o:[['minus','클릭하면 점수 -3','4번에 1번꼴로 폭탄 (그림 이름 "bomb")이 대신 나오고, 클릭하면 점수가 3점 줄어듦 (0점 아래로는 안 내려감)'],['time','클릭하면 시간 -5초','4번에 1번꼴로 폭탄 (그림 이름 "bomb")이 대신 나오고, 클릭하면 남은 시간이 5초 줄어듦'],['over','클릭하면 끝','4번에 1번꼴로 폭탄 (그림 이름 "bomb")이 대신 나오고, 클릭하면 바로 GAME OVER'],['none','없음','없음']]},
+};
+const DEF={name:'두더지를 잡아라',target:'mole',place:'free',bg:'yellowgreen',delay:'mid',stay:'mid',fx:'text',point:'one',miss:'none',time:45,goal:10,hard:'stay',gold:'five',trap:'minus'};
+const isTimer=k=>k==='delay'||k==='stay';
+const timers=C=>C.lab?{delay:C.lab.slice(0,2),stay:C.lab.slice(2)}:{delay:DELAY[C.delay],stay:STAY[C.stay]};
+const optOf=(k,C)=>isTimer(k)&&C.lab?['lab',`🧪 ${sec(timers(C)[k])}`,`${sec(timers(C)[k])} 사이에서 매번 랜덤 (내가 실험해서 정한 숫자)`]:COND[k].o.find(o=>o[0]===C[k])||COND[k].o[0];
+function fixC(C){for(const k in COND)if(!COND[k].o.some(o=>o[0]===C[k]))C[k]=DEF[k];if(typeof C.name!=='string')C.name=DEF.name;
+  const l=C.lab;C.lab=Array.isArray(l)&&l.length===4&&l.every(x=>typeof x==='number'&&x>=0.2&&x<=5)&&l[0]<=l[1]&&l[2]>=0.4&&l[2]<=l[3]?l:null;return C;}
+/* 제한 시간 동안 잡을 것이 몇 번쯤 나오는지 (폭탄은 빼고) */
+function chances(C){const t=timers(C),mid=r=>(r[0]+r[1])/2;return Math.round(C.time/(mid(t.delay)+Math.min(0.7,mid(t.stay)))*(C.trap==='none'?1:0.75));}
+
+/* =============== 고른 조건으로 만드는 예시 코드 (기본틀 · 미리보기 · 따라잡기) =============== */
+const ORDER=['base','hero','pop','click','score','time','hard','gold','record','trap'];
+function gen(stage,C){
+  const n=ORDER.indexOf(stage),on=k=>n>=ORDER.indexOf(k);
+  const H=on('hero'),P=on('pop'),K=on('click'),Sc=on('score'),T=on('time'),hard=on('hard')?C.hard:'none',trap=on('trap')?C.trap:'none',gold=on('gold')?C.gold:'none',R=on('record'),
+    fx=K?C.fx:'none',miss=Sc?C.miss:'none',quick=Sc&&C.point==='quick',seen=quick||R,win=T&&C.goal!=='none',E=T||miss==='life',t=timers(C);
+  const dark=C.bg==='midnightblue',big=dark?'yellow':'darkred';
+  const v=[],f=[],u=[],k=[],g=[],d=[`    screen.fill("${C.bg}")`,'    screen.draw.filled_rect(Rect(0, 0, WIDTH, TOP), "darkslategray")'];
+  if(H){
+    if(C.place==='holes'){v.push('HOLES = [(150, 120), (300, 120), (450, 120),','         (150, 230), (300, 230), (450, 230),','         (150, 340), (300, 340), (450, 340)]');
+      d.push('    for hole in HOLES:',`        screen.draw.filled_circle(hole, 40, "${dark?'black':'saddlebrown'}")`);}
+    v.push(`target = Actor("${C.target}", (300, 230))`);
+    f.push('','def new_place():    # 랜덤 자리로 옮긴다',...(C.place==='holes'?['    target.pos = random.choice(HOLES)']:['    target.x = random.randint(40, WIDTH - 40)','    target.y = random.randint(TOP + 40, HEIGHT - 40)']));
+    if(!P)f.push('','new_place()');
+    d.push(...(P?['    if showing:','        target.draw()']:['    target.draw()']));
+  }
+  if(P){
+    const r=x=>`random.uniform(${x[0]}, ${x[1]})`;
+    v.push('showing = False    # 지금 나와 있으면 True',`timer = ${r(t.delay)}    # 남은 시간(초)`);
+    f.push('','def pop_up():    # 나타난다',`    global showing, timer${seen?', seen':''}`,'    new_place()','    showing = True',
+      hard==='stay'?`    timer = max(0.4, ${r(t.stay)} - score * 0.05)`:`    timer = ${r(t.stay)}`);
+    if(seen)f.push('    seen = 0');
+    if(trap!=='none'||gold!=='none')f.push(`    target.image = "${C.target}"`);
+    if(gold!=='none')f.push(`    if random.randint(1, ${gold==='often'?5:10}) == 1:`,'        target.image = "gold_mole"');
+    if(trap!=='none')f.push('    if random.randint(1, 4) == 1:','        target.image = "bomb"');
+    f.push('','def hide():    # 숨는다','    global showing, timer','    showing = False',
+      hard==='delay'?`    timer = max(0.2, ${r(t.delay)} - score * 0.05)`:`    timer = ${r(t.delay)}`);
+    g.push('timer');
+  }
+  if(fx!=='none'){
+    v.push('effect_time = 0    # 효과를 보여 줄 남은 시간(초)');g.push('effect_time');
+    if(fx==='star'){v.push('star = Actor("star", (300, 230))');d.push('    if effect_time > 0:','        star.draw()');}
+    else{v.push('effect_pos = (300, 230)');d.push('    if effect_time > 0:',`        screen.draw.text("POP!", center=effect_pos, fontsize=44, color="${big}")`);}
+  }
+  if(Sc){v.push('score = 0');d.push('    screen.draw.text("Score: " + str(score), (12, 14), fontsize=36)');}
+  if(R){v.push('caught = 0    # 잡은 수','missed = 0    # 놓친 수','react_sum = 0    # 잡는 데 걸린 시간을 모두 더한 값');g.push('missed');}
+  if(seen){v.push('seen = 0    # 나온 지 몇 초 지났는지');g.push('seen');}
+  if(miss==='score')g.push('score');
+  if(miss==='life'){v.push('lives = 3');g.push('lives');d.push('    screen.draw.text("Lives: " + str(lives), (240, 14), fontsize=36)');}
+  if(T){v.push(`time_left = ${C.time}`);g.push('time_left');d.push('    screen.draw.text("Time: " + str(int(time_left)), (450, 14), fontsize=36)');}
+  if(E){v.push('end_text = ""    # 게임이 끝나면 여기에 글자가 들어간다');g.push('end_text');d.push('    if end_text:',...(R?['        # 끝나면 내 기록을 보여 준다','        screen.draw.filled_rect(Rect(80, 120, 440, 210), "darkslategray")','        screen.draw.text(end_text, center=(300, 170), fontsize=70, color="yellow")','        screen.draw.text("Caught: " + str(caught) + "   Missed: " + str(missed), center=(300, 240), fontsize=36)','        if caught > 0:','            screen.draw.text("Average: " + str(round(react_sum / caught, 2)) + " sec", center=(300, 290), fontsize=36)']:[`        screen.draw.text(end_text, center=(300, 220), fontsize=80, color="${big}")`]));}
+  if(hard==='run'){v.push('way = 1    # 도망가는 방향 (1은 오른쪽, -1은 왼쪽)');g.push('way');}
+  if(g.length)u.push('    global '+g.join(', '));
+  if(E)u.push('    if end_text:','        return');
+  if(T)u.push('    # 제한 시간','    time_left -= dt','    if time_left <= 0:','        time_left = 0','        end_text = "TIME OVER"');
+  if(win)u.push(`    if score >= ${C.goal}:`,'        end_text = "YOU WIN!"');
+  if(fx!=='none')u.push('    effect_time -= dt');
+  if(seen)u.push('    seen += dt');
+  if(hard==='run')u.push('    # 옆으로 도망가기','    if showing:','        target.x += way * min(score * 0.3, 5)','        if target.left < 0:','            way = 1','        if target.right > WIDTH:','            way = -1');
+  if(P){
+    u.push('    # 남은 시간이 다 되면 숨거나 나타난다','    timer -= dt','    if timer <= 0:','        if showing:');
+    const m={none:[],score:['score = max(0, score - 1)'],life:['lives -= 1','if lives <= 0:','    end_text = "GAME OVER"']}[miss];if(R)m.unshift('missed += 1');
+    if(m.length){const b=trap!=='none';if(b)u.push('            if target.image != "bomb":');m.forEach(x=>u.push((b?'                ':'            ')+x));}
+    u.push('            hide()','        else:','            pop_up()');
+  }
+  if(!u.length)u.push('    pass');
+  if(K){
+    const kg=[...(fx==='none'?[]:fx==='star'?['effect_time']:['effect_time','effect_pos']),...(Sc?['score']:[]),...(R?['caught','react_sum']:[]),...(trap==='time'||gold==='time'?['time_left']:[]),...(trap==='time'?[]:trap==='over'?['end_text']:[])];
+    const hit=[...(fx==='star'?['star.pos = target.pos','effect_time = 0.5']:fx==='text'?['effect_pos = target.pos','effect_time = 0.5']:[]),
+      ...(Sc?[...(gold==='five'||gold==='often'?['if target.image == "gold_mole":',`    score += ${gold==='five'?5:3}`,...(quick?['elif seen < 0.7:','    score += 3']:[]),'else:','    score += 1']
+        :quick?['if seen < 0.7:','    score += 3','else:','    score += 1']:['score += 1']),...(gold==='time'?['if target.image == "gold_mole":','    time_left += 5']:[])]:[]),
+      ...(R?['caught += 1','react_sum += seen']:[])];
+    k.push('def on_mouse_down(pos):');if(kg.length)k.push('    global '+kg.join(', '));
+    if(E)k.push('    if end_text:','        return');
+    k.push('    if showing and target.collidepoint(pos):');
+    if(trap!=='none')k.push('        if target.image == "bomb":','            '+{minus:'score = max(0, score - 3)',time:'time_left -= 5',over:'end_text = "GAME OVER"'}[trap],'        else:',...hit.map(x=>'            '+x));
+    else k.push(...hit.map(x=>'        '+x));
+    k.push('        hide()');
+  }
+  const nm=C.name.replace(/["\\\n\r]/g,'').trim()||DEF.name;
+  return [...(H?['import random','']:[]),`TITLE = "${nm}"`,'WIDTH = 600','HEIGHT = 400','TOP = 60    # 점수판의 높이','','# [1] 캐릭터와 변수, 함수를 만드는 곳',...v,...f,'',
+    '# [2] 화면을 그리는 곳 (1초에 60번 저절로 실행)','def draw():',...d,'',
+    '# [3] 시간과 규칙을 넣는 곳 (1초에 60번 저절로 실행, dt는 지난 시간)','def update(dt):',...u,
+    ...(k.length?['','# [4] 마우스를 클릭하는 순간 실행되는 곳',...k]:[])].join('\n')+'\n';
+}
+/*GEN-END*/
+
+/* =============== 단계 =============== */
+const ALL=[
+ {id:'plan',short:'조건 고르기'},
+ {id:'learn',short:'프롬프트 배우기'},
+ {id:'base',short:'기본틀 보기',title:'기본틀 살펴보기',conds:['bg'],mode:'tell',cap:'아직은 배경과 점수판 자리뿐이에요. 여기에 하나씩 채워 넣어요.',
+  desc:'게임의 뼈대가 되는 코드를 미리 넣어 두었어요. 실행해 보고, 모르는 부분을 AI에게 물어보세요.',
+  learn:'기본틀은 <b>[1] 만들기</b>, <b>[2] 그리기</b>, <b>[3] 움직이기</b> 세 칸이에요. <b>TOP</b>은 점수판의 높이예요. 잡을 것은 이 아래에만 나와야 해요.',
+  weak:['배경을 멋지게 꾸며 줘.','‘멋지게’는 사람마다 달라요. 무엇을 그릴지, 몇 개나 그릴지, 어디에 그릴지가 빠졌어요.'],
+  ask:[['배경에 무엇을 넣거나 바꾸고 싶나요?',['꽃을 그려 줘','나무를 그려 줘']],['화면의 어디에 있으면 좋을까요?',['화면 네 구석에','화면 아래쪽에']],['몇 개, 어떤 색, 어떤 크기인가요?',['4개를','하얀색으로','노란색으로']],['특별히 지킬 것이 있나요?',['만약 글자와 겹치면 글자가 앞에 보이게 해 줘']]],
+  tell:['이 코드가 하는 일을 한 줄씩 쉽게 설명해 줘.','draw()와 update()는 뭐가 달라?','TOP = 60은 화면의 어디쯤이야?'],
+  checks:['실행하면 내가 고른 배경과 위쪽 점수판 자리가 나와요.','draw()와 update()가 무슨 일을 하는지 말할 수 있어요.']},
+ {id:'hero',short:'랜덤 자리',title:'랜덤 자리에 나타나기',conds:['target','place'],cap:'게임을 실행할 때마다 다른 자리에 나와요.',
+  desc:'잡을 것을 화면에 하나 놓아요. 그런데 자리는 컴퓨터가 주사위를 굴리듯 랜덤으로 정해요.',
+  learn:'<b>랜덤</b>은 무엇이 나올지 미리 알 수 없는 거예요. 하지만 <b>어디부터 어디까지</b>인지는 우리가 정해야 해요. 안 그러면 화면 밖이나 점수판 위에 나올 수 있어요.',
+  weak:['두더지를 아무 데나 놓아 줘.','‘아무 데나’의 끝이 어디인지 빠졌어요. 화면 밖이나 점수판 위에 나와도 될까요?'],
+  ask:[['무엇을 하면 좋겠나요?',['잡을 것을 나타내 줘']],['어디에 나오나요?',['점수판 아래에서','내가 고른 자리에']],['몇 개를, 어떻게 정한 자리에 놓나요?',['1개만','자리는 랜덤으로']],['꼭 지킬 것이 있나요?',['만약 화면 끝에 가까워도 그림이 잘리지 않게 해 줘']]],
+  tell:['random은 무슨 일을 해?','random.randint(40, 560)에서 숫자 두 개는 무슨 뜻이야?'],
+  checks:['실행할 때마다 다른 자리에 나와요. (다섯 번 넘게 실행해 보세요)','그림이 화면 밖으로 잘리거나 점수판을 가리지 않아요.']},
+ {id:'pop',short:'나왔다 숨기',title:'랜덤 시간으로 나왔다 숨기',conds:['delay','stay'],cap:'숨어 있는 시간도, 나와 있는 시간도 매번 달라요.',
+  desc:'두더지잡기의 심장이에요! 랜덤 시간만큼 숨어 있다가 나오고, 랜덤 시간만큼 있다가 다시 숨어요.',
+  learn:'시간이 <b>두 가지</b>예요. <b>숨어 있는 시간</b>(나오기 전 기다림)과 <b>나와 있는 시간</b>(보이는 동안). 둘을 따로 말하지 않으면 AI가 하나로 합쳐 버릴 수 있어요.',
+  weak:['두더지가 가끔 나왔다가 사라지게 해 줘.','몇 초쯤 숨어 있는지, 몇 초쯤 나와 있는지, 다시 나올 때 자리가 바뀌는지가 빠졌어요.'],
+  ask:[['무엇이 어떻게 되면 좋겠나요?',['나왔다가 숨기를 되풀이하게 해 줘']],['언제 나오고, 다시 나올 때는 어디에 나오나요?',['숨어 있는 시간이 끝날 때','나올 때마다 새로운 랜덤 자리에']],['얼마나 숨어 있고, 얼마나 나와 있나요?',['숨어 있는 시간은 내가 고른 범위에서 랜덤으로','나와 있는 시간도 내가 고른 범위에서 랜덤으로']],['시간이 다 되면 어떻게 되나요?',['만약 나와 있는 시간이 끝나면 숨게 해 줘','만약 숨으면 시간을 새로 랜덤으로 뽑아 줘']]],
+  tell:['dt는 무슨 뜻이야?','timer가 0이 되면 무슨 일이 생겨?','random.uniform과 random.randint는 뭐가 달라?'],
+  checks:['나왔다가 숨기를 계속 되풀이해요.','나올 때마다 자리가 바뀌어요.','기다리는 시간과 나와 있는 시간이 매번 달라요. (손뼉을 치며 세어 보세요)']},
+ {id:'click',short:'클릭해서 잡기',title:'마우스로 클릭해서 잡기',conds:['fx'],cap:'나와 있을 때 정확히 클릭하면 잡혀요!',
+  desc:'나와 있는 동안 마우스로 클릭하면 잡히게 해요. 빈 곳을 클릭하면 아무 일도 없어야 해요.',
+  learn:'클릭한 <b>자리(pos)</b>가 그림 <b>안쪽</b>인지 확인해야 해요. 그리고 <b>숨어 있을 때는</b> 그 자리를 눌러도 잡히면 안 돼요. AI가 자주 빠뜨리는 곳이에요!',
+  weak:['클릭하면 잡히게 해 줘.','빈 곳을 클릭했을 때, 숨어 있을 때 클릭했을 때, 잡힌 다음에는 어떻게 되는지가 빠졌어요.'],
+  ask:[['무엇을 만들고 싶나요?',['마우스로 잡을 수 있게 해 줘']],['언제, 어디를 클릭해야 잡히나요?',['나와 있을 때 그림 위를 클릭하면']],['잡으면 어떻게 보이나요?',['내가 고른 효과가 0.5초 보이게','한 번 클릭하면 바로 숨게']],['잡히면 안 되는 때는 언제인가요?',['만약 숨어 있을 때 클릭하면 아무 일도 없게 해 줘','만약 빈 곳을 클릭하면 아무 일도 없게 해 줘']]],
+  tell:['on_mouse_down(pos)에서 pos는 뭐야?','클릭한 곳이 그림 안인지 어떻게 알아내?'],
+  checks:['그림을 클릭하면 바로 잡혀요.','빈 곳을 클릭하면 아무 일도 없어요.','숨어 있을 때, 조금 전에 있던 자리를 클릭해도 잡히지 않아요.']},
+ {id:'score',short:'점수',title:'점수 얻기와 놓치기',conds:['point','miss'],cap:'잡으면 점수가 올라요. 놓치면 내가 고른 일이 생겨요.',
+  desc:'잡으면 점수를 얻고, 놓치면 어떤 일이 생길지 정해요.',
+  learn:'규칙은 <b>“만약 ~하면 ~해 줘”</b>로 말하면 AI가 잘 알아들어요. ‘놓쳤다’가 무슨 뜻인지도 알려 주세요. <b>못 잡았는데 숨어 버린 것</b>이에요.',
+  weak:['점수 넣어 줘.','언제 몇 점이 오르는지, 점수를 어디에 보여 줄지, 놓치면 어떻게 되는지가 빠졌어요.'],
+  ask:[['무엇을 만들고 싶나요?',['점수를 만들어 줘','점수를 화면에 보여 줘']],['언제 점수가 오르고, 점수는 어디에 보이나요?',['클릭해서 잡을 때','점수판 왼쪽에']],['한 번에 몇 점인가요?',['내가 고른 점수만큼','0점에서 시작해서']],['놓치면 어떻게 되나요?',['만약 못 잡았는데 숨어 버리면 내가 고른 대로 해 줘']]],
+  tell:['점수가 오르는 부분은 몇 번째 줄이야?','global은 왜 써?','str(score)는 무슨 뜻이야?'],
+  checks:['잡으면 내가 고른 만큼 점수가 올라요.','한 번 나왔을 때 여러 번 클릭해도 점수는 한 번만 올라요.','놓쳤을 때 내가 고른 대로 돼요.']},
+ {id:'time',short:'제한 시간과 승리',title:'제한 시간과 이기는 조건',conds:['time','goal'],cap:'시간이 줄어들고, 목표를 이루면 YOU WIN!',
+  desc:'시간이 정해져 있어야 두근두근해요. 언제 끝나고 언제 이기는지 정해요.',
+  learn:'게임이 <b>끝난 다음</b>도 생각해야 해요. 끝났는데도 계속 나오거나 클릭해서 점수가 오르면 이상하겠죠?',
+  weak:['시간 제한 넣어 줘.','몇 초인지, 남은 시간을 어디에 보여 줄지, 시간이 끝나면 어떻게 되는지, 언제 이기는지가 빠졌어요.'],
+  ask:[['무엇을 만들고 싶나요?',['제한 시간을 만들어 줘','남은 시간을 화면에 보여 줘']],['언제 끝나고, 시간은 어디에 보이나요?',['남은 시간이 0이 될 때','점수판 오른쪽에']],['몇 초이고, 어떻게 줄어드나요?',['내가 고른 제한 시간에서 시작해서','1초에 1씩 줄어들게']],['어떻게 되면 이기고, 끝난 다음에는 어떻게 되나요?',['만약 이기는 조건을 이루면 YOU WIN을 크게 쓰고 멈춰 줘','만약 시간이 다 되면 TIME OVER를 크게 쓰고 멈춰 줘','만약 게임이 끝나면 클릭해도 점수가 오르지 않게 해 줘']]],
+  tell:['time_left -= dt는 무슨 뜻이야?','게임이 끝나면 왜 return을 써?'],
+  checks:['남은 시간이 1초에 1씩 줄어요.','시간이 다 되거나 목표를 이루면 큰 글자가 나오고 멈춰요.','끝난 다음에는 클릭해도 점수가 오르지 않아요.']},
+ {id:'hard',short:'점점 어렵게',title:'점점 어려워지게 하기',conds:['hard'],cap:'점수가 오를수록 잡기 어려워져요.',when:C=>C.hard!=='none',
+  desc:'오래 해도 지루하지 않게, 갈수록 어려워지게 해요.',
+  learn:'너무 빨리 어려워지면 재미없어요. 해 보고 <b>“0.05초 말고 0.03초씩”</b>처럼 숫자를 바꿔 부탁하며 알맞게 맞춰 보세요.',
+  weak:['더 어렵게 해 줘.','무엇이 어려워지는지, 언제부터, 얼마나 어려워지는지가 빠졌어요.'],
+  ask:[['무엇이 달라지면 어려워지나요?',['더 빨리 숨게 해 줘','더 자주 나오게 해 줘','옆으로 도망가게 해 줘']],['언제 어려워지나요?',['점수가 1점 오를 때마다','5점부터']],['한 번에 얼마나 달라지나요?',['0.05초씩 짧게','0.3씩 더 빠르게']],['너무 어려워지면 어떻게 하나요?',['만약 잡을 수 없을 만큼 짧아지면 거기서 더 줄이지 말아 줘']]],
+  tell:['게임이 어려워지는 부분을 설명해 줘.','더 천천히 어려워지게 하려면 어떤 숫자를 바꿔?'],
+  checks:['점수가 오르면 정말 어려워져요.','어려워져도 잡을 수는 있어요.']},
+ {id:'gold',short:'황금 두더지',title:'가끔 나오는 황금 두더지',conds:['gold'],cap:'반짝이는 황금 두더지가 가끔 나와요. 놓치지 마세요!',when:C=>C.gold!=='none',
+  desc:'가끔씩만 나와서 더 반가운 황금 두더지를 넣어요. 얼마나 자주 나올지는 확률로 정해요.',
+  learn:'<b>10번에 1번꼴</b>은 딱 열 번째마다 나온다는 뜻이 아니에요. 나올 때마다 <b>10칸짜리 뽑기</b>를 새로 하는 거예요. 그래서 연달아 두 번 나오기도 하고, 스무 번 동안 안 나오기도 해요.',
+  weak:['황금 두더지도 가끔 나오게 해 줘.','‘가끔’이 몇 번에 한 번인지, 잡으면 무엇이 좋은지, 보통 두더지와 함께 나오는지 대신 나오는지가 빠졌어요.'],
+  ask:[['무엇을 넣고 싶나요?',['황금 두더지가 나오게 해 줘']],['언제, 어디에 나오나요?',['잡을 것이 나올 차례에 대신','똑같이 랜덤 자리에']],['얼마나 자주 나오고, 잡으면 무엇을 얻나요?',['내가 고른 확률로','내가 고른 보너스만큼']],['꼭 지킬 것이 있나요?',['만약 황금 두더지가 나온 다음에는 다시 보통 그림으로 돌아오게 해 줘']]],
+  tell:['random.randint(1, 10) == 1은 왜 10번에 1번꼴이야?','확률을 더 높이려면 어떤 숫자를 바꿔?'],
+  checks:['황금 두더지가 가끔 나와요. (안 나오면 몇 판 더 해 보세요)','잡으면 내가 고른 보너스를 얻어요.','황금 두더지 다음에는 보통 그림이 다시 나와요.']},
+ {id:'record',short:'내 기록 분석',title:'끝나면 내 기록 보여 주기',conds:[],cap:'게임이 끝나면 잡은 수, 놓친 수, 평균 반응 시간이 나와요.',
+  desc:'게임이 끝나면 내 기록이 숫자로 나오게 해요. 그 숫자를 보고 게임이 너무 쉬운지 어려운지 알아내요.',
+  learn:'<b>평균 반응 시간</b>은 나온 순간부터 잡을 때까지 걸린 시간을 모두 더해서 <b>잡은 수로 나눈</b> 값이에요. 하나도 못 잡으면 0으로 나누게 되어 오류가 나니, 그때는 어떻게 할지도 말해 주세요.',
+  weak:['내 기록을 보여 줘.','어떤 기록인지, 언제 어디에 보여 줄지, 하나도 못 잡았을 때는 어떻게 할지가 빠졌어요.'],
+  ask:[['어떤 기록을 보여 주면 좋겠나요?',['잡은 수를 보여 줘','놓친 수를 보여 줘','평균 반응 시간을 보여 줘']],['언제, 어디에 보여 주나요?',['게임이 끝났을 때','화면 가운데 끝났다는 글자 아래에']],['어떻게 재고, 어떻게 보여 주나요?',['반응 시간은 나온 순간부터 클릭해서 잡을 때까지 재기','평균은 소수점 둘째 자리까지']],['특별한 때는 어떻게 하나요?',['만약 하나도 못 잡았으면 평균은 보여 주지 마','만약 못 잡았는데 숨으면 놓친 수를 1 늘려 줘']]],
+  tell:['평균 반응 시간은 코드에서 어떻게 구해?','round(숫자, 2)는 무슨 뜻이야?'],
+  checks:['게임이 끝나면 세 가지 기록이 나와요.','내가 세어 본 잡은 수와 화면의 숫자가 같아요.','한 번도 클릭하지 않고 끝까지 기다려도 오류가 나지 않아요.']},
+ {id:'trap',short:'함정과 아이디어',title:'함정과 내 아이디어 넣기',conds:['trap'],cap:'가끔 폭탄이 나와요. 클릭하지 말고 참으세요! 내 아이디어도 더해 보세요.',
+  desc:'클릭하면 안 되는 함정을 넣고, 세상에 하나뿐인 내 아이디어를 더해요. 한 번에 하나씩 부탁하면 잘못됐을 때 찾기 쉬워요.',
+  learn:'여기부터는 정답이 없어요. <b>하나 부탁 → 실행 → 확인</b>을 되풀이하면서 내 게임을 키워 보세요.',
+  weak:['재미있는 함정 넣어 줘.','어떤 함정인지, 얼마나 자주 나오는지, 클릭하면 무슨 일이 생기는지가 빠졌어요.'],
+  ask:[['하나만 골라 보세요. 무엇을 넣고 싶나요?',['함정 폭탄이 나오게 해 줘','두 마리가 한꺼번에 나오게 해 줘','다시 시작하기를 넣어 줘']],['언제, 어디에 나오나요?',['잡을 것 대신 랜덤 자리에','R 키를 누를 때']],['몇 개가, 얼마나 자주인가요?',['4번에 1번꼴로','10초마다 1개씩']],['그것을 클릭하거나 놓치면 어떻게 되나요?',['만약 폭탄을 클릭하면 내가 고른 벌칙이 생기게 해 줘','만약 폭탄을 클릭하지 않고 숨으면 아무 일도 없게 해 줘']]],
+  tell:['내 게임 코드 전체가 어떤 순서로 돌아가는지 설명해 줘.','이 게임을 더 재미있게 할 아이디어를 3개만 말해 줘. 코드는 쓰지 마.'],
+  checks:['함정이 가끔 나오고, 클릭하면 벌칙이 있어요. (없음을 골랐다면 넘어가요)','내 아이디어를 하나 넘게 넣었어요.','앞 단계에서 만든 것도 그대로 잘 돼요.']},
+ {id:'end',short:'발표하기'},
+];
+const ING=['무엇을','어디서·언제','얼마나·어떻게','만약'];
+const FIXQ=[['무엇을 했을 때','무엇을 클릭했거나 얼마나 기다렸을 때 생긴 일인가요?',['게임을 실행했을 때','그림을 클릭했을 때','빈 곳을 클릭했을 때','시간이 다 됐을 때']],
+ ['지금은 이렇게 돼','화면에서 본 그대로 써 보세요.',['아무 일도 안 일어나','한 번 숨은 뒤 다시 안 나와','늘 같은 자리에만 나와','앞에서 되던 것이 안 돼']],
+ ['이렇게 되어야 해','원래 바랐던 모습을 숫자까지 넣어 써 보세요.',['한 번 클릭하면 1점만 올라야 해','2초 안에 다른 자리에 다시 나와야 해']]];
+
+/* =============== 저장 =============== */
+const KEY='vibe-mole-v1';
+let S={rec:[],box:{},ans:{},asked:{},free:{},prac:'',id:'plan',C:{...DEF},code:'',hist:[],say:{},chk:{},fin:{},log:[],r:['','',''],base:''};
+try{Object.assign(S,JSON.parse(localStorage.getItem(KEY)||'{}'));}catch(e){}
+S.C=fixC({...DEF,...S.C});
+const save=()=>{try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}};
+const code=$('code');
+let mode='make';
+const steps=()=>ALL.filter(s=>!s.when||s.when(S.C)||s.id===S.id);
+const cur=()=>ALL.find(s=>s.id===S.id);
+const making=()=>!['plan','learn','end'].includes(S.id);
+
+/* =============== 파이썬 실행기 (Web Worker + Pyodide) =============== */
+let worker=null,readyP=null,isReady=false,reqs={};
+/* jsDelivr가 막혀 있으면(학교 방화벽 등) 허브에 같이 올려 둔 사본을 써요 */
+const PY_BASES=['https://cdn.jsdelivr.net/pyodide/v0.26.4/full/',new URL('../pyodide/v0.26.4/',location.href).href];
+function startWorker(){
+  setPy('load');isReady=false;
+  const w=new Worker(URL.createObjectURL(new Blob([$('wsrc').textContent],{type:'text/javascript'})));
+  worker=w;let res;readyP=new Promise(r=>res=r);
+  w.onmessage=e=>{if(w!==worker)return;const d=e.data;
+    if(d.type==='ready'){isReady=true;setPy('ok');res();}
+    else if(d.type==='fail')setPy('fail');
+    else if(d.type==='print')addPrint(d.s);
+    else if(d.type==='frame')onFrame(JSON.parse(d.r));
+    else if(d.type==='reply'&&reqs[d.id]){const q=reqs[d.id];delete reqs[d.id];clearTimeout(q.t);q.resolve(JSON.parse(d.r));}
+  };
+  w.onerror=e=>{e.preventDefault();if(w===worker&&!isReady)setPy('fail');};
+  w.postMessage({type:'init',prelude:$('prelude').textContent,bases:PY_BASES});
+}
+function setPy(s){
+  $('pyDot').className='dot'+(s==='ok'?' ok':s==='fail'?' bad':'');
+  $('pyStatus').textContent=s==='ok'?'파이썬 준비 완료':s==='fail'?'파이썬을 불러오지 못했어요. 인터넷 연결을 확인하고 새로고침해 주세요.':'파이썬 준비 중… (처음 한 번은 10초쯤 걸려요)';
+}
+/* 끝나지 않는 코드(무한 반복)면 실행기를 버리고 새로 띄운다 */
+function hang(){
+  stopGame();worker.terminate();
+  for(const k in reqs){clearTimeout(reqs[k].t);reqs[k].resolve(null);}reqs={};
+  startWorker();
+}
+async function call(msg,ms){
+  await readyP;
+  return new Promise(resolve=>{
+    const id=Math.random().toString(36).slice(2);
+    const t=setTimeout(()=>{delete reqs[id];resolve(null);hang();},ms);
+    reqs[id]={resolve,t};worker.postMessage({...msg,id});
+  });
+}
+const TIMEOUT_ERR={type:'Timeout',short:'게임이 멈췄어요 (끝나지 않는 반복 의심)',line:null};
+
+/* =============== 게임 화면 =============== */
+const cv=$('stage'),ctx=cv.getContext('2d');
+const GM={running:false,W:800,H:600,keys:new Set(),events:[],last:0,due:0,wait:false,dog:null,src:''};
+function setupCanvas(w,h){
+  GM.W=cv.width=Math.max(50,Math.min(w,1600));GM.H=cv.height=Math.max(50,Math.min(h,1200));
+  ctx.fillStyle='#000';ctx.fillRect(0,0,GM.W,GM.H);
+  $('stageInfo').textContent=`화면 크기 ${GM.W} × ${GM.H}`;
+}
+function stageState(on){
+  $('stopBtn').disabled=!on;$('runBtn').textContent=on?'↻ 처음부터 다시':'▶ 게임 실행';
+  $('overlay').hidden=on;
+  if(!on)$('overlay').textContent='▶ 게임 실행을 누르면 여기에서 게임이 돌아가요';
+}
+const ANCH={topleft:['left','top'],midtop:['center','top'],topright:['right','top'],midleft:['left','middle'],center:['center','middle'],midright:['right','middle'],bottomleft:['left','bottom'],midbottom:['center','bottom'],bottomright:['right','bottom']};
+/* 우주선·폭탄 그림 (images/ship.png, bomb.png와 같은 그림). 두더지는 이모지가 없어서 직접 그린 그림을 🐹(두더지), 🐭(황금 두더지) 자리에 쓴다 */
+const SPRITE={'🚀':new Image(),'💣':new Image(),'🐹':new Image(),'🐭':new Image()};
+SPRITE['🐭'].src='data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHdpZHRoPSIxMTIiIGhlaWdodD0iMTEyIiB2aWV3Qm94PSIwIDAgMTEyIDExMiI+PGVsbGlwc2UgY3g9IjU2IiBjeT0iNjIiIHJ4PSI0MyIgcnk9IjQ1IiBmaWxsPSIjZjViODFjIiBzdHJva2U9IiMzYjI0MTUiIHN0cm9rZS13aWR0aD0iNCIvPjxlbGxpcHNlIGN4PSI1NiIgY3k9Ijc4IiByeD0iMjciIHJ5PSIyNSIgZmlsbD0iI2ZmZWFhMyIvPjxjaXJjbGUgY3g9IjM3IiBjeT0iNDYiIHI9IjciIGZpbGw9IiMxZDEyMGEiLz48Y2lyY2xlIGN4PSI3NSIgY3k9IjQ2IiByPSI3IiBmaWxsPSIjMWQxMjBhIi8+PGNpcmNsZSBjeD0iMzkuNTAwIiBjeT0iNDMuNTAwIiByPSIyLjQwMCIgZmlsbD0iI2ZmZiIvPjxjaXJjbGUgY3g9Ijc3LjUwMCIgY3k9IjQzLjUwMCIgcj0iMi40MDAiIGZpbGw9IiNmZmYiLz48cGF0aCBkPSJNMzAgNjZsLTIwLTVNMzAgNzJsLTIxIDNNODIgNjZsMjAtNU04MiA3MmwyMSAzIiBzdHJva2U9IiMzYjI0MTUiIHN0cm9rZS13aWR0aD0iMyIgc3Ryb2tlLWxpbmVjYXA9InJvdW5kIi8+PGVsbGlwc2UgY3g9IjU2IiBjeT0iNjIiIHJ4PSIxMiIgcnk9IjkiIGZpbGw9IiNmMDdmOTMiIHN0cm9rZT0iIzhkM2E0YiIgc3Ryb2tlLXdpZHRoPSIzIi8+PGVsbGlwc2UgY3g9IjUyIiBjeT0iNTkiIHJ4PSIzLjUwMCIgcnk9IjIuMjAwIiBmaWxsPSIjZmZkMGQ4Ii8+PHBhdGggZD0iTTQ1IDc3cTExIDkgMjIgMCIgZmlsbD0ibm9uZSIgc3Ryb2tlPSIjM2IyNDE1IiBzdHJva2Utd2lkdGg9IjMiIHN0cm9rZS1saW5lY2FwPSJyb3VuZCIvPjxyZWN0IHg9IjUwIiB5PSI4MCIgd2lkdGg9IjEyIiBoZWlnaHQ9IjEwIiByeD0iMiIgZmlsbD0iI2ZmZiIgc3Ryb2tlPSIjM2IyNDE1IiBzdHJva2Utd2lkdGg9IjIiLz48cGF0aCBkPSJNMTIgOTRxMi0xNCAxMy0xMyAxMSAwIDExIDE0ek03NiA5NXEwLTE0IDExLTE0IDExLTEgMTMgMTN6IiBmaWxsPSIjZmZkOTY4IiBzdHJva2U9IiMzYjI0MTUiIHN0cm9rZS13aWR0aD0iMyIgc3Ryb2tlLWxpbmVqb2luPSJyb3VuZCIvPjxwYXRoIGQ9Ik05OCA2bDQgMTAgMTAgNC0xMCA0LTQgMTAtNC0xMC0xMC00IDEwLTR6TTE0IDEwbDMgNyA3IDMtNyAzLTMgNy0zLTctNy0zIDctM3oiIGZpbGw9IiNmZmYiIHN0cm9rZT0iIzhhNWEwMCIgc3Ryb2tlLXdpZHRoPSIyIiBzdHJva2UtbGluZWpvaW49InJvdW5kIi8+PC9zdmc+';
+SPRITE['🐹'].src='data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHdpZHRoPSIxMTIiIGhlaWdodD0iMTEyIiB2aWV3Qm94PSIwIDAgMTEyIDExMiI+PGVsbGlwc2UgY3g9IjU2IiBjeT0iNjIiIHJ4PSI0MyIgcnk9IjQ1IiBmaWxsPSIjN2E1MjM2IiBzdHJva2U9IiMzYjI0MTUiIHN0cm9rZS13aWR0aD0iNCIvPjxlbGxpcHNlIGN4PSI1NiIgY3k9Ijc4IiByeD0iMjciIHJ5PSIyNSIgZmlsbD0iI2M5OWI3NCIvPjxjaXJjbGUgY3g9IjM3IiBjeT0iNDYiIHI9IjciIGZpbGw9IiMxZDEyMGEiLz48Y2lyY2xlIGN4PSI3NSIgY3k9IjQ2IiByPSI3IiBmaWxsPSIjMWQxMjBhIi8+PGNpcmNsZSBjeD0iMzkuNTAwIiBjeT0iNDMuNTAwIiByPSIyLjQwMCIgZmlsbD0iI2ZmZiIvPjxjaXJjbGUgY3g9Ijc3LjUwMCIgY3k9IjQzLjUwMCIgcj0iMi40MDAiIGZpbGw9IiNmZmYiLz48cGF0aCBkPSJNMzAgNjZsLTIwLTVNMzAgNzJsLTIxIDNNODIgNjZsMjAtNU04MiA3MmwyMSAzIiBzdHJva2U9IiMzYjI0MTUiIHN0cm9rZS13aWR0aD0iMyIgc3Ryb2tlLWxpbmVjYXA9InJvdW5kIi8+PGVsbGlwc2UgY3g9IjU2IiBjeT0iNjIiIHJ4PSIxMiIgcnk9IjkiIGZpbGw9IiNmMDdmOTMiIHN0cm9rZT0iIzhkM2E0YiIgc3Ryb2tlLXdpZHRoPSIzIi8+PGVsbGlwc2UgY3g9IjUyIiBjeT0iNTkiIHJ4PSIzLjUwMCIgcnk9IjIuMjAwIiBmaWxsPSIjZmZkMGQ4Ii8+PHBhdGggZD0iTTQ1IDc3cTExIDkgMjIgMCIgZmlsbD0ibm9uZSIgc3Ryb2tlPSIjM2IyNDE1IiBzdHJva2Utd2lkdGg9IjMiIHN0cm9rZS1saW5lY2FwPSJyb3VuZCIvPjxyZWN0IHg9IjUwIiB5PSI4MCIgd2lkdGg9IjEyIiBoZWlnaHQ9IjEwIiByeD0iMiIgZmlsbD0iI2ZmZiIgc3Ryb2tlPSIjM2IyNDE1IiBzdHJva2Utd2lkdGg9IjIiLz48cGF0aCBkPSJNMTIgOTRxMi0xNCAxMy0xMyAxMSAwIDExIDE0ek03NiA5NXEwLTE0IDExLTE0IDExLTEgMTMgMTN6IiBmaWxsPSIjZjNiNDhlIiBzdHJva2U9IiMzYjI0MTUiIHN0cm9rZS13aWR0aD0iMyIgc3Ryb2tlLWxpbmVqb2luPSJyb3VuZCIvPjwvc3ZnPg==';
+SPRITE['🚀'].src='data:image/png;base64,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';
+SPRITE['💣'].src='data:image/png;base64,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';
+const GAME_PNG={ship:'data:image/png;base64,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',bomb:'data:image/png;base64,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'};
+function render(cmds,ctx=cv.getContext("2d")){
+  for(const c of cmds){
+    switch(c[0]){
+      case 'fill':ctx.fillStyle='#000';ctx.fillStyle=c[1];ctx.fillRect(0,0,GM.W,GM.H);break;
+      case 'circle':ctx.beginPath();ctx.arc(c[1],c[2],Math.max(0,c[3]),0,Math.PI*2);ctx.strokeStyle=c[4];ctx.lineWidth=c[5]||1;ctx.stroke();break;
+      case 'fcircle':ctx.beginPath();ctx.arc(c[1],c[2],Math.max(0,c[3]),0,Math.PI*2);ctx.fillStyle=c[4];ctx.fill();break;
+      case 'rect':ctx.strokeStyle=c[5];ctx.lineWidth=c[6]||1;ctx.strokeRect(c[1],c[2],c[3],c[4]);break;
+      case 'frect':ctx.fillStyle=c[5];ctx.fillRect(c[1],c[2],c[3],c[4]);break;
+      case 'line':ctx.beginPath();ctx.moveTo(c[1],c[2]);ctx.lineTo(c[3],c[4]);ctx.strokeStyle=c[5];ctx.lineWidth=c[6]||1;ctx.stroke();break;
+      case 'text':{const a=ANCH[c[4]]||ANCH.topleft;ctx.font=`${c[5]}px Jua, "Gowun Dodum", sans-serif`;ctx.textAlign=a[0];ctx.textBaseline=a[1];ctx.fillStyle=c[6];
+        String(c[1]).split('\n').forEach((ln,i)=>ctx.fillText(ln,c[2],c[3]+i*c[5]*1.15));break;}
+      case 'actor':{const im=SPRITE[c[1]];if(im&&im.complete&&im.naturalWidth){ctx.save();ctx.translate(c[2],c[3]);ctx.rotate(-(c[5]||0)*Math.PI/180);ctx.drawImage(im,-c[4]/2,-c[4]/2,c[4],c[4]);ctx.restore();break;}}
+      ctx.save();ctx.translate(c[2],c[3]);ctx.rotate(-(c[5]||0)*Math.PI/180+(c[1]==='🚀'?-Math.PI/4:0));ctx.font=`${c[4]*0.86}px "Segoe UI Emoji","Apple Color Emoji","Noto Color Emoji",serif`;ctx.textAlign='center';ctx.textBaseline='middle';ctx.fillStyle='#fff';ctx.fillText(c[1],0,2);ctx.restore();break;
+    }
+  }
+}
+async function startGame(src){
+  stopGame();clearPrint();showErr(null);$('resBox').innerHTML='';
+  $('overlay').hidden=false;$('overlay').textContent='게임을 준비하는 중…';
+  const r=await call({type:'start',code:src},5000);
+  if(!r){showErr(TIMEOUT_ERR);lastRun={code:src,err:TIMEOUT_ERR};stageState(false);return false;}
+  if(r.err){const e=parseErr(r.err);showErr(e);lastRun={code:src,err:e};stageState(false);$('overlay').textContent='🐞 오류 때문에 게임을 시작하지 못했어요';$('overlay').hidden=false;return false;}
+  setupCanvas(r.W,r.H);GM.src=src;lastRun={code:src,err:null};
+  GM.running=true;GM.wait=false;GM.last=GM.due=performance.now();GM.events=[];GM.keys.clear();
+  stageState(true);cv.focus({preventScroll:true});
+  requestAnimationFrame(loop);return true;
+}
+function loop(ts){
+  if(!GM.running)return;
+  if(!GM.wait&&ts>=GM.due-2){
+    GM.due=Math.max(GM.due+1000/60,ts-17);
+    const dt=Math.min(Math.max((ts-GM.last)/1000,0.001),0.05);GM.last=ts;
+    GM.wait=true;const ev=GM.events;GM.events=[];
+    worker.postMessage({type:'frame',dt,keys:JSON.stringify([...GM.keys]),events:JSON.stringify(ev)});
+    clearTimeout(GM.dog);
+    GM.dog=setTimeout(()=>{if(GM.running){const src=GM.src;hang();showErr(TIMEOUT_ERR);lastRun={code:src,err:TIMEOUT_ERR};buildPrompt();}},3000);
+  }
+  requestAnimationFrame(loop);
+}
+function onFrame(r){
+  clearTimeout(GM.dog);GM.wait=false;
+  if(!GM.running)return;
+  render(r.c||[]);
+  if(r.err){const e=parseErr(r.err);const src=GM.src;stopGame();showErr(e);lastRun={code:src,err:e};buildPrompt();
+    $('overlay').hidden=false;$('overlay').textContent='🐞 오류가 나서 게임이 멈췄어요';}
+}
+function stopGame(){GM.running=false;GM.wait=false;clearTimeout(GM.dog);GM.keys.clear();stageState(false);}
+/* 입력 */
+function keyName(e){
+  const c=e.code||'';
+  const map={ArrowLeft:'left',ArrowRight:'right',ArrowUp:'up',ArrowDown:'down',Space:'space',Enter:'return',NumpadEnter:'return',Escape:'escape',ShiftLeft:'lshift',ShiftRight:'rshift',Backspace:'backspace',Tab:'tab'};
+  if(map[c])return map[c];
+  if(/^Key[A-Z]$/.test(c))return c.slice(3).toLowerCase();
+  if(/^Digit\d$/.test(c))return 'k_'+c.slice(5);
+  return null;
+}
+cv.addEventListener('keydown',e=>{
+  if(e.key==='Enter'&&(e.ctrlKey||e.metaKey)){e.preventDefault();run();return;}
+  const k=keyName(e);if(!k||!GM.running)return;
+  e.preventDefault();
+  if(!GM.keys.has(k)){GM.keys.add(k);GM.events.push(['keydown',k]);}
+});
+document.addEventListener('keydown',e=>{
+  if(!GM.running||e.target!==document.body||e.ctrlKey||e.metaKey||e.altKey)return;
+  const k=keyName(e);if(!k||k==='tab')return;
+  e.preventDefault();cv.focus({preventScroll:true});
+  if(!GM.keys.has(k)){GM.keys.add(k);GM.events.push(['keydown',k]);}
+});
+cv.addEventListener('keyup',e=>{const k=keyName(e);if(!k)return;GM.keys.delete(k);if(GM.running)GM.events.push(['keyup',k]);});
+cv.addEventListener('blur',()=>{GM.keys.clear();$('stageBox').classList.remove('focus');});
+cv.addEventListener('focus',()=>$('stageBox').classList.add('focus'));
+function mpos(e){const r=cv.getBoundingClientRect();return[Math.round((e.clientX-r.left)*GM.W/r.width),Math.round((e.clientY-r.top)*GM.H/r.height)];}
+cv.addEventListener('mousedown',e=>{cv.focus({preventScroll:true});if(!GM.running)return;const[x,y]=mpos(e);GM.events.push(['mousedown',x,y,e.button===2?3:e.button===1?2:1]);});
+cv.addEventListener('mouseup',e=>{if(!GM.running)return;const[x,y]=mpos(e);GM.events.push(['mouseup',x,y,e.button===2?3:e.button===1?2:1]);});
+cv.addEventListener('mousemove',e=>{if(!GM.running)return;const[x,y]=mpos(e);const l=GM.events[GM.events.length-1];if(l&&l[0]==='mousemove'){l[1]=x;l[2]=y;}else GM.events.push(['mousemove',x,y]);});
+
+cv.addEventListener('contextmenu',e=>e.preventDefault());
+/* print 출력 */
+let printBuf='';
+function addPrint(s){printBuf+=s+'\n';if(printBuf.length>6000)printBuf=printBuf.slice(-5000);$('out').hidden=false;$('out').textContent='print 출력:\n'+printBuf;$('out').scrollTop=1e9;}
+function clearPrint(){printBuf='';$('out').hidden=true;$('out').textContent='';}
+
+
+
+/* =============== 오류 풀이 =============== */
+const FRIENDLY={
+ SyntaxError:'문법이 틀렸어요. 코드가 중간에 잘렸거나, 설명 글이 코드에 섞여 들어왔을 수 있어요.',
+ IndentationError:'들여쓰기가 맞지 않아요. 코드를 일부만 복사했을 때 자주 생겨요.',
+ TabError:'들여쓰기에 탭과 띄어쓰기가 섞여 있어요.',
+ UnboundLocalError:'함수 안에서 바깥 변수를 바꾸려는데 global 줄이 빠졌어요.',
+ NameError:'아직 만들지 않은 이름을 썼어요. AI가 앞의 코드를 빠뜨렸을 수 있어요.',
+ AttributeError:'없는 기능을 썼어요. AI가 이 게임 도구에 없는 기능을 지어냈을 수 있어요.',
+ TypeError:'숫자와 글자를 섞었거나, 괄호 안의 모양이 맞지 않아요.',
+ ValueError:'쓸 수 없는 값을 썼어요. 그림 이름이 틀렸을 수 있어요.',
+ ModuleNotFoundError:'여기에 없는 도구를 불러오려고 했어요. Pygame Zero만 써 달라고 다시 부탁해 보세요.',
+ ImportError:'여기에 없는 도구를 불러오려고 했어요. Pygame Zero만 써 달라고 다시 부탁해 보세요.',
+};
+function parseErr(e){return{type:e.type,line:e.line,msg:e.msg,short:(e.line?`${e.line}번째 줄: `:'')+e.msg};}
+function showErr(e){
+  if(!e){$('errBox').innerHTML='';return;}
+  const to=e.type==='Timeout',src=e.line?(code.value.split('\n')[e.line-1]||''):'';
+  $('errBox').innerHTML=`<div class="err"><h3>${to?'게임이 멈췄어요':(e.line?e.line+'번째 줄에서 ':'')+'오류가 났어요'}</h3>
+   <div>${to?'끝나지 않는 반복(while)이 있는 것 같아요. Pygame Zero에서는 while 대신 update()를 써요.':esc(FRIENDLY[e.type]||'코드에 문제가 있어요.')}</div>
+   ${src.trim()?`<pre>${esc(src)}</pre>`:''}<div class="btns"><button class="big ask" type="button" id="errAsk">🔧 이 오류를 AI에게 물어보기</button></div>
+   ${e.msg?`<small>컴퓨터가 보낸 메시지: ${esc(e.msg)}</small>`:''}</div>`;
+  $('errAsk').onclick=()=>{setMode('fix');if(!askText()){S.free[sayKey()]=false;S.box[sayKey()]=['게임을 실행했을 때','오류가 나고 게임이 멈춰','오류 없이 실행되어야 해'];setMode('fix');}ask(true);};
+}
+
+/* =============== 조건 단추 =============== */
+function condHTML(keys){
+  return keys.map(k=>`<fieldset class="cond"><legend>${COND[k].t}</legend><div class="opts">${COND[k].o.map(o=>
+    `<button type="button" class="opt" data-k="${k}" data-v="${o[0]}" aria-pressed="${optOf(k,S.C)[0]===o[0]}">${k==='bg'?`<span class="sw" style="background:${o[0]}"></span>`:''}${o[1]}</button>`).join('')}</div>${isTimer(k)&&S.C.lab?`<div class="tip">🧪 지금은 실험실에서 정한 숫자를 써요: ${sec(timers(S.C)[k])}. 위 단추를 누르면 바뀌어요.</div>`:''}${k==='goal'?goalTip():''}</fieldset>`).join('');
+}
+function goalTip(){
+  if(S.C.goal==='none')return '';
+  const n=chances(S.C),easy=n*(S.C.point==='quick'?2:1)>=S.C.goal*1.2;
+  return `<div class="tip" style="margin-bottom:0">${easy?'👍':'⚠️'} ${S.C.time}초 동안 잡을 것이 ${n}번쯤 나와요.${easy?'':' 이기기 어려워요. 제한 시간을 늘리거나 숨어 있는 시간을 줄여 보세요.'}</div>`;
+}
+function drawConds(){
+  $('planConds').innerHTML=condHTML(Object.keys(COND));
+  if(making())$('stepConds').innerHTML=condHTML(cur().conds)||'<p class="mut" style="margin:0">이번에는 고를 조건이 없어요. 보여 줄 기록은 잡은 수, 놓친 수, 평균 반응 시간이에요. 바로 질문을 써 보세요.</p>';
+  $$('[data-sum]').forEach(u=>u.innerHTML=`<li><b>게임 이름</b><span>${esc(S.C.name||DEF.name)}</span></li>`+Object.keys(COND).map(k=>`<li><b>${COND[k].t}</b><span>${optOf(k,S.C)[1]}</span></li>`).join(''));
+}
+function changed(){
+  fixC(S.C);
+  /* 아직 손대지 않은 기본틀이면 새 조건으로 다시 만든다 */
+  if(!S.code.trim()||S.code===S.base){S.base=S.code=gen('base',S.C);code.value=S.code;gutter();}
+  save();drawConds();drawSteps();preview();clearTimeout(changed.t);changed.t=setTimeout(showDemo,250);
+}
+document.addEventListener('click',e=>{
+  const b=e.target.closest('.opt[data-k]');if(!b)return;
+  const k=b.dataset.k,o=COND[k].o.find(x=>String(x[0])===b.dataset.v);S.C[k]=o[0];if(isTimer(k)){S.C.lab=null;labSync();}changed();
+  const box=making()?$('stepConds'):$('planConds'),n=box.querySelector(`[data-k="${k}"][data-v="${o[0]}"]`);if(n)n.focus({preventScroll:true});
+  if(making()&&S.id!=='base')toast('조건을 바꿨어요. AI에게 다시 질문해야 코드도 바뀌어요.');
+});
+$('gname').value=S.C.name;
+$('gname').oninput=()=>{S.C.name=$('gname').value;changed();};
+$('dice').onclick=()=>{S.C.lab=null;for(const k in COND){const o=COND[k].o;S.C[k]=o[Math.floor(Math.random()*o.length)][0];}changed();};
+$('wipe').onclick=()=>{if(!confirm('조건, 코드, 질문 기록을 모두 지우고 처음부터 할까요? 되돌릴 수 없어요.'))return;stopGame();localStorage.removeItem(KEY);location.reload();};
+
+/* =============== 단계 이동 =============== */
+function drawSteps(){
+  $('steps').innerHTML=steps().map((s,i)=>`<button type="button" class="st${s.id===S.id?' on':''}${S.fin[s.id]?' fin':''}"${s.id===S.id?' aria-current="step"':''} data-id="${s.id}"><b>${i+1}단계</b>${s.short}</button>`).join('');
+  $$('.st').forEach(b=>b.onclick=()=>go(b.dataset.id));
+}
+function go(id){
+  stopGame();S.id=ALL.some(s=>s.id===id)?id:'plan';save();
+  const s=cur(),list=steps(),i=list.indexOf(s);
+  $('vPlan').hidden=id!=='plan';$('vLearn').hidden=id!=='learn';$('vEnd').hidden=id!=='end';$('vWork').hidden=!making();
+  drawSteps();drawConds();
+  const on=$('steps').querySelector('.on');if(on)$('steps').scrollLeft=on.offsetLeft-$('steps').offsetLeft-80;
+  if(making()){
+    $('sTag').textContent=`${i+1}단계 / ${list.length}`;$('sTitle').textContent=s.title;$('sDesc').textContent=s.desc;$('sLearn').innerHTML='💡 '+s.learn;
+    $('nextBtn').textContent=`다음: ${list[i+1].short} →`;
+    $('checks').innerHTML=s.checks.map((c,k)=>`<label class="chk"><input type="checkbox" data-c="${k}"${(S.chk[s.id]||{})[k]?' checked':''}><span>${c}</span></label>`).join('');
+    $$('#checks input').forEach(x=>x.onchange=()=>{(S.chk[s.id]=S.chk[s.id]||{})[x.dataset.c]=x.checked;save();});
+    $('pasteBox').innerHTML='';$('resBox').innerHTML='';showErr(null);setupCanvas(600,400);$('undoBtn').disabled=!S.hist.length;
+    setMode(s.mode||'make');gutter();
+  }
+  $('recCard').hidden=id!=='record';if(id==='record')drawRec();
+  $('labCard').hidden=id!=='pop';if(id==='pop')openLab();
+  if(id==='learn')openLearn(i);
+  if(id==='end'){
+    $('eTag').textContent=`${i+1}단계`;[0,1,2].forEach(k=>$('r'+k).value=S.r[k]);
+    $('logN').textContent=S.log.length?`(${S.log.length}번)`:'';
+    $('log').innerHTML=S.log.map(l=>`<li>${esc(l)}</li>`).join('')||'<li>아직 질문한 기록이 없어요.</li>';
+  }
+  showDemo();
+}
+$$('[data-next]').forEach(b=>b.onclick=()=>{
+  const s=cur(),n=making()?s.checks.filter((_,k)=>!(S.chk[s.id]||{})[k]).length:0;
+  if(n&&!confirm(`아직 체크하지 않은 것이 ${n}개 있어요. 그래도 다음 단계로 갈까요?`))return;
+  S.fin[s.id]=true;const l=steps();go(l[l.indexOf(s)+1].id);window.scrollTo({top:0});
+});
+$('toFix').onclick=()=>{setMode('fix');focusAsk();$('modes').scrollIntoView({block:'center'});};
+
+/* =============== AI에게 할 질문 =============== */
+const sayKey=()=>S.id+'/'+mode;
+const isFree=()=>{const f=S.free[sayKey()];return f===undefined?mode==='make'&&S.id==='trap':f;};
+function boxDefs(){const s=cur();
+  if(mode==='make')return ING.map((n,i)=>[n,...s.ask[i]]);
+  if(mode==='fix')return FIXQ;
+  return [['어느 부분이','코드의 몇 번째 줄, 또는 어떤 낱말인가요?',['코드 전체가','draw() 부분이','update() 부분이']],['무엇이 궁금해','알고 싶은 것을 물음으로 써 보세요.',s.tell],['이렇게 설명해 줘','어떻게 설명하면 알아듣기 쉬울까요?',['비유를 들어서','한 줄씩 짧게']]];
+}
+function askText(){
+  const c=coreText(),a=mode==='make'?(S.ans[sayKey()]||'').trim():'';return c&&a?c+'\n더 정한 것: '+a:c;
+}
+function coreText(){
+  if(isFree())return (S.say[sayKey()]||'').trim();
+  const b=S.box[sayKey()]||[];return boxDefs().map((d,i)=>(b[i]||'').trim()?`${d[0]}: ${b[i].trim()}`:'').filter(Boolean).join('\n');
+}
+/* 두루뭉술한 말을 찾아 되물어 준다 */
+const VAGUE=[[/멋지게|멋있게|예쁘게|이쁘게|재미있게|재밌게/,'어떤 모습인지 색, 크기, 개수로 말해 보세요.'],[/적당히|알아서|대충/,'AI가 마음대로 정하게 돼요. 내가 바라는 것을 정해 주세요.'],
+ [/빠르게|빨리|느리게|천천히/,'얼마나요? “한 번에 5씩”처럼 숫자로 말해 보세요.',/\d/],[/많이|여러 개|조금(?!씩)/,'몇 개인가요? 숫자로 말해 보세요.',/\d/],[/크게|작게/,'얼마나 크게요? 숫자나 “화면의 절반”처럼 말해 보세요.',/\d|절반|GAME OVER/],
+ [/가끔|자주|잠깐|이따가/,'몇 초인가요? “0.5초에서 2초 사이”처럼 말해 보세요.',/\d/],[/아무 ?데나|아무렇게나/,'어디부터 어디까지인가요? 화면 밖이나 점수판 위는 빼야겠죠?',/점수판|화면|구멍/],
+ [/이상해|안 ?돼(?!야)|안 ?되/,'무엇을 했을 때 화면이 어떻게 되는지 본 그대로 말해 보세요.',/때|되던/],[/(^|\s)(그거|이거|저거|그것|이것)/,'“그거” 대신 이름을 써 주세요. 예) 폭탄, 두더지']];
+function vague(t){return VAGUE.filter(v=>v[0].test(t)&&!(v[2]&&v[2].test(t))).slice(0,2).map(v=>`<div class="tip">🔍 <b>“${esc(t.match(v[0])[0].trim())}”</b> ${v[1]}</div>`).join('');}
+const HAS=[/줘|주세요|싶어|해라|만들어|나와라/,/위|아래|가운데|자리|구멍|점수판|아무 곳|클릭|왼쪽|오른쪽|화면|배경|하늘|바닥|땅|공중|머리|구석|때|동안|마다|누르면/,/\d|(한|두|세|네|다섯|여섯|일곱|여덟|아홉|열)\s?(개|번|발|점|칸|배)|하나|씩|키로|키보드|스페이스|고른|만큼|마우스|랜덤|색|빨간|노란|파란|초록|하얀|검은/,/만약|경우|[^화장]면(\s|,)/];
+const hasIng=t=>HAS.map(r=>r.test(t));
+const MISS=['무엇을 해 달라는 부탁인지 “~해 줘”로 써 보세요.','자리나 때를 넣어 보세요. 어디에서? 언제?','숫자나 방법을 넣어 보세요. 몇 개? 얼마나? 무엇으로?','특별한 일이 생기면 어떻게 할지 “만약 ~하면”으로 써 보세요.'];
+function pills(t){const h=hasIng(t),i=h.indexOf(false);
+  return `<div class="pills">${ING.map((n,k)=>`<span class="${h[k]?'y':''}">${h[k]?'✓':'○'} ${n}</span>`).join('')}</div>${t.trim()?vague(t)+(i<0?'<div class="tip">👍 재료 4가지가 다 들어 있어요. 소리 내어 읽어 보고, 친구가 들어도 똑같이 상상할 수 있는지 생각해 보세요.</div>':`<div class="tip">💬 ${MISS[i]}</div>`):''}`;}
+function check(){
+  const t=askText(),free=isFree();
+  if(free&&mode==='make'){$('chk').innerHTML=pills(t);}
+  else $('chk').innerHTML=vague(t)+(!free&&t?`<div class="lab">합쳐진 내 부탁</div><div class="mine">${esc(t)}</div>`:'');
+  const b=S.box[sayKey()]||[];$$('#boxes .bx').forEach((x,i)=>x.querySelector('b').textContent=(b[i]||'').trim()?'✓':'');
+  preview();
+}
+function setMode(m){
+  mode=m;$$('#modes button').forEach(b=>b.setAttribute('aria-pressed',b.dataset.m===m));
+  const s=cur(),free=isFree(),d=boxDefs(),v=S.box[sayKey()]||[];
+  $('weak').hidden=m!=='make';
+  if(m==='make')$('weak').innerHTML=`<b>이렇게만 쓰면 AI가 헷갈려요</b><br>“${esc(s.weak[0])}”<details><summary>무엇이 빠졌을까? 생각해 보고 누르기</summary>${esc(s.weak[1])}</details>`;
+  $('backBox').hidden=m!=='make';$('ans').value=S.ans[sayKey()]||'';$('ansBox').hidden=!(S.asked[sayKey()]||$('ans').value);
+  $('boxes').hidden=free;$('freeBox').hidden=!free;
+  $('boxes').innerHTML=free?'':d.map((x,i)=>`<div class="bx"><label for="bx${i}">${x[0]}<b></b></label><div class="q" id="bq${i}">${x[1]}</div><input type="text" id="bx${i}" data-i="${i}" autocomplete="off" aria-describedby="bq${i}" value="${esc(v[i]||'')}"><div class="chips">${x[2].map(c=>`<button type="button" data-i="${i}">${esc(c)}</button>`).join('')}</div></div>`).join('');
+  $$('#boxes input').forEach(x=>x.oninput=()=>{(S.box[sayKey()]=S.box[sayKey()]||[])[+x.dataset.i]=x.value;save();check();});
+  $$('#boxes .chips button').forEach(b=>b.onclick=()=>{const x=$('bx'+b.dataset.i),o=x.value.trim();if(!o.includes(b.textContent)){x.value=o?o+', '+b.textContent:b.textContent;x.oninput();}x.focus();});
+  $('sayLab').textContent={make:'재료 4가지를 떠올리며 내 말로 써 보세요',fix:'무엇을 했을 때, 지금은 어떻고, 어떻게 되어야 하나요?',tell:'어느 부분의 무엇이 궁금한가요?'}[m];
+  $('say').value=S.say[sayKey()]||'';
+  $('freeBtn').textContent=free?'🧩 칸을 나눠서 도움받아 쓰기':'✍️ 도움 없이 혼자 써 보기';
+  check();
+}
+$$('#modes button').forEach(b=>b.onclick=()=>setMode(b.dataset.m));
+$('say').oninput=()=>{S.say[sayKey()]=$('say').value;save();check();};
+$('freeBtn').onclick=()=>{const k=sayKey(),t=coreText(),f=isFree();S.free[k]=!f;if(!f&&!(S.say[k]||'').trim())S.say[k]=t.replace(/^[^:\n]+: /gm,'');save();setMode(mode);focusAsk();};
+function focusAsk(){(isFree()?$('say'):$('bx0')).focus();}
+
+/* =============== 프롬프트 배우기 =============== */
+const MIX=[['어디서','나올 때마다 화면의 아무 곳에나 랜덤으로 나오게 해 줘.'],['얼마나·어떻게','0.5초~2초 숨어 있다가 1초 동안 나와 있게 해 줘.'],['만약','만약 마우스로 클릭하면 “POP!”을 보여 주고 사라지게 해 줘.']],mixOn=[false,false,false];
+const QUIZ=[
+ [['두더지가 가끔 나오게 해 줘.','두더지가 0.5초에서 2초 사이로 랜덤하게 기다렸다가 나오게 해 줘.'],1,'‘가끔’은 AI마다 다르게 생각해요. 가장 짧은 시간과 가장 긴 시간을 정해 주면 랜덤도 내 뜻대로 돼요.'],
+ [['두더지가 나와 있을 때 그림을 클릭하면 1점을 주고, 숨어 있을 때는 클릭해도 아무 일 없게 해 줘.','클릭하면 점수 줘.'],0,'어디를 클릭해야 하는지, 몇 점인지, 숨어 있을 때는 어떤지가 모두 들어 있어요. 아래처럼 말하면 빈 곳을 눌러도 점수가 오를 수 있어요.'],
+ [['안 돼. 고쳐 줘.','두더지를 한 번 잡은 뒤로 다시 안 나와. 2초 안에 다른 자리에 또 나와야 해.'],1,'무엇을 했는지, 지금 어떤지, 어떻게 되어야 하는지를 말하면 AI가 고칠 곳을 빨리 찾아요.']];
+const mixCtx=$('mixCv').getContext('2d');let mixT=0,mixGo=false;
+const MIXP=[[430,120,900],[150,290,1700],[320,200,600],[500,310,1300],[110,110,2000]];/* x, y, 숨어 있는 시간 */
+function drawMix(){
+  $('mixTxt').textContent='두더지를 만들어 줘. '+MIX.filter((_,i)=>mixOn[i]).map(m=>m[1]).join(' ');
+  $('mix').innerHTML=MIX.map((m,i)=>`<button type="button" class="opt" data-mix="${i}" aria-pressed="${mixOn[i]}">${mixOn[i]?'✓':'＋'} ${m[0]}</button>`).join('');
+  $('mixCap').textContent=mixOn.every(Boolean)?'바라던 대로 됐어요! 자세히 말할수록 내 생각과 똑같아져요.':[
+    mixOn[0]?'':'자리를 말하지 않아서 늘 왼쪽 위 구석에만 있어요.',mixOn[1]?'':'시간을 말하지 않아서 숨지 않아요.',mixOn[2]?'':'클릭해도 아무 일이 없어요.'].filter(Boolean).join(' ');
+  $$('[data-mix]').forEach(b=>b.onclick=()=>{const i=+b.dataset.mix;mixOn[i]=!mixOn[i];mixT=0;drawMix();document.querySelector(`[data-mix="${i}"]`).focus();});
+}
+function mixTick(ts){
+  if(S.id!=='learn'){mixGo=false;return;}
+  if(!mixT)mixT=ts||performance.now();
+  const still=matchMedia('(prefers-reduced-motion:reduce)').matches,total=MIXP.reduce((a,p)=>a+p[2]+1000,0);
+  let t=still?MIXP[0][2]+300:((ts||mixT)-mixT)%total,k=0;while(t>=MIXP[k][2]+1000){t-=MIXP[k][2]+1000;k++;}
+  const p=MIXP[k],q=MIXP[(k+4)%5],a=t-p[2],at=z=>mixOn[0]?[z[0],z[1]]:[30,30],[x,y]=at(p),from=at(q);
+  const got=mixOn[2]&&a>650,seen=(mixOn[1]?a>=0:true)&&!got;
+  const m=Math.max(0,Math.min(1,(a-150)/450)),mx=from[0]+(x-from[0])*m,my=from[1]+(y-from[1])*m;
+  const c=[['fill','yellowgreen']];if(seen)c.push(['actor',EMO.mole,x,y,64,0]);if(got&&a<950)c.push(['text','POP!',Math.max(x,60),Math.max(y,40),'center',48,'darkred']);
+  render(c,mixCtx);drawKeys(mixCtx,[],[mx,my],a>600&&a<760);
+  requestAnimationFrame(mixTick);
+}
+function openLearn(i){
+  $('lTag').textContent=`${i+1}단계`;drawMix();
+  $('quiz').innerHTML=QUIZ.map((q,k)=>`<div class="qz"><div class="two">${q[0].map((t,j)=>`<button type="button" class="pick" data-q="${k}" data-j="${j}" aria-pressed="false">${esc(t)}</button>`).join('')}</div><div aria-live="polite"></div></div>`).join('');
+  $$('.pick').forEach(b=>b.onclick=()=>{const q=QUIZ[b.dataset.q],w=b.closest('.qz');w.querySelectorAll('.pick').forEach(x=>x.setAttribute('aria-pressed',x===b));w.lastElementChild.innerHTML=`<div class="tip">${+b.dataset.j===q[1]?'👍 맞아요. ':'🤔 다시 비교해 보세요. '}${q[2]}</div>`;});
+  $('prac').value=S.prac;$('pracChk').innerHTML=pills(S.prac);
+  if(!mixGo){mixGo=true;mixTick();}
+}
+$('prac').oninput=()=>{S.prac=$('prac').value;save();$('pracChk').innerHTML=pills(S.prac);};
+
+/* =============== 랜덤 실험실 (나왔다 숨기 단계) =============== */
+const LAB={v:[0.5,2,0.8,1.8],seq:[],t0:0,go:false},LABT=12,LABID=['labA','labB','labC','labD'];
+const labCtx=$('labCv').getContext('2d');
+/* 게임과 똑같은 방법으로 12초 동안의 시간표를 뽑는다: 숨는 시간 → 나와 있는 시간 → … */
+function labRoll(){
+  const u=(a,b)=>a+Math.random()*(b-a);let t=0;LAB.seq=[];LAB.t0=0;
+  while(t<LABT){const a=t+u(LAB.v[0],LAB.v[1]),b=a+u(LAB.v[2],LAB.v[3]);if(a>=LABT)break;
+    const h=[Math.floor(Math.random()*3),Math.floor(Math.random()*3)];
+    LAB.seq.push({a,b,x:S.C.place==='holes'?150+h[0]*150:u(40,560),y:S.C.place==='holes'?55+h[1]*105:u(40,280)});t=b;}
+}
+function labDraw(){
+  const v=LAB.v;LABID.forEach((id,i)=>{$(id).value=v[i];$(id+'_o').textContent=v[i]+'초';});
+  const n=Math.round(LABT/((v[0]+v[1]+v[2]+v[3])/2)),same=v[0]===v[1]&&v[2]===v[3];
+  $('labMsg').innerHTML=`12초 동안 <b>${n}번</b>쯤 나와요.<br>`+(same?'🤖 짧은 시간과 긴 시간이 같아서 랜덤이 사라졌어요. 언제 나올지 다 맞힐 수 있어요!':v[3]<0.6?'⚡ 너무 빨리 숨어서 사람 손으로는 잡기 어려워요.':v[1]>=4?'😴 오래 기다려야 할 때가 있어서 지루할 수 있어요.':v[2]>=2.5?'🐢 오래 나와 있어서 아주 쉬워요.':'👍 언제 나올지 몰라서 두근두근해요.');
+  $('labCode').textContent=`timer = random.uniform(${v[0]}, ${v[1]})   # 숨어 있는 시간\ntimer = random.uniform(${v[2]}, ${v[3]})   # 나와 있는 시간`;
+}
+function labSync(){const t=timers(S.C);LAB.v=[...t.delay,...t.stay];labDraw();labRoll();}
+function labFrame(t){
+  const c=[['fill',S.C.bg]],X=s=>20+s/LABT*560,now=LAB.seq.find(q=>t>=q.a&&t<q.b);
+  if(S.C.place==='holes')for(let i=0;i<9;i++)c.push(['fcircle',150+i%3*150,55+Math.floor(i/3)*105,40,S.C.bg==='midnightblue'?'black':'saddlebrown']);
+  if(now)c.push(['actor',EMO[S.C.target],now.x,now.y,56,0]);
+  c.push(['frect',0,320,600,80,'#122014'],['frect',X(0),345,560,30,'#4b5a4d']);
+  LAB.seq.forEach(q=>c.push(['frect',X(q.a),345,X(Math.min(q.b,LABT))-X(q.a),30,'#ffd83f']));
+  c.push(['line',X(t),334,X(t),386,'#ff6b5e',4]);
+  render(c,labCtx);
+}
+function labTick(ts){
+  if(S.id!=='pop'){LAB.go=false;return;}
+  if(matchMedia('(prefers-reduced-motion:reduce)').matches)labFrame(LAB.seq.length?LAB.seq[0].a+0.05:0);
+  else{if(!LAB.t0)LAB.t0=ts;let t=(ts-LAB.t0)/1000;if(t>=LABT){labRoll();LAB.t0=ts;t=0;}labFrame(t);}
+  requestAnimationFrame(labTick);
+}
+function openLab(){labSync();if(!LAB.go){LAB.go=true;requestAnimationFrame(labTick);}}
+LABID.forEach((id,i)=>{
+  /* 짧은 쪽이 긴 쪽을 넘으면 함께 민다 */
+  $(id).oninput=()=>{const v=LAB.v,j=i^1;v[i]=+$(id).value;if(i%2?v[j]>v[i]:v[j]<v[i])v[j]=v[i];labDraw();labRoll();};
+});
+$('labRoll').onclick=labRoll;
+$('labSet').onclick=()=>{S.C.lab=[...LAB.v];changed();toast('조건으로 정했어요. AI에게 보내는 질문에 이 숫자가 저절로 들어가요.');};
+
+/* =============== 내 기록 분석 =============== */
+const recRate=q=>Math.round(q.c/(q.c+q.m)*100);
+function drawRec(){
+  const l=S.rec;if(!l.length){$('recOut').innerHTML='';return;}
+  const q=l[l.length-1],p=l[l.length-2],rate=recRate(q),st=timers(S.C).stay,f=x=>x.toFixed(1),o=[];
+  o.push(`${q.c+q.m}번 나와서 <b>${q.c}번</b> 잡았어요. 잡은 비율은 <b>${rate}%</b>예요.`);
+  if(q.c)o.push(q.a>st[0]?`나와 있는 시간은 가장 짧을 때 ${st[0]}초인데, 내 평균 반응은 ${q.a}초예요. 짧게 나올 때는 놓치기 쉬워요.`:`내 평균 반응(${q.a}초)이 가장 짧게 나올 때(${st[0]}초)보다 빨라요.`);
+  o.push(!q.c?'🤔 하나도 못 잡았어요. 나와 있는 시간을 훨씬 길게 해 보세요.'
+    :rate>=90?`😎 나에게는 조금 쉬워요. 나와 있는 시간의 “가장 짧을 때”를 <b>${f(Math.max(0.4,q.a-0.1))}초</b>쯤으로 줄여 보세요.`
+    :rate>=60?'👍 놓치기도 하고 잡기도 하는, 딱 재미있는 정도예요.'
+    :`😵 나에게는 어려워요. 나와 있는 시간의 “가장 짧을 때”를 <b>${f(Math.max(0.4,q.a+0.2))}초</b>쯤으로 늘려 보세요.`);
+  if(p)o.push(`지난 판보다 잡은 비율이 ${rate===recRate(p)?'그대로예요':`${Math.abs(rate-recRate(p))}%p ${rate>recRate(p)?'올랐어요':'내렸어요'}`}. 숫자를 바꾼 덕분일까요, 손에 익은 덕분일까요?`);
+  $('recOut').innerHTML=`<div class="tip">${o.join('<br>')}</div><table class="rt"><thead><tr><th>판</th><th>잡은 수</th><th>놓친 수</th><th>잡은 비율</th><th>평균 반응</th></tr></thead><tbody>${l.map((x,i)=>`<tr><td>${i+1}</td><td>${x.c}</td><td>${x.m}</td><td>${recRate(x)}%</td><td>${x.c?x.a+'초':'-'}</td></tr>`).join('')}</tbody></table>
+   <p class="mut">평균 반응에는 잡은 것만 들어가요. 놓친 것은 빠져 있으니, 잡은 비율과 함께 봐야 해요. 숫자를 바꿀 때는 코드의 <code>random.uniform(…)</code>을 직접 고쳐도 돼요.</p>`;
+}
+$('recBtn').onclick=()=>{
+  const v=['recA','recB','recC'].map(i=>$(i).value.trim()),[c,m,a]=v.map(Number);
+  if(!v[0]||!v[1]||(c&&!v[2])){toast('화면에 나온 숫자를 빈칸 없이 적어 주세요.');return;}
+  if(![c,m].every(x=>Number.isInteger(x)&&x>=0&&x<1000)||!(a>=0&&a<=10)||c+m===0){toast('숫자를 다시 확인해 주세요. 잡은 수와 놓친 수는 0, 1, 2 같은 수예요.');return;}
+  S.rec.push({c,m,a});S.rec=S.rec.slice(-5);save();drawRec();['recA','recB','recC'].forEach(i=>$(i).value='');
+};
+$('recGo').onclick=()=>{go('pop');$('labCard').scrollIntoView();};
+
+/* =============== 보낼 질문 합치기 =============== */
+function doneConds(){/* 지금 단계까지 정한 조건만 알려 준다 */
+  const l=steps(),i=l.indexOf(cur()),ks=[];l.slice(0,i+1).forEach(s=>(s.conds||[]).forEach(k=>ks.push(k)));
+  return ks.map(k=>`- ${COND[k].t}: ${optOf(k,S.C)[2]}`).join('\n');
+}
+function prompt_(back){
+  const s=cur(),i=steps().indexOf(s),src=code.value.replace(/\s+$/,''),err=lastRun&&lastRun.err&&lastRun.code===code.value?lastRun.err:null;
+  const say=askText()||'(여기에 내 부탁이 들어가요)';
+  let q=`나는 파이썬 Pygame Zero로 "${S.C.name||DEF.name}" 게임을 한 단계씩 만들고 있는 학생이야.\n\n`;
+  q+=`[${{make:'내 부탁',fix:'문제가 생겼어',tell:'궁금한 것'}[mode]}] ${i+1}단계: ${s.title}\n${say}\n\n[내가 정한 게임 조건]\n${doneConds()}\n\n[지금 내 코드]\n\`\`\`python\n${src}\n\`\`\`\n\n`;
+  if(mode==='fix'&&err)q+=`[실행했을 때 나온 오류]\n${err.short||err.msg}\n\n`;
+  if(back)return q+`[먼저 물어봐 줘]
+- 아직 코드를 쓰지 마. 내 부탁만 읽고는 어떻게 만들지 헷갈리는 점을 딱 2가지만 나에게 물어봐 줘.
+- 위의 게임 조건에 이미 있는 것은 묻지 마. 이번 단계에 필요한 것만 물어봐 줘.
+- 코딩을 처음 배우는 학생이 알아듣게 한 문장으로 짧게 묻고, 고를 수 있는 예를 2개씩 들어 줘.
+- 답을 대신 정하지 말고, 내가 답할 때까지 기다려 줘.`;
+  if(mode==='tell')return q+'[답하는 방법]\n- 코딩을 처음 배우는 학생이 알아듣게 쉬운 말과 비유로 짧게 설명해 줘.\n- 코드를 새로 만들거나 바꾸지는 마.';
+  q+=`[꼭 지켜 줘]
+- ${mode==='fix'?'먼저 왜 그런지 쉬운 말로 한두 문장으로 알려 주고, 그 문제만 고쳐 줘.':'이번 단계에서 부탁한 것만 만들어 줘. 부탁하지 않은 기능은 미리 넣지 마.'}
+- 이미 되는 기능은 지우거나 바꾸지 마.
+- Pygame Zero만 써 줘. import pygame, while 반복, 소리, 새 그림 파일은 쓰지 마.
+- 그림은 Actor로 쓰고, 이름은 이 중에서만 골라 줘: ${Object.keys(EMO).join(', ')}
+- 시간은 update(dt)의 dt(초)로 재고, 클릭은 on_mouse_down(pos)와 캐릭터.collidepoint(pos)로 알아내 줘.
+- 위쪽 TOP 높이만큼은 점수판 자리로 비워 둬.
+- 화면에 나오는 글자는 영어로 써 줘. (한글은 깨져 보여)
+- 바뀐 부분만 주지 말고, 처음부터 끝까지 전체 코드를 코드 칸 하나에 넣어 줘.
+- 바뀐 곳에는 쉬운 한국어 주석을 달고, 코드 아래에 무엇이 달라졌는지 3줄로 설명해 줘.`;
+  return q;
+}
+function preview(){if(making())$('pv').textContent=prompt_();}
+async function copy(t){
+  try{await navigator.clipboard.writeText(t);return true;}catch(e){}
+  const a=document.createElement('textarea');a.value=t;a.style.cssText='position:fixed;opacity:0';document.body.appendChild(a);a.select();
+  let ok=false;try{ok=document.execCommand('copy');}catch(e){}a.remove();return ok;
+}
+let nudged='';
+async function ask(quick){
+  const v=askText();
+  if(!coreText()){toast('먼저 AI에게 할 말을 적어 보세요.');focusAsk();return;}
+  /* 빠진 재료가 있으면 한 번만 되묻는다 */
+  if(quick!==true&&mode!=='tell'&&nudged!==sayKey()+v){
+    const free=isFree(),b=S.box[sayKey()]||[],d=boxDefs(),miss=free?(mode==='make'?ING.filter((_,i)=>!hasIng(v)[i]):[]):d.filter((_,i)=>!(b[i]||'').trim()).map(x=>x[0]);
+    if(miss.length){nudged=sayKey()+v;toast(`“${miss.join('”, “')}” 재료가 비었어요. 채우면 AI가 더 잘 알아들어요. 이대로 보내려면 한 번 더 누르세요.`);
+      if(!free)$('bx'+d.findIndex((_,i)=>!(b[i]||'').trim())).focus();else $('say').focus();return;}
+  }
+  if(await copy(prompt_())){S.log.push(`${cur().short} · ${{make:'만들어 줘',fix:'고쳐 줘',tell:'설명해 줘'}[mode]}: ${v.replace(/\s+/g,' ')}`);S.log=S.log.slice(-60);save();toast('질문을 복사했어요. AI 입력창에 Ctrl+V로 붙여 넣으세요.');}
+  else{$('pvBox').open=true;toast('저절로 복사되지 않았어요. 아래 질문 전체를 직접 복사해 주세요.');}
+}
+$('askBtn').onclick=()=>ask();
+$('backBtn').onclick=async()=>{
+  const c=coreText();if(!c){toast('먼저 “무엇을” 만들고 싶은지 한 줄만 써 보세요.');focusAsk();return;}
+  const ok=await copy(prompt_(true));S.asked[sayKey()]=true;$('ansBox').hidden=false;
+  if(ok){S.log.push(`${cur().short} · 되물어 줘: ${c.replace(/\s+/g,' ')}`);S.log=S.log.slice(-60);}
+  else{$('pv').textContent=prompt_(true);$('pvBox').open=true;}
+  save();toast(ok?'복사했어요. AI에 붙여 넣고, AI가 물어보면 그 답을 여기에 쓰세요.':'저절로 복사되지 않았어요. 아래 질문 전체를 직접 복사해 주세요.');
+};
+$('ans').oninput=()=>{S.ans[sayKey()]=$('ans').value;save();check();};
+
+/* =============== AI 답 붙여넣기 =============== */
+function pickCode(t){
+  t=t.replace(/\r/g,'').replace(/\u00a0/g,' ');
+  const f=[...t.matchAll(/```[^\n]*\n([\s\S]*?)(?:```|$)/g)].map(m=>m[1]);
+  if(f.length)return f.sort((a,b)=>b.length-a.length)[0].replace(/\s+$/,'')+'\n';
+  /* 답 전체를 긁어 온 경우: 앞뒤 설명 글을 떼어 낸다 */
+  const l=t.split('\n'),isC=x=>/^(import |from |def |class |for |while |if |elif |else:|try:|except|with |@|#|[)\]}]|[A-Za-z_][\w.\[\]]*(\s*,\s*[A-Za-z_]\w*)*\s*([+\-*\/]?=|\())/.test(x);
+  let a=l.findIndex(isC);if(a<0)return '';let b=l.length-1;while(b>a&&!(isC(l[b])||/^\s+\S/.test(l[b])&&!/^\s*[-•*\d]/.test(l[b])))b--;
+  return l.slice(a,b+1).join('\n')+'\n';
+}
+function push(){if(code.value.trim()&&S.hist[S.hist.length-1]!==code.value){S.hist.push(code.value);S.hist=S.hist.slice(-20);}$('undoBtn').disabled=!S.hist.length;}
+function diff(a,b){
+  a=a.trimEnd().split('\n');b=b.trimEnd().split('\n');const n=a.length,m=b.length,D=Array.from({length:n+1},()=>new Uint16Array(m+1));
+  for(let i=n-1;i>=0;i--)for(let j=m-1;j>=0;j--)D[i][j]=a[i]===b[j]?D[i+1][j+1]+1:Math.max(D[i+1][j],D[i][j+1]);
+  const o=[];let i=0,j=0;while(i<n||j<m){if(i<n&&j<m&&a[i]===b[j]){i++;j++;}else if(i<n&&(j>=m||D[i+1][j]>=D[i][j+1]))o.push(['-',a[i++]]);else o.push(['+',b[j++]]);}
+  return o.filter(x=>x[1].trim());
+}
+function put(c){
+  const old=code.value;push();stopGame();code.value=c;code.scrollTop=0;onCode();showErr(null);$('resBox').innerHTML='';
+  const nm=t=>[...t.matchAll(/^(?:def\s+(\w+)|([A-Za-z_]\w*)\s*=[^=])/gm)].map(m=>m[1]?m[1]+'()':m[2]),now=nm(c),gone=[...new Set(nm(old))].filter(x=>!now.includes(x));
+  const d=diff(old,c),p=d.filter(x=>x[0]==='+').length;
+  $('pasteBox').innerHTML=d.length?`<div class="note"><b>새 코드를 넣었어요.</b> ${p}줄이 새로 생기고 ${d.length-p}줄이 없어졌어요. 실행해 보세요.${gone.length?`<div class="tip">⚠️ 앞에 있던 <b>${esc(gone.join(', '))}</b> 이(가) 사라졌어요. 이름만 바뀐 것일 수도 있으니, 앞 단계에서 되던 것이 그대로 되는지 꼭 확인하세요. 안 되면 “↩ 바꾸기 전 코드로”를 누르고 다시 부탁하세요.</div>`:''}<details><summary>달라진 줄 보기</summary><pre class="box">${d.map(x=>x[0]==='+'?`<ins>+ ${esc(x[1])}</ins>`:`<del>- ${esc(x[1])}</del>`).join('')}</pre></details></div>`:'<div class="note">바로 앞 코드와 똑같아요. AI의 새 답을 복사했는지 확인하세요.</div>';
+}
+function take(t){
+  const c=pickCode(t);
+  if(!c.trim()){$('pasteBox').innerHTML='<div class="note"><b>복사한 글에 파이썬 코드가 없어요.</b> AI 답에서 코드 칸의 복사 단추를 누른 다음 다시 해 보세요.</div>';return;}
+  const miss=['draw','update'].filter(n=>new RegExp('^def '+n+'\\b','m').test(code.value)&&!new RegExp('^def '+n+'\\b','m').test(c));
+  if(!miss.length){put(c);return;}
+  $('pasteBox').innerHTML=`<div class="note"><b>AI가 코드를 일부만 준 것 같아요.</b> ${miss.map(x=>x+'()').join(', ')} 부분이 없어서 그대로 바꾸면 게임이 망가질 수 있어요.<div class="btns"><button class="big ask" type="button" id="whole">📋 “전체 코드로 줘” 복사</button><button class="ghost" type="button" id="force">그래도 넣기</button></div></div>`;
+  $('whole').onclick=async()=>toast(await copy('바뀐 부분만 주지 말고, 내 코드와 합친 전체 코드를 처음부터 끝까지 코드 칸 하나에 넣어서 다시 줘.')?'복사했어요. 같은 AI 대화창에 이어서 붙여 넣으세요.':'복사가 안 됐어요. AI에게 “전체 코드로 다시 줘”라고 써 보세요.');
+  $('force').onclick=()=>put(c);
+}
+$('pasteBtn').onclick=async()=>{let t=null;try{t=await navigator.clipboard.readText();}catch(e){}
+  if(t===null){code.focus();toast('코드 칸을 클릭하고 Ctrl+V를 눌러 붙여 넣으세요.');}else take(t);};
+code.addEventListener('paste',e=>{const t=e.clipboardData.getData('text/plain');if(/```|^def (draw|update)\b/m.test(t)){e.preventDefault();take(t);}});
+$('undoBtn').onclick=()=>{if(!S.hist.length)return;stopGame();code.value=S.hist.pop();onCode();showErr(null);$('pasteBox').innerHTML='';$('undoBtn').disabled=!S.hist.length;toast('바꾸기 전 코드로 돌아왔어요.');};
+$('refBtn').onclick=()=>put(gen(S.id,S.C));
+
+/* =============== 편집기 =============== */
+function gutter(){$('gut').textContent=code.value.split('\n').map((_,k)=>k+1).join('\n');$('gut').scrollTop=code.scrollTop;}
+function onCode(){S.code=code.value;save();gutter();preview();}
+code.addEventListener('input',onCode);
+code.addEventListener('scroll',()=>{$('gut').scrollTop=code.scrollTop;});
+code.addEventListener('keydown',e=>{
+  if(e.key==='Enter'&&(e.ctrlKey||e.metaKey)){e.preventDefault();runGame();return;}
+  if(e.key==='Tab'&&!e.shiftKey){e.preventDefault();code.setRangeText('    ',code.selectionStart,code.selectionEnd,'end');onCode();return;}
+  if(e.key==='Enter'&&!e.shiftKey&&!e.isComposing){
+    const s=code.selectionStart,ln=code.value.slice(code.value.lastIndexOf('\n',s-1)+1,s);
+    let ind=ln.match(/^\s*/)[0];if(/:\s*(#.*)?$/.test(ln))ind+='    ';
+    e.preventDefault();code.setRangeText('\n'+ind,s,code.selectionEnd,'end');onCode();}
+});
+
+/* =============== 실행 · 저장 =============== */
+async function runGame(){
+  if(!code.value.trim()){toast('코드가 비어 있어요. 먼저 AI 코드를 붙여 넣으세요.');return;}
+  $('runBtn').disabled=true;while(DEMO.busy)await DEMO.busy;
+  await startGame(code.value);$('runBtn').disabled=false;preview();
+}
+$('runBtn').onclick=runGame;
+$('stopBtn').onclick=()=>{stopGame();$('overlay').textContent='■ 게임을 멈췄어요';showDemo();};
+function dl(url,n){const a=document.createElement('a');a.href=url;a.download=n;a.click();}
+$('dlBtn').onclick=()=>{
+  let t=code.value.replace(/\s+$/,'')+'\n';
+  if(!/^\s*import\s+pgzrun/m.test(t))t='import pgzrun\n'+t;
+  if(!/^\s*pgzrun\.go\(\)/m.test(t))t+='\npgzrun.go()\n';
+  dl(URL.createObjectURL(new Blob([t],{type:'text/x-python;charset=utf-8'})),'my_mole_game.py');toast('my_mole_game.py를 저장했어요.');
+};
+const EMO=JSON.parse('{"alien": "👾", "ship": "🚀", "coin": "🪙", "star": "⭐", "apple": "🍎", "cat": "🐱", "dog": "🐶", "bee": "🐝", "heart": "❤️", "ball": "⚽", "rock": "🪨", "fish": "🐟", "ghost": "👻", "robot": "🤖", "car": "🚗", "rabbit": "🐰", "carrot": "🥕", "bomb": "💣", "tree": "🌳", "flower": "🌸", "dino": "🦖", "ufo": "🛸", "monster": "👹", "gem": "💎", "fire": "🔥", "cloud": "☁️", "sun": "☀️", "moon": "🌙", "penguin": "🐧", "frog": "🐸", "mole": "🐹", "gold_mole": "🐭"}');
+function png(n){if(GAME_PNG[n])return GAME_PNG[n];if(n==='mole'||n==='gold_mole'){const c=document.createElement('canvas');c.width=c.height=56;c.getContext('2d').drawImage(SPRITE[EMO[n]],0,0,56,56);return c.toDataURL();}const c=document.createElement('canvas');c.width=c.height=56;const x=c.getContext('2d');x.font='46px "Segoe UI Emoji","Apple Color Emoji","Noto Color Emoji",serif';x.textAlign='center';x.textBaseline='middle';x.fillText(EMO[n],28,31);return c.toDataURL();}
+$('imgBtn').onclick=()=>{
+  const ns=Object.keys(EMO).filter(n=>new RegExp(`["']${n}["']`).test(code.value));
+  if(!ns.length){toast('지금 코드에는 그림이 없어요.');return;}
+  ns.forEach((n,i)=>setTimeout(()=>dl(png(n),n+'.png'),i*400));toast(`내 게임에 쓴 그림 ${ns.length}개를 받아요: ${ns.join(', ')}`);
+};
+[0,1,2].forEach(k=>$('r'+k).oninput=()=>{S.r[k]=$('r'+k).value;save();});
+$('cardBtn').onclick=async()=>{
+  const t=`[${S.C.name||DEF.name}]\n\n내 게임 조건\n${Object.keys(COND).map(k=>`- ${COND[k].t}: ${optOf(k,S.C)[1]}`).join('\n')}\n\n${S.rec.length?`내 최고 기록: 잡은 비율 ${Math.max(...S.rec.map(recRate))}%\n`:''}AI에게 질문한 횟수: ${S.log.length}번\n가장 잘 통한 질문: ${S.r[0]}\n다시 부탁하거나 내가 고친 것: ${S.r[1]}\n가장 자랑하고 싶은 것: ${S.r[2]}`;
+  toast(await copy(t)?'발표 글을 복사했어요.':'복사가 안 됐어요. 다시 눌러 보세요.');
+};
+
+/* =============== 미리보기 =============== */
+$$('[data-demo]').forEach(el=>el.innerHTML='<div class="demo"><div class="dh"><span>완성하면 이렇게 돼요</span></div><div class="dbox"><canvas width="600" height="400" aria-label="완성 미리보기"></canvas><div class="dwait"></div></div><div class="mut" data-cap style="margin-top:6px"></div></div>');
+const DEMO={cache:new Map(),busy:null,timer:null,key:''};
+function drawKeys(c,ks,m,p){
+  if(m&&p){c.beginPath();c.arc(m[0],m[1],22,0,Math.PI*2);c.strokeStyle='#ff5a3c';c.lineWidth=5;c.stroke();}
+  if(m){c.save();c.translate(m[0],m[1]);c.beginPath();[[0,0],[0,22],[6,17],[10,26],[14,24],[10,15],[17,15]].forEach(p=>c.lineTo(...p));c.closePath();c.fillStyle='#fff';c.strokeStyle='#000';c.lineWidth=2;c.fill();c.stroke();c.restore();}
+  const lab={left:'←',right:'→',up:'↑',down:'↓',space:'스페이스'};let x=10;
+  for(const k of ks||[]){const w=k==='space'?96:40;c.fillStyle='rgba(255,255,255,.88)';c.fillRect(x,354,w,36);c.fillStyle='#14202b';c.font='20px Jua, sans-serif';c.textAlign='center';c.textBaseline='middle';c.fillText(lab[k]||k,x+w/2,373);x+=w+8;}
+}
+async function showDemo(){
+  clearTimeout(DEMO.timer);if(S.id==='end'||S.id==='learn'){DEMO.key='';return;}
+  const root=$(S.id==='plan'?'vPlan':'vWork'),cv2=root.querySelector('[data-demo] canvas'),c2=cv2.getContext('2d'),wait=root.querySelector('.dwait');
+  root.querySelector('[data-cap]').textContent=S.id==='plan'?'컴퓨터가 대신 플레이하는 모습이에요. AI에게 어떻게 부탁하느냐에 따라 내 게임은 조금 다를 수 있어요.':cur().cap;
+  const stage=S.id==='plan'?'trap':S.id,src=gen(stage,S.C),key=stage+src;DEMO.key=key;
+  if(!DEMO.cache.has(key)){
+    wait.hidden=false;wait.textContent=isReady?'미리보기 만드는 중…':'파이썬 준비 중… 처음 한 번은 10초쯤 걸려요';
+    await readyP;while(DEMO.busy)await DEMO.busy;
+    if(DEMO.key!==key)return;
+    if(GM.running){wait.textContent='게임을 멈추면 미리보기가 나와요';return;}
+    let done;DEMO.busy=new Promise(r=>done=r);
+    try{const long=stage==='time'||stage==='record',plan={seed:3,n:stage==='base'?2:long?S.C.time*60+(stage==='record'?9000:90):1100,mode:stage==='hero'?'again':stage==='base'||stage==='pop'?'watch':'play',miss:stage==='record'||stage==='score'&&S.C.miss!=='none'};
+      if(stage==='record')Object.assign(plan,{hold:200,tail:220});/* 끝나기 바로 앞부터 보여 준다 */
+      let r;/* 황금 두더지가 일찍 나오는 판을 골라 보여 준다 */
+      do r=await call({type:'demo',code:src,plan:JSON.stringify(plan)},20000);while(stage==='gold'&&r&&r.f&&plan.seed++<20&&!r.f.slice(0,300).some(x=>x.c.some(c=>c[1]===EMO.gold_mole)));
+      if(r&&r.f){if(DEMO.cache.size>25)DEMO.cache.clear();DEMO.cache.set(key,r.f);}else if(r)console.error('demo',r.err);}
+    finally{DEMO.busy=null;done();}
+    if(DEMO.key!==key)return;
+  }
+  const f=DEMO.cache.get(key);if(!f){wait.hidden=false;wait.textContent='미리보기를 만들지 못했어요';return;}
+  wait.hidden=true;clearTimeout(DEMO.timer);let k=0;
+  const still=matchMedia('(prefers-reduced-motion:reduce)').matches;
+  const tick=()=>{if(DEMO.key!==key)return;const x=f[k];render(x.c,c2);drawKeys(c2,x.k,x.m,x.p);if(still||f.length<2)return;k=(k+1)%f.length;DEMO.timer=setTimeout(tick,k?33:1600);};tick();
+}
+
+/* =============== 시작 =============== */
+if(!S.code.trim())S.base=S.code=gen('base',S.C);
+code.value=S.code;startWorker();go(S.id);
+</script>
+</body>
+</html>
