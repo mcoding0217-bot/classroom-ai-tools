@@ -26,7 +26,7 @@ header p{margin:6px 0 0;color:var(--mut);max-width:62ch}
 .status{font-size:14px;color:var(--mut);display:flex;align-items:center;gap:8px;margin-top:8px}
 .dot{width:10px;height:10px;border-radius:50%;background:#f0a020;flex:none}
 .dot.ok{background:#2ecc71}.dot.bad{background:#e74c3c}
-.hero{font-size:clamp(40px,7vw,76px);line-height:1;white-space:nowrap}
+.hero{font-size:clamp(40px,7vw,76px);line-height:1;white-space:nowrap;flex:none}
 @media(max-width:600px){.hero{display:none}}
 .steps{display:flex;gap:8px;overflow-x:auto;padding:4px 2px 10px}
 .st{flex:1 0 112px;min-height:62px;border:3px solid var(--line);background:var(--card);border-radius:18px;padding:6px 10px;text-align:left;cursor:pointer;color:var(--ink);font:15px/1.25 "Gowun Dodum",sans-serif}
@@ -982,7 +982,7 @@ const TIMEOUT_ERR={type:'Timeout',short:'게임이 멈췄어요 (끝나지 않�
 
 /* =============== 게임 화면 =============== */
 const cv=$('stage'),ctx=cv.getContext('2d');
-const GM={running:false,W:800,H:600,keys:new Set(),events:[],last:0,wait:false,dog:null,src:''};
+const GM={running:false,W:800,H:600,keys:new Set(),events:[],last:0,due:0,wait:false,dog:null,src:''};
 function setupCanvas(w,h){
   GM.W=cv.width=Math.max(50,Math.min(w,1600));GM.H=cv.height=Math.max(50,Math.min(h,1200));
   ctx.fillStyle='#000';ctx.fillRect(0,0,GM.W,GM.H);
@@ -1022,13 +1022,15 @@ async function startGame(src){
   if(!r){showErr(TIMEOUT_ERR);lastRun={code:src,err:TIMEOUT_ERR};stageState(false);return false;}
   if(r.err){const e=parseErr(r.err);showErr(e);lastRun={code:src,err:e};stageState(false);$('overlay').textContent='🐞 오류 때문에 게임을 시작하지 못했어요';$('overlay').hidden=false;return false;}
   setupCanvas(r.W,r.H);GM.src=src;lastRun={code:src,err:null};
-  GM.running=true;GM.wait=false;GM.last=performance.now();GM.events=[];GM.keys.clear();
+  GM.running=true;GM.wait=false;GM.last=GM.due=performance.now();GM.events=[];GM.keys.clear();
   stageState(true);cv.focus({preventScroll:true});
   requestAnimationFrame(loop);return true;
 }
 function loop(ts){
   if(!GM.running)return;
-  if(!GM.wait){
+  /* 화면 주사율이 높아도 1초에 60번만 움직인다 */
+  if(!GM.wait&&ts>=GM.due-2){
+    GM.due=Math.max(GM.due+1000/60,ts-17);
     const dt=Math.min(Math.max((ts-GM.last)/1000,0.001),0.05);GM.last=ts;
     GM.wait=true;const ev=GM.events;GM.events=[];
     worker.postMessage({type:'frame',dt,keys:JSON.stringify([...GM.keys]),events:JSON.stringify(ev)});
@@ -1058,6 +1060,12 @@ cv.addEventListener('keydown',e=>{
   if(e.key==='Enter'&&(e.ctrlKey||e.metaKey)){e.preventDefault();run();return;}
   const k=keyName(e);if(!k||!GM.running)return;
   e.preventDefault();
+  if(!GM.keys.has(k)){GM.keys.add(k);GM.events.push(['keydown',k]);}
+});
+document.addEventListener('keydown',e=>{
+  if(!GM.running||e.target!==document.body||e.ctrlKey||e.metaKey||e.altKey)return;
+  const k=keyName(e);if(!k||k==='tab')return;
+  e.preventDefault();cv.focus({preventScroll:true});
   if(!GM.keys.has(k)){GM.keys.add(k);GM.events.push(['keydown',k]);}
 });
 cv.addEventListener('keyup',e=>{const k=keyName(e);if(!k)return;GM.keys.delete(k);if(GM.running)GM.events.push(['keyup',k]);});
