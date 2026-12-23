@@ -77,6 +77,26 @@ details{margin-top:12px}
 summary{cursor:pointer;font:16px Jua,sans-serif;min-height:36px;padding:4px 0}
 pre.box{background:var(--code);color:#dfe6ff;border-radius:12px;padding:12px;margin:6px 0 0;font:13.5px/1.55 Consolas,"D2Coding",monospace;white-space:pre-wrap;overflow-wrap:anywhere;max-height:340px;overflow:auto}
 pre.box ins{display:block;text-decoration:none;color:#8df0b8}pre.box del{display:block;color:#ff9f9f}
+/* 프롬프트 도우미 */
+.bx{border:0;margin:0 0 14px;padding:0}
+.bx label{font:17px/1.3 Jua,sans-serif;display:block}
+.bx label b{font-weight:400;color:var(--ok);margin-left:4px}
+.bx .q{color:var(--mut);font-size:15px;margin:2px 0 5px}
+.chips{display:flex;flex-wrap:wrap;gap:6px;margin-top:6px}
+.chips button,.pick{min-height:40px;border:2px dashed var(--line);border-radius:12px;background:transparent;color:var(--ink);font:15px/1.35 "Gowun Dodum",sans-serif;padding:5px 11px;cursor:pointer;text-align:left}
+.chips button:hover,.pick:hover{border-color:var(--sh)}
+.pills{display:flex;flex-wrap:wrap;gap:6px;margin:8px 0}
+.pills span{border:2px solid var(--line);border-radius:12px;padding:2px 10px;font-size:15px;color:var(--mut)}
+.pills .y{border-color:var(--ok);color:var(--ok)}
+.tip{background:light-dark(#fff6d8,#3d3417);border-radius:12px;padding:8px 12px;font-size:15px;margin:8px 0}
+.mine{background:var(--soft);border-radius:12px;padding:10px 12px;margin:0 0 12px;white-space:pre-wrap}
+.weak{background:var(--soft);border-radius:14px;padding:10px 14px;margin-bottom:14px}
+.weak summary{min-height:30px;padding:0}.weak details{margin-top:4px}
+.pick{border-style:solid;width:100%;font-size:16px;padding:9px 13px}
+.pick[aria-pressed=true]{border-color:var(--sh);background:var(--soft)}
+.qz{margin:0 0 18px}.qz .two{display:grid;gap:8px}
+.ing{display:grid;grid-template-columns:104px minmax(0,1fr);gap:6px 12px;margin:0 0 14px}
+.ing dt{font:17px/1.6 Jua,sans-serif}.ing dd{margin:0;color:var(--mut)}
 /* 버튼 */
 .btns{display:flex;flex-wrap:wrap;gap:10px;margin-top:12px;align-items:center}
 .big{min-height:50px;padding:8px 20px;border-radius:16px;border:0;font:19px Jua,sans-serif;cursor:pointer;box-shadow:0 4px 0 rgba(0,0,0,.25)}
@@ -139,6 +159,29 @@ footer{text-align:center;color:var(--mut);font-size:14px;padding:0 16px 30px}
     <aside class="card"><h2>내 게임 기획서</h2><div data-demo></div><ul class="sum" data-sum style="margin-top:10px"></ul></aside>
   </div>
 
+  <!-- 프롬프트 배우기 -->
+  <div class="cols plan" id="vLearn" hidden>
+    <section class="card">
+      <span class="tag" id="lTag"></span><h2>AI에게 잘 부탁하는 법</h2>
+      <p>AI에게 하는 부탁을 <b>프롬프트</b>라고 해요. AI는 내 머릿속을 볼 수 없어서, 말하지 않은 것은 마음대로 정해요. 재료를 하나씩 넣으면서 우주선이 어떻게 달라지는지 보세요.</p>
+      <div class="mine" id="mixTxt" aria-live="polite"></div>
+      <div class="opts" id="mix"></div>
+      <div class="dbox" style="margin-top:12px"><canvas id="mixCv" width="600" height="400" aria-label="프롬프트에 따라 달라지는 우주선"></canvas></div>
+      <div class="tip" id="mixCap" aria-live="polite"></div>
+      <h3 style="font-size:22px;margin:20px 0 8px">프롬프트 재료 4가지</h3>
+      <dl class="ing"><dt>무엇을</dt><dd>만들고 싶은 것 하나. “우주선을 움직이게 해 줘”</dd><dt>어디서·언제</dt><dd>자리나 때. “화면 아래에서”, “스페이스바를 누를 때”</dd><dt>얼마나·어떻게</dt><dd>숫자와 방법. “3개”, “한 번에 5씩”, “노란색으로”</dd><dt>만약</dt><dd>특별한 일이 생기면. “만약 바닥에 닿으면 다시 위로”</dd></dl>
+    </section>
+    <aside>
+      <div class="card"><h2>어느 쪽이 더 좋은 프롬프트일까?</h2><div id="quiz" style="margin-top:12px"></div></div>
+      <div class="card"><h2>직접 고쳐 써 보기</h2>
+        <div class="mine" style="margin-top:8px">폭탄이 빠르게 떨어지게 해 줘.</div>
+        <p>AI가 헷갈리지 않게 다시 써 보세요. 몇 개가, 어디서, 얼마나 빠르게 떨어지나요? 바닥에 닿으면요?</p>
+        <label class="lab" for="prac">내가 고친 프롬프트</label><textarea class="say" id="prac"></textarea>
+        <div id="pracChk" aria-live="polite"></div>
+        <div class="btns"><button class="big next" type="button" data-next>이제 게임 만들기 →</button></div></div>
+    </aside>
+  </div>
+
   <!-- 만들기 단계 -->
   <div class="cols" id="vWork" hidden>
     <aside>
@@ -152,12 +195,13 @@ footer{text-align:center;color:var(--mut);font-size:14px;padding:0 16px 30px}
         <h3 class="num"><i>2</i>AI에게 질문하기</h3>
         <div class="modes" id="modes" role="group" aria-label="질문 종류">
           <button type="button" data-m="make">✨ 만들어 줘</button><button type="button" data-m="fix">🔧 고쳐 줘</button><button type="button" data-m="tell">📘 설명해 줘</button></div>
-        <label class="lab" for="say" id="sayLab"></label>
-        <textarea class="say" id="say"></textarea>
-        <p class="mut" style="margin:10px 0 0">말이 안 떠오르면 눌러서 넣고, 내 말로 고쳐 보세요.</p>
-        <div class="frag" id="frag"></div>
+        <div class="weak" id="weak"></div>
+        <div id="boxes"></div>
+        <div id="freeBox"><label class="lab" for="say" id="sayLab"></label><textarea class="say" id="say"></textarea></div>
+        <div id="chk" aria-live="polite"></div>
+        <button class="ghost" type="button" id="freeBtn" style="margin-bottom:12px"></button><br>
         <button class="big ask" type="button" id="askBtn">📋 질문 복사하기</button>
-        <p class="mut">내 게임 조건과 지금 코드는 질문에 저절로 붙어요. 복사한 다음 AI를 열어 <b>Ctrl+V</b>로 붙여 넣으세요.</p>
+        <p class="mut" style="margin-top:12px">내 게임 조건과 지금 코드는 질문에 저절로 붙어요. 복사한 다음 AI를 열어 <b>Ctrl+V</b>로 붙여 넣으세요.</p>
         <div class="btns" style="margin-top:0"><a class="ghost" href="https://chatgpt.com/" target="_blank" rel="noopener">ChatGPT 열기</a><a class="ghost" href="https://gemini.google.com/" target="_blank" rel="noopener">Gemini 열기</a><a class="ghost" href="https://claude.ai/new" target="_blank" rel="noopener">Claude 열기</a></div>
         <details id="pvBox"><summary>AI에게 보내는 질문 전체 보기</summary><pre class="box" id="pv"></pre></details>
       </div>
@@ -776,61 +820,73 @@ function gen(stage,C){
 /* =============== 단계 =============== */
 const ALL=[
  {id:'plan',short:'조건 고르기'},
+ {id:'learn',short:'프롬프트 배우기'},
  {id:'base',short:'기본틀 보기',title:'기본틀 살펴보기',conds:['bg'],mode:'tell',cap:'아직은 빈 우주예요. 여기에 하나씩 채워 넣어요.',
   desc:'게임의 뼈대가 되는 코드를 미리 넣어 두었어요. 실행해 보고, 모르는 부분을 AI에게 물어보세요.',
   learn:'기본틀은 <b>[1] 만들기</b>, <b>[2] 그리기</b>, <b>[3] 움직이기</b> 세 칸이에요. 앞으로 AI가 이 칸들을 채워 줘요.',
-  make:['화면 배경에 작은 하얀 별을 여러 개 그려 줘.','배경색을 내가 고른 색으로 바꿔 줘.'],
+  weak:["우주를 멋지게 꾸며 줘.", "‘멋지게’는 사람마다 달라요. 무엇을 그릴지, 몇 개나 그릴지, 어디에 그릴지가 빠졌어요."],
+  ask:[["배경에 무엇을 넣거나 바꾸고 싶나요?", ["하얀 별을 그려 줘", "큰 달을 그려 줘"]], ["화면의 어디에 있으면 좋을까요?", ["화면 전체 아무 데나", "화면 위쪽에만"]], ["몇 개, 어떤 색, 어떤 크기인가요?", ["30개를", "100개를", "작은 점으로"]], ["특별히 지킬 것이 있나요?", ["만약 별이 겹치면 그대로 둬도 돼"]]],
   tell:['이 코드가 하는 일을 한 줄씩 쉽게 설명해 줘.','draw()와 update()는 뭐가 달라?','왜 WIDTH와 HEIGHT를 맨 위에 써?'],
   checks:['실행하면 내가 고른 색의 빈 화면이 나와요.','draw()와 update()가 무슨 일을 하는지 말할 수 있어요.']},
  {id:'hero',short:'주인공 조종',title:'주인공 나타내고 조종하기',conds:['hero','ctrl'],cap:'주인공이 내 조종대로 움직이고, 화면 끝에서 멈춰요.',
   desc:'주인공을 화면 아래에 나타내고 내가 고른 방법으로 움직이게 해요.',
   learn:'AI에게는 <b>어디에</b>(화면 아래 가운데), <b>어떻게</b>(키보드로), <b>예외</b>(화면 밖으로 나가면?)까지 말해야 원하는 대로 나와요.',
-  make:['주인공을 화면 아래 가운데에 나타내 줘.','내가 고른 방법으로 주인공을 움직이게 해 줘.','주인공이 화면 밖으로 나가지 않게 해 줘.'],
+  weak:["우주선 만들어 줘.", "어디에 나타날지, 무엇으로 조종할지, 화면 끝에 가면 어떻게 될지가 빠졌어요."],
+  ask:[["주인공이 무엇을 하면 좋겠나요?", ["주인공을 나타내 줘", "주인공을 움직이게 해 줘"]], ["처음에 화면의 어디에 있나요?", ["화면 아래 가운데에", "화면 한가운데에"]], ["무엇으로 조종하고, 한 번에 얼마나 움직이나요?", ["내가 고른 조종 방법으로", "한 번에 5씩", "한 번에 10씩"]], ["화면 끝까지 가면 어떻게 되나요?", ["만약 화면 끝에 닿으면 멈춰 줘", "만약 화면 끝을 넘으면 반대쪽에서 나오게 해 줘"]]],
   tell:['주인공이 움직이는 부분은 몇 번째 줄이야? 쉽게 설명해 줘.','x와 y는 무슨 뜻이야?'],
   checks:['주인공이 화면 아래에 보여요.','내가 고른 방법으로 움직여요.','화면 밖으로 사라지지 않아요.']},
  {id:'bombs',short:'폭탄 떨어뜨리기',title:'하늘에서 폭탄 떨어뜨리기',conds:['enemy','count','speed'],cap:'폭탄이 떨어지고, 바닥을 지나면 위에서 다시 떨어져요.',
   desc:'위에서 폭탄이 떨어지게 해요. 바닥을 지난 폭탄이 어떻게 될지도 꼭 말해 주세요.',
   learn:'<b>“계속”</b>이나 <b>“아무 데서나”</b> 같은 말이 중요해요. 빠뜨리면 폭탄이 한 번만 떨어지거나 늘 같은 자리에서 떨어질 수 있어요.',
-  make:['폭탄이 화면 맨 위에서 아래로 떨어지게 해 줘.','바닥을 지나면 맨 위의 아무 데서나 다시 떨어지게 해 줘.','폭탄들이 한꺼번에 나오지 않고 차례로 떨어지게 해 줘.'],
+  weak:["폭탄이 떨어지게 해 줘.", "어디서 떨어질지, 몇 개가 얼마나 빠르게 떨어질지, 바닥에 닿으면 어떻게 될지가 빠졌어요."],
+  ask:[["무엇이 어떻게 되면 좋겠나요?", ["폭탄이 아래로 떨어지게 해 줘"]], ["어디에서 떨어지기 시작하나요?", ["화면 맨 위 아무 데서나", "주인공 바로 위에서"]], ["몇 개가, 얼마나 빠르게 떨어지나요?", ["내가 고른 개수와 빠르기로", "한꺼번에 말고 차례로"]], ["바닥을 지나가면 어떻게 되나요?", ["만약 바닥을 지나면 다시 위에서 떨어지게 해 줘"]]],
   tell:['random은 무슨 일을 해?','폭탄이 여러 개일 때 for는 왜 써?'],
   checks:['내가 정한 개수만큼 폭탄이 떨어져요.','바닥을 지나면 다른 자리에서 다시 떨어져요.','빠르기가 내 마음에 들어요.']},
  {id:'hit',short:'목숨과 게임 오버',title:'맞으면 목숨 줄이기',conds:['lives'],cap:'폭탄에 닿으면 Lives가 줄고, 0이 되면 GAME OVER!',
   desc:'폭탄에 맞으면 목숨이 줄고, 목숨이 없으면 게임이 끝나요.',
   learn:'규칙은 <b>“만약 ~하면 ~해 줘”</b>로 말하면 AI가 잘 알아들어요. 예) 만약 폭탄에 닿으면 목숨을 1개 줄여 줘.',
-  make:['만약 주인공이 폭탄에 닿으면 목숨을 1개 줄여 줘.','맞은 폭탄은 맨 위로 돌려보내서 한 번에 목숨이 여러 개 줄지 않게 해 줘.','남은 목숨을 왼쪽 위에 보여 줘.','목숨이 0이 되면 GAME OVER를 크게 쓰고 모두 멈춰 줘.'],
+  weak:["폭탄에 맞으면 죽게 해 줘.", "목숨이 몇 개인지, 한 번 맞으면 얼마나 줄어드는지, 남은 목숨을 어디에 보여 줄지가 빠졌어요."],
+  ask:[["무엇을 만들고 싶나요?", ["목숨을 만들어 줘", "남은 목숨을 화면에 보여 줘"]], ["언제 목숨이 줄고, 목숨은 어디에 보이나요?", ["주인공이 폭탄에 닿을 때", "화면 왼쪽 위에"]], ["처음에 몇 개이고, 한 번에 몇 개 줄어드나요?", ["처음에는 내가 고른 개수로", "한 번 맞으면 1개만 줄게"]], ["목숨이 다 없어지면 어떻게 되나요?", ["만약 목숨이 0이 되면 GAME OVER를 크게 쓰고 멈춰 줘", "맞은 폭탄은 다시 맨 위로 보내 줘"]]],
   tell:['두 그림이 닿았는지 어떻게 알아내?','global은 왜 써?'],
   checks:['폭탄에 닿으면 목숨이 딱 1개 줄어요.','남은 목숨이 화면에 보여요.','목숨이 0이 되면 GAME OVER가 뜨고 멈춰요.']},
  {id:'laser',short:'레이저 쏘기',title:'스페이스바로 레이저 쏘기',conds:['laser'],cap:'스페이스바를 누르면 레이저가 날아가 폭탄을 없애요.',when:C=>C.laser!=='none',
   desc:'스페이스바로 레이저를 쏘아 폭탄을 맞혀요.',
   learn:'<b>누가, 어디서, 어디로</b>를 말해 주세요. 레이저가 화면 밖으로 나간 다음에는 어떻게 할지도 생각해 보세요.',
-  make:['스페이스바를 누르면 주인공 머리에서 노란 레이저가 위로 날아가게 해 줘.','레이저가 폭탄에 맞으면 레이저는 사라지고 폭탄은 맨 위에서 다시 떨어지게 해 줘.','화면 밖으로 나간 레이저는 없애 줘.'],
+  weak:["레이저 쏘게 해 줘.", "무슨 키를 누르는지, 어디서 나와 어디로 가는지, 폭탄에 맞으면 어떻게 될지가 빠졌어요."],
+  ask:[["무엇을 쏘게 하고 싶나요?", ["레이저를 쏘게 해 줘"]], ["무슨 키를 누를 때, 어디에서 나오나요?", ["스페이스바를 누를 때", "주인공 머리에서"]], ["어느 쪽으로, 얼마나 빠르게, 무슨 색인가요?", ["위로 한 번에 10씩", "노란색으로", "한 번에 한 발만"]], ["폭탄에 맞거나 화면 밖으로 나가면 어떻게 되나요?", ["만약 폭탄에 맞으면 레이저는 없애고 폭탄은 다시 위로 보내 줘", "만약 화면 밖으로 나가면 없애 줘"]]],
   tell:['레이저는 어떻게 위로 날아가?','on_key_down은 언제 실행돼?'],
   checks:['스페이스바를 누르면 레이저가 나가요.','레이저에 맞은 폭탄이 사라졌다가 위에서 다시 와요.','한 발씩 또는 여러 발, 내가 고른 대로 나가요.']},
  {id:'score',short:'점수와 승리',title:'점수와 이기는 조건',conds:['score','goal'],cap:'점수가 오르고, 목표를 이루면 YOU WIN!',
   desc:'어떻게 점수를 얻고 언제 이기는지 정해요.',
   learn:'조건에 <b>숫자</b>를 넣으면 또렷해져요. “많이 맞히면”보다 “20점을 얻으면”이 좋은 질문이에요.',
-  make:['내가 고른 방법으로 점수가 오르게 해 줘.','점수를 오른쪽 위에 보여 줘.','이기는 조건을 이루면 YOU WIN!을 크게 쓰고 게임을 멈춰 줘.'],
+  weak:["점수 넣어 줘.", "언제 몇 점이 오르는지, 점수를 어디에 보여 줄지, 언제 이기는지가 빠졌어요."],
+  ask:[["무엇을 만들고 싶나요?", ["점수를 만들어 줘", "점수를 화면에 보여 줘"]], ["언제 점수가 오르고, 점수는 어디에 보이나요?", ["내가 고른 방법으로 점수를 얻을 때", "화면 오른쪽 위에"]], ["한 번에 몇 점인가요?", ["1점씩", "10점씩"]], ["어떻게 되면 이기나요?", ["만약 이기는 조건을 이루면 YOU WIN을 쓰고 멈춰 줘"]]],
   tell:['점수가 오르는 부분은 몇 번째 줄이야?','str(score)는 무슨 뜻이야?'],
   checks:['내가 고른 방법으로 점수가 올라요.','점수가 화면에 보여요.','이기는 조건이 내가 정한 대로예요.']},
  {id:'hard',short:'점점 어렵게',title:'점점 어려워지게 하기',conds:['hard'],cap:'점수가 오를수록 게임이 어려워져요.',when:C=>C.hard!=='none',
   desc:'오래 해도 지루하지 않게, 갈수록 어려워지게 해요.',
   learn:'너무 빨리 어려워지면 재미없어요. 해 보고 <b>“조금만 더 천천히”</b>처럼 다시 부탁하며 알맞게 맞춰 보세요.',
-  make:['점수가 오를수록 내가 고른 방법으로 점점 어려워지게 해 줘.','너무 갑자기 어려워지지 않게 해 줘.'],
+  weak:["더 어렵게 해 줘.", "무엇이 어려워지는지, 언제부터, 얼마나 어려워지는지가 빠졌어요."],
+  ask:[["무엇이 달라지면 어려워지나요?", ["폭탄이 빨라지게 해 줘", "폭탄이 늘어나게 해 줘"]], ["언제 어려워지나요?", ["점수가 1점 오를 때마다", "5점마다"]], ["한 번에 얼마나 달라지나요?", ["0.1씩", "1개씩"]], ["너무 어려워지면 어떻게 하나요?", ["만약 폭탄이 10개가 되면 더 늘리지 마"]]],
   tell:['게임이 어려워지는 부분을 설명해 줘.','더 천천히 어려워지게 하려면 어떤 숫자를 바꿔?'],
   checks:['점수가 오르면 정말 어려워져요.','너무 쉽지도 어렵지도 않아요.']},
  {id:'item',short:'내 아이디어',title:'아이템과 내 아이디어 넣기',conds:['item'],cap:'내가 고른 아이템이 떨어져요. 내 아이디어도 더해 보세요.',
   desc:'아이템을 넣고, 세상에 하나뿐인 내 아이디어를 더해요. 한 번에 하나씩 부탁하면 잘못됐을 때 찾기 쉬워요.',
   learn:'여기부터는 정답이 없어요. <b>하나 부탁 → 실행 → 확인</b>을 되풀이하면서 내 게임을 키워 보세요.',
-  make:['내가 고른 아이템이 가끔 하늘에서 떨어지게 해 줘.','R 키를 누르면 처음부터 다시 시작하게 해 줘.','배경에 별이 흐르게 해 줘.','맞았을 때 주인공이 잠깐 깜빡이게 해 줘.','10점마다 배경색이 바뀌게 해 줘.'],
+  weak:["재미있는 아이템 넣어 줘.", "어떤 아이템인지, 얼마나 자주 나오는지, 먹으면 무슨 일이 생기는지가 빠졌어요."],
+  ask:[["하나만 골라 보세요. 무엇을 넣고 싶나요?", ["내가 고른 아이템이 떨어지게 해 줘", "다시 시작하기를 넣어 줘", "배경에 별이 흐르게 해 줘"]], ["언제, 어디에 나오나요?", ["하늘 아무 데서나", "R 키를 누를 때"]], ["몇 개가, 얼마나 자주, 얼마나 빠르게인가요?", ["5초마다 1개씩", "한 번에 3씩 내려오게"]], ["그것을 먹거나 놓치면 어떻게 되나요?", ["만약 먹으면 내가 고른 효과가 생기게 해 줘", "만약 놓치면 사라지게 해 줘"]]],
   tell:['내 게임 코드 전체가 어떤 순서로 돌아가는지 설명해 줘.','이 게임을 더 재미있게 할 아이디어를 3개만 말해 줘. 코드는 쓰지 마.'],
   checks:['고른 아이템이 나오고, 먹으면 효과가 있어요. (없음을 골랐다면 넘어가요)','내 아이디어를 하나 넘게 넣었어요.','앞 단계에서 만든 것도 그대로 잘 돼요.']},
  {id:'end',short:'발표하기'},
 ];
-const FIX=['캐릭터가 안 보여요.','키를 눌러도 움직이지 않아요.','앞 단계에서 되던 것이 이제 안 돼요.','너무 빨라요. 조금만 느리게 해 주세요.'];
+const ING=['무엇을','어디서·언제','얼마나·어떻게','만약'];
+const FIXQ=[['무엇을 했을 때','어떤 키를 누르거나 무엇에 닿았을 때 생긴 일인가요?',['게임을 실행했을 때','키를 눌렀을 때','폭탄에 닿았을 때']],
+ ['지금은 이렇게 돼','화면에서 본 그대로 써 보세요.',['아무 일도 안 일어나','캐릭터가 안 보여','앞에서 되던 것이 안 돼']],
+ ['이렇게 되어야 해','원래 바랐던 모습을 숫자까지 넣어 써 보세요.',['목숨이 1개만 줄어야 해','지금보다 절반 빠르기로 움직여야 해']]];
 
 /* =============== 저장 =============== */
 const KEY='vibe-bomb-v1';
-let S={id:'plan',C:{...DEF},code:'',hist:[],say:{},chk:{},fin:{},log:[],r:['','',''],base:''};
+let S={box:{},free:{},prac:'',id:'plan',C:{...DEF},code:'',hist:[],say:{},chk:{},fin:{},log:[],r:['','',''],base:''};
 try{Object.assign(S,JSON.parse(localStorage.getItem(KEY)||'{}'));}catch(e){}
 S.C=fixC({...DEF,...S.C});
 const save=()=>{try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}};
@@ -838,7 +894,7 @@ const code=$('code');
 let mode='make';
 const steps=()=>ALL.filter(s=>!s.when||s.when(S.C)||s.id===S.id);
 const cur=()=>ALL.find(s=>s.id===S.id);
-const making=()=>S.id!=='plan'&&S.id!=='end';
+const making=()=>!['plan','learn','end'].includes(S.id);
 
 /* =============== 파이썬 실행기 (Web Worker + Pyodide) =============== */
 let worker=null,readyP=null,isReady=false,reqs={};
@@ -994,7 +1050,7 @@ function showErr(e){
    <div>${to?'끝나지 않는 반복(while)이 있는 것 같아요. Pygame Zero에서는 while 대신 update()를 써요.':esc(FRIENDLY[e.type]||'코드에 문제가 있어요.')}</div>
    ${src.trim()?`<pre>${esc(src)}</pre>`:''}<div class="btns"><button class="big ask" type="button" id="errAsk">🔧 이 오류를 AI에게 물어보기</button></div>
    ${e.msg?`<small>컴퓨터가 보낸 메시지: ${esc(e.msg)}</small>`:''}</div>`;
-  $('errAsk').onclick=()=>{setMode('fix');if(!$('say').value.trim())setSay('실행했더니 오류가 났어. 왜 그런지 알려 주고 고쳐 줘.');ask();};
+  $('errAsk').onclick=()=>{setMode('fix');if(!askText()){S.free[sayKey()]=false;S.box[sayKey()]=['게임을 실행했을 때','오류가 나고 게임이 멈춰','오류 없이 실행되어야 해'];setMode('fix');}ask(true);};
 }
 
 /* =============== 조건 단추 =============== */
@@ -1015,7 +1071,7 @@ function changed(){
   save();drawConds();drawSteps();preview();clearTimeout(changed.t);changed.t=setTimeout(showDemo,250);
 }
 document.addEventListener('click',e=>{
-  const b=e.target.closest('.opt');if(!b)return;
+  const b=e.target.closest('.opt[data-k]');if(!b)return;
   const k=b.dataset.k,o=COND[k].o.find(x=>String(x[0])===b.dataset.v);S.C[k]=o[0];changed();
   const box=making()?$('stepConds'):$('planConds'),n=box.querySelector(`[data-k="${k}"][data-v="${o[0]}"]`);if(n)n.focus({preventScroll:true});
   if(making()&&S.id!=='base')toast('조건을 바꿨어요. AI에게 다시 질문해야 코드도 바뀌어요.');
@@ -1033,7 +1089,7 @@ function drawSteps(){
 function go(id){
   stopGame();S.id=ALL.some(s=>s.id===id)?id:'plan';save();
   const s=cur(),list=steps(),i=list.indexOf(s);
-  $('vPlan').hidden=id!=='plan';$('vEnd').hidden=id!=='end';$('vWork').hidden=!making();
+  $('vPlan').hidden=id!=='plan';$('vLearn').hidden=id!=='learn';$('vEnd').hidden=id!=='end';$('vWork').hidden=!making();
   drawSteps();drawConds();
   const on=$('steps').querySelector('.on');if(on)$('steps').scrollLeft=on.offsetLeft-$('steps').offsetLeft-80;
   if(making()){
@@ -1044,6 +1100,7 @@ function go(id){
     $('pasteBox').innerHTML='';$('resBox').innerHTML='';showErr(null);setupCanvas(600,400);$('undoBtn').disabled=!S.hist.length;
     setMode(s.mode||'make');gutter();
   }
+  if(id==='learn')openLearn(i);
   if(id==='end'){
     $('eTag').textContent=`${i+1}단계`;[0,1,2].forEach(k=>$('r'+k).value=S.r[k]);
     $('logN').textContent=S.log.length?`(${S.log.length}번)`:'';
@@ -1056,29 +1113,92 @@ $$('[data-next]').forEach(b=>b.onclick=()=>{
   if(n&&!confirm(`아직 체크하지 않은 것이 ${n}개 있어요. 그래도 다음 단계로 갈까요?`))return;
   S.fin[s.id]=true;const l=steps();go(l[l.indexOf(s)+1].id);window.scrollTo({top:0});
 });
-$('toFix').onclick=()=>{setMode('fix');$('say').focus();$('modes').scrollIntoView({block:'center'});};
+$('toFix').onclick=()=>{setMode('fix');focusAsk();$('modes').scrollIntoView({block:'center'});};
 
 /* =============== AI에게 할 질문 =============== */
-const MODE={make:['무엇을 만들어 달라고 할까요?','예) 우주선을 화면 아래에 나타내고…'],fix:['무엇이 이상한가요?','예) 폭탄에 닿아도 목숨이 안 줄어. 닿으면 1개 줄어야 해.'],tell:['무엇이 궁금한가요?','예) 이 줄은 무슨 뜻이야?']};
 const sayKey=()=>S.id+'/'+mode;
-function setMode(m){
-  mode=m;$$('#modes button').forEach(b=>b.setAttribute('aria-pressed',b.dataset.m===m));
-  $('sayLab').textContent=MODE[m][0];$('say').placeholder=MODE[m][1];$('say').value=S.say[sayKey()]||'';
-  const f=m==='fix'?FIX:cur()[m];
-  $('frag').innerHTML=f.map(x=>`<button type="button">＋ ${esc(x)}</button>`).join('');
-  $$('#frag button').forEach((b,i)=>b.onclick=()=>{const v=$('say').value.replace(/\s+$/,'');if(!v.includes(f[i]))setSay((v?v+'\n':'')+f[i]);});
+const isFree=()=>{const f=S.free[sayKey()];return f===undefined?mode==='make'&&S.id==='item':f;};
+function boxDefs(){const s=cur();
+  if(mode==='make')return ING.map((n,i)=>[n,...s.ask[i]]);
+  if(mode==='fix')return FIXQ;
+  return [['어느 부분이','코드의 몇 번째 줄, 또는 어떤 낱말인가요?',['코드 전체가','draw() 부분이','update() 부분이']],['무엇이 궁금해','알고 싶은 것을 물음으로 써 보세요.',s.tell],['이렇게 설명해 줘','어떻게 설명하면 알아듣기 쉬울까요?',['비유를 들어서','한 줄씩 짧게']]];
+}
+function askText(){
+  if(isFree())return (S.say[sayKey()]||'').trim();
+  const b=S.box[sayKey()]||[];return boxDefs().map((d,i)=>(b[i]||'').trim()?`${d[0]}: ${b[i].trim()}`:'').filter(Boolean).join('\n');
+}
+/* 두루뭉술한 말을 찾아 되물어 준다 */
+const VAGUE=[[/멋지게|멋있게|예쁘게|이쁘게|재미있게|재밌게/,'어떤 모습인지 색, 크기, 개수로 말해 보세요.'],[/적당히|알아서|대충/,'AI가 마음대로 정하게 돼요. 내가 바라는 것을 정해 주세요.'],
+ [/빠르게|빨리|느리게|천천히/,'얼마나요? “한 번에 5씩”처럼 숫자로 말해 보세요.',/\d/],[/많이|여러 개|조금(?!씩)/,'몇 개인가요? 숫자로 말해 보세요.',/\d/],[/크게|작게/,'얼마나 크게요? 숫자나 “화면의 절반”처럼 말해 보세요.',/\d|절반|GAME OVER/],
+ [/이상해|안 ?돼(?!야)|안 ?되/,'무엇을 했을 때 화면이 어떻게 되는지 본 그대로 말해 보세요.',/때|되던/],[/(^|\s)(그거|이거|저거|그것|이것)/,'“그거” 대신 이름을 써 주세요. 예) 폭탄, 레이저']];
+function vague(t){return VAGUE.filter(v=>v[0].test(t)&&!(v[2]&&v[2].test(t))).slice(0,2).map(v=>`<div class="tip">🔍 <b>“${esc(t.match(v[0])[0].trim())}”</b> ${v[1]}</div>`).join('');}
+const HAS=[/줘|주세요|싶어|해라/,/위|아래|가운데|왼쪽|오른쪽|화면|하늘|바닥|머리|때|동안|마다/,/\d|한 개|하나|두 개|세 개|씩|키로|마우스|색/,/만약|(하|으|되|나|가|이|오|르|리|치|지|으|닿으|맞으|먹으)면(\s|,)/];
+const hasIng=t=>HAS.map(r=>r.test(t));
+const MISS=['무엇을 해 달라는 부탁인지 “~해 줘”로 써 보세요.','자리나 때를 넣어 보세요. 어디에서? 언제?','숫자나 방법을 넣어 보세요. 몇 개? 얼마나? 무엇으로?','특별한 일이 생기면 어떻게 할지 “만약 ~하면”으로 써 보세요.'];
+function pills(t){const h=hasIng(t),i=h.indexOf(false);
+  return `<div class="pills">${ING.map((n,k)=>`<span class="${h[k]?'y':''}">${h[k]?'✓':'○'} ${n}</span>`).join('')}</div>${t.trim()?vague(t)+(i<0?'<div class="tip">👍 재료 4가지가 다 들어 있어요. 소리 내어 읽어 보고, 친구가 들어도 똑같이 상상할 수 있는지 생각해 보세요.</div>':`<div class="tip">💬 ${MISS[i]}</div>`):''}`;}
+function check(){
+  const t=askText(),free=isFree();
+  if(free&&mode==='make'){$('chk').innerHTML=pills(t);}
+  else $('chk').innerHTML=vague(t)+(!free&&t?`<div class="lab">합쳐진 내 부탁</div><div class="mine">${esc(t)}</div>`:'');
+  const b=S.box[sayKey()]||[];$$('#boxes .bx').forEach((x,i)=>x.querySelector('b').textContent=(b[i]||'').trim()?'✓':'');
   preview();
 }
+function setMode(m){
+  mode=m;$$('#modes button').forEach(b=>b.setAttribute('aria-pressed',b.dataset.m===m));
+  const s=cur(),free=isFree(),d=boxDefs(),v=S.box[sayKey()]||[];
+  $('weak').hidden=m!=='make';
+  if(m==='make')$('weak').innerHTML=`<b>이렇게만 쓰면 AI가 헷갈려요</b><br>“${esc(s.weak[0])}”<details><summary>무엇이 빠졌을까? 생각해 보고 누르기</summary>${esc(s.weak[1])}</details>`;
+  $('boxes').hidden=free;$('freeBox').hidden=!free;
+  $('boxes').innerHTML=free?'':d.map((x,i)=>`<div class="bx"><label for="bx${i}">${x[0]}<b></b></label><div class="q" id="bq${i}">${x[1]}</div><input type="text" id="bx${i}" data-i="${i}" autocomplete="off" aria-describedby="bq${i}" value="${esc(v[i]||'')}"><div class="chips">${x[2].map(c=>`<button type="button" data-i="${i}">${esc(c)}</button>`).join('')}</div></div>`).join('');
+  $$('#boxes input').forEach(x=>x.oninput=()=>{(S.box[sayKey()]=S.box[sayKey()]||[])[+x.dataset.i]=x.value;save();check();});
+  $$('#boxes .chips button').forEach(b=>b.onclick=()=>{const x=$('bx'+b.dataset.i),o=x.value.trim();if(!o.includes(b.textContent)){x.value=o?o+', '+b.textContent:b.textContent;x.oninput();}x.focus();});
+  $('sayLab').textContent={make:'재료 4가지를 떠올리며 내 말로 써 보세요',fix:'무엇을 했을 때, 지금은 어떻고, 어떻게 되어야 하나요?',tell:'어느 부분의 무엇이 궁금한가요?'}[m];
+  $('say').value=S.say[sayKey()]||'';
+  $('freeBtn').textContent=free?'🧩 칸을 나눠서 도움받아 쓰기':'✍️ 도움 없이 혼자 써 보기';
+  check();
+}
 $$('#modes button').forEach(b=>b.onclick=()=>setMode(b.dataset.m));
-function setSay(v){$('say').value=v;S.say[sayKey()]=v;save();preview();}
-$('say').oninput=()=>setSay($('say').value);
+$('say').oninput=()=>{S.say[sayKey()]=$('say').value;save();check();};
+$('freeBtn').onclick=()=>{const k=sayKey(),t=askText(),f=isFree();S.free[k]=!f;if(!f&&!(S.say[k]||'').trim())S.say[k]=t.replace(/^[^:\n]+: /gm,'');save();setMode(mode);focusAsk();};
+function focusAsk(){(isFree()?$('say'):$('bx0')).focus();}
+
+/* =============== 프롬프트 배우기 =============== */
+const MIX=[['어디서','화면 아래 가운데에 나타내 줘.'],['얼마나·어떻게','← → 키로 한 번에 5씩 움직이게 해 줘.'],['만약','만약 화면 끝에 닿으면 멈춰 줘.']],mixOn=[false,false,false];
+const QUIZ=[
+ [['폭탄을 많이 떨어뜨려 줘.','폭탄 3개가 화면 맨 위에서 차례로 떨어지게 해 줘.'],1,'‘많이’는 AI마다 다르게 생각해요. 3개라고 쓰면 꼭 3개가 나와요.'],
+ [['폭탄에 닿으면 목숨을 1개 줄이고, 0이 되면 GAME OVER를 써 줘.','맞으면 죽게 해 줘.'],0,'언제, 얼마나, 그다음에 어떻게 되는지가 모두 들어 있어요.'],
+ [['안 돼. 고쳐 줘.','→ 키를 눌러도 우주선이 안 움직여. 누르고 있으면 오른쪽으로 가야 해.'],1,'무엇을 했는지, 지금 어떤지, 어떻게 되어야 하는지를 말하면 AI가 고칠 곳을 빨리 찾아요.']];
+const mixCtx=$('mixCv').getContext('2d');let mixT=0,mixGo=false;
+function drawMix(){
+  $('mixTxt').textContent='우주선을 만들어 줘. '+MIX.filter((_,i)=>mixOn[i]).map(m=>m[1]).join(' ');
+  $('mix').innerHTML=MIX.map((m,i)=>`<button type="button" class="opt" data-mix="${i}" aria-pressed="${mixOn[i]}">${mixOn[i]?'✓':'＋'} ${m[0]}</button>`).join('');
+  $('mixCap').textContent=!mixOn[0]?'어디에 나타날지 말하지 않아서 AI가 구석에 두었어요.'+(mixOn[1]?' 그래도 움직이기는 해요.':''):!mixOn[1]?'자리는 맞는데 움직이지 않아요. 무엇으로 조종할지 말하지 않았거든요.':!mixOn[2]?'움직이지만 화면 밖으로 사라져요. 끝에 닿으면 어떻게 할지 말하지 않았어요.':'바라던 대로 됐어요! 자세히 말할수록 내 생각과 똑같아져요.';
+  $$('[data-mix]').forEach(b=>b.onclick=()=>{const i=+b.dataset.mix;mixOn[i]=!mixOn[i];mixT=0;drawMix();document.querySelector(`[data-mix="${i}"]`).focus();});
+}
+function mixTick(){
+  if(S.id!=='learn'){mixGo=false;return;}
+  const y=mixOn[0]?360:28,x0=mixOn[0]?300:28,still=matchMedia('(prefers-reduced-motion:reduce)').matches;
+  let x=x0;if(mixOn[1]&&!still){const L=mixOn[2]?572:680,l=mixOn[2]?28:-80,f=mixT*3.2,a=L-x0,b=L-l;x=f<a?x0+f:(()=>{const g=(f-a)%(2*b);return g<b?L-g:l+(g-b);})();}
+  mixT++;render([['fill','midnightblue'],['actor','🚀',x,y,56,0]],mixCtx);requestAnimationFrame(mixTick);
+}
+function openLearn(i){
+  $('lTag').textContent=`${i+1}단계`;drawMix();
+  $('quiz').innerHTML=QUIZ.map((q,k)=>`<div class="qz"><div class="two">${q[0].map((t,j)=>`<button type="button" class="pick" data-q="${k}" data-j="${j}" aria-pressed="false">${esc(t)}</button>`).join('')}</div><div aria-live="polite"></div></div>`).join('');
+  $$('.pick').forEach(b=>b.onclick=()=>{const q=QUIZ[b.dataset.q],w=b.closest('.qz');w.querySelectorAll('.pick').forEach(x=>x.setAttribute('aria-pressed',x===b));w.lastElementChild.innerHTML=`<div class="tip">${+b.dataset.j===q[1]?'👍 맞아요. ':'🤔 다시 비교해 보세요. '}${q[2]}</div>`;});
+  $('prac').value=S.prac;$('pracChk').innerHTML=pills(S.prac);
+  if(!mixGo){mixGo=true;mixTick();}
+}
+$('prac').oninput=()=>{S.prac=$('prac').value;save();$('pracChk').innerHTML=pills(S.prac);};
+
+/* =============== 보낼 질문 합치기 =============== */
 function doneConds(){/* 지금 단계까지 정한 조건만 알려 준다 */
   const l=steps(),i=l.indexOf(cur()),ks=[];l.slice(0,i+1).forEach(s=>(s.conds||[]).forEach(k=>ks.push(k)));
   return ks.map(k=>`- ${COND[k].t}: ${optOf(k,S.C)[2]}`).join('\n');
 }
 function prompt_(){
   const s=cur(),i=steps().indexOf(s),src=code.value.replace(/\s+$/,''),err=lastRun&&lastRun.err&&lastRun.code===code.value?lastRun.err:null;
-  const say=$('say').value.trim()||'(여기에 내 부탁이 들어가요)';
+  const say=askText()||'(여기에 내 부탁이 들어가요)';
   let q=`나는 파이썬 Pygame Zero로 "${S.C.name||DEF.name}" 게임을 한 단계씩 만들고 있는 학생이야.\n\n`;
   q+=`[${{make:'내 부탁',fix:'문제가 생겼어',tell:'궁금한 것'}[mode]}] ${i+1}단계: ${s.title}\n${say}\n\n[내가 정한 게임 조건]\n${doneConds()}\n\n[지금 내 코드]\n\`\`\`python\n${src}\n\`\`\`\n\n`;
   if(mode==='fix'&&err)q+=`[실행했을 때 나온 오류]\n${err.short||err.msg}\n\n`;
@@ -1100,13 +1220,20 @@ async function copy(t){
   const a=document.createElement('textarea');a.value=t;a.style.cssText='position:fixed;opacity:0';document.body.appendChild(a);a.select();
   let ok=false;try{ok=document.execCommand('copy');}catch(e){}a.remove();return ok;
 }
-async function ask(){
-  const v=$('say').value.trim();
-  if(!v){toast('먼저 AI에게 할 말을 적어 보세요. 아래 문장을 눌러도 돼요.');$('say').focus();return;}
+let nudged='';
+async function ask(quick){
+  const v=askText();
+  if(!v){toast('먼저 AI에게 할 말을 적어 보세요.');focusAsk();return;}
+  /* 빠진 재료가 있으면 한 번만 되묻는다 */
+  if(quick!==true&&mode!=='tell'&&nudged!==sayKey()+v){
+    const free=isFree(),b=S.box[sayKey()]||[],d=boxDefs(),miss=free?(mode==='make'?ING.filter((_,i)=>!hasIng(v)[i]):[]):d.filter((_,i)=>!(b[i]||'').trim()).map(x=>x[0]);
+    if(miss.length){nudged=sayKey()+v;toast(`“${miss.join('”, “')}” 재료가 비었어요. 채우면 AI가 더 잘 알아들어요. 이대로 보내려면 한 번 더 누르세요.`);
+      if(!free)$('bx'+d.findIndex((_,i)=>!(b[i]||'').trim())).focus();else $('say').focus();return;}
+  }
   if(await copy(prompt_())){S.log.push(`${cur().short} · ${{make:'만들어 줘',fix:'고쳐 줘',tell:'설명해 줘'}[mode]}: ${v.replace(/\s+/g,' ')}`);S.log=S.log.slice(-60);save();toast('질문을 복사했어요. AI 입력창에 Ctrl+V로 붙여 넣으세요.');}
   else{$('pvBox').open=true;toast('저절로 복사되지 않았어요. 아래 질문 전체를 직접 복사해 주세요.');}
 }
-$('askBtn').onclick=ask;
+$('askBtn').onclick=()=>ask();
 
 /* =============== AI 답 붙여넣기 =============== */
 function pickCode(t){
@@ -1196,7 +1323,7 @@ function drawKeys(c,ks,m){
   for(const k of ks||[]){const w=k==='space'?96:40;c.fillStyle='rgba(255,255,255,.88)';c.fillRect(x,354,w,36);c.fillStyle='#14202b';c.font='20px Jua, sans-serif';c.textAlign='center';c.textBaseline='middle';c.fillText(lab[k]||k,x+w/2,373);x+=w+8;}
 }
 async function showDemo(){
-  clearTimeout(DEMO.timer);if(S.id==='end'){DEMO.key='';return;}
+  clearTimeout(DEMO.timer);if(S.id==='end'||S.id==='learn'){DEMO.key='';return;}
   const root=$(S.id==='plan'?'vPlan':'vWork'),cv2=root.querySelector('[data-demo] canvas'),c2=cv2.getContext('2d'),wait=root.querySelector('.dwait');
   root.querySelector('[data-cap]').textContent=S.id==='plan'?'컴퓨터가 대신 플레이하는 모습이에요. AI에게 어떻게 부탁하느냐에 따라 내 게임은 조금 다를 수 있어요.':cur().cap;
   const stage=S.id==='plan'?'item':S.id,src=gen(stage,S.C),key=stage+src;DEMO.key=key;
