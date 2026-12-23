@@ -385,8 +385,9 @@ class Actor:
         self.angle = 0
         self.width = SIZE
         self.height = SIZE
-        self.x = SIZE / 2
-        self.y = SIZE / 2
+        self._ox, self._oy = self._anchor_offset(anchor)
+        self.x = SIZE / 2 + self._ox
+        self.y = SIZE / 2 + self._oy
         if pos is not None:
             self.pos = pos
         for k, v in kw.items():
@@ -402,21 +403,36 @@ class Actor:
     def _setpos(self, p):
         self.x, self.y = _xy(p)
     pos = property(lambda s: (s.x, s.y), _setpos)
-    center = pos
-    centerx = property(lambda s: s.x, lambda s, v: setattr(s, 'x', v))
-    centery = property(lambda s: s.y, lambda s, v: setattr(s, 'y', v))
-    left = property(lambda s: s.x - s.width / 2, lambda s, v: setattr(s, 'x', v + s.width / 2))
-    right = property(lambda s: s.x + s.width / 2, lambda s, v: setattr(s, 'x', v - s.width / 2))
-    top = property(lambda s: s.y - s.height / 2, lambda s, v: setattr(s, 'y', v + s.height / 2))
-    bottom = property(lambda s: s.y + s.height / 2, lambda s, v: setattr(s, 'y', v - s.height / 2))
+    # anchor: pos가 그림의 어느 점인지 (가운데에서 떨어진 만큼을 _ox, _oy에 둔다)
+    def _anchor_offset(self, a):
+        if a is None:
+            return 0, 0
+        ax, ay = a
+        ax = {'left': 0, 'center': 0.5, 'middle': 0.5, 'right': 1}[ax] * SIZE if isinstance(ax, str) else _num(ax)
+        ay = {'top': 0, 'center': 0.5, 'middle': 0.5, 'bottom': 1}[ay] * SIZE if isinstance(ay, str) else _num(ay)
+        return ax - SIZE / 2, ay - SIZE / 2
+    def __getattr__(self, n):
+        if n.startswith('_') or not hasattr(Rect, n):
+            raise AttributeError("'Actor' object has no attribute '%s'" % n)
+        return getattr(self._rect(), n)
+    def move_ip(self, dx, dy):
+        self.x += dx
+        self.y += dy
+    centerx = property(lambda s: s.x - s._ox, lambda s, v: setattr(s, 'x', v + s._ox))
+    centery = property(lambda s: s.y - s._oy, lambda s, v: setattr(s, 'y', v + s._oy))
+    center = _pair('centerx', 'centery')
+    left = property(lambda s: s.centerx - s.width / 2, lambda s, v: setattr(s, 'centerx', v + s.width / 2))
+    right = property(lambda s: s.centerx + s.width / 2, lambda s, v: setattr(s, 'centerx', v - s.width / 2))
+    top = property(lambda s: s.centery - s.height / 2, lambda s, v: setattr(s, 'centery', v + s.height / 2))
+    bottom = property(lambda s: s.centery + s.height / 2, lambda s, v: setattr(s, 'centery', v - s.height / 2))
     topleft = _pair('left', 'top')
     topright = _pair('right', 'top')
     bottomleft = _pair('left', 'bottom')
     bottomright = _pair('right', 'bottom')
-    midtop = _pair('x', 'top')
-    midbottom = _pair('x', 'bottom')
-    midleft = _pair('left', 'y')
-    midright = _pair('right', 'y')
+    midtop = _pair('centerx', 'top')
+    midbottom = _pair('centerx', 'bottom')
+    midleft = _pair('left', 'centery')
+    midright = _pair('right', 'centery')
     def _rect(self):
         return Rect(self.left, self.top, self.width, self.height)
     def colliderect(self, other):
@@ -434,7 +450,7 @@ class Actor:
         tx, ty = self._target(t)
         return math.degrees(math.atan2(self.y - ty, tx - self.x))
     def draw(self):
-        W.cmds.append(['actor', EMOJI[self._img], self.x, self.y, self.width, self.angle])
+        W.cmds.append(['actor', EMOJI[self._img], self.centerx, self.centery, self.width, self.angle])
     def __repr__(self):
         return "<Actor '%s' pos=(%g, %g)>" % (self._img, self.x, self.y)
 
