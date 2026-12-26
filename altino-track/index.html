@@ -36,11 +36,11 @@ label.f{display:grid;gap:4px;justify-items:start}label.f>span{font-family:Jua,sa
 @media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}.conf{display:none}}
 @media print{@page{size:A4;margin:12mm}body{font-size:12pt}*{print-color-adjust:exact;-webkit-print-color-adjust:exact}body>*:not(#sheet){display:none!important}#sheet{display:block}}
 .tools{display:grid;grid-template-columns:repeat(8,minmax(0,1fr));gap:8px}.tools button{border:3px solid transparent;border-radius:16px;background:var(--c);padding:8px 4px;font-size:17px;display:grid;justify-items:center}.tools i{font-style:normal;font-size:32px;line-height:1.25}.tools [aria-pressed=true]{border-color:var(--k);background:#fff}.tools button:hover{border-color:var(--k)}
-.wk{display:grid;grid-template-columns:minmax(0,1.7fr) minmax(0,1fr);gap:28px;align-items:start}#mp{touch-action:none;user-select:none}#mp svg{display:block;width:100%;height:auto;max-height:72vh;cursor:crosshair}
+.wk{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:28px;align-items:start}#mp{touch-action:none;user-select:none}#mp svg{display:block;width:100%;height:auto;max-height:82vh;cursor:crosshair}
 .gl{stroke:#cfe3c6;stroke-width:.6;stroke-dasharray:3 3}.tp{stroke:#e0531f;stroke-width:2.4;stroke-linecap:square;fill:none}.ru{fill:#596381;text-anchor:middle;font-family:Jua,sans-serif}.ru.e{text-anchor:end}.it{text-anchor:middle;dominant-baseline:central}.cu{fill:none;stroke:none}#map:focus-visible .cu{stroke:var(--k);stroke-width:2}#car[hidden]{display:none}
-aside h3{color:var(--k);margin-bottom:6px}.tt{width:100%;font-size:18px;margin-bottom:8px}.tt th,.tt td{text-align:left;padding:3px 8px;border-bottom:1px solid #e6b7c6}.ru2{padding-left:1.3em;list-style:decimal}
+section h3{color:var(--k);margin-bottom:6px}.tt{width:100%;font-size:18px;margin-bottom:8px}.tt th,.tt td{text-align:left;padding:3px 8px;border-bottom:1px solid #e6b7c6}.ru2{padding-left:1.3em;list-style:decimal}
 @media(max-width:900px){.wk{grid-template-columns:minmax(0,1fr)}.tools{grid-template-columns:repeat(4,minmax(0,1fr))}}
-@media print{.ps svg{width:100%;max-height:120mm}.pt{display:grid;grid-template-columns:1fr 1fr;gap:8mm;margin-top:4mm}.pt h3{margin:2mm 0 1mm}.tt{font-size:11pt}}
+.btn[aria-pressed=true]{border-color:var(--k);background:var(--c)}.btn small{font-size:15px}.sv{display:grid;gap:12px;justify-items:start}#nm{width:min(420px,80vw);font:26px Jua,sans-serif;min-height:58px;border-color:var(--k)}.pvw{display:block;width:100%;max-width:760px;height:auto;border-radius:8px}
 </style>
 </head>
 <body>
@@ -86,7 +86,7 @@ const SAVED='저장했어요! 다운로드 폴더에서 찾을 수 있어요. �
 /* 단위는 모두 cm. 칸 한 변 T, 길 너비 W. 길은 '이웃한 두 칸을 잇는 선'(E)으로 저장 */
 const TOOL={road:['✏️','길 그리기'],start:['🟢','출발'],goal:['🏁','도착'],park:['🅿️','주차장'],tunnel:['🌉','터널'],light:['🚦','신호등'],block:['📦','장애물'],erase:['🧽','지우개']};
 const RULE={park:'주차장 칸에 들어가 3초 동안 멈춰요.',tunnel:'터널에 들어가면 라이트를 켜고, 나오면 꺼요.',light:'신호등 앞에서 2초 멈췄다가 가요.',block:'장애물에 부딪히지 않고 다른 길로 가거나 멈춰요.'};
-const PRE={'ㄱ자 첫 코스':{x:4,y:3,p:[[0,0,3,0,3,2]],i:{'0,0':'start','3,2':'goal','2,0':'light'}},'구불구불 코스':{x:6,y:4,p:[[0,0,5,0,5,1,0,1,0,3,5,3]],i:{'0,0':'start','5,3':'goal','3,1':'tunnel','2,3':'light'}},'갈림길 코스':{x:6,y:4,p:[[0,1,5,1,5,3],[2,1,2,3,5,3],[4,1,4,0]],i:{'0,1':'start','5,3':'goal','5,2':'block','4,0':'park','2,2':'tunnel'}}};
+const PRE={'ㄱ자 첫 코스':{x:6,y:4,p:[[0,0,5,0,5,3]],i:{'0,0':'start','5,3':'goal','3,0':'light'}},'구불구불 코스':{x:8,y:5,p:[[0,0,7,0,7,2,0,2,0,4,7,4]],i:{'0,0':'start','7,4':'goal','4,2':'tunnel','3,4':'light'}},'갈림길 코스':{x:8,y:5,p:[[0,1,7,1,7,4],[3,1,3,4,7,4],[5,1,5,0]],i:{'0,1':'start','7,4':'goal','7,3':'block','5,0':'park','3,3':'tunnel'}}};
 const K=(a,b)=>{const p=[a,b].sort((m,n)=>m[1]-n[1]||m[0]-n[0]);return p[0].join()+'|'+p[1].join()};
 const line=p=>{const o=[];for(let i=2;i<p.length;i+=2){let [x,y]=[p[i-2],p[i-1]];while(x!==p[i]||y!==p[i+1]){const n=[x+Math.sign(p[i]-x),x===p[i]?y+Math.sign(p[i+1]-y):y];o.push(K([x,y],n));[x,y]=n}}return o};
 const fromPre=n=>({x:PRE[n].x,y:PRE[n].y,E:[...new Set(PRE[n].p.flatMap(line))],I:{...PRE[n].i}});
@@ -117,15 +117,43 @@ function svg(pr){const {T,W}=D,w=D.x*T,h=D.y*T,g=(T-W)/2,m=T*.42;let s=`<svg id=
  return s+'</svg>'}
 const rules=()=>['출발 칸에서 시작해서 도착 칸 안에 멈춰요.',...['light','tunnel','park','block'].filter(t=>Object.values(D.I).includes(t)).map(t=>RULE[t]),'흰 길 밖으로 바퀴가 나가면 감점이에요.'];
 const buy=()=>{const t=tapeTable(),sum=t.reduce((a,[l,c])=>a+l*c,0),r=route();return`<h3>테이프 자르기</h3><table class="tt"><thead><tr><th>길이</th><th>개수</th></tr></thead><tbody>${t.map(([l,c])=>`<tr><td>${l}cm</td><td>${c}개</td></tr>`).join('')}</tbody></table><p>모두 <b>${(sum/100).toFixed(1)}m</b>쯤 필요해요. 끊어질 수 있으니 조금 넉넉히 준비해요.</p><p>바닥 크기: 가로 ${D.x*D.T}cm, 세로 ${D.y*D.T}cm${r.p?`<br>출발에서 도착까지: ${(r.p.length-1)*D.T}cm`:''}</p>`};
+/* 바닥 크기 한 번에 고르기: [이름, 가로 칸, 세로 칸] */
+const FLOOR=[['작게',4,3],['보통',6,4],['크게',8,6],['아주 크게',12,8]];
+let NAME='',CV=null; // 이름은 저장하지 않는다
 window.goHome=()=>show();
-function show(){stop();const r=route();el('#bar').innerHTML='<button class="btn" data-act="print">🖨 설계도 인쇄</button>';
+function show(){stop();const r=route();
  app.innerHTML=`<div class="stack"><div><h1>나만의 자율주행 트랙</h1><p class="lead">칸 위를 쭉 끌어서 길을 그려요. 다 그리면 바닥에 테이프로 붙일 수 있어요.</p></div>
+ <div class="row"><b>바닥 크기</b>${FLOOR.map(([n,x,y])=>`<button class="btn" data-floor="${x},${y}" aria-pressed="${D.x===x&&D.y===y}">${n} <small>${x}×${y}칸</small></button>`).join('')}</div>
  <div class="tools">${Object.entries(TOOL).map(([k,[i,t]])=>`<button data-tool="${k}" aria-pressed="${D.tool===k}"><i>${i}</i>${t}</button>`).join('')}</div>
- <div class="wk"><div class="stack"><div id="mp">${svg()}</div><div class="row"><button class="btn go big" data-act="drive" ${r.p?'':'disabled'}>🚗 달려 보기</button><button class="btn" data-act="undo" ${undo.length?'':'disabled'}>되돌리기</button><button class="btn" data-act="clear">모두 지우기</button></div><p class="say ${r.p?'ok':'no'}" id="msg">${r.p?'길이 잘 이어졌어요! 알티노를 달려 봐요.':r.e}</p></div>
- <aside class="stack"><section><h3>본보기로 시작하기</h3><div class="row">${Object.keys(PRE).map(n=>`<button class="btn" data-pre="${n}">${n}</button>`).join('')}<button class="btn" data-act="rand">🎲 새 코스 뽑기</button></div></section>
- <section><h3>바닥 크기</h3><div class="row">${[['x','가로 칸',3,8,1],['y','세로 칸',2,6,1],['T','한 칸(cm)',40,80,10],['W','길 너비(cm)',20,60,5]].map(([k,t,a,b,s])=>`<label class="f"><span>${t}</span><select data-size="${k}">${Array.from({length:(b-a)/s+1},(_,i)=>a+i*s).filter(v=>k!=='W'||v<D.T).map(v=>`<option ${v===D[k]?'selected':''}>${v}</option>`).join('')}</select></label>`).join('')}</div></section>
- <section class="soft">${buy()}</section><section><h3>달리기 규칙</h3><ol class="ru2">${rules().map(x=>`<li>${x}</li>`).join('')}</ol></section></aside></div>
- <p class="mut">알티노 길이는 18cm예요. 길 모서리를 하나만 먼저 붙이고 진짜 알티노가 도는지 확인한 다음 나머지를 붙여요. 못 돌면 한 칸과 길 너비를 키워요.</p></div>`;bind()}
+ <div id="mp">${svg()}</div><div class="row"><button class="btn go big" data-act="drive" ${r.p?'':'disabled'}>🚗 달려 보기</button><button class="btn" data-act="undo" ${undo.length?'':'disabled'}>되돌리기</button><button class="btn" data-act="clear">모두 지우기</button></div><p class="say ${r.p?'ok':'no'}" id="msg" aria-live="polite">${r.p?'길이 잘 이어졌어요! 알티노를 달려 봐요.':r.e}</p>
+ <section><h3>본보기로 시작하기</h3><div class="row">${Object.keys(PRE).map(n=>`<button class="btn" data-pre="${n}">${n}</button>`).join('')}<button class="btn" data-act="rand">🎲 새 코스 뽑기</button></div></section>
+ <section class="sv"><h2>설계도 저장하기</h2><label class="f"><span>설계한 사람</span><input type="text" id="nm" maxlength="20" autocomplete="off" value="${esc(NAME)}" placeholder="여기에 이름을 써요"></label><button class="btn go big" data-act="save"></button><p id="smsg" aria-live="polite"></p><p class="mut">이름은 이 기기에 남지 않아요.</p><img id="pv" class="pvw" alt="" hidden></section>
+ <div class="wk"><section class="soft">${buy()}</section><div class="stack"><section><h3>크기 자세히 바꾸기</h3><div class="row">${[['x','가로 칸',3,12,1],['y','세로 칸',2,8,1],['T','한 칸(cm)',40,100,10],['W','길 너비(cm)',20,80,5]].map(([k,t,a,b,s])=>`<label class="f"><span>${t}</span><select data-size="${k}">${Array.from({length:(b-a)/s+1},(_,i)=>a+i*s).filter(v=>k!=='W'||v<D.T).map(v=>`<option ${v===D[k]?'selected':''}>${v}</option>`).join('')}</select></label>`).join('')}</div></section>
+ <section><h3>달리기 규칙</h3><ol class="ru2">${rules().map(x=>`<li>${x}</li>`).join('')}</ol></section></div></div>
+ <p class="mut">알티노 길이는 18cm예요. 길 모서리를 하나만 먼저 붙이고 진짜 알티노가 도는지 확인한 다음 나머지를 붙여요. 못 돌면 한 칸과 길 너비를 키워요.</p></div>`;btn();bind()}
+const btn=()=>{const b=el('[data-act=save]');b.disabled=!NAME.trim();b.textContent=NAME.trim()?'💾 설계도 저장하기':'이름을 쓰면 저장할 수 있어요';el('#smsg').textContent='';el('#smsg').className='';el('#pv').hidden=true};
+/* ---------- 설계도 그림: 가로 1600, 세로는 내용만큼 ---------- */
+const ORDER=['바깥 네모 크기를 줄자로 재서 표시해요.','모서리 하나를 붙이고 알티노가 도는지 시험해요.','긴 테이프부터 붙이고, 짧은 것을 이어요.','신호등, 터널, 장애물을 놓아요.'];
+function lines(g,t,max){const o=[];let s='';for(const w of t.split(' ')){if(s&&g.measureText(s+' '+w).width>max){o.push(s);s=w}else s=s?s+' '+w:w}return[...o,s]}
+function drawMap(g,ox,oy,z){const {T,W}=D,w=D.x*T*z,h=D.y*T*z,q=(T-W)/2,R=(x,y,a,b)=>g.fillRect(ox+x*z-.5,oy+y*z-.5,a*z+1,b*z+1);g.fillStyle='#f3fbef';g.fillRect(ox,oy,w,h);g.fillStyle='#fff';
+ for(const [x,y] of cells()){const A=arms(x,y),X=x*T,Y=y*T;if(!A.length)continue;R(X+q,Y+q,W,W);if(A.includes(0))R(X+q,Y,W,q);if(A.includes(1))R(X+q+W,Y+q,q,W);if(A.includes(2))R(X+q,Y+q+W,W,q);if(A.includes(3))R(X,Y+q,q,W)}
+ g.strokeStyle='#bcd6b1';g.lineWidth=2;g.setLineDash([8,8]);const L=(a,b,c,d)=>{g.beginPath();g.moveTo(a,b);g.lineTo(c,d);g.stroke()};
+ for(let i=0;i<=D.x;i++){L(ox+i*T*z,oy,ox+i*T*z,oy+h);put1(g,String(i*T),ox+i*T*z,oy-24,26,T*z-6,JUA,'#596381')}for(let i=0;i<=D.y;i++){L(ox,oy+i*T*z,ox+w,oy+i*T*z);put1(g,String(i*T),ox-14,oy+i*T*z,26,70,JUA,'#596381','right')}
+ g.setLineDash([]);g.strokeStyle='#e0531f';g.lineWidth=Math.max(5,2.4*z);g.lineCap='square';for(const t of tapes())t.h?L(ox+t.s[0]*z,oy+t.c*z,ox+t.s[1]*z,oy+t.c*z):L(ox+t.c*z,oy+t.s[0]*z,ox+t.c*z,oy+t.s[1]*z);
+ for(const k in D.I){const [x,y]=k.split(',').map(Number),X=ox+(x+.5)*T*z,Y=oy+(y+.5)*T*z;g.fillStyle='#fff7d1';g.beginPath();g.arc(X,Y,T*.23*z,0,7);g.fill();put1(g,TOOL[D.I[k]][0],X,Y,Math.round(T*.3*z),900,DODUM)}}
+async function plan(){const K1='#a3375f',B='#ffe3ec',nm=NAME.trim(),t=tapeTable(),sum=t.reduce((a,[l,c])=>a+l*c,0),r=route(),rl=rules(),W=1600,M=70,C2=840;
+ const info=[`바닥 크기: 가로 ${D.x*D.T}cm, 세로 ${D.y*D.T}cm`,`한 칸 ${D.T}cm, 길 너비 ${D.W}cm`,...(r.p?[`출발에서 도착까지 ${(r.p.length-1)*D.T}cm`]:[]),`테이프는 모두 ${(sum/100).toFixed(1)}m쯤 필요해요. 조금 넉넉히 준비해요.`];
+ await needFonts(['알티노 트랙 설계도 설계한 사람 테이프 자르기 길이 개수 개 달리기 규칙 붙이는 순서 숫자는 왼쪽 위에서부터 잰 cm예요. 0123456789',nm,today(),...rl,...ORDER,...info].join(''));
+ const big=document.createElement('canvas'),g=big.getContext('2d');big.width=W;big.height=3600;g.fillStyle='#fff';g.fillRect(0,0,W,3600);g.fillStyle=B;g.fillRect(0,0,W,190);
+ put1(g,'알티노 트랙 설계도',M,76,68,1000,JUA,K1,'left');put1(g,'설계한 사람  '+nm,M,148,38,1000,JUA,'#2b3350','left');put1(g,today(),W-M,76,34,400,DODUM,'#2b3350','right');put1(g,'숫자는 왼쪽 위에서부터 잰 cm예요.',W-M,148,28,600,DODUM,'#2b3350','right');
+ const z=Math.min((W-2*M-70)/(D.x*D.T),1000/(D.y*D.T)),mw=D.x*D.T*z;drawMap(g,(W-mw)/2+25,260,z);const top=260+D.y*D.T*z+60;
+ const head=(x,y,h)=>{put1(g,h,x,y+20,40,650,JUA,K1,'left');return y+62},para=(x,y,s,max)=>{g.font=`30px ${DODUM}`;for(const l of lines(g,s,max)){put1(g,l,x,y+20,30,max+4,DODUM,'#2b3350','left');y+=43}return y+6};
+ let a=head(M,top,'테이프 자르기');const half=t.length>8?Math.ceil(t.length/2):t.length,cw=t.length>8?335:690;
+ t.forEach(([l,c],i)=>{const x=M+(i>=half?355:0),y=a+(i%half)*54;g.fillStyle=i%half%2?'#fff':'#fff3f7';g.fillRect(x,y,cw,54);put1(g,l+'cm',x+20,y+28,32,cw/2,JUA,'#2b3350','left');put1(g,c+'개',x+cw-20,y+28,32,cw/2,DODUM,'#2b3350','right')});a+=half*54+24;for(const x of info)a=para(M,a,x,690);
+ let b=head(C2,top,'달리기 규칙');rl.forEach((x,i)=>b=para(C2,b,`${i+1}. ${x}`,W-M-C2));b=head(C2,b+20,'붙이는 순서');ORDER.forEach((x,i)=>b=para(C2,b,`${i+1}. ${x}`,W-M-C2));
+ const H=Math.max(a,b)+50,c=document.createElement('canvas'),q=c.getContext('2d');c.width=W;c.height=H;q.drawImage(big,0,0);q.strokeStyle='#d98aa6';q.lineWidth=10;q.strokeRect(5,5,W-10,H-10);CV=c;
+ const i=el('#pv');i.src=c.toDataURL('image/png');i.alt=`알티노 트랙 설계도, 설계한 사람 ${nm}`;i.hidden=false}
+document.addEventListener('input',e=>{if(e.target.id==='nm'){NAME=e.target.value;btn()}});
 function redraw(){const f=document.activeElement&&document.activeElement.id==='map',y=scrollY;show();if(f)el('#map').focus({preventScroll:true});scrollTo(0,y)}
 const inb=(x,y)=>x>=0&&y>=0&&x<D.x&&y<D.y;
 function join(a,b){const k=K(a,b);if(!D.E.includes(k))D.E.push(k)}
@@ -147,17 +175,19 @@ function go(){const {p}=route();if(!p)return;stop();live();const T=D.T,c=p.map((
   const a=path.getPointAtLength(s),b=path.getPointAtLength(Math.min(L,s+1)),z=path.getPointAtLength(Math.max(0,s-1));car.setAttribute('transform',`translate(${a.x} ${a.y}) rotate(${Math.atan2(b.y-z.y,b.x-z.x)*180/Math.PI})`);
   if(s>=L){drive=null;msg.textContent='🏁 도착했어요! 이제 진짜 바닥에 만들어 봐요.';el('[data-act=drive]').disabled=false;cheer();return}drive=requestAnimationFrame(f)};drive=requestAnimationFrame(f)}
 /* ---------- 새 코스 ---------- */
-function rand(){for(let n=0;n<500;n++){const s=[0,Math.floor(Math.random()*D.y)],p=[s],seen=new Set([s+'']);let c=s;for(;;){const o=shuffle(DIRS.map(d=>[c[0]+d[0],c[1]+d[1]])).filter(q=>inb(...q)&&!seen.has(q+''));if(!o.length||(c[0]===D.x-1&&p.length>=Math.min(D.x*D.y*.5,14)))break;c=o[0];p.push(c);seen.add(c+'')}
+function rand(){for(let n=0;n<500;n++){const s=[0,Math.floor(Math.random()*D.y)],p=[s],seen=new Set([s+'']);let c=s;for(;;){const o=shuffle(DIRS.map(d=>[c[0]+d[0],c[1]+d[1]])).filter(q=>inb(...q)&&!seen.has(q+''));if(!o.length||(c[0]===D.x-1&&p.length>=Math.min(D.x*D.y*.5,Math.max(14,D.x+D.y))))break;c=(Math.random()<.3&&o.find(q=>q[0]>c[0]))||o[0];p.push(c);seen.add(c+'')}
   if(p.length<D.x+1||(c[0]!==D.x-1))continue;D.E=p.slice(1).map((q,i)=>K(p[i],q));D.I={[p[0]]:'start',[c]:'goal'};const mid=shuffle(p.slice(1,-1));['light','tunnel'].forEach((t,i)=>{if(mid[i]&&p.length>5+i*2)D.I[mid[i]]=t});return}}
 on('click','tool',t=>{D.tool=t;save();els('[data-tool]').forEach(b=>b.setAttribute('aria-pressed',b.dataset.tool===t))});
 on('click','pre',n=>{snap();Object.assign(D,fromPre(n));cur=[0,0];save();redraw()});
-on('change','size',(k,t)=>{snap();D[k]=+t.value;if(D.W>=D.T)D.W=D.T-20;D.E=D.E.filter(e=>e.split('|').every(c=>inb(...c.split(',').map(Number))));for(const c in D.I){const p=c.split(',').map(Number);if(!inb(...p)||!arms(...p).length)delete D.I[c]}cur=[0,0];save();redraw()});
+function trim(){D.E=D.E.filter(e=>e.split('|').every(c=>inb(...c.split(',').map(Number))));for(const c in D.I){const p=c.split(',').map(Number);if(!inb(...p)||!arms(...p).length)delete D.I[c]}cur=[0,0];save();redraw()}
+on('change','size',(k,t)=>{snap();D[k]=+t.value;if(D.W>=D.T)D.W=D.T-20;trim()});
+on('click','floor',v=>{snap();[D.x,D.y]=v.split(',').map(Number);trim()});
 on('click','act',a=>({drive:go,undo(){const u=JSON.parse(undo.pop());[D.x,D.y,D.E,D.I]=u;cur=[0,0];save();redraw()},clear(){snap();D.E=[];D.I={};save();redraw()},rand(){snap();rand();save();redraw()},
- print(){printSheet(`<h1>알티노 트랙 설계도</h1><p>설계한 사람 ____________ · 숫자는 왼쪽 위에서부터 잰 cm예요.</p><div class="ps">${svg(true)}</div><div class="pt"><div>${buy()}</div><div><h3>달리기 규칙</h3><ol class="ru2">${rules().map(x=>`<li>${x}</li>`).join('')}</ol><h3>붙이는 순서</h3><ol class="ru2"><li>바깥 네모 크기를 줄자로 재서 표시해요.</li><li>모서리 하나를 붙이고 알티노가 도는지 시험해요.</li><li>긴 테이프부터 붙이고, 짧은 것을 이어요.</li><li>신호등, 터널, 장애물을 놓아요.</li></ol></div></div>`)}}[a])());
+ async save(){if(drive){stop();redraw()}await plan();await saveCanvas(CV,cleanName('알티노 트랙 설계도 '+NAME));el('#smsg').className='say ok';el('#smsg').textContent=SAVED;cheer();confetti()}}[a])());
 show();
 function checkAll(){const bad=[],k=JSON.stringify(D);const formula=()=>cells().reduce((s,[x,y])=>{const n=arms(x,y).length;return n?s+(4-n)*D.W+n*(D.T-D.W):s},0),sum=()=>tapeTable().reduce((a,[l,c])=>a+l*c,0);
  for(const n in PRE){Object.assign(D,fromPre(n));if(!route().p)bad.push(n+' 길');if(Math.abs(formula()-sum())>.5)bad.push(n+' 테이프 '+formula()+' '+sum())}
- for(let i=0;i<200;i++){D.x=3+i%6;D.y=2+i%5;D.E=[];D.I={};rand();if(!route().p)bad.push(`뽑기 ${D.x}x${D.y}`);if(Math.abs(formula()-sum())>.5)bad.push('뽑기 테이프')}
+ for(let i=0;i<200;i++){D.x=3+i%10;D.y=2+i%7;D.E=[];D.I={};rand();if(!route().p)bad.push(`뽑기 ${D.x}x${D.y}`);if(Math.abs(formula()-sum())>.5)bad.push('뽑기 테이프')}
  D.x=3;D.y=2;D.T=60;D.W=40;D.E=line([0,0,2,0]);if(sum()!==2*160+2*40)bad.push('직선 '+sum());D=JSON.parse(k);return[...new Set(bad)]}
 
 </script>
