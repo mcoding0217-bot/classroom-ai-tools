@@ -28,6 +28,7 @@
 | 이야기·편지 만들기 | `my-font-letter/` | 내 글씨 폰트로 편지 쓰기 |
 | 드론 | `drone-practice/` | 드론 조종기 연습장 |
 | 드론 | `drone-coding/` | 드론 블록 코딩 시뮬레이터 |
+| 드론 | `drone-mission/` | 드론 출동 미션 |
 | IoT 키트 | `codiny-blueprint/` | 코디니 설계도 만들기 |
 | IoT 키트 | `codiny-sensor/` | 코디니 센서 탐험대 |
 | IoT 키트 | `codiny-mission/` | 코디니 센서 미션 |
