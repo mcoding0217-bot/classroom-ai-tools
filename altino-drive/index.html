@@ -10,20 +10,20 @@
 *{box-sizing:border-box}
 body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 "Malgun Gothic","Apple SD Gothic Neo","Noto Sans KR",sans-serif;word-break:keep-all}
 .wrap{max-width:1180px;margin:0 auto;padding:0 18px}
-header{background:var(--asp);color:#fff}
+header{background:#d9edfb;color:var(--ink)}
 .top{display:flex;align-items:center;gap:6px 16px;flex-wrap:wrap;padding-top:16px;padding-bottom:10px}
-#carimg{width:84px;height:auto}h1{font-size:26px;margin:0}.top p{margin:0;color:#d5dbe2}#stamps{margin-left:auto;font-weight:700;color:var(--ye)}
+#carimg{width:130px;height:auto}h1{font-size:26px;margin:0}.top p{margin:0;color:var(--mute)}#stamps{margin-left:auto;font-weight:700;color:#075a45}
 nav{display:flex;gap:4px;overflow-x:auto}
-nav button{flex:none;background:none;border:0;color:#fff;padding:12px 16px;border-radius:10px 10px 0 0;font-weight:700}
-nav button[aria-current=page]{background:var(--bg);color:var(--ink)}nav button:not([aria-current]):hover{background:#434c59}
+nav button{flex:none;background:none;border:0;color:var(--ink);padding:12px 16px;border-radius:10px 10px 0 0;font-weight:700}
+nav button[aria-current=page]{background:var(--bg);color:var(--ink)}nav button:not([aria-current]):hover{background:#c3e0f4}
 button,select,input{font:inherit;color:inherit}button{cursor:pointer}
-:focus-visible{outline:3px solid var(--ye);outline-offset:2px}
+:focus-visible{outline:3px solid var(--bl);outline-offset:2px}
 main.wrap{padding-top:22px;padding-bottom:30px}h2{font-size:24px;margin:0 0 4px}h3{font-size:18px;margin:0 0 8px}.lead{margin:0 0 16px;color:var(--mute)}
 .panel{background:var(--paper);border-radius:14px;padding:18px}
 .two{display:grid;grid-template-columns:minmax(0,1.35fr) minmax(0,1fr);gap:16px;align-items:start}
 .three{display:grid;grid-template-columns:repeat(3,1fr);gap:12px;margin-bottom:16px}
 .three>div{border-radius:14px;padding:14px 18px;color:#fff}.three b{display:block;font-size:22px}
-canvas{width:100%;display:block;border-radius:10px;background:#39414d}canvas.drag{touch-action:none;cursor:grab}
+canvas{width:100%;display:block;border-radius:10px;background:#eaf4fb}canvas.drag{touch-action:none;cursor:grab}
 .btn{border:0;border-radius:10px;padding:10px 18px;font-weight:700;background:#dfe5eb}.btn:hover{filter:brightness(.95)}.btn.main{background:var(--gr);color:#fff}.btn.stop{background:var(--re);color:#fff}.btn[disabled]{opacity:.45;cursor:default}
 .row{display:flex;gap:8px;flex-wrap:wrap;align-items:center}.mt{margin-top:12px}
 .vals{display:grid;grid-template-columns:repeat(auto-fit,minmax(92px,1fr));gap:6px;margin-top:10px}
@@ -32,7 +32,7 @@ canvas{width:100%;display:block;border-radius:10px;background:#39414d}canvas.dra
 .check{list-style:none;padding:0;margin:0}.check li{padding:7px 0 7px 32px;position:relative}.check li:before{content:"";position:absolute;left:0;top:9px;width:20px;height:20px;border:2px solid #8a94a0;border-radius:6px}.check li.on{font-weight:700}.check li.on:before{content:"✓";background:var(--gr);border-color:var(--gr);color:#fff;line-height:17px;text-align:center;font-size:14px}
 /* 실습 */
 .mis{display:flex;gap:6px;flex-wrap:wrap;margin:8px 0 14px}.mis button{flex:none;border:2px solid transparent;background:#fff;border-radius:10px;padding:7px 12px;font-size:15px;font-weight:700}.mis button.sel{border-color:var(--ink)}.mis .st{color:var(--gr)}
-.lab{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.12fr);gap:16px;align-items:start}
+.lab{display:grid;grid-template-columns:minmax(0,1.2fr) minmax(0,1fr);gap:16px;align-items:start}
 .pal{display:flex;flex-wrap:wrap;gap:6px;margin-bottom:10px}.pal .blk{cursor:grab;border:0;touch-action:none}
 .edit{background:#fafbfc;border:1px solid var(--line);border-radius:10px;padding:14px;overflow:auto;min-height:300px;background-image:radial-gradient(#d5dbe2 1px,transparent 1px);background-size:20px 20px}
 .edit>.list{width:max-content;min-width:100%}
@@ -54,14 +54,14 @@ canvas{width:100%;display:block;border-radius:10px;background:#39414d}canvas.dra
 /* 놀이·표정·퀴즈 */
 .pick{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin:8px 0 14px}.pick.two2{grid-template-columns:1fr 1fr}.pick button,.opt{border:2px solid var(--line);background:#fff;border-radius:10px;padding:12px;font-weight:700}.pick button.sel{border-color:var(--ink);background:#fff2c9}
 .opt{display:block;width:100%;text-align:left;margin-top:8px}.opt:hover:not([disabled]){border-color:var(--ink)}.opt.good{background:#d3f3e8;border-color:var(--gr)}.opt.bad{background:#ffe5df;border-color:var(--re)}
-.dots{display:grid;grid-template-columns:44px repeat(8,1fr);gap:5px;max-width:460px;background:var(--asp);padding:14px;border-radius:14px;color:#fff;align-items:center}.dots span{text-align:center;font-weight:700;font-size:14px;color:var(--ye)}.dots .sum{color:#fff}.dots button{aspect-ratio:1;border:0;border-radius:50%;background:#5f6b78;padding:0}.dots button.on{background:#ff6048}
+.dots{display:grid;grid-template-columns:44px repeat(8,1fr);gap:5px;max-width:460px;background:#d9edfb;padding:14px;border-radius:14px;align-items:center}.dots span{text-align:center;font-weight:700;font-size:14px}.dots button{aspect-ratio:1;border:1px solid #8fa6b8;border-radius:50%;background:#fff;padding:0}.dots button.on{background:#ff6048}
 footer.wrap{padding-top:4px;padding-bottom:28px;color:var(--mute);font-size:14px}
-@media(max-width:860px){.two,.lab{grid-template-columns:minmax(0,1fr)}.three{grid-template-columns:1fr;gap:8px}.three>div{padding:10px 14px}.panel{padding:13px}.wrap{padding-left:12px;padding-right:12px}h1{font-size:22px}#carimg{width:64px}.edit{min-height:200px;padding:10px}}
+@media(max-width:860px){.two,.lab{grid-template-columns:minmax(0,1fr)}.three{grid-template-columns:1fr;gap:8px}.three>div{padding:10px 14px}.panel{padding:13px}.wrap{padding-left:12px;padding-right:12px}h1{font-size:22px}#carimg{width:92px}.edit{min-height:200px;padding:10px}}
 @media(prefers-reduced-motion:reduce){*{transition:none!important}}
 /* 센서별 학습 */
-.pickbar{background:#414b58}#pick{gap:6px;padding-top:8px;padding-bottom:8px}#pick button{border-radius:999px;padding:5px 14px;background:#2f3640;font-size:15px}#pick button[aria-current=page]{background:var(--ye);color:var(--ink)}
+.pickbar{background:#bfe0f5}#pick{gap:6px;padding-top:8px;padding-bottom:8px}#pick button{border-radius:999px;padding:5px 14px;background:#fff;font-size:15px}#pick button[aria-current=page]{background:var(--ye);color:var(--ink)}
 .scards{display:grid;gap:8px}.scard{display:grid;grid-template-columns:44px 1fr auto;gap:12px;align-items:center;text-align:left;background:#fff;border:2px solid transparent;border-radius:14px;padding:10px 14px}.scard:hover{border-color:var(--ink)}.scard.hot{border-color:var(--re);background:#fff1ee}
-.scard strong{display:block;font-size:18px;line-height:1.3}.scard small{font-size:14px;color:var(--mute)}.num{width:44px;height:44px;border-radius:50%;background:var(--asp);color:#fff;display:grid;place-items:center;font-size:20px}.num.lx{background:var(--ye);color:var(--ink)}.hot .num{background:var(--re)}
+.scard strong{display:block;font-size:18px;line-height:1.3}.scard small{font-size:14px;color:var(--mute)}.num{width:44px;height:44px;border-radius:50%;background:var(--bl);color:#fff;display:grid;place-items:center;font-size:20px}.num.lx{background:var(--ye);color:var(--ink)}.hot .num{background:var(--re)}
 .prog{display:flex;gap:4px}.prog i{width:12px;height:12px;border-radius:50%;border:2px solid #8a94a0}.prog i.on{background:var(--gr);border-color:var(--gr)}
 .mt2{margin-top:16px}.steps{display:flex;flex-wrap:wrap;gap:6px;margin-bottom:14px}.steps button{border:2px solid transparent;background:#fff;border-radius:10px;padding:8px 14px;font-weight:700}.steps button[aria-current=step]{border-color:var(--ink)}
 .big{font-size:32px;line-height:1;min-width:88px;font-variant-numeric:tabular-nums}.ends{display:flex;justify-content:space-between;font-size:14px;color:var(--mute)}
@@ -172,40 +172,51 @@ class Sim {
 
 /* ---------- 그리기 ---------- */
 const CARIMG = document.querySelector('#carimg');   // 위에서 찍은 실제 알티노 사진, 오른쪽이 앞
+const CARZ = 1.25;   // 자동차 그림만 실제 크기보다 조금 크게
+/* 보여 줄 곳 [x, y, 너비, 높이]: 자동차·도착 칸·장애물이 들어오는 만큼만 크게 보여 주고, 자동차가 멀리 가면 넓어진다 */
+function camera(sim) {
+  const m = sim.map, W = sim.W, H = sim.H; if (m.view) return m.view; if (W !== 200) return [0, 0, W, H];
+  const add = (x0, y0, x1, y1) => { const u = sim.box ||= [x0, y0, x1, y1]; u[0] = Math.min(u[0], x0); u[1] = Math.min(u[1], y0); u[2] = Math.max(u[2], x1); u[3] = Math.max(u[3], y1); };
+  add(sim.x - 18, sim.y - 18, sim.x + 18, sim.y + 18);
+  if (!sim.cam || m.tick) for (const r of [...sim.rects, sim.goal, sim.tunnel]) if (r && r.x + r.w > 0) { const tall = r.h >= 100, wide = r.w >= 200; add(wide ? sim.x : r.x - 5, tall ? sim.y : r.y - 5, wide ? sim.x : r.x + r.w + 5, tall ? sim.y : r.y + r.h + 5); }
+  const [a, b, c, d] = sim.box.map((v, i) => Math.max(0, Math.min(i % 2 ? H : W, v))), w = Math.min(W, Math.max(100, c - a, (d - b) * W / H)), h = w * H / W;
+  const t = [Math.max(0, Math.min(W - w, (a + c - w) / 2)), Math.max(0, Math.min(H - h, (b + d - h) / 2)), w, h];
+  return sim.cam = sim.cam ? sim.cam.map((v, i) => v + (t[i] - v) * .15) : t;
+}
 function drawSim(cv, sim, opt = {}) {
-  const cssW = cv.clientWidth || 600, k = cssW / sim.W, dpr = Math.min(2, window.devicePixelRatio || 1);
-  const pw = Math.round(cssW * dpr), ph = Math.round(sim.H * k * dpr);
-  if (cv.width !== pw || cv.height !== ph) { cv.width = pw; cv.height = ph; cv.style.height = sim.H * k + 'px'; }
-  const g = cv.getContext('2d'); g.setTransform(k * dpr, 0, 0, k * dpr, 0, 0);
-  g.fillStyle = '#39414d'; g.fillRect(0, 0, sim.W, sim.H);
-  g.strokeStyle = '#48525f'; g.lineWidth = .3; g.beginPath();
+  const cssW = cv.clientWidth || 600, [vx, vy, vw, vh] = camera(sim), k = cssW / vw, dpr = Math.min(2, window.devicePixelRatio || 1);
+  const pw = Math.round(cssW * dpr), ph = Math.round(vh * k * dpr);
+  if (cv.width !== pw || cv.height !== ph) { cv.width = pw; cv.height = ph; cv.style.height = vh * k + 'px'; }
+  const g = cv.getContext('2d'); g.setTransform(k * dpr, 0, 0, k * dpr, -vx * k * dpr, -vy * k * dpr);
+  g.fillStyle = '#eaf4fb'; g.fillRect(0, 0, sim.W, sim.H);
+  g.strokeStyle = '#cfe0ec'; g.lineWidth = .3; g.beginPath();
   for (let i = 10; i < sim.W; i += 10) { g.moveTo(i, 0); g.lineTo(i, sim.H); }
   for (let i = 10; i < sim.H; i += 10) { g.moveTo(0, i); g.lineTo(sim.W, i); }
-  g.stroke();
-  const label = (t, x, y, c = '#fff', s = 6) => { g.fillStyle = c; g.font = `700 ${s}px "Malgun Gothic",sans-serif`; g.textAlign = 'center'; g.textBaseline = 'middle'; g.fillText(t, x, y); };
-  if (sim.goal) { const q = sim.goal; g.fillStyle = 'rgba(38,196,150,.35)'; g.fillRect(q.x, q.y, q.w, q.h); g.setLineDash([3, 2]); g.strokeStyle = '#5ff0c4'; g.lineWidth = 1; g.strokeRect(q.x, q.y, q.w, q.h); g.setLineDash([]); label('도착', q.x + q.w / 2, q.y + 6, '#c9ffec'); }
-  if (sim.trail.length > 1) { g.strokeStyle = 'rgba(255,199,44,.75)'; g.lineWidth = .9; g.setLineDash([2.5, 2]); g.beginPath(); sim.trail.forEach((p, i) => i ? g.lineTo(p[0], p[1]) : g.moveTo(p[0], p[1])); g.stroke(); g.setLineDash([]); }
-  for (const r of sim.rects) { g.fillStyle = r.c || '#e9edf1'; g.fillRect(r.x, r.y, r.w, r.h); g.strokeStyle = '#aab4bf'; g.lineWidth = .6; g.strokeRect(r.x, r.y, r.w, r.h); if (r.t) label(r.t, r.x + r.w / 2, r.y + r.h / 2, '#23272e', 5); }
+  g.stroke(); g.strokeStyle = '#7d93a6'; g.lineWidth = 1.2; g.strokeRect(.6, .6, sim.W - 1.2, sim.H - 1.2);   // 가장자리 벽
+  const label = (t, x, y, c = '#23272e', s = 6) => { g.fillStyle = c; g.font = `700 ${s}px "Malgun Gothic",sans-serif`; g.textAlign = 'center'; g.textBaseline = 'middle'; g.fillText(t, x, y); };
+  if (sim.goal) { const q = sim.goal; g.fillStyle = 'rgba(38,196,150,.28)'; g.fillRect(q.x, q.y, q.w, q.h); g.setLineDash([3, 2]); g.strokeStyle = '#0b8a6a'; g.lineWidth = 1; g.strokeRect(q.x, q.y, q.w, q.h); g.setLineDash([]); label('도착', q.x + q.w / 2, q.y + 6, '#075a45'); }
+  if (sim.trail.length > 1) { g.strokeStyle = 'rgba(214,120,0,.8)'; g.lineWidth = .9; g.setLineDash([2.5, 2]); g.beginPath(); sim.trail.forEach((p, i) => i ? g.lineTo(p[0], p[1]) : g.moveTo(p[0], p[1])); g.stroke(); g.setLineDash([]); }
+  for (const r of sim.rects) { g.fillStyle = r.c || '#ffd9a3'; g.fillRect(r.x, r.y, r.w, r.h); g.strokeStyle = '#b97a2c'; g.lineWidth = .6; g.strokeRect(r.x, r.y, r.w, r.h); if (r.t) label(r.t, r.x + r.w / 2, r.y + r.h / 2, '#23272e', 5); }
   if (opt.rays !== false) for (const i of opt.only != null ? [opt.only].filter(Boolean) : [1, 2, 3, 4, 5, 6]) {
     const q = sim.ray(i), val = irValue(q.d), d = Math.min(q.d, 22);
-    g.strokeStyle = val > 5 ? 'rgba(255,96,72,.95)' : 'rgba(255,255,255,.28)'; g.lineWidth = val > 5 ? 1 : .5;
+    g.strokeStyle = val > 5 ? 'rgba(226,50,28,.95)' : 'rgba(60,85,110,.35)'; g.lineWidth = val > 5 ? 1 : .5;
     g.beginPath(); g.moveTo(q.x, q.y); g.lineTo(q.x + q.dx * d, q.y + q.dy * d); g.stroke();
   }
-  g.save(); g.translate(sim.x, sim.y); g.rotate(sim.a);
-  if (sim.light['전방']) { g.fillStyle = 'rgba(255,240,150,.4)'; g.beginPath(); g.moveTo(9, -4); g.lineTo(38, -15); g.lineTo(38, 15); g.lineTo(9, 4); g.fill(); }
+  g.save(); g.translate(sim.x, sim.y); g.rotate(sim.a); g.scale(CARZ, CARZ);
+  if (sim.light['전방']) { g.fillStyle = 'rgba(255,205,40,.6)'; g.beginPath(); g.moveTo(9, -4); g.lineTo(38, -15); g.lineTo(38, 15); g.lineTo(9, 4); g.fill(); }
   const wheels = () => { g.fillStyle = '#0b0d10'; g.strokeStyle = '#8b97a5'; g.lineWidth = .35; for (const s of [-1, 1]) { g.save(); g.translate(5.7, s * 4.9); g.rotate(sim.steer * Math.PI / 180); g.beginPath(); g.roundRect(-2.4, -1.1, 4.8, 2.2, .6); g.fill(); g.stroke(); g.restore(); } };
-  g.fillStyle = 'rgba(225,235,245,.6)'; g.beginPath(); g.roundRect(-9.3, -5.4, 18.6, 10.8, 3.4); g.fill();
+  g.fillStyle = 'rgba(40,62,84,.28)'; g.beginPath(); g.roundRect(-9.3, -5.4, 18.6, 10.8, 3.4); g.fill();
   if (CARIMG.complete && CARIMG.naturalWidth) { g.imageSmoothingQuality = 'high'; g.drawImage(CARIMG, -9, -5.2, 18, 10.4); }
   else { g.fillStyle = '#cfd8e2'; g.beginPath(); g.roundRect(-9, -5, 18, 10, 3); g.fill(); }
   g.fillStyle = '#ffc72c'; g.strokeStyle = '#23272e'; g.lineWidth = .4; g.beginPath(); g.moveTo(9.6, 0); g.lineTo(6.2, -2.3); g.lineTo(6.2, 2.3); g.closePath(); g.fill(); g.stroke();   // 노란 세모 = 앞
   if (sim.steer) wheels();       // 조향하면 꺾인 앞바퀴를 보여 준다
   if (sim.bump) { g.fillStyle = 'rgba(225,50,30,.5)'; g.beginPath(); g.roundRect(-9.3, -5.4, 18.6, 10.8, 3.4); g.fill(); }
-  if (sim.l < 0 || sim.light['후진']) { g.fillStyle = '#fff'; g.fillRect(-9.4, -4, .9, 2); g.fillRect(-9.4, 2, .9, 2); }
+  if (sim.l < 0 || sim.light['후진']) { g.fillStyle = '#fff'; g.strokeStyle = '#23272e'; g.lineWidth = .3; for (const y of [-4, 2]) { g.fillRect(-10, y, 1.3, 2); g.strokeRect(-10, y, 1.3, 2); } }
   if (sim.light['브레이크']) { g.fillStyle = '#ff4a30'; g.fillRect(-9.6, -4.4, 1.2, 2.6); g.fillRect(-9.6, 1.8, 1.2, 2.6); }
   g.restore();
-  if (sim.tunnel) { const q = sim.tunnel; g.fillStyle = 'rgba(12,16,26,.62)'; g.fillRect(q.x, q.y, q.w, q.h); label(q.t || '터널', q.x + q.w / 2, q.y + 7, '#ffd766'); }
+  if (sim.tunnel) { const q = sim.tunnel; g.fillStyle = 'rgba(52,66,120,.6)'; g.fillRect(q.x, q.y, q.w, q.h); label(q.t || '터널', q.x + q.w / 2, q.y + 7, '#ffd766'); }
   if (sim.dark) { g.fillStyle = `rgba(5,8,18,${sim.dark * .8})`; g.fillRect(0, 0, sim.W, sim.H); }
-  if (opt.nums) for (const i of opt.only ? [opt.only] : [1, 2, 3, 4, 5, 6]) { const [f, s] = SENSORS[i], c = Math.cos(sim.a), n = Math.sin(sim.a), z = 1.75; const X = sim.x + f * z * c - s * z * n * 1.25, Y = sim.y + f * z * n + s * z * c * 1.25; g.fillStyle = irValue(sim.ray(i).d) > 5 ? '#ff6048' : '#fff'; g.beginPath(); g.arc(X, Y, 3, 0, 7); g.fill(); label(i, X, Y + .2, '#23272e', 4.2); }
+  if (opt.nums) for (const i of opt.only ? [opt.only] : [1, 2, 3, 4, 5, 6]) { const [f, s] = SENSORS[i], c = Math.cos(sim.a), n = Math.sin(sim.a), z = 1.75; const X = sim.x + f * z * c - s * z * n * 1.25, Y = sim.y + f * z * n + s * z * c * 1.25; g.fillStyle = irValue(sim.ray(i).d) > 5 ? '#ff6048' : '#fff'; g.strokeStyle = '#23272e'; g.lineWidth = .4; g.beginPath(); g.arc(X, Y, 3, 0, 7); g.fill(); g.stroke(); label(i, X, Y + .2, '#23272e', 4.2); }
   if (sim.show) { const t = sim.show.slice(0, 8), w = 6 + t.length * 5; g.fillStyle = '#23272e'; g.beginPath(); g.roundRect(sim.x - w / 2, sim.y - 21, w, 9, 2); g.fill(); label(t, sim.x, sim.y - 16.3, '#ff6b52', 6); }
 }
 
@@ -339,7 +350,7 @@ const stepDone = (L, j) => !!S.done[`${L.id}-${j}`], lessonCount = L => STEPS.fi
 const dotsEl = L => el('span', { class: 'prog', role: 'img', 'aria-label': `4단계 중 ${lessonCount(L)}단계 완료` }, STEPS.map((_, j) => el('i', { class: stepDone(L, j) ? 'on' : '' })));
 
 function sensorPage(m) {
-  const sim = new Sim({ W: 110, H: 80, start: [55, 40, 0], rects: [{ x: 90, y: 32, w: 14, h: 14, t: '상자' }] }), box = sim.rects[0];
+  const sim = new Sim({ W: 88, H: 64, start: [44, 32, 0], rects: [{ x: 4, y: 46, w: 14, h: 14, t: '상자' }] }), box = sim.rects[0];
   const cv = el('canvas', { class: 'drag', tabindex: 0, role: 'img', 'aria-label': '자동차 둘레로 상자를 옮기는 그림. 방향키로도 옮길 수 있어요.' }), msg = el('div', { class: 'msg', 'aria-live': 'polite' });
   const cards = LESSONS.map(L => el('button', { class: 'scard', onclick: () => open(L.id) }, el('b', { class: 'num' + (L.k === '조도' ? ' lx' : '') }, L.k === '조도' ? '빛' : L.k), el('span', {}, el('strong', {}, L.k === '조도' ? '조도 센서' : L.name), el('small', {}, L.nick)), dotsEl(L)));
   const place = (x, y) => { const ox = box.x, oy = box.y; box.x = Math.max(0, Math.min(sim.W - box.w, x)); box.y = Math.max(0, Math.min(sim.H - box.h, y)); if (sim.hits(sim.x, sim.y, sim.a)) { box.x = ox; box.y = oy; } upd(); };
@@ -372,8 +383,8 @@ function goalList(items) { const lis = items.map(t => el('li', {}, t)), got = ne
 function stepLook(body, L, pass) {
   const lx = L.k === '조도', cv = el('canvas', { role: 'img', 'aria-label': `${L.full} 실험 그림` }), big = el('b', { class: 'big', 'aria-live': 'polite' }), msg = el('div', { class: 'msg' });
   const goals = goalList(lx ? ['밝게 해서 값을 400보다 크게 만들기', '어둡게 해서 값을 100보다 작게 만들기'] : ['상자를 가까이 해서 값을 200보다 크게 만들기', '상자를 멀리 해서 값을 10보다 작게 만들기']);
-  const sim = new Sim({ W: 110, H: 80, start: [55, 40, 0], rects: lx ? [] : [{ x: 0, y: 0, w: 10, h: 10, t: '상자' }] });
-  const sl = el('input', { type: 'range', min: lx ? 0 : 3, max: lx ? 600 : 28, step: lx ? 10 : 1, value: lx ? 250 : 14, style: 'width:100%', 'aria-label': lx ? '밝기' : '상자까지의 거리' }), lab = el('span');
+  const sim = new Sim({ W: 100, H: 73, start: [50, 36.5, 0], rects: lx ? [] : [{ x: 0, y: 0, w: 10, h: 10, t: '상자' }] });
+  const sl = el('input', { type: 'range', min: lx ? 0 : 3, max: lx ? 600 : 22, step: lx ? 10 : 1, value: lx ? 250 : 14, style: 'width:100%', 'aria-label': lx ? '밝기' : '상자까지의 거리' }), lab = el('span');
   let moved = false, fin = false;
   function upd() {
     const q = +sl.value; let v;
@@ -449,7 +460,7 @@ function valueBar(box, sim, withLight) {
 
 /* ---------- 2 운전 연습 ---------- */
 function blockPage(m) {
-  let sim = new Sim({ W: 160, H: 100, start: [80, 50, 0] }); const got = new Set(), cv = el('canvas', { role: 'img', 'aria-label': '운전 연습장' });
+  let sim = new Sim({ W: 130, H: 85, start: [65, 42.5, 0] }); const got = new Set(), cv = el('canvas', { role: 'img', 'aria-label': '운전 연습장' });
   const items = [['f', '전진하기 (0보다 큰 수)'], ['b', '후진하기 (0보다 작은 수)'], ['l', '왼쪽으로 꺾고 달리기'], ['r', '오른쪽으로 꺾고 달리기'], ['s', '달리다가 0으로 멈추기']], lis = Object.fromEntries(items.map(([k, t]) => [k, el('li', {}, t)]));
   const msg = el('div', { class: 'msg', 'aria-live': 'polite' }, '뒷바퀴구동 값을 바꿔 보세요.');
   const sp = el('input', { type: 'range', min: -1000, max: 1000, step: 100, value: 0, style: 'width:100%', 'aria-label': '뒷바퀴구동 값' }), sv = el('b', {}, '0');
@@ -474,7 +485,7 @@ const steerSelect = (v, on) => sel(STEER, v, x => on(+x), '조향 방향');
 /* ---------- 3 판단 놀이 ---------- */
 function caseMap(c) { const r = [], on = c.on, f = [1, 2, 3].filter(i => on.includes(i)); // 자동차는 위를 보고 있음
     if (f.length) { const a = on.includes(1) ? -14 : on.includes(2) ? -5 : 7, b = on.includes(3) ? 14 : on.includes(2) ? 5 : -7; r.push({ x: 60 + a, y: 24, w: b - a, h: 6 }); }
-    if (on.includes(4)) r.push({ x: 76, y: 30, w: 6, h: 19 }); if (on.includes(5)) r.push({ x: 38, y: 30, w: 6, h: 19 }); return { W: 120, H: 100, start: [60, 46, -90], rects: r }; }
+    if (on.includes(4)) r.push({ x: 76, y: 30, w: 6, h: 19 }); if (on.includes(5)) r.push({ x: 38, y: 30, w: 6, h: 19 }); return { W: 120, H: 100, view: [16, 14, 88, 73], start: [60, 46, -90], rects: r }; }
 function thinkPage(m) {
   let order = CASES.map((c, i) => i), k = 0, right = 0, v = null, s = null, sim = null, moveT = 0, locked = false;
   const cv = el('canvas', { role: 'img' }), q = el('h3', { 'aria-live': 'polite' }), msg = el('div', { class: 'msg', 'aria-live': 'polite' }), vb = el('div', { class: 'pick two2' }), sb = el('div', { class: 'pick' }), next = el('button', { class: 'btn main', onclick: act });
@@ -573,7 +584,7 @@ function facePage(m) {
     const bs = grid.querySelectorAll('button'); BITS.forEach((b, r) => { for (let c = 0; c < 8; c++) { const on = !!(v[c] & b); bs[r * 8 + c].className = on ? 'on' : ''; bs[r * 8 + c].setAttribute('aria-pressed', String(on)); } }); [...grid.querySelectorAll('.sum')].slice(1).forEach((s, c) => s.textContent = v[c]); out.textContent = v.join(', ');
   }
   const set = a => { v = a.slice(); S.face = v.slice(); save(); draw(false); };
-  m.append(el('h2', {}, '도트매트릭스로 표정을 보여줘요'), el('p', { class: 'lead' }, '세로 한 줄이 숫자 하나예요. 켠 칸 옆의 노란 숫자를 모두 더해요.'), el('div', { class: 'two' }, el('div', { class: 'panel' }, grid, el('div', { class: 'row mt' }, el('button', { class: 'btn', onclick: () => set(SMILE) }, '웃는 얼굴 보기'), el('button', { class: 'btn', onclick: () => set(Array(8).fill(0)) }, '모두 끄기'))), el('div', { class: 'panel' }, el('h3', {}, '해 보세요'), el('ul', { class: 'check' }, l1, l2), el('h3', { style: 'margin-top:18px' }, "코디니 '표시하기' 블록에 넣을 숫자"), out, el('p', { class: 'note' }, '숫자 칸이 8개인 표시하기 블록에 왼쪽부터 차례로 넣어요.')))); draw(false);
+  m.append(el('h2', {}, '도트매트릭스로 표정을 보여줘요'), el('p', { class: 'lead' }, '세로 한 줄이 숫자 하나예요. 켠 칸 옆의 숫자를 모두 더해요.'), el('div', { class: 'two' }, el('div', { class: 'panel' }, grid, el('div', { class: 'row mt' }, el('button', { class: 'btn', onclick: () => set(SMILE) }, '웃는 얼굴 보기'), el('button', { class: 'btn', onclick: () => set(Array(8).fill(0)) }, '모두 끄기'))), el('div', { class: 'panel' }, el('h3', {}, '해 보세요'), el('ul', { class: 'check' }, l1, l2), el('h3', { style: 'margin-top:18px' }, "코디니 '표시하기' 블록에 넣을 숫자"), out, el('p', { class: 'note' }, '숫자 칸이 8개인 표시하기 블록에 왼쪽부터 차례로 넣어요.')))); draw(false);
 }
 
 /* ---------- 6 퀴즈 ---------- */
@@ -592,7 +603,7 @@ function checkAll(rep = 100) {
   const bad = [];
   [...MISSIONS, ...LESSONS.map(L => L.m)].forEach((M, i) => { let f = 0, why = ''; for (let k = 0; k < rep; k++) { const r = simulate(M, clone(M.sol)); if (!(M.free ? r.ok === null && r.msg === '운전이 끝났어요.' : r.ok)) { f++; why = r.msg + ' t=' + r.t; } } if (f) bad.push(`미션 ${i + 1} 예시 실패 ${f}/${rep}: ${why}`); if (!M.free) { if (simulate(M, [go(300)]).ok) bad.push(`미션 ${i + 1}: 직진만 해도 통과`); if (simulate(M, [go(0)]).ok) bad.push(`미션 ${i + 1}: 가만히 있어도 통과`); }
     const used = JSON.stringify(M.sol).match(/"t":"(\w+)"/g).map(x => x.slice(5, -1)); used.forEach(u => { if (!M.blocks.includes(u)) bad.push(`미션 ${i + 1}: 꾸러미에 ${u} 없음`); }); });
-  LESSONS.forEach(L => { if (simulate(L.m, clone(L.m.start)).ok) bad.push(`${L.full}: 빈 코드로 통과`); if (L.quiz.length !== 3 || L.quiz.some(q => q[1][q[2]] == null) || L.sit.length !== 4) bad.push(`${L.full}: 문제 확인`); if (L.k !== '조도') { const s = new Sim({ W: 110, H: 80, start: [55, 40, 0] }), r = s.ray(+L.k); if (r.d < 28) bad.push(`${L.full}: 실험 공간 부족 ${r.d}`); } });
+  LESSONS.forEach(L => { if (simulate(L.m, clone(L.m.start)).ok) bad.push(`${L.full}: 빈 코드로 통과`); if (L.quiz.length !== 3 || L.quiz.some(q => q[1][q[2]] == null) || L.sit.length !== 4) bad.push(`${L.full}: 문제 확인`); if (L.k !== '조도') { const s = new Sim({ W: 100, H: 73, start: [50, 36.5, 0] }), r = s.ray(+L.k); if (r.d < 22) bad.push(`${L.full}: 실험 공간 부족 ${r.d}`); } });
   CASES.forEach(c => { const s = new Sim({ W: 400, H: 400, start: [200, 200, 0] }); s.steer = c.s * 20; s.l = s.r = c.v * 300; for (let i = 0; i < 30; i++) s.step(1 / 60); const turn = Math.abs(s.a) < 1e-6 ? 0 : Math.sign(s.a), L = c.on.includes(1) + c.on.includes(5), R = c.on.includes(3) + c.on.includes(4), want = Math.sign(L - R); if (turn !== want) bad.push(`판단 ${c.name}: 장애물 쪽으로 돎`); });
   CASES.forEach(c => { const s = new Sim(caseMap(c)), on = [1, 2, 3, 4, 5, 6].filter(i => s.read(i) > 10); if (String(on) !== String(c.on)) bad.push(`판단 ${c.name}: 그림 센서 ${on}`); s.steer = c.s * (c.v > 0 ? 10 : 20); s.l = s.r = c.v * 300; for (let i = 0; i < 60 * (c.v > 0 ? .7 : 1); i++) s.step(1 / 60); if (s.bump) bad.push(`판단 ${c.name}: 정답대로 가도 부딪힘`); });
   QUIZ.forEach((q, i) => { if (q[1][q[2]] == null || new Set(q[1]).size !== q[1].length) bad.push(`퀴즈 ${i + 1}`); }); if (irValue(3) <= irValue(10) || irValue(0) !== 2000) bad.push('센서 값'); return bad;
