@@ -30,6 +30,7 @@
 | 드론 | `drone-coding/` | 드론 블록 코딩 시뮬레이터 |
 | IoT 키트 | `codiny-blueprint/` | 코디니 설계도 만들기 |
 | IoT 키트 | `codiny-sensor/` | 코디니 센서 탐험대 |
+| IoT 키트 | `codiny-mission/` | 코디니 센서 미션 |
 | 자율주행(알티노) | `altino-guide/` | 알티노 사용 설명서 |
 | 자율주행(알티노) | `altino-drive/` | 알티노 운전 학교 |
 | 자율주행(알티노) | `altino-mission/` | 알티노 미션 챌린지 |
