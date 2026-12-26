@@ -50,6 +50,17 @@ summary{cursor:pointer;font:18px Jua,sans-serif;padding:8px 0}details .stack{pad
 const IMG={};
 </script>
 <script>
+/* 급수 기준: 5급(시작)~1급(최고). 선생님이 화면에서 고칠 수 있다 */
+const SUB={
+ drone:{i:'🚁',n:'드론 조종',c:'#1d5fb8',b:'#dff0ff',lv:{5:'안전 수칙 6가지를 말할 수 있어요\n이륙하고 착륙할 수 있어요',4:'1m 높이에서 5초 동안 멈춰 있어요\n앞, 뒤, 왼쪽, 오른쪽으로 1m씩 다녀와요',3:'제자리에서 90도씩 네 번 돌아요\n네모 모양으로 날고 돌아와요',2:'링을 통과해서 착륙해요\n과녁 둘째 원 안에 착륙해요',1:'8자 모양으로 날아요\n코딩으로 드론을 네모 모양으로 날려요'}},
+ altino:{i:'🚗',n:'알티노 자율주행',c:'#a3375f',b:'#ffe3ec',lv:{5:'부품 이름 5가지를 말할 수 있어요\n전원을 켜고 연결할 수 있어요',4:'앞뒤로 달리고 정한 곳에 멈춰요\n앞바퀴를 꺾어 방향을 바꿔요',3:'장애물 앞에서 스스로 멈춰요\n라이트와 소리를 함께 써요',2:'장애물을 피해서 계속 달려요\n어두운 곳에서 라이트를 켜요',1:'트랙을 출발부터 도착까지 스스로 달려요\n내 코드를 친구에게 설명해요'}},
+ iot:{i:'🔌',n:'IoT 메이커',c:'#4f6b14',b:'#edf7d2',lv:{5:'LED를 연결하고 켜고 꺼요\n부품 이름 6가지를 말할 수 있어요',4:'DC모터를 돌리고 멈춰요\n서보모터를 정한 각도로 움직여요',3:'센서 값을 읽고 말할 수 있어요\n센서 하나로 LED를 켜요',2:'센서로 두 가지 이상을 움직여요\n고장 난 곳을 스스로 찾아 고쳐요',1:'나만의 발명품을 기획하고 만들어요\n친구들 앞에서 작품을 발표해요'}},
+ cube:{i:'🧩',n:'333 큐브',c:'#6a3fc0',b:'#eee6ff',lv:{5:'회전 이름 8가지를 알아요\n바닥에 흰색 십자를 만들어요',4:'1층과 2층을 맞춰요',3:'윗면 노란 십자를 만들어요\n옆면 엣지를 맞춰요',2:'혼자서 큐브를 끝까지 맞춰요',1:'5번 평균 2분 안에 맞춰요\n친구에게 공식 하나를 가르쳐요'}}
+};
+const MED={1:'🏆',2:'⭐',3:'🌳',4:'🌿',5:'🌱'};
+
+</script>
+<script>
 /* 7개 사이트가 함께 쓰는 도우미 */
 {const q=(s,r=document)=>r.querySelector(s);window.$1=q}
 const el=$1,els=(s,r=document)=>[...r.querySelectorAll(s)],app=el('#app');
@@ -81,14 +92,6 @@ const SAVED='저장했어요! 다운로드 폴더에서 찾을 수 있어요. �
 
 </script>
 <script>
-/* 급수 기준: 5급(시작)~1급(최고). 선생님이 화면에서 고칠 수 있다 */
-const SUB={
- drone:{i:'🚁',n:'드론 조종',c:'#1d5fb8',b:'#dff0ff',lv:{5:'안전 수칙 6가지를 말할 수 있어요\n이륙하고 착륙할 수 있어요',4:'1m 높이에서 5초 동안 멈춰 있어요\n앞, 뒤, 왼쪽, 오른쪽으로 1m씩 다녀와요',3:'제자리에서 90도씩 네 번 돌아요\n네모 모양으로 날고 돌아와요',2:'링을 통과해서 착륙해요\n과녁 둘째 원 안에 착륙해요',1:'8자 모양으로 날아요\n코딩으로 드론을 네모 모양으로 날려요'}},
- altino:{i:'🚗',n:'알티노 자율주행',c:'#a3375f',b:'#ffe3ec',lv:{5:'부품 이름 5가지를 말할 수 있어요\n전원을 켜고 연결할 수 있어요',4:'앞뒤로 달리고 정한 곳에 멈춰요\n앞바퀴를 꺾어 방향을 바꿔요',3:'장애물 앞에서 스스로 멈춰요\n라이트와 소리를 함께 써요',2:'장애물을 피해서 계속 달려요\n어두운 곳에서 라이트를 켜요',1:'트랙을 출발부터 도착까지 스스로 달려요\n내 코드를 친구에게 설명해요'}},
- iot:{i:'🔌',n:'IoT 메이커',c:'#4f6b14',b:'#edf7d2',lv:{5:'LED를 연결하고 켜고 꺼요\n부품 이름 6가지를 말할 수 있어요',4:'DC모터를 돌리고 멈춰요\n서보모터를 정한 각도로 움직여요',3:'센서 값을 읽고 말할 수 있어요\n센서 하나로 LED를 켜요',2:'센서로 두 가지 이상을 움직여요\n고장 난 곳을 스스로 찾아 고쳐요',1:'나만의 발명품을 기획하고 만들어요\n친구들 앞에서 작품을 발표해요'}},
- cube:{i:'🧩',n:'333 큐브',c:'#6a3fc0',b:'#eee6ff',lv:{5:'회전 이름 8가지를 알아요\n바닥에 흰색 십자를 만들어요',4:'1층과 2층을 맞춰요',3:'윗면 노란 십자를 만들어요\n옆면 엣지를 맞춰요',2:'혼자서 큐브를 끝까지 맞춰요',1:'5번 평균 2분 안에 맞춰요\n친구에게 공식 하나를 가르쳐요'}}
-};
-const MED={1:'🏆',2:'⭐',3:'🌳',4:'🌿',5:'🌱'};
 let D=load({sub:'drone',kind:'level',brush:5,lv:{},org:'',who:'',date:''}),NAME='',seq=0,CV=null; // 이름은 저장하지 않는다
 const S=()=>SUB[D.sub],save=()=>store(D),lvl=()=>D.kind==='level',reqs=l=>(D.lv[D.sub]?.[l]??S().lv[l]).split('\n').map(x=>x.trim()).filter(Boolean);
 const title=()=>`${S().n} ${lvl()?D.brush+'급':'수료증'}`;
@@ -103,6 +106,9 @@ async function render(){const me=++seq,s=S(),l=D.brush,rows=(lvl()?reqs(l):[5,4,
  g.font=`48px ${DODUM}`;const bw=Math.min(1450,Math.max(...rows.map(r=>g.measureText('✔ '+r).width),300)+120),bh=rows.length*72+44;g.fillStyle=s.b;g.beginPath();g.roundRect(X-bw/2,705,bw,bh,32);g.fill();rows.forEach((r,i)=>put1(g,'✔ '+r,X-bw/2+60,705+58+i*72,48,bw-120,DODUM,'#2b3350','left'));
  put1(g,foot,X,1112,46,1450,JUA);
  CV=c;const i=el('#pv');if(i){i.src=c.toDataURL('image/png');i.alt=`${title()}, 이름 ${nm||'아직 없음'}`}}
+/* 급수 심사표에서 넘어오면 과목과 급수를 미리 고른다: #drone-3 */
+function fromHash(){const m=/^#(\w+)-([1-5])$/.exec(location.hash);if(m&&SUB[m[1]]){D.sub=m[1];D.brush=+m[2];D.kind='level'}}
+addEventListener('hashchange',()=>{fromHash();show()});fromHash();
 window.goHome=()=>show();
 function show(){app.innerHTML=`<div class="stack"><div><h1>내 급수증을 만들어요</h1><p class="lead">과목과 급수를 고르고 내 이름을 써요. 저장하면 그림으로 간직할 수 있어요.</p></div>
  <div class="two"><div class="stack"><section class="stack"><h2>1. 과목</h2>${chips('sub',Object.entries(SUB).map(([k,x])=>[k,x.i+' '+x.n]),D.sub)}</section>
