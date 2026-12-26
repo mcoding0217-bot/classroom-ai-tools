@@ -1,0 +1,468 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>333 큐브 8단계 연습장</title>
+<meta name="description" content="8가지 알고리즘으로 333 큐브를 맞추는 법을 배우고, 단계마다 5번씩 연습하며 시간을 적는 사이트">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Jua&family=IBM+Plex+Sans+KR:wght@400;600&display=swap" rel="stylesheet">
+<style>
+:root{--bg:#eef0f5;--card:#fff;--ink:#1b1e27;--mut:#5b6272;--line:#d5d9e3;--stage:#20242f;--stage2:#2d3241;--key:#c2185b;
+ --yel:#ffc928;--grn:#0f9150;--pur:#7b3fc4;--red:#dc2c25}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font:17px/1.6 "IBM Plex Sans KR","Malgun Gothic",sans-serif;word-break:keep-all}
+h1,h2,h3,button,.jua,.chip,.time{font-family:Jua,"Malgun Gothic",sans-serif;font-weight:400}
+h1,h2,h3{line-height:1.2;margin:0}
+button{font-size:17px;color:inherit;cursor:pointer;border:0;background:none;touch-action:manipulation}
+button:focus-visible,input:focus-visible,select:focus-visible{outline:3px solid #2b7cff;outline-offset:2px}
+header{background:var(--stage);color:#fff;padding:14px 20px}
+.top{max-width:1240px;margin:auto;display:flex;flex-wrap:wrap;gap:12px 22px;align-items:center}
+h1{font-size:25px;margin-right:auto}
+nav{display:flex;flex-wrap:wrap;gap:6px;align-items:center}
+nav button{height:44px;min-width:44px;padding:0 12px;border-radius:9px;background:#3b4150;color:#fff;font-size:18px}
+nav button.done{background:var(--yel);color:#2b2100}
+nav button[aria-current=page]{box-shadow:0 0 0 3px var(--stage),0 0 0 6px #fff}
+main{max-width:1240px;margin:18px auto 50px;padding:0 20px;display:grid;grid-template-columns:minmax(0,560px) minmax(0,1fr);gap:22px;align-items:start}
+#stage{background:var(--stage);color:#fff;border-radius:18px;padding:14px;position:sticky;top:12px}
+.pad{display:grid;grid-template-columns:78px minmax(0,1fr) 78px;grid-template-rows:auto 1fr 1fr auto;gap:8px}
+.pad .row{grid-column:1/4;display:flex;justify-content:center;gap:10px}
+#cv{grid-column:2;grid-row:2/4;width:100%;aspect-ratio:1/1;display:block;cursor:grab;touch-action:pan-y}
+.mv{height:62px;width:78px;border-radius:12px;font-size:25px;color:#fff;display:flex;align-items:center;justify-content:center;gap:5px}
+.mv span{font-size:19px;font-family:sans-serif}
+.mv:active{transform:translateY(2px)}
+.m0{background:var(--yel);color:#2b2100}.m1{background:var(--grn)}.m2{background:var(--pur)}.m3{background:var(--red)}
+.pad .l{grid-column:1}.pad .r{grid-column:3}.pad .hi{grid-row:2;align-self:center}.pad .lo{grid-row:3;align-self:center}
+.no{animation:no .3s}
+@keyframes no{25%{transform:translateX(-6px)}75%{transform:translateX(6px)}}
+#msg{min-height:54px;margin:10px 0 8px;padding:10px 14px;background:var(--stage2);border-radius:10px;font-size:17px;display:flex;flex-wrap:wrap;gap:8px;align-items:center;justify-content:space-between}
+#msg.good{background:#0d6b3c}#msg.bad{background:#8a2020}
+#chips{display:flex;flex-wrap:wrap;gap:6px 14px;min-height:46px;align-items:flex-end}
+.seg{display:flex;flex-wrap:wrap;gap:5px}
+.seg small{width:100%;color:#c3c9d8;font-size:14px;line-height:1.2}
+.chip{min-width:38px;height:40px;padding:0 9px;border-radius:8px;font-size:21px;display:flex;align-items:center;justify-content:center;color:#fff;opacity:.95}
+.chip.m0{color:#2b2100}.chip.turn{background:#596175;font-size:16px}
+.chip.past{opacity:.35}.chip.now{box-shadow:0 0 0 3px var(--stage),0 0 0 6px #fff;opacity:1}.chip.hid{background:#596175;color:#fff}
+.bar{display:flex;flex-wrap:wrap;gap:8px;margin-top:12px}
+.real{border:3px solid var(--grn)}
+.two{display:grid;grid-template-columns:1fr 1fr;gap:10px}.two .go{height:64px;font-size:26px}.go.start{background:var(--grn)}.go.stop{background:var(--red)}#rscr{display:flex;flex-wrap:wrap;gap:6px 2px}.two .go:disabled{background:#e3e6ed;color:#6a7080;cursor:default}
+.sb{background:#454c5e;color:#fff;border-radius:10px;padding:0 14px;height:44px}
+.sb.on{background:#fff;color:var(--ink)}
+.sb:disabled{opacity:.4;cursor:default}
+.go{background:var(--key);color:#fff;border-radius:10px;padding:0 20px;height:50px;font-size:20px}
+.card{background:var(--card);border-radius:16px;padding:20px 22px;margin-bottom:16px}
+.card h2{font-size:28px}.card h3{font-size:22px;margin-bottom:8px}
+.card p{margin:8px 0;max-width:62ch}
+.goal{font-size:19px}
+ol,ul{margin:8px 0;padding-left:24px}li{margin:5px 0}
+.vars{display:flex;flex-wrap:wrap;gap:8px;margin:10px 0}
+.vars button,.modes button{border:2px solid var(--line);border-radius:10px;padding:8px 14px;background:#fff}
+.vars button[aria-pressed=true],.modes button[aria-pressed=true]{border-color:var(--ink);background:var(--ink);color:#fff}
+.modes{display:flex;gap:8px;flex-wrap:wrap}
+.time{font-size:62px;line-height:1;margin:16px 0;font-variant-numeric:tabular-nums}
+.time.run{color:var(--key)}
+.slots{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:8px;margin:16px 0 6px}
+.slot label{display:block;font-size:15px;color:var(--mut);text-align:center}
+.slot input,.sheet input{width:100%;height:50px;border:2px solid var(--line);border-radius:10px;text-align:center;font:600 19px "IBM Plex Sans KR","Malgun Gothic",sans-serif;color:var(--ink);background:#fff}
+input.full{border-color:#c39100!important;background:#fff6d6!important}
+input.err{border-color:var(--red)!important;background:#ffecec!important}
+.sum{color:var(--mut);min-height:27px}
+.link{text-decoration:underline;color:var(--mut);padding:6px 0;font-family:inherit;font-size:16px}
+.part{display:grid;grid-template-columns:190px 1fr;gap:18px;align-items:center;margin-top:14px}
+.part canvas{width:100%;aspect-ratio:1;background:var(--stage);border-radius:14px;display:block}
+.fx{font:400 22px Jua,"Malgun Gothic",sans-serif;margin:4px 0 18px;display:grid;gap:8px}.fx .w{font-size:27px;padding:1px 9px;margin:0 2px}
+.check{display:inline-flex;gap:8px;align-items:center;min-height:44px}
+.check input{width:20px;height:20px}
+.key{color:var(--key);font-weight:600}
+.w{display:inline-flex;border-radius:7px;padding:0 8px;color:#fff;font-family:Jua,"Malgun Gothic",sans-serif;margin:0 1px}
+.w.m0{color:#2b2100}
+.grip{display:grid;gap:10px;margin-top:10px}
+.grip div{display:grid;grid-template-columns:104px 1fr;gap:12px;align-items:center;border-top:1px solid var(--line);padding-top:10px}
+.grip span.b{display:flex;gap:6px}
+.grip button{width:48px;height:48px;border-radius:10px;font-size:22px}
+.order{display:grid;grid-template-columns:repeat(auto-fill,minmax(130px,1fr));gap:10px;margin-top:12px}
+.order button{background:var(--stage);color:#fff;border-radius:12px;padding:8px;font-size:16px;line-height:1.3}
+.order canvas{width:100%;aspect-ratio:1;display:block}
+main.wide{display:block}main.wide #stage{display:none}
+.scroll{overflow-x:auto}
+.sheet{border-collapse:collapse;width:100%;min-width:760px}
+.sheet th,.sheet td{border:1px solid var(--line);padding:7px;text-align:center}
+.sheet th{background:var(--bg);font-weight:600}
+.sheet td:first-child{text-align:left;min-width:220px}
+.sheet input{height:42px;font-size:16px;min-width:74px}
+.ponly{display:none}
+@media(max-width:900px){main{grid-template-columns:minmax(0,1fr);padding:0 12px}#stage{position:static}}
+@media(max-width:480px){.part{grid-template-columns:120px 1fr;gap:12px}.fx .w{font-size:22px;padding:1px 6px;margin:0 1px}.pad{grid-template-columns:60px minmax(0,1fr) 60px;gap:5px}.mv{width:60px;height:56px;font-size:22px;gap:2px}.mv span{font-size:15px}header{padding:12px}nav button{min-width:40px;padding:0 10px}.slots{gap:5px}.slot input{font-size:16px;padding:0}.card{padding:16px}.time{font-size:52px}}
+@media(prefers-reduced-motion:reduce){.no{animation:none}}
+@media print{@page{size:A4 landscape;margin:10mm}header,.noprint,#stage{display:none!important}body{background:#fff;font-size:12px}main{margin:0;padding:0;max-width:none}.card{padding:0}.ponly{display:block}.sheet{min-width:0}.sheet th,.sheet td{border-color:#555;padding:4px}.sheet input{border:0;background:#fff!important;height:32px}.sheet input::placeholder{color:transparent}.w{color:#000!important;padding:0;background:none!important}}
+</style>
+</head>
+<body>
+<header><div class="top"><h1>333 큐브 8단계 연습장</h1><nav id="nav" aria-label="단계"></nav></div></header>
+<main id="main">
+ <section id="stage" aria-label="화면 큐브">
+  <div class="pad" id="pad">
+   <div class="row"><button class="mv m0" data-m="슈">슈<span>→</span></button><button class="mv m0" data-m="유">유<span>←</span></button></div>
+   <button class="mv m1 l hi" data-m="렐">렐<span>↑</span></button><button class="mv m1 l lo" data-m="엘">엘<span>↓</span></button>
+   <canvas id="cv" width="760" height="760" role="img" aria-label="돌려 볼 수 있는 3D 큐브"></canvas>
+   <button class="mv m2 r hi" data-m="알">알<span>↑</span></button><button class="mv m2 r lo" data-m="랄">랄<span>↓</span></button>
+   <div class="row"><button class="mv m3" data-m="바">바<span>↺</span></button><button class="mv m3" data-m="파">파<span>↻</span></button></div>
+  </div>
+  <div id="msg" aria-live="polite"></div>
+  <div id="chips"></div>
+  <div class="bar" id="bar"></div>
+  <div class="bar" id="views">
+   <button class="sb" data-v="L">왼쪽에서</button><button class="sb" data-v="R">오른쪽에서</button><button class="sb" data-v="D">아래에서</button>
+   <button class="sb" id="skin"></button>
+  </div>
+ </section>
+ <section id="page"></section>
+</main>
+<script>
+'use strict';
+/* ===== 큐브 엔진: x 오른쪽, y 위, z 앞 ===== */
+const $=s=>document.querySelector(s), $$=s=>[...document.querySelectorAll(s)];
+const MV={알:[0,1,-1],랄:[0,1,1],엘:[0,-1,1],렐:[0,-1,-1],유:[1,1,-1],슈:[1,1,1],파:[2,1,-1],바:[2,1,1],y:[1,null,-1],Y:[1,null,1],H:[1,null,-2]};
+const INV={알:'랄',랄:'알',유:'슈',슈:'유',렐:'엘',엘:'렐',파:'바',바:'파',y:'Y',Y:'y',H:'H'};
+const TURN={y:'오른쪽 면을 앞으로',Y:'왼쪽 면을 앞으로',H:'뒤쪽 면을 앞으로'};
+const CLS={유:'m0',슈:'m0',렐:'m1',엘:'m1',알:'m2',랄:'m2',바:'m3',파:'m3'};
+function rot(v,ax,a){const c=Math.cos(a),s=Math.sin(a),[x,y,z]=v;
+ return ax===0?[x,y*c-z*s,y*s+z*c]:ax===1?[x*c+z*s,y,-x*s+z*c]:[x*c-y*s,x*s+y*c,z]}
+const rq=(v,ax,q)=>rot(v,ax,q*Math.PI/2).map(k=>Math.round(k)+0);
+const eq=(a,b)=>a[0]===b[0]&&a[1]===b[1]&&a[2]===b[2];
+function solved(){const r=[];for(let x=-1;x<2;x++)for(let y=-1;y<2;y++)for(let z=-1;z<2;z++){const p=[x,y,z];
+ for(let a=0;a<3;a++)if(p[a]){const n=[0,0,0];n[a]=p[a];r.push({p,n,hp:p,hn:n})}}return r}
+function mv(st,m){const [ax,l,q]=MV[m];return st.map(s=>l===null||s.p[ax]===l?{p:rq(s.p,ax,q),n:rq(s.n,ax,q),hp:s.hp,hn:s.hn}:s)}
+const ap=(st,q)=>[...q].reduce(mv,st);
+const inv=q=>[...q].reverse().map(m=>INV[m]).join('');
+const AX={U:[1,1],D:[1,-1],R:[0,1],L:[0,-1],F:[2,1],B:[2,-1]};
+function at(code){const [a,b]=code.split('.');const p=[0,0,0],n=[0,0,0];for(const c of a)p[AX[c][0]]=AX[c][1];n[AX[b][0]]=AX[b][1];return{p,n}}
+function get(st,code){const {p,n}=at(code);return st.find(s=>eq(s.p,p)&&eq(s.n,n))}
+const col=(st,code)=>get(st,code).hn.join();
+const cen=(st,f)=>st.find(s=>eq(s.p,at(f+'.'+f).p)).hn.join();
+const okS=(st,s)=>{const c=st.find(k=>eq(k.p,s.n)&&eq(k.n,s.n));return eq(c.hn,s.hn)};
+const okP=(st,pc)=>[...pc].every(f=>col(st,pc+'.'+f)===cen(st,f));
+const YEL='0,1,0',WHT='0,-1,0';
+
+/* ===== 단계별 불 켜기 ===== */
+function lit(k,s){const t=s.hp.filter(v=>v).length,y=s.hp[1];
+ if(k===0||k>=8||t===1)return true;
+ if(t===2){if(y<0)return true;if(y===0)return k>=3;return k===5?s.hn[1]===1:k>=6}
+ if(y<0)return k>=4;return k===7&&s.hn[1]===1}
+
+/* ===== 그리기 ===== */
+let skin='robot';
+const COLOR=()=>({'0,1,0':'#ffd21a','0,-1,0':'#f8f9fb','0,0,1':skin==='robot'?'#a44df5':'#ff7d1a','1,0,0':'#1f6dff','0,0,-1':'#ee2b34','-1,0,0':'#14b54c'});
+const VIEW={R:[.56,.5],L:[-.56,.5],D:[.56,-.62]};
+function draw(cv,st,k,yaw,pitch,an,hl,label){
+ const g=cv.getContext('2d'),W=cv.width,H=cv.height,C=COLOR();g.clearRect(0,0,W,H);
+ const cy=Math.cos(yaw),sy=Math.sin(yaw),cp=Math.cos(pitch),sp=Math.sin(pitch),D=11,SC=W*.183*D;
+ const cam=v=>{const x=v[0]*cy-v[2]*sy,z=v[0]*sy+v[2]*cy;return[x,v[1]*cp-z*sp,v[1]*sp+z*cp]};
+ const pr=v=>{const c=cam(v),f=SC/(D-c[2]);return[W/2+c[0]*f,H*.485-c[1]*f]};
+ const dist=v=>{const c=cam(v);return Math.hypot(c[0],c[1],D-c[2])};
+ const cub=new Map();for(const s of st){const key=s.p.join();if(!cub.has(key))cub.set(key,{p:s.p,s:[]});cub.get(key).s.push(s)}
+ const tf=(v,p)=>an&&(an.l===null||p[an.ax]===an.l)?rot(v,an.ax,an.a):v;
+ const list=[...cub.values()].map(c=>({...c,d:dist(tf(c.p,c.p)),slab:an&&an.l!==null?c.p[an.ax]:0}));
+ const sd=q=>{const v=[0,0,0];if(an)v[an.ax]=q;return dist(v)};
+ list.sort((a,b)=>a.slab!==b.slab?sd(b.slab)-sd(a.slab):b.d-a.d);
+ const quad=(ce,n,h,p)=>{const a=n.findIndex(v=>v),u=[0,0,0],w=[0,0,0];u[(a+1)%3]=h;w[(a+2)%3]=h;
+  return[[1,1],[1,-1],[-1,-1],[-1,1]].map(([i,j])=>pr(tf(ce.map((v,q)=>v+u[q]*i+w[q]*j),p)))};
+ const path=q=>{g.beginPath();q.forEach((v,i)=>i?g.lineTo(...v):g.moveTo(...v));g.closePath()};
+ const marks=[];
+ g.lineJoin='round';
+ for(const c of list)for(let a=0;a<3;a++)for(const e of[-1,1]){
+  const n=[0,0,0];n[a]=e;const ce=c.p.map((v,i)=>v+n[i]*.5),cc=cam(tf(ce,c.p)),cn=cam(tf(n,c.p));
+  if(-cn[0]*cc[0]-cn[1]*cc[1]+cn[2]*(D-cc[2])<=0)continue;
+  path(quad(ce,n,.47,c.p));g.fillStyle=g.strokeStyle='#0b0c10';g.lineWidth=W*.012;g.fill();g.stroke();
+  const s=c.s.find(s=>eq(s.n,n));if(!s)continue;
+  const on=lit(k,s);path(quad(ce,n,.36,c.p));g.fillStyle=g.strokeStyle=on?C[s.hn.join()]:'#474d5b';g.lineWidth=W*.018;g.fill();g.stroke();
+  if(on){path(quad(ce,n,.2,c.p));g.fillStyle='rgba(255,255,255,.22)';g.fill()}
+  if(hl&&hl.some(h=>eq(h.p,s.p)&&eq(h.n,s.n)))marks.push(quad(ce,n,.42,c.p));
+ }
+ for(const q of marks){path(q);g.strokeStyle='#fff';g.lineWidth=W*.022;g.stroke();path(q);g.strokeStyle='#ff2f8e';g.lineWidth=W*.013;g.stroke()}
+ if(label){const q=pr([0,pitch>0?-1.95:1.95,1.6]);g.font=`${W*.046}px Jua,"Malgun Gothic",sans-serif`;g.textAlign='center';g.textBaseline='middle';g.fillStyle='#fff';g.fillText(pitch>0?'▲ 정면':'▼ 정면',q[0],q[1])}
+}
+
+/* ===== 8단계 내용 (선생님 PPT) ===== */
+const A3R='알슈랄',A3L='렐유엘',A4R='슈알슈랄슈슈알슈랄',A4L='유렐유엘유유렐유엘',A5='파알유랄슈바',A6='엘유렐유엘유유렐유',A7='랄바렐파알바엘파',A8='파랄파엘엘바알파엘엘파파';
+const f=s=>['공식',s];
+const STEPS=[null,
+{t:'노란 센터 둘레에 흰색 꽃잎',g:'노란색 면의 엣지 자리 4곳(+)에 흰색이 오도록 돌려요. 엣지블록은 항상 엣지블록 자리에만 가요.',fx:'2층 오른쪽 알 / 2층 왼쪽 렐 / 바닥 파파',
+ v:[{n:'2층 오른쪽 흰색',q:[['올리기','알']],hl:['FR.F'],w:'R',p:1,h:['흰색 엣지가 정면 2층 오른쪽에 오게 잡아요.','<b>알</b> 한 번이면 흰색이 윗면으로 올라가요.']},
+  {n:'2층 왼쪽 흰색',q:[['올리기','렐']],hl:['FL.F'],w:'L',p:1,h:['흰색 엣지가 정면 2층 왼쪽에 오게 잡아요.','<b>렐</b> 한 번이면 흰색이 윗면으로 올라가요.']},
+  {n:'3층 앞쪽 흰색',q:[['2층으로 내리기','파'],['빈자리 맞추기','슈'],['올리기','알']],hl:['UF.F'],w:'R',p:1,h:['흰색이 정면 맨 위 가운데에 오게 잡아요.','<b>파</b>로 2층에 내린 다음 <b>알</b>로 올려요.']},
+  {n:'1층 앞쪽 흰색',q:[['2층으로 올리기','파'],['빈자리 맞추기','유'],['올리기','렐']],hl:['DF.F'],w:'L',p:1,h:['흰색이 정면 맨 아래 가운데에 오게 잡아요.','<b>파</b>로 2층에 올린 다음 <b>렐</b>로 올려요.']},
+  {n:'바닥에 있는 흰색',q:[['반 바퀴','파파']],hl:['DF.D'],w:'D',p:1,h:['바닥의 흰색 엣지가 정면 쪽에 오게 잡아요.','바로 위 자리가 비어 있으면 <b>파파</b>로 올려요.']}],
+ help:['올리기 전에 <b>올라갈 자리가 비었는지</b> 봐요. 이미 흰색이 있으면 <b>유</b>나 <b>슈</b>로 윗면을 돌려 빈자리를 만들어요.','4곳이 모두 흰색이면 옆면 색은 아직 달라도 괜찮아요.']},
+{t:'바닥에 흰색 십자 만들기',g:'윗면의 흰색 꽃잎을 하나씩 바닥으로 내려요. 바닥에 흰색 + 가 생기면 완성이에요.',fx:'파파',
+ v:[{n:'옆 색이 이미 같을 때',q:[f('파파')],hl:['UF.F','F.F','UF.U'],w:'R',p:1,h:['흰색 꽃잎의 <b>옆면 색</b>과 정면 센터 색이 같은지 봐요.','같으면 그 면을 정면으로 잡고 <b>파파</b>.']},
+  {n:'옆 색이 다를 때',q:[['같은 색 찾기','유'],f('파파')],hl:['UF.F','F.F'],w:'R',p:1,h:['옆면 색이 센터와 다르면 윗면만 돌려 같은 색을 찾아요.','같아지면 <b>파파</b>로 내려요.']}],
+ help:['한 면이 끝나면 큐브를 통째로 돌려 다음 꽃잎을 정면으로 가져와요. 모두 4번 해요.']},
+{t:'옆면 1·2층 T자 맞추기',g:'윗면에서 노란색이 없는 엣지를 찾아 2층 옆자리에 넣어요. 옆면마다 T자 모양이 생기면 완성이에요.',fx:'왼쪽 렐유엘 / 오른쪽 알슈랄',
+ v:[{n:'오른쪽으로 보내기',q:[f(A3R)],hl:['UF.U','F.F','UF.F','R.R'],w:'R',p:1,h:['엣지의 <b>윗면 색</b>과 정면 센터 색을 같게 맞춰요.','엣지의 앞면 색이 <b>방향 결정색</b>이에요. 오른쪽 센터 색과 같으면 오른쪽 공식!']},
+  {n:'왼쪽으로 보내기',q:[f(A3L)],hl:['UF.U','F.F','UF.F','L.L'],w:'L',p:1,h:['엣지의 <b>윗면 색</b>과 정면 센터 색을 같게 맞춰요.','방향 결정색(앞면 색)이 왼쪽 센터 색과 같으면 왼쪽 공식!']},
+  {n:'2층에 거꾸로 끼었을 때',q:[['꺼내기',A3R],['돌려 잡기','y'],['같은 색 맞추기','유'],['왼쪽 공식',A3L]],hl:['FR.F','FR.R'],w:'R',h:['잘못 끼인 엣지가 오른쪽 앞에 오게 잡아요.','오른쪽 공식을 한 번 하면 윗면으로 나와요. 다시 색을 맞춰 넣어요.']}],
+ help:['윗면 엣지에 전부 노란색이 있는데 2층이 덜 맞았다면, 잘못 끼인 엣지를 먼저 꺼내요.','이때 코너블록은 아직 신경 쓰지 않아요.']},
+{t:'아래면 코너 맞추기',g:'윗면 코너에서 흰색이 있는 블록을 찾아 바닥으로 내려요. 끝나면 바닥면과 1·2층이 완성돼요.',fx:'왼쪽 유렐유엘 유유렐유엘 / 오른쪽 슈알슈랄 슈슈알슈랄',
+ v:[{n:'오른쪽 코너',q:[f(A4R)],hl:['UFR.F','UFR.R','R.R'],w:'R',p:1,h:['흰색이 <b>정면 위 오른쪽</b>에 보이게 잡아요.','그 코너의 오른쪽 면 색이 오른쪽 센터 색과 같아야 해요.']},
+  {n:'왼쪽 코너',q:[f(A4L)],hl:['UFL.F','UFL.L','L.L'],w:'L',p:1,h:['흰색이 <b>정면 위 왼쪽</b>에 보이게 잡아요.','그 코너의 왼쪽 면 색이 왼쪽 센터 색과 같아야 해요.']},
+  {n:'흰색이 하늘을 볼 때',q:[['공식 1번째',A4R],['공식 2번째',A4R],['색 맞추기','슈'],['공식 3번째',A4R]],hl:['UFR.U'],w:'R',h:['아직 안 맞은 바닥 코너 바로 위에 흰색 코너를 놓아요.','오른쪽 공식을 두 번 하면 흰색이 옆면으로 나와요. 색을 맞추고 한 번 더!']},
+  {n:'바닥에 잘못 끼었을 때',q:[['꺼내기',A4R],['색 맞추기','슈'],['다시 넣기',A4R]],hl:['DFR.F','DFR.R'],w:'R',h:['잘못 끼인 코너가 오른쪽 앞 아래에 오게 잡아요.','공식을 한 번 하면 위로 나와요. 색을 맞춰 다시 넣어요.']}],
+ help:['센터 색과 다르면 큐브를 통째로 돌려 가며 <b>유</b>·<b>슈</b>로 맞는 자리를 찾아요. 흰색은 계속 정면에 보여야 해요.']},
+{t:'윗면 노란 십자(+) 만들기',g:'윗면 엣지 4개가 노란색이 되게 해요. 코너 색은 아직 몰라도 돼요.',fx:'파 알유랄슈 바',
+ v:[{n:'ㅡ자 모양',q:[f(A5)],hl:['UL.U','UR.U'],w:'R',p:1,h:['노란 줄이 <b>가로</b>로 보이게 잡아요.','왼쪽은 노란색, 앞쪽은 노란색이 <b>아니에요</b>. 공식 1번!']},
+  {n:'ㄱ자 모양',q:[['공식 1번째',A5],['공식 2번째',A5]],hl:['UL.U','UB.U'],w:'R',p:1,h:['노란색이 <b>왼쪽과 뒤쪽</b>에 오게 잡아요.','같은 자세로 공식 2번!']},
+  {n:'점 하나',q:[['공식 1번째',A5],['돌려 잡기','H'],['공식 2번째',A5],['공식 3번째',A5]],hl:['U.U'],w:'R',h:['아무 면이나 정면으로 잡고 공식을 해요.','ㄱ자가 생기면 노란색이 왼쪽과 뒤쪽에 오게 돌려 잡고 공식 2번!']}],
+ help:['자세 외우기: <b>왼쪽은 노란색, 앞쪽은 노란색 아님.</b> 이 자세만 지키면 돼요.']},
+{t:'옆면 엣지(+) 맞추기',g:'윗면을 돌려 옆면 엣지 색과 센터 색을 비교해요. 네 면이 모두 맞을 때까지 해요.',fx:'엘유렐유 엘유유렐 유',
+ v:[{n:'2개가 붙어서 맞음',q:[f(A6)],hl:['UF.F','F.F','UL.L','L.L'],w:'L',p:1,h:['맞은 두 면을 <b>정면과 왼쪽</b>에 오게 잡아요.','공식 1번이면 네 면이 다 맞아요.']},
+  {n:'2개가 마주 봄',q:[['공식 1번째',A6],['맞는 색 찾기','슈'],['돌려 잡기','Y'],['공식 2번째',A6]],hl:['UF.F','F.F'],w:'R',h:['맞은 면 하나를 <b>정면</b>에 놓고 공식을 해요.','윗면을 돌려 붙어 있는 2개를 찾고, 정면과 왼쪽에 잡고 한 번 더!']}],
+ help:['맞은 면이 1개면 그 면을 <b>정면</b>으로 잡고 공식을 해요.','공식을 하기 전에 <b>유</b>를 돌려 보며 2개가 맞는 곳을 먼저 찾아 보세요.']},
+{t:'윗면 코너(X) 노란색 맞추기',g:'윗면 코너 4개를 모두 노란색으로 만들어 윗면을 완성해요. 옆면 색은 아직 달라도 돼요.',fx:'랄바렐파 알바엘파',
+ v:[{n:'2개가 대각선',q:[f(A7)],hl:['UFL.L'],w:'L',p:1,h:['<b>왼쪽면 3층 앞 코너</b>가 노란색이 되게 잡아요.','공식 1번이면 윗면이 완성돼요.']},
+  {n:'2개가 나란히',q:[['공식 1번째',A7],['돌려 잡기','y'],['공식 2번째',A7]],hl:['UFL.L'],w:'L',h:['<b>왼쪽면 3층 앞 코너</b>가 노란색이 되게 잡고 공식을 해요.','다시 왼쪽면 3층이 노란색인 자리를 찾아 한 번 더!']},
+  {n:'1개 (왼쪽 노랑)',q:[['공식 1번째',A7],['돌려 잡기','Y'],['공식 2번째',A7]],hl:['UFR.U','UFL.L'],w:'L',h:['완성된 노란 코너를 <b>오른쪽 앞</b>에 놓아요.','왼쪽면 3층 앞 코너가 노란색이면 이 자세로 공식!']},
+  {n:'1개 (왼쪽 노랑 없음)',q:[['공식 1번째',A7],['돌려 잡기','H'],['공식 2번째',A7]],hl:['UBL.U'],w:'L',h:['완성된 노란 코너를 오른쪽 앞에 놓아도 왼쪽면이 노란색이 아니면,','완성된 코너를 <b>왼쪽 뒤</b>로 보내고 공식을 해요.']},
+  {n:'0개',q:[['공식 1번째',A7],['공식 2번째',A7],['돌려 잡기','y'],['공식 3번째',A7]],hl:['UFL.L'],w:'L',h:['왼쪽면 3층 앞 코너가 노란색이 되게 잡고 공식을 해요.','한 번 할 때마다 윗면을 보고 자세를 다시 잡아요.']}],
+ help:['공식 1번으로 안 끝나는 게 보통이에요. 할 때마다 완성된 노란 코너가 몇 개인지 세고 자세를 다시 잡아요.','완성된 코너가 <b>딱 1개</b>일 때는 자세가 중요해요. 위의 두 가지 모양을 확인하세요.']},
+{t:'옆면 코너(X) 맞추고 완성',g:'이미 제자리에 있는 코너 하나를 찾아 고정하고, 나머지 세 코너를 돌려 큐브를 완성해요.',fx:'파랄파엘엘 바알파엘엘파파',
+ v:[{n:'공식 1번으로 완성',q:[f(A8)],hl:['UBR.R','UBR.B'],w:'R',p:1,h:['두 옆면 색이 모두 센터와 같은 코너를 찾아요.','<b>오른손으로 잡고 뒤쪽</b>으로 보내요. 오른쪽 뒤 코너가 되면 준비 끝!']},
+  {n:'공식 2번으로 완성',q:[['공식 1번째',A8],['공식 2번째',A8]],hl:['UBR.R','UBR.B'],w:'R',p:1,h:['맞은 코너를 <b>오른쪽 뒤</b>에 두고 공식을 해요.','아직이면 자세를 바꾸지 말고 한 번 더!']},
+  {n:'맞은 코너가 없음',q:[['공식 1번째',A8],['돌려 잡기','y'],['공식 2번째',A8]],hl:[],w:'R',h:['아무 면이나 정면으로 잡고 공식을 한 번 해요.','맞은 코너가 하나 생겨요. 그 코너를 오른쪽 뒤로 보내고 다시!']}],
+ help:['공식이 12글자로 길어요. <b>파랄파엘엘 / 바알파엘엘 / 파파</b>로 끊어 외우면 쉬워요.']}
+];
+const ORD=[8,7,6,5,4,3,2,1],nextOf=k=>k>1?k-1:9;
+/* 맞추는 곳: [짧은 이름, 설명, 고르는 함수, 보는 방향] */
+const nz=s=>s.p.filter(v=>v).length;
+const PART=[null,
+ ['윗면 엣지 4곳에 흰색','노란 센터의 앞, 뒤, 왼쪽, 오른쪽 칸이에요. 흰색을 잠깐 모아 두는 단계예요.',s=>nz(s)===2&&s.n[1]===1,'R'],
+ ['바닥 흰색 십자(+)','1층 엣지블록 4개예요. 바닥은 흰색, 옆면은 센터 색과 같아져요.',s=>nz(s)===2&&s.p[1]===-1,'D'],
+ ['옆면 2층 엣지','2층의 양옆에 있는 엣지블록 4개예요. 다 맞추면 옆면마다 T자가 보여요.',s=>nz(s)===2&&s.p[1]===0,'R'],
+ ['바닥 코너 4개','1층 코너블록 4개예요. 다 맞추면 바닥면과 1·2층이 완성돼요.',s=>nz(s)===3&&s.p[1]===-1,'D'],
+ ['윗면 노란 십자(+)','3층 엣지블록 4개의 윗면이에요. 노란색만 맞추고 옆면 색은 다음에 맞춰요.',s=>nz(s)===2&&s.n[1]===1,'R'],
+ ['3층 엣지의 옆면 색','3층 엣지블록 4개의 옆면이에요. 아래 센터 색과 같아져요.',s=>nz(s)===2&&s.p[1]===1&&!s.n[1],'R'],
+ ['윗면 노란 코너(X)','3층 코너블록 4개의 윗면이에요. 다 맞추면 윗면이 모두 노란색이 돼요.',s=>nz(s)===3&&s.n[1]===1,'R'],
+ ['3층 코너의 옆면 색','3층 코너블록 4개의 옆면이에요. 여기까지 맞추면 큐브가 완성돼요.',s=>nz(s)===3&&s.p[1]===1&&!s.n[1],'R']];
+function partPic(c,k){const st=k===1?DAISY:solved(),[,,fn,v]=PART[k];c.width=c.height=360;draw(c,st,k,...VIEW[v],null,st.filter(fn))}
+const FULL={t:'처음부터 끝까지 맞추기',g:'섞은 큐브를 1번부터 8번까지 이어서 맞추고 시간을 재요.'};
+const DAISY=ap(solved(),'파파y파파y파파y파파y');
+const seqOf=v=>v.q.map(x=>x[1]).join('');
+function makeCase(k,v,c,ex){let base=ap(k===1?DAISY:solved(),'y'.repeat(c||0));
+ if(k===2){const n=seqOf(v).includes('유')?3:ex;base=ap(base,'y파파'.repeat(n)+'y'.repeat(4-n))}
+ return ap(base,inv(seqOf(v)))}
+
+/* ===== 저장 ===== */
+const KEY='cube333-v1';let db={rec:{screen:{},hand:{}},skin:'robot'};
+try{const j=JSON.parse(localStorage.getItem(KEY));if(j&&j.rec&&j.rec.screen&&j.rec.hand)db=j}catch(e){}
+skin=db.skin==='normal'?'normal':'robot';
+const save=()=>{try{localStorage.setItem(KEY,JSON.stringify(db))}catch(e){}};
+const recs=(m,k)=>{const r=db.rec[m];if(!Array.isArray(r[k]))r[k]=[null,null,null,null,null];return r[k]};
+const fullDone=k=>['screen','hand'].some(m=>recs(m,k).every(x=>x));
+const fmt=ms=>{const s=Math.round(ms/10)/100;if(s<60)return s.toFixed(2);const m=Math.floor(s/60);return m+':'+(s-m*60).toFixed(2).padStart(5,'0')};
+function parse(t){t=t.trim();let m;
+ if(m=t.match(/^(\d+)\s*(?::|분)\s*(?:(\d+(?:\.\d+)?)\s*초?)?$/)){const s=+(m[2]||0);return s<60?(+m[1]*60+s)*1000:NaN}
+ if(m=t.match(/^(\d+(?:\.\d+)?)\s*초?$/))return +m[1]*1000;return NaN}
+
+/* ===== 상태 ===== */
+let page=0,vi=0,cube=solved(),start=cube,toks=[],idx=0,mode='demo',anim=null,yaw=VIEW.R[0],pitch=VIEW.R[1],hl=[],playing=false,hide=false,tmode='screen',miss=0,quiz=null,scr='';
+const T={run:false,t0:0,ms:0},R={run:false,t0:0,ms:0};let rscr='';
+const cv=$('#cv');let dirty=true;
+const calm=matchMedia('(prefers-reduced-motion:reduce)').matches;
+function finish(){if(!anim)return;const a=anim;anim=null;cube=mv(cube,a.m);dirty=true;if(a.cb)a.cb()}
+function turn(m,ms,cb){finish();const [ax,l,q]=MV[m];anim={m,ax,l,q,t0:performance.now(),d:calm?1:ms*(Math.abs(q)>1?1.5:1),cb};dirty=true}
+function frame(now){
+ if(anim&&now-anim.t0>=anim.d)finish();
+ if(anim||dirty){let an=null;if(anim){const u=Math.max(0,(now-anim.t0)/anim.d),e=u*u*(3-2*u);an={ax:anim.ax,l:anim.l,a:anim.q*Math.PI/2*e}}
+  draw(cv,cube,page>8?0:page,yaw,pitch,an,idx===0&&!anim?hl:null,true);dirty=false}
+ if(T.run){T.ms=now-T.t0;showTime()}
+ if(R.run){R.ms=now-R.t0;showReal()}
+ requestAnimationFrame(frame)}
+function showTime(){const e=$('#time');if(e){e.textContent=fmt(T.ms);e.classList.toggle('run',T.run)}}
+function showReal(){const e=$('#rtime');if(!e)return;e.textContent=fmt(R.ms);e.classList.toggle('run',R.run);$('#rgo').disabled=R.run;$('#rstop').disabled=!R.run}
+function realStart(){if(R.run)return;if(!recs('hand',page).includes(null)){$('#rsay').textContent='5칸이 모두 찼어요. 다시 재려면 기록을 지워 주세요.';return}
+ R.run=true;R.t0=performance.now();R.ms=0;$('#rsay').textContent='재는 중이에요. 다 맞추면 중지를 누르세요.';showReal()}
+function realStop(){if(!R.run)return;R.ms=performance.now()-R.t0;R.run=false;showReal();const i=store('hand',R.ms);
+ $('#rsay').textContent=i?`${i}회 칸에 ${fmt(R.ms)}초를 적었어요.`:'빈칸이 없어서 적지 못했어요.';if(page===9){rscr=scramble();realScr()}}
+function realScr(){const e=$('#rscr');if(e)e.innerHTML=words(rscr)}
+function say(t,c,btn){const m=$('#msg');m.className=c||'';m.innerHTML='<span>'+t+'</span>';if(btn){const b=document.createElement('button');b.className='sb on';b.textContent=btn[0];b.onclick=btn[1];m.append(b)}}
+function setView(v){[yaw,pitch]=VIEW[v];dirty=true}
+const J=m=>/[은는]/.test('')?m:m;
+const word=m=>`<span class="w ${CLS[m]}">${m}</span>`;
+const words=s=>s.split(' ').map(w=>[...w].every(c=>CLS[c])?[...w].map(word).join(''):w).join(' ');
+
+function chips(){const box=$('#chips');box.innerHTML='';let i=0;
+ const segs=toks.segs||[];
+ for(const [lab,s] of segs){const d=document.createElement('div');d.className='seg';
+  if(lab&&!(hide&&mode==='prac'))d.innerHTML=`<small>${lab}</small>`;
+  for(const c of s){const e=document.createElement('span'),t=TURN[c],h=hide&&mode==='prac'&&i>=idx;
+   e.className='chip '+(t?'turn':h?'hid':CLS[c])+(i<idx?' past':i===idx?' now':'');e.textContent=t?t:h?'?':c;d.append(e);i++}
+  box.append(d)}}
+function bar(){const b=$('#bar');b.innerHTML='';if(page<1||page>8)return freeBar(b);
+ if(mode==='demo'){add(b,playing?'멈추기':'공식 보여주기',()=>playing?stop():play(),'sb on');
+  add(b,'한 동작 앞으로',()=>{stop();stepOne()}).disabled=idx>=toks.length;add(b,'한 동작 뒤로',back).disabled=idx===0;add(b,'처음으로',()=>loadVar(vi))}
+ else add(b,'연습 그만하기',()=>{resetTimer();loadVar(vi)})}
+function freeBar(b){if(page!==9)return;
+ add(b,'↻ 오른쪽 면을 앞으로',()=>free('y'));add(b,'↺ 왼쪽 면을 앞으로',()=>free('Y'))}
+function add(b,t,fn,c){const e=document.createElement('button');e.className=c||'sb';e.textContent=t;e.onclick=fn;b.append(e);return e}
+let ptimer=0;
+function stop(){playing=false;clearTimeout(ptimer);finish();bar()}
+function play(){if(idx>=toks.length)loadVar(vi);playing=true;bar();ptimer=setTimeout(nextPlay,350)}
+function nextPlay(){if(!playing)return;if(idx>=toks.length){stop();return}stepOne(()=>{ptimer=setTimeout(nextPlay,260)})}
+function stepOne(cb){if(idx>=toks.length)return;const m=toks[idx];turn(m,480,()=>{if(idx>=toks.length&&mode==='demo')say(page===8?'큐브 완성!':'이 모양은 여기까지예요. 이제 직접 연습해 보세요.','good');if(cb)cb()});idx++;
+ say(TURN[m]?'큐브를 통째로 돌려서 '+TURN[m]+' 가져와요.':word(m)+' '+WHAT[m]);chips();if(!playing)bar()}
+function back(){stop();if(idx>0){idx--;turn(INV[toks[idx]],300);chips();bar();say('한 동작 뒤로 돌아왔어요.')}}
+const WHAT={알:'오른쪽 줄을 위로',랄:'오른쪽 줄을 아래로',렐:'왼쪽 줄을 위로',엘:'왼쪽 줄을 아래로',유:'윗줄 앞쪽을 왼쪽으로',슈:'윗줄 앞쪽을 오른쪽으로',파:'앞면을 시계 방향으로',바:'앞면을 시계 반대 방향으로'};
+function setToks(v){toks=[...seqOf(v)];toks.segs=v.q;idx=0}
+function loadVar(i){playing=false;clearTimeout(ptimer);anim=null;vi=i;mode='demo';const v=STEPS[page].v[i];
+ cube=makeCase(page,v,0,1);setToks(v);hl=v.hl.map(at);setView(v.w);
+ say('분홍 테두리를 보고 자세를 맞춘 다음 공식을 눌러 보세요.');chips();bar();
+ $$('.vars button').forEach((b,j)=>b.setAttribute('aria-pressed',j===i));const p=$('#pose');if(p)p.innerHTML=v.h.map(x=>'<li>'+x+'</li>').join('')}
+const rnd=n=>Math.floor(Math.random()*n);
+function practice(){
+ playing=false;clearTimeout(ptimer);anim=null;resetTimer();miss=0;
+ if(!recs('screen',page).includes(null)){say('5번을 모두 채웠어요! 다시 하려면 기록을 지워 주세요.','good');return}
+ if(page===9){scr=scramble();cube=ap(solved(),scr);mode='free';idx=0;hl=[];setView('R');say('첫 동작을 누르면 시간이 시작돼요. 1번 알고리즘부터!');chips();bar();toStage();return}
+ const L=STEPS[page].v.map((v,i)=>[v,i]).filter(x=>x[0].p),[v,i]=L[rnd(L.length)];
+ loadVar(i);cube=makeCase(page,v,rnd(4),rnd(4));mode='prac';dirty=true;chips();bar();
+ say((hide?'모양을 보고 어떤 공식인지 떠올려 보세요. ':'')+'첫 동작을 누르면 시간이 시작돼요.');toStage()}
+function toStage(){if(innerWidth<=900)$('#stage').scrollIntoView({behavior:calm?'auto':'smooth'})}
+function startT(){T.run=true;T.t0=performance.now();T.ms=0}
+function stopT(){T.ms=performance.now()-T.t0;T.run=false;showTime()}
+function resetTimer(){T.run=false;T.ms=0;showTime()}
+function store(m,ms=T.ms){const r=recs(m,page),i=r.indexOf(null);if(i<0)return 0;r[i]=Math.max(10,Math.round(ms));save();slots();nav();return i+1}
+function free(m){finish();if(mode==='free'&&!T.run){startT()}
+ turn(m,150,()=>{if(mode!=='free')return;const n=stageOf(cube);
+  if(n===9){stopT();mode='idle';const i=store('screen');say(`큐브 완성! ${i}번째 기록 ${fmt(T.ms)}`,'good',['다시 섞기',practice])}
+  else say(`지금 할 일: <b>${n}번 알고리즘</b> ${STEPS[n].t}`)})}
+function press(m,el){
+ if(quiz)return answer(m,el);
+ if(page===9)return free(m);
+ if(page===0){turn(m,380);say(word(m)+' '+WHAT[m]);return}
+ if(playing)stop();finish();
+ if(idx>=toks.length){if(mode==='demo')loadVar(vi);return}
+ if(TURN[toks[idx]]){say('먼저 큐브를 통째로 돌려요. "한 동작 앞으로"를 누르세요.');return}
+ if(m!==toks[idx]){miss++;el.classList.remove('no');void el.offsetWidth;el.classList.add('no');say(hide&&mode==='prac'?'그 동작이 아니에요. 다시 떠올려 보세요.':'지금은 '+word(toks[idx])+' 차례예요.','bad');return}
+ if(mode==='demo'){stepOne();return}
+ if(!T.run)startT();idx++;
+ if(idx===toks.length){stopT();mode='done';turn(m,200);const i=store('screen');chips();bar();
+  const more=recs('screen',page).includes(null);
+  say(`${i}번째 성공! ${fmt(T.ms)}초`+(miss?`, 실수 ${miss}번`:', 실수 없이 해냈어요')+(more?'':'. 5번 연습 끝!'),'good',more?['다음 연습',practice]:page<9?[page>1?(page-1)+'번으로 가기':'전체 맞추러 가기',()=>go(nextOf(page))]:null)}
+ else{turn(m,200);say(word(m)+' 좋아요!');chips()}}
+function scramble(){const L=['알랄','렐엘','유슈','파바'];let r='',a=-1,b=-1;for(let i=0;i<20;i++){let k;do k=rnd(4);while(k===a||(k===b&&k<2&&a<2));b=a;a=k;r+=L[k][rnd(2)]}return r}
+function stageOf(st){const S=['F','R','B','L'];
+ if(!S.every(x=>okP(st,'D'+x)))return S.every(x=>col(st,'U'+x+'.U')===WHT||okP(st,'D'+x))?2:1;
+ if(!['FR','FL','BR','BL'].every(x=>okP(st,x)))return 3;
+ if(!['DFR','DFL','DBR','DBL'].every(x=>okP(st,x)))return 4;
+ if(!S.every(x=>col(st,'U'+x+'.U')===YEL))return 5;
+ if(!S.every(x=>okP(st,'U'+x)))return 6;
+ if(!['UFR','UFL','UBR','UBL'].every(x=>col(st,x+'.U')===YEL))return 7;
+ return st.every(s=>okS(st,s))?9:8}
+
+/* ===== 화면 ===== */
+function nav(){const n=$('#nav');n.innerHTML='';const it=[[0,'준비']];for(const i of ORD)it.push([i,i+'번']);it.push([9,'전체 타이머'],[10,'기록표']);
+ for(const [k,t] of it){const b=document.createElement('button');b.textContent=t;b.onclick=()=>go(k);if(k>0&&k<10&&fullDone(k))b.className='done';
+  if(k>0&&k<9)b.setAttribute('aria-label',k+'번 알고리즘'+(fullDone(k)?' (5번 연습 완료)':''));if(k===page)b.setAttribute('aria-current','page');n.append(b)}}
+function timerCard(k){const fx=k<9?`<h3>공식</h3><div class="fx">${STEPS[k].fx.split(' / ').map(x=>`<div>${words(x)}</div>`).join('')}</div>`:'';
+ return `<div class="card">${fx}<h3>화면 큐브 타이머</h3><p>첫 동작부터 완성까지 시간이 저절로 재져서 빈칸에 들어가요.</p><div class="time" id="time" role="timer">0.00</div>
+ <button class="go" id="go">${k===9?'섞고 시작하기':'연습 시작'}</button> ${k<9?'<label class="check"><input type="checkbox" id="hide"> 공식 안 보고 하기</label>':''}
+ <div class="slots" id="slots"></div><div class="sum" id="sum"></div><button class="link" id="clr">이 기록 지우기</button></div>
+ <div class="card real">${fx}<h3>진짜 큐브 타이머</h3><p>${k===9?'다 맞춘 큐브를 노란 면이 위로 오게 잡고, 아래 순서대로 섞은 다음 시작을 누르세요.':'손에 든 큐브를 이 단계 모양으로 준비하고 시작을 누르세요.'} 스페이스바로도 시작하고 중지할 수 있어요.</p>${k===9?'<div class="fx" id="rscr"></div>':''}
+ <div class="time" id="rtime" role="timer">0.00</div><div class="two"><button class="go start" id="rgo">시작</button><button class="go stop" id="rstop">중지</button></div>
+ <p id="rsay" aria-live="polite"></p><h3>시간 적는 곳</h3><div class="slots" id="rslots"></div><div class="sum" id="rsum"></div><button class="link" id="rclr">이 기록 지우기</button></div>`}
+function go(k){
+ stopAll();page=k;quiz=null;$('#main').classList.toggle('wide',k===10);nav();const P=$('#page');scrollTo(0,0);toks=[];idx=0;hl=[];
+ if(k===0)prep(P);
+ else if(k<9){const s=STEPS[k];
+  P.innerHTML=`<div class="card"><h2>${k}번 알고리즘: ${s.t}</h2><div class="part"><canvas id="pp" role="img" aria-label="맞추는 곳: ${PART[k][0]}"></canvas><div><h3>맞추는 곳: <span class="key">${PART[k][0]}</span></h3><p>${PART[k][1]}</p></div></div></div>
+  ${timerCard(k)}<div class="card"><h3>자세 잡기</h3><p>${s.g}</p><p>지금 내 큐브와 같은 모양을 고르세요. 노란 센터는 위, 흰 센터는 바닥이에요.</p><div class="vars">${s.v.map((v,i)=>`<button data-i="${i}">${v.n}</button>`).join('')}</div><ol id="pose"></ol></div>
+  <div class="card"><h3>잘 안 될 때</h3><ul>${s.help.map(x=>'<li>'+x+'</li>').join('')}</ul></div>`;
+  $$('.vars button').forEach(b=>b.onclick=()=>{resetTimer();loadVar(+b.dataset.i)});partPic($('#pp'),k);loadVar(0);wire()}
+ else if(k===9){P.innerHTML=`<div class="card"><h2>${FULL.t}</h2><p class="goal">${FULL.g}</p></div>${timerCard(9)}`;wire()}
+ else sheet(P)}
+function stopAll(){playing=false;clearTimeout(ptimer);anim=null;T.run=false;T.ms=0;R.run=false;R.ms=0;mode='demo'}
+function wire(){
+ const h=$('#hide');if(h){h.checked=hide;h.onchange=()=>{hide=h.checked;chips();fxHide()}}
+ clearBtn($('#clr'),'screen');clearBtn($('#rclr'),'hand');
+ $('#go').onclick=practice;$('#rgo').onclick=realStart;$('#rstop').onclick=realStop;
+ if(page===9){mode='idle';cube=solved();setView('R');say('버튼으로 자유롭게 돌려 볼 수 있어요. 준비되면 섞고 시작하세요.');chips();bar();rscr=scramble();realScr()}
+ fxHide();showReal();slots()}
+function clearBtn(c,m){c.onclick=()=>{const off=()=>{c.dataset.s='';c.textContent='이 기록 지우기'};
+ if(c.dataset.s){db.rec[m][page]=[null,null,null,null,null];save();slots();nav();if(m==='screen')resetTimer();else{if(!R.run)R.ms=0;showReal();$('#rsay').textContent=''}off()}
+ else{c.dataset.s=1;c.textContent='한 번 더 누르면 5칸이 모두 지워져요';setTimeout(off,4000)}}}
+function fxHide(){if(page<9)$$('.fx').forEach(e=>e.style.visibility=hide?'hidden':'visible')}
+function inp(m,k,i){const e=document.createElement('input'),r=recs(m,k);e.type='text';e.placeholder='시간';e.autocomplete='off';
+ e.setAttribute('aria-label',`${k<9?k+'번 알고리즘':'전체 맞추기'} ${i+1}회 시간`);
+ const show=()=>{e.value=r[i]?fmt(r[i]):'';e.classList.toggle('full',!!r[i]);e.classList.remove('err')};show();
+ e.onchange=()=>{const t=e.value;if(!t.trim()){r[i]=null}else{const v=parse(t);if(!(v>0)){e.classList.add('err');const s=$(m==='hand'?'#rsum':'#sum');if(s)s.textContent='12.5 또는 1:23 처럼 적어 주세요.';return}r[i]=v}
+  save();show();nav();sums()};
+ e.onkeydown=v=>{if(v.key==='Enter')e.blur()};return e}
+function slots(){for(const [m,id] of [['screen','#slots'],['hand','#rslots']]){const b=$(id);if(!b)continue;b.innerHTML='';
+ for(let i=0;i<5;i++){const d=document.createElement('div');d.className='slot';const l=document.createElement('label');l.textContent=(i+1)+'회';const e=inp(m,page,i);e.id=m+i;l.htmlFor=e.id;d.append(l,e);b.append(d)}}sums()}
+function stat(m,k){const r=recs(m,k).filter(x=>x);return r.length?{b:fmt(Math.min(...r)),a:fmt(r.reduce((x,y)=>x+y)/r.length),n:r.length}:null}
+function sums(){if(page<10)for(const [m,id] of [['screen','#sum'],['hand','#rsum']]){const e=$(id);if(!e)continue;const s=stat(m,page);e.textContent=s?`가장 빠른 기록 ${s.b}, 평균 ${s.a}`:'시간은 칸을 눌러 직접 적거나 고칠 수도 있어요.'}
+ if(page===10)for(let k=1;k<10;k++){const s=stat(tmode,k);$('#b'+k).textContent=s?s.b:'';$('#a'+k).textContent=s?s.a:''}}
+function sheet(P){P.innerHTML=`<div class="card"><h2>5번 연습 기록표</h2>
+ <p class="ponly">이름 ______________________&nbsp;&nbsp;&nbsp; 날짜 ______________________</p>
+ <div class="noprint"><p>칸을 눌러 시간을 적거나 고칠 수 있어요. 12.5 또는 1:23 처럼 적어요. 기록은 이 컴퓨터의 이 브라우저에만 저장돼요.</p>
+ <div class="modes" id="modes"><button data-t="screen">화면 큐브 기록</button><button data-t="hand">진짜 큐브 기록</button></div><p><button class="go" id="prt">인쇄하기</button></p></div>
+ <div class="scroll"><table class="sheet"><thead><tr><th>맞추는 곳과 공식</th>${[1,2,3,4,5].map(i=>`<th>${i}회</th>`).join('')}<th>최고</th><th>평균</th></tr></thead><tbody id="tb"></tbody></table></div></div>`;
+ $('#prt').onclick=()=>print();$$('#modes button').forEach(b=>b.onclick=()=>{tmode=b.dataset.t;rows()});rows()}
+function rows(){$$('#modes button').forEach(b=>b.setAttribute('aria-pressed',b.dataset.t===tmode));const tb=$('#tb');tb.innerHTML='';
+ for(const k of [...ORD,9]){const tr=document.createElement('tr');tr.innerHTML=`<td><b>${k<9?k+'번. '+PART[k][0]:FULL.t}</b>${k<9?'<br>'+words(STEPS[k].fx):''}</td>`;
+  for(let i=0;i<5;i++){const td=document.createElement('td');td.append(inp(tmode,k,i));tr.append(td)}
+  tr.insertAdjacentHTML('beforeend',`<td id="b${k}"></td><td id="a${k}"></td>`);tb.append(tr)}sums()}
+
+/* ===== 준비 ===== */
+const GRIP=[['알랄','왼손으로 왼쪽과 가운데 줄을 꽉 잡고, 오른손으로 오른쪽 줄만 돌려요. 알은 위로, 랄은 아래로.'],['렐엘','오른손으로 오른쪽과 가운데 줄을 꽉 잡고, 왼손으로 왼쪽 줄만 돌려요. 렐은 위로, 엘은 아래로.'],
+ ['유슈','아래 두 층을 꽉 잡고 맨 윗줄만 돌려요. 유는 앞쪽이 왼쪽으로, 슈는 앞쪽이 오른쪽으로 가요.'],['파바','뒤쪽 두 층을 꽉 잡고 앞면만 돌려요. 파는 시계 방향, 바는 시계 반대 방향.']];
+function prep(P){cube=solved();setView('R');
+ P.innerHTML=`<div class="card"><h2>큐브 잡는 법부터 익혀요</h2>
+ <ol><li><b>노란 센터는 위, 흰 센터는 바닥.</b> 끝까지 뒤집지 않아요.</li><li>나를 보는 면이 <b>정면</b>이에요. 공식을 하는 동안 정면을 바꾸지 않아요.</li><li>왼손은 왼쪽 면, 오른손은 오른쪽 면을 잡아요. 엄지는 앞, 나머지 손가락은 뒤에 둬요.</li><li>센터블록은 자리가 바뀌지 않아요. 그래서 <b>센터 색이 그 면의 색</b>이에요.</li></ol></div>
+ <div class="card"><h3>돌리는 이름 8개</h3><p>이름을 누르면 큐브가 돌아가요. 손에 든 큐브도 같이 돌려 보세요.</p>
+ <div class="grip">${GRIP.map(([m,t])=>`<div><span class="b">${[...m].map(c=>`<button class="mv ${CLS[c]}" data-m="${c}">${c}</button>`).join('')}</span><span>${t}</span></div>`).join('')}</div>
+ <p style="margin-top:16px"><button class="go" id="qz">이름 맞히기 5문제</button></p></div>
+ <div class="card"><h3>블록 3가지</h3><p>큐브는 센터블록, 엣지블록, 코너블록으로 이루어져 있어요. 눌러서 찾아보세요.</p><div class="vars" id="blk"><button data-n="1">센터블록 6개</button><button data-n="2">엣지블록 12개</button><button data-n="3">코너블록 8개</button></div></div>
+ <div class="card"><h3>연습 순서: 8번에서 1번으로</h3><p>분홍 테두리가 그 알고리즘으로 맞추는 곳이에요. 연습은 8번부터 하고, 섞인 큐브를 진짜로 맞출 때는 1번부터 8번까지 해요.</p><div class="order" id="ord"></div></div>`;
+ $$('.grip button').forEach(b=>b.onclick=()=>press(b.dataset.m,b));
+ $('#qz').onclick=()=>{quiz={n:0,ok:0,bad:false};ask();toStage()};
+ $$('#blk button').forEach(b=>b.onclick=()=>{quiz=null;finish();cube=solved();const n=+b.dataset.n;hl=cube.filter(s=>s.p.filter(v=>v).length===n);idx=0;dirty=true;bar();
+  $$('#blk button').forEach(x=>x.setAttribute('aria-pressed',x===b));say(['','센터블록은 색이 1개, 자리가 바뀌지 않아요.','엣지블록은 색이 2개, 엣지 자리에만 가요.','코너블록은 색이 3개, 코너 자리에만 가요.'][n]);toStage()});
+ const o=$('#ord');for(const k of ORD){const b=document.createElement('button'),c=document.createElement('canvas');partPic(c,k);b.append(c,`${k}번. ${PART[k][0]}`);b.onclick=()=>go(k);o.append(b)}
+ say('버튼을 누르면 큐브가 돌아가요. 큐브를 끌면 다른 쪽도 볼 수 있어요.');chips();bar();dirty=true}
+function ask(){hl=[];const L=Object.keys(CLS);let m;do m=L[rnd(8)];while(m===quiz.m);quiz.m=m;quiz.bad=false;show();}
+function show(){anim=null;cube=solved();setView('렐엘'.includes(quiz.m)?'L':'R');turn(quiz.m,800);say(`${quiz.n+1}번 문제. 방금 돌아간 동작의 이름을 누르세요.`,'',['다시 보기',show])}
+function answer(m,el){if(m!==quiz.m){quiz.bad=true;el.classList.remove('no');void el.offsetWidth;el.classList.add('no');say(word(m)+' 말고 다른 이름이에요.','bad',['다시 보기',show]);return}
+ if(!quiz.bad)quiz.ok++;quiz.n++;if(quiz.n<5){ask();return}const k=quiz.ok;quiz=null;finish();say(`5문제 끝! 한 번에 맞힌 문제 ${k}개.`,'good',k===5?['8번 연습하러 가기',()=>go(8)]:['다시 하기',()=>{quiz={n:0,ok:0};ask()}])}
+
+/* ===== 조작 ===== */
+$$('#pad .mv').forEach(b=>b.onclick=()=>press(b.dataset.m,b));
+$$('#views [data-v]').forEach(b=>b.onclick=()=>setView(b.dataset.v));
+const sk=$('#skin');function skinT(){sk.textContent=skin==='robot'?'보라 큐브':'주황 큐브';sk.title='보라색(로봇 큐브)과 주황색(일반 큐브) 바꾸기';sk.setAttribute('aria-label',sk.title)}
+sk.onclick=()=>{skin=db.skin=skin==='robot'?'normal':'robot';save();skinT();dirty=true;say(skin==='robot'?'보라색이 있는 로봇 큐브 색이에요.':'주황색이 있는 일반 큐브 색이에요.')};skinT();
+let dr=null;cv.onpointerdown=e=>{dr=[e.clientX,e.clientY];cv.setPointerCapture(e.pointerId)};
+cv.onpointermove=e=>{if(!dr)return;yaw=Math.max(-3.1,Math.min(3.1,yaw-(e.clientX-dr[0])*.01));pitch=Math.max(-1.2,Math.min(1.2,pitch+(e.clientY-dr[1])*.01));dr=[e.clientX,e.clientY];dirty=true};
+cv.onpointerup=cv.onpointercancel=()=>dr=null;
+addEventListener('keydown',e=>{if(e.code!=='Space'||page<1||page>9||(/INPUT|BUTTON/.test(e.target.tagName)&&!/^r(go|stop)$/.test(e.target.id)))return;e.preventDefault();if(e.repeat)return;if(e.target.blur)e.target.blur();R.run?realStop():realStart()});
+document.fonts&&document.fonts.ready.then(()=>dirty=true);
+
+/* 점검: 콘솔에서 checkAll() */
+function checkAll(){const bad=[];let n=0;const chk=(c,t)=>{n++;if(!c)bad.push(t)};
+ const same=(s,a,b)=>col(s,a)===col(s,b),y=(s,c)=>col(s,c)===YEL,w=(s,c)=>col(s,c)===WHT;
+ const pre=[null,[s=>w(s,'FR.F'),s=>w(s,'FL.F'),s=>w(s,'UF.F'),s=>w(s,'DF.F'),s=>w(s,'DF.D')],[s=>w(s,'UF.U')&&same(s,'UF.F','F.F'),s=>w(s,'UF.U')&&!same(s,'UF.F','F.F')],
+ [s=>same(s,'UF.U','F.F')&&same(s,'UF.F','R.R'),s=>same(s,'UF.U','F.F')&&same(s,'UF.F','L.L'),s=>same(s,'FR.F','R.R')&&same(s,'FR.R','F.F')],
+ [s=>w(s,'UFR.F')&&same(s,'UFR.R','R.R'),s=>w(s,'UFL.F')&&same(s,'UFL.L','L.L'),s=>w(s,'UFR.U'),s=>w(s,'DFR.F')],
+ [s=>y(s,'UL.U')&&y(s,'UR.U')&&!y(s,'UF.U')&&!y(s,'UB.U'),s=>y(s,'UL.U')&&y(s,'UB.U')&&!y(s,'UF.U'),s=>!'FRBL'.split('').some(c=>y(s,'U'+c+'.U'))],
+ [s=>okP(s,'UF')&&okP(s,'UL')&&!okP(s,'UR'),s=>okP(s,'UF')&&okP(s,'UB')&&!okP(s,'UR')],
+ [s=>y(s,'UFL.L')&&y(s,'UFR.U')&&y(s,'UBL.U'),s=>y(s,'UFL.L')&&['UFR','UFL','UBR','UBL'].filter(c=>y(s,c+'.U')).length===2,s=>y(s,'UFL.L')&&y(s,'UFR.U')&&['UFR','UFL','UBR','UBL'].filter(c=>y(s,c+'.U')).length===1,s=>y(s,'UBL.U')&&!y(s,'UFL.L')&&['UFR','UFL','UBR','UBL'].filter(c=>y(s,c+'.U')).length===1,s=>y(s,'UFL.L')&&!['UFR','UFL','UBR','UBL'].some(c=>y(s,c+'.U'))],
+ [s=>okP(s,'UBR')&&!okP(s,'UFR'),s=>okP(s,'UBR')&&!okP(s,'UFR'),s=>!['UFR','UFL','UBR','UBL'].some(c=>okP(s,c))]];
+ for(let k=1;k<9;k++)STEPS[k].v.forEach((v,i)=>{for(let c=0;c<4;c++)for(let x=0;x<4;x++){const s=makeCase(k,v,c,x),e=ap(s,seqOf(v)),id=`${k}-${i}-${c}${x}`;
+  chk(pre[k][i](s),'시작 '+id);chk(s.length===54,'칸 '+id);
+  chk(k===1?'FRBL'.split('').every(q=>w(e,'U'+q+'.U')):k===2?okP(e,'DF'):stageOf(e)===9,'끝 '+id);
+  if(k>2)chk(stageOf(s)===k,'단계 '+id+'='+stageOf(s))}});
+ for(const [t,x] of [['12.5',12500],['1:23',83000],['1분 5초',65000],['9초',9000]])chk(parse(t)===x,t);chk(isNaN(parse('빨리')),'parse');
+ return{n,bad}}
+nav();go(0);requestAnimationFrame(frame);
+</script>
+</body>
+</html>
