@@ -22,6 +22,7 @@
 | 숏츠 프롬프트 | `ad-shorts-maker/` | 광고 쇼츠 만들기 |
 | 파이썬 코딩 연습 | `python-ai-buddy/` | 파이썬 AI 짝꿍 연습장 |
 | 파이썬 코딩 연습 | `python-editor/` | 파이썬 에디터 |
+| 파이썬 코딩 연습 | `python-bug/` | 파이썬 버그 탐정 |
 | C++ 코딩 연습 | `cpp-ai-buddy/` | C++ AI 짝꿍 연습장 |
 | C++ 코딩 연습 | `cpp-editor/` | C++ 에디터 |
 | 이야기·편지 만들기 | `storybook-maker/` | AI 동화책 만들기 |
@@ -30,20 +31,25 @@
 | 드론 | `drone-coding/` | 드론 블록 코딩 시뮬레이터 |
 | 드론 | `drone-mission/` | 드론 출동 미션 |
 | 드론 | `drone-license/` | 드론 조종 면허 시험장 |
+| 드론 | `drone-bug/` | 드론 버그 탐정 |
 | IoT 키트 | `codiny-blueprint/` | 코디니 설계도 만들기 |
 | IoT 키트 | `codiny-sensor/` | 코디니 센서 탐험대 |
 | IoT 키트 | `codiny-mission/` | 코디니 센서 미션 |
 | IoT 키트 | `invention-studio/` | 나만의 발명품 기획실 |
+| IoT 키트 | `codiny-pair/` | 코디니 설명 놀이 |
 | 자율주행(알티노) | `altino-guide/` | 알티노 사용 설명서 |
 | 자율주행(알티노) | `altino-drive/` | 알티노 운전 학교 |
 | 자율주행(알티노) | `altino-mission/` | 알티노 미션 챌린지 |
 | 자율주행(알티노) | `altino-track/` | 알티노 트랙 만들기 |
+| 자율주행(알티노) | `altino-bug/` | 알티노 버그 탐정 |
 | 큐브 | `cube-333/` | 333 큐브 8단계 연습장 |
 | 큐브 | `cube-mission-easy/` | 큐브 구조대 v1 |
 | 큐브 | `cube-mission-hard/` | 큐브 챌린지 v2 |
 | 큐브 | `ai-cube/` | AI코딩큐브 미션 |
 | 큐브 | `cube-daily/` | 큐브 오늘의 섞기 |
+| 큐브 | `cube-pair/` | 큐브 설명 놀이 |
 | AI 원리 | `ai-teach/` | AI 가르치기 놀이 |
+| AI 원리 | `ai-detective/` | AI 진짜일까? 탐정단 |
 | 수업 도움 | `help-desk/` | 왜 안 되지? 해결 도우미 |
 | 수업 도움 | `level-certificate/` | 수료증 만들기 |
 

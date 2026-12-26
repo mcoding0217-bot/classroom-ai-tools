@@ -20,6 +20,10 @@ html{scroll-behavior:smooth}
 .jump{display:flex;flex-wrap:wrap;gap:8px;margin-bottom:24px}
 .jump a{background:var(--card);color:var(--ink);text-decoration:none;border-radius:999px;padding:7px 14px;font-size:15px;line-height:1.4}
 .jump a:hover{box-shadow:inset 0 0 0 2px var(--ink)}
+.top{display:flex;flex-wrap:wrap;justify-content:space-between;align-items:center;gap:12px}
+.nfb{font:400 18px/1.2 Jua,"Malgun Gothic",sans-serif;min-height:48px;padding:0 18px;border-radius:14px;border:0;background:var(--card);color:var(--ink);cursor:pointer;box-shadow:0 4px 0 var(--sh)}
+.nfb:hover{box-shadow:inset 0 0 0 2px var(--ink)}
+.nfb:focus-visible{outline:3px solid #e8435b;outline-offset:2px}
 .groups{display:grid;gap:16px}
 .group{display:grid;grid-template-columns:210px minmax(0,1fr);background:var(--card);border-radius:22px;box-shadow:0 5px 0 var(--sh);overflow:hidden;scroll-margin-top:16px}
 .ghead{background:var(--c);color:#fff;padding:18px 20px;display:flex;flex-direction:column;justify-content:center}
@@ -60,7 +64,7 @@ a.tcard p{margin:0;color:#9fb0d6;font-size:15px}
 </head>
 <body>
 <div class="wrap">
-  <h1>AI 수업 도구 모음</h1>
+  <div class="top"><h1>AI 수업 도구 모음</h1><button type="button" class="nfb" data-next-friend>🙋 다음 친구 시작하기</button></div>
   <p class="lead">배우고 싶은 주제를 누르면 그 묶음으로 바로 가요.</p>
   <nav class="jump" aria-label="주제 바로가기">
     <a href="#draw">🎨 그림 프롬프트 연습</a>
@@ -132,6 +136,7 @@ a.tcard p{margin:0;color:#9fb0d6;font-size:15px}
       <ul class="items">
         <li><a href="python-ai-buddy/"><h3>파이썬 AI 짝꿍 연습장</h3><p>미션 17개를 풀고, 막히면 힌트를 받아요.</p></a></li>
         <li><a href="python-editor/"><h3>파이썬 에디터</h3><p>코드를 자유롭게 쓰고 한 줄씩 실행해 봐요.</p></a></li>
+        <li><a href="python-bug/"><h3>파이썬 버그 탐정</h3><p>코드에서 틀린 한 줄을 찾아 고치는 사건 12개예요.</p></a></li>
       </ul>
     </section>
     <section class="group" id="cpp" style="--c:#00599c" aria-labelledby="cpp-t">
@@ -155,6 +160,7 @@ a.tcard p{margin:0;color:#9fb0d6;font-size:15px}
         <li><a href="drone-coding/"><h3>드론 블록 코딩 시뮬레이터</h3><p>블록을 쌓아 3D 드론 미션에 도전해요.</p></a></li>
         <li><a href="drone-mission/"><h3>드론 출동 미션</h3><p>잘 보고 생각해서 푸는 드론 미션 문제 30개예요.</p></a></li>
         <li><a href="drone-license/"><h3>드론 조종 면허 시험장</h3><p>점검, 필기, 실기를 통과하면 내 면허증이 나와요.</p></a></li>
+        <li><a href="drone-bug/"><h3>드론 버그 탐정</h3><p>엉뚱하게 나는 드론의 코드에서 틀린 블록을 찾아요.</p></a></li>
       </ul>
     </section>
     <section class="group" id="iot" style="--c:#4f6b14" aria-labelledby="iot-t">
@@ -164,6 +170,7 @@ a.tcard p{margin:0;color:#9fb0d6;font-size:15px}
         <li><a href="codiny-sensor/"><h3>코디니 센서 탐험대</h3><p>LED·모터·센서 여섯 가지를 배우고 만들어요.</p></a></li>
         <li><a href="codiny-mission/"><h3>코디니 센서 미션</h3><p>이야기 속 친구들을 도와주는 쉬운 코딩 미션 30개예요.</p></a></li>
         <li><a href="invention-studio/"><h3>나만의 발명품 기획실</h3><p>불편한 일을 해결할 발명품을 3D 키트로 조립하고 기획서로 저장해요.</p></a></li>
+        <li><a href="codiny-pair/"><h3>코디니 설명 놀이</h3><p>둘이 짝이 되어, 말로만 설명하고 키트로 똑같이 만들어요.</p></a></li>
       </ul>
     </section>
     <section class="group" id="altino" style="--c:#3d4a5c" aria-labelledby="altino-t">
@@ -173,6 +180,7 @@ a.tcard p{margin:0;color:#9fb0d6;font-size:15px}
         <li><a href="altino-drive/"><h3>알티노 운전 학교</h3><p>센서를 배우고 코디니 블록으로 자동차를 움직여요.</p></a></li>
         <li><a href="altino-mission/"><h3>알티노 미션 챌린지</h3><p>3D 자동차를 조종하고 코딩해 미션에 도전해요.</p></a></li>
         <li><a href="altino-track/"><h3>알티노 트랙 만들기</h3><p>길을 그려 달려 보고, 바닥에 붙일 테이프 길이를 알아봐요.</p></a></li>
+        <li><a href="altino-bug/"><h3>알티노 버그 탐정</h3><p>길을 벗어난 자동차의 코드에서 틀린 블록을 찾아요.</p></a></li>
       </ul>
     </section>
     <section class="group" id="cube" style="--c:#a3245f" aria-labelledby="cube-t">
@@ -183,12 +191,14 @@ a.tcard p{margin:0;color:#9fb0d6;font-size:15px}
         <li><a href="cube-mission-hard/"><h3>큐브 챌린지 v2</h3><p>최소 횟수, 공간 추리, 공식 복구 문제 30개에 도전해요.</p></a></li>
         <li><a href="ai-cube/"><h3>AI코딩큐브 미션</h3><p>불빛 큐브를 배우고 도전 미션 시간을 재요.</p></a></li>
         <li><a href="cube-daily/"><h3>큐브 오늘의 섞기</h3><p>모두 똑같이 섞고 겨루며, 내 기록을 그래프로 봐요.</p></a></li>
+        <li><a href="cube-pair/"><h3>큐브 설명 놀이</h3><p>둘이 짝이 되어, 말로만 설명하고 똑같은 큐브를 만들어요.</p></a></li>
       </ul>
     </section>
     <section class="group" id="ai" style="--c:#14794f" aria-labelledby="ai-t">
       <div class="ghead"><span class="em" aria-hidden="true">🧠</span><h2 id="ai-t">AI 원리</h2><p>AI는 어떻게 배울까</p></div>
       <ul class="items">
         <li><a href="ai-teach/"><h3>AI 가르치기 놀이</h3><p>그림으로 AI를 가르치고, 왜 틀리는지 실험해요.</p></a></li>
+        <li><a href="ai-detective/"><h3>AI 진짜일까? 탐정단</h3><p>AI의 틀린 답을 찾고, 개인정보와 저작권을 지켜요.</p></a></li>
       </ul>
     </section>
     <section class="group" id="help" style="--c:#0b6e62" aria-labelledby="help-t">
@@ -205,6 +215,7 @@ a.tcard p{margin:0;color:#9fb0d6;font-size:15px}
     <h1 id="tt">🧑‍🏫 선생님 도구함 <small>선생님용</small></h1>
     <p class="lead">학생 활동 사이트가 아니라, 선생님이 수업 화면에 띄우거나 수업 준비에 쓰는 도구예요.</p>
     <div class="tgrid">
+      <a class="tcard" href="teacher/lesson-board/"><span class="ic">📋</span><span><h2>오늘의 수업판</h2><p>오늘 쓸 활동만 골라 순서대로 보여 줘요. 학생은 QR코드로 바로 들어오고, 만든 수업은 저장해 두고 다시 써요.</p></span></a>
       <a class="tcard" href="teacher/class-helper/"><span class="ic">⏱</span><span><h2>수업 도우미</h2><p>이름 없이 1번~30번 번호로 결석생을 빼고, 타이머·발표자 뽑기·모둠 만들기를 한 화면에서 써요.</p></span></a>
       <a class="tcard" href="teacher/quiz-show/"><span class="ic">🏆</span><span><h2>퀴즈 쇼</h2><p>큰 화면에 문제를 띄워 모둠 대항 퀴즈를 해요. 드론 기초 60문항이 들어 있고 문제 세트도 만들 수 있어요.</p></span></a>
       <a class="tcard" href="teacher/contest-board/"><span class="ic">🎯</span><span><h2>수업 대회 진행판</h2><p>드론, 알티노, 큐브, IoT 대회를 큰 화면에서 진행해요. 순서 뽑기, 타이머, 점수판, 시상대까지 이어지고 상장은 그림으로 저장돼요.</p></span></a>
@@ -213,5 +224,6 @@ a.tcard p{margin:0;color:#9fb0d6;font-size:15px}
     <footer>만든 사람: 유지영 선생님 · 다른 선생님도 수업에 자유롭게 쓰셔도 돼요.</footer>
   </div>
 </section>
+<script src="next-friend.js"></script>
 </body>
 </html>
