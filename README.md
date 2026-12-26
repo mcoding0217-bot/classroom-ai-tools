@@ -30,6 +30,7 @@
 | 드론 | `drone-coding/` | 드론 블록 코딩 시뮬레이터 |
 | IoT 키트 | `codiny-blueprint/` | 코디니 설계도 만들기 |
 | 큐브 | `cube-333/` | 333 큐브 8단계 연습장 |
+| 큐브 | `ai-cube/` | AI코딩큐브 미션 |
 | AI 원리 | `ai-teach/` | AI 가르치기 놀이 |
 
 ### 선생님 도구함 (`teacher/`)
