@@ -52,7 +52,7 @@ canvas{display:block;touch-action:none}
 .net,.big{width:100%;max-height:56vh;display:block;margin:10px auto}.big{max-width:380px}
 .conf{position:fixed;inset:0;overflow:hidden;pointer-events:none;z-index:9}.conf i{position:absolute;top:-50px;font-style:normal;font-size:32px;animation:fall 1.9s ease-in forwards}@keyframes fall{to{transform:translateY(110vh) rotate(300deg)}}
 @media(max-width:840px){.ms{grid-template-columns:minmax(0,1fr);grid-template-areas:"q" "stage" "ans";gap:12px}main{padding-top:10px}.story{margin:4px 0 8px;font-size:17px}.task{font-size:19px;padding:10px 14px}.stage{padding:8px}.pad{grid-template-columns:54px minmax(0,1fr) 54px;gap:6px}.mv{min-width:52px;font-size:21px;padding:4px 6px}.pc canvas{min-width:0}}
-@media(max-width:480px){header .w{gap:6px;flex-wrap:nowrap;padding-inline:12px}.logo{font-size:18px;white-space:nowrap}header .sm{padding:4px 7px;font-size:14px;white-space:nowrap}#tot{font-size:16px;white-space:nowrap}#tot span{display:none}.hero{grid-template-columns:minmax(0,1fr)}.hc{display:none}.card{padding:8px 10px}.opts.eight{grid-template-columns:repeat(4,minmax(0,1fr));gap:6px}.opt{padding:6px}}
+@media(max-width:480px){header .w{gap:4px 8px}.logo{font-size:21px}.hb{flex-basis:100%}.hb .sm{flex:1;padding:4px 6px}.hero{grid-template-columns:minmax(0,1fr)}.hc{display:none}.card{padding:8px 10px}.opts.eight{grid-template-columns:repeat(4,minmax(0,1fr));gap:6px}.opt{padding:6px}}
 @media(prefers-reduced-motion:reduce){*{animation:none!important}}
 /* 끝없는 도전 · 반 대결 */
 .modes{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px;margin:18px 0 22px}.modes a{text-decoration:none;border-radius:calc(var(--r) + 4px);padding:16px 20px;display:flex;flex-direction:column;gap:2px;border:3px solid transparent}.modes a:first-child{background:#ffdfae}.modes a:last-child{background:#c6f0dc}.modes a:hover{border-color:var(--ink)}.modes b{font:400 27px/1.2 var(--disp)}.modes small{color:var(--mut);font-size:16px}
@@ -60,6 +60,8 @@ canvas{display:block;touch-action:none}
 .bt{max-width:760px;margin:0 auto}.bt h1{font-size:clamp(34px,5vw,52px);margin-bottom:8px}.big-num{margin:20px 0 6px;font-size:23px}.big-num input{width:150px;height:64px;font-size:36px}.big-num button{min-height:60px;font-size:21px}.rules{padding-left:22px;margin:14px 0}.rules li{margin:4px 0}
 .rec{font:clamp(44px,9vw,76px)/1.1 var(--disp);color:var(--em);font-variant-numeric:tabular-nums}.log{width:100%;border-collapse:collapse;margin:6px 0 18px}.log td{padding:9px 4px;border-bottom:1px solid var(--line)}.log td:last-child{text-align:right;font-variant-numeric:tabular-nums;white-space:nowrap}
 @media(max-width:600px){.modes{grid-template-columns:minmax(0,1fr);gap:10px}}
+.hb{display:flex;gap:8px}
+dialog{border:0;border-radius:calc(var(--r) + 8px);padding:22px;width:min(420px,calc(100vw - 32px));color:var(--ink);background:#fff}dialog[open]{display:grid;gap:12px}dialog::backdrop{background:#9fc3e4b3}dialog h2{font-size:28px}dialog button:not(.sm){flex-direction:column;gap:2px;min-height:68px;font-size:21px}dialog small{font:16px/1.4 var(--txt)}#fclear[data-s="1"]{background:#ffe7e0;border-color:#c0392b}
 :root{--bg:#f7f9ff;--ink:#1d2647;--mut:#55607f;--line:#b7c2de;--key:#2f55e8;--on:#fff;--em:#2343c4;--good:#0f7a43;--head:#fff;--logo:#2343c4;--star:#d97a00;--staroff:#cbd3e6;--stage:#e4ebff;--task:#fff;--r:8px;--disp:"Do Hyeon","Malgun Gothic",sans-serif;--txt:"IBM Plex Sans KR","Malgun Gothic",sans-serif}
 body{font-size:17px}header{border-bottom:2px solid var(--ink)}
 .hero{padding-block:14px 22px}.hero h1{font-size:clamp(36px,6vw,68px);line-height:1.05}.hero .go{font-size:20px;min-height:52px;padding:8px 26px}
@@ -74,8 +76,12 @@ body{font-size:17px}header{border-bottom:2px solid var(--ink)}
 </style>
 </head>
 <body>
-<header><div class="w"><a class="logo" href="#home">큐브 챌린지 v2</a><span id="tot"></span><button type="button" class="sm" id="skin" title="보라색 큐브와 주황색 큐브 바꾸기"></button><button type="button" class="sm" id="snd" aria-pressed="false">소리 켜기</button></div></header>
+<header><div class="w"><a class="logo" href="#home">큐브 챌린지 v2</a><span id="tot"></span><span class="hb"><button type="button" class="sm" id="first">처음부터</button><button type="button" class="sm" id="skin" title="보라색 큐브와 주황색 큐브 바꾸기"></button><button type="button" class="sm" id="snd" aria-pressed="false">소리 켜기</button></span></div></header>
 <main id="app" class="w" tabindex="-1"></main>
+<dialog id="fd" aria-labelledby="fdt"><h2 id="fdt">처음부터 할까요?</h2>
+<button type="button" class="go" id="fkeep">1번 미션부터 다시 풀기<small>모은 별은 그대로 있어요</small></button>
+<button type="button" id="fclear">기록 지우고 새로 시작<small>별과 모든 기록이 지워져요</small></button>
+<button type="button" class="sm" id="fno">닫기</button></dialog>
 <script>
 'use strict';
 /* ===== 큐브 엔진: x 오른쪽, y 위, z 앞. 상태 st[자리]=원래 자리 번호 ===== */
@@ -307,7 +313,7 @@ function home(){
  ${SITE.worlds.map((w,i)=>`<section class="world w${i+1}" id="w${i+1}"><div class="wh">${w.ic?`<span class="wi" aria-hidden="true">${w.ic}</span>`:''}<div><h2>${w.t}</h2><p>${w.d}</p></div></div><div class="tiles">${w.ms.map(m=>{const r=db.r[m.id];return`<a href="#m/${m.id}" class="tile${r?' y':''}"><span class="ti">${m.ic||m.id}</span><b>${m.t}</b><span class="tf">${star(r?r.s:0)}${HARD&&r?`<small>${fmt(r.b)}</small>`:''}</span></a>`}).join('')}</div></section>`).join('')}
  <p class="foot">기록은 이 컴퓨터의 이 브라우저에만 저장돼요. <button type="button" class="link" id="clr">기록 모두 지우기</button></p>`;
  const c=new Cube($('#hc'),ap(SOLVED,SITE.heroSt),{label:false});cur={cube:c,home:1};c.onpick=()=>{beep(400);c.turn(ALL[rnd(8)],320)};
- $('#clr').onclick=e=>{const b=e.target;if(b.dataset.s){db.r={};delete db.e;delete db.b;save();home()}else{b.dataset.s=1;b.textContent='한 번 더 누르면 별이 모두 지워져요';setTimeout(()=>{b.dataset.s='';b.textContent='기록 모두 지우기'},4000)}}}
+ $('#clr').onclick=e=>{const b=e.target;if(b.dataset.s){wipe();home()}else{b.dataset.s=1;b.textContent='한 번 더 누르면 별이 모두 지워져요';setTimeout(()=>{b.dataset.s='';b.textContent='기록 모두 지우기'},4000)}}}
 
 /* ----- 미션 화면 ----- */
 const PADB=(m,p)=>p.includes(m)?`<button type="button" class="mv ${CLS[m]}" data-m="${m}" aria-label="${m}: ${WHAT[m]}" title="${WHAT[m]}">${m==='y'?'↻ 오른쪽 면을 앞으로':m==='Y'?'↺ 왼쪽 면을 앞으로':`<i>${ARW[m]}</i>${m}`}</button>`:'';
@@ -316,7 +322,7 @@ function mission(m){
  const i=MS.indexOf(m),nx=MS[i+1];
  app.innerHTML=`<div class="ms w${m.wi+1}"><section class="q"><div class="top"><a class="back" href="#${m.run?'home':'w'+(m.wi+1)}">← ${m.run?'그만하기':m.w.t}</a>${m.run?runTop(m):HARD?'<span class="clock" id="clock">0초</span>':''}</div>
  <div class="mt">${m.ic?`<span class="mi" aria-hidden="true">${m.ic}</span>`:''}<h1>${HARD&&!m.run?`<small>${m.id}</small> `:''}${m.t}</h1></div><p class="story">${col(m.s)}</p><div class="task">${col(m.q)}</div>${SITE.read?'<button type="button" class="sm" id="read">🔊 읽어 주기</button>':''}</section>
- <section class="stage" id="stage"></section><section class="ans"><div id="body"></div><p class="msg" id="msg" aria-live="polite"></p><div id="after"></div><div class="row tools"><button type="button" class="sm" id="hint">힌트 보기</button><button type="button" class="sm" id="again">처음부터</button>${m.run?`<button type="button" class="sm" id="skip">${m.run.mode==='e'?'다른 문제':`건너뛰기 (+${PEN.skip}초)`}</button>`:''}</div></section></div>`;
+ <section class="stage" id="stage"></section><section class="ans"><div id="body"></div><p class="msg" id="msg" aria-live="polite"></p><div id="after"></div><div class="row tools"><button type="button" class="sm" id="hint">힌트 보기</button><button type="button" class="sm" id="again">이 미션 다시</button>${m.run?`<button type="button" class="sm" id="skip">${m.run.mode==='e'?'다른 문제':`건너뛰기 (+${PEN.skip}초)`}</button>`:''}</div></section></div>`;
  const X=cur={m,wrong:0,hints:0,told:m.told||new Set,over:0,done:false,t0:Date.now(),pad:null,hint:()=>m.hint,cube:null,body:$('#body'),stage:$('#stage')};
  X.say=(t,c='')=>{const e=$('#msg');e.className='msg '+c;e.innerHTML=col(t)};
  if(m.run){m.t0=m.t0||Date.now();$('#skip').onclick=()=>runSkip(X)}const bt=m.run&&m.run.mode==='b';
@@ -355,7 +361,7 @@ const TYPE={
    +`<p class="cnt">${m.cards?'쓴 공식':'돌린 횟수'} <b id="used">0</b>${m.limit?` / ${m.limit}번까지`:`번 <span class="mut">(별 3개: ${par}번 안에)</span>`}</p><div class="row"><button type="button" class="sm" id="undo">↩ 한 번 뒤로</button></div>`;
   if(m.target)$('.tg').prepend(pic(ap(SOLVED,m.target),{}));
   const upd=()=>{$('#used').textContent=cost(m,H);$('#undo').disabled=!H.length};upd();
-  const act=async u=>{if(lock||X.done)return;if(m.limit&&cost(m,H)>=m.limit&&!'yY'.includes(u))return X.say(`${m.limit}번을 다 썼어요. 한 번 뒤로 가거나 처음부터 다시 해 봐요.`,'bad');
+  const act=async u=>{if(lock||X.done)return;if(m.limit&&cost(m,H)>=m.limit&&!'yY'.includes(u))return X.say(`${m.limit}번을 다 썼어요. 한 번 뒤로 가거나 “이 미션 다시”를 눌러 봐요.`,'bad');
    H.push(u);upd();X.say('');const q=FX[u]||u;if(q.length>1){lock=true;const ok=await c.run(q,170);lock=false;if(!ok)return}else await c.turn(u,220);
    if(cur!==X||X.done||c.an)return;if(goal(c.st)){if(cost(m,H)>par)X.over=1;X.win()}else if(m.cards)X.say(`지금은 ${stageOf(c.st)}번 단계예요. ${CARD[stageOf(c.st)]||''}`);else if(m.limit&&cost(m,H)>=m.limit)X.say(`${m.limit}번을 다 썼어요. ↩를 누르면 횟수도 돌아와요.`,'bad')};
   X.pad=act;$$('.card',X.body).forEach(b=>b.onclick=()=>act(b.dataset.u));
@@ -406,6 +412,11 @@ const skb=$('#skin');const skt=()=>skb.textContent=skin==='robot'?'보라 큐브
 /* 색만 바꾸고 풀던 미션은 그대로 */
 function recolor(){$$('.cn').forEach(e=>e.innerHTML=`<i style="background:${HEX()[e.dataset.c]}"></i>${CNAME()[e.dataset.c]}`);$$('canvas').forEach(c=>c.redo&&c.redo());if(cur&&cur.cube)cur.cube.draw();if(cur&&cur.m&&cur.m.net)cur.stage.innerHTML=net(ap(SOLVED,cur.m.net))}
 $('#snd').onclick=e=>{SOUND=!SOUND;e.target.setAttribute('aria-pressed',SOUND);e.target.textContent=SOUND?'소리 끄기':'소리 켜기';beep(660)};
+/* 처음부터 메뉴 */
+function wipe(){db.r={};delete db.e;delete db.b;save();bar()}
+const fd=$('#fd'),fc=$('#fclear'),fcText=fc.innerHTML,toFirst=()=>{fd.close();location.hash==='#m/1-1'?route():location.hash='m/1-1'};
+$('#first').onclick=()=>{fc.dataset.s='';fc.innerHTML=fcText;fd.showModal()};$('#fno').onclick=()=>fd.close();fd.onclick=e=>{if(e.target===fd)fd.close()};
+$('#fkeep').onclick=toFirst;fc.onclick=()=>{if(!fc.dataset.s){fc.dataset.s=1;fc.innerHTML='정말 지울까요?<small>한 번 더 누르면 지워지고, 되돌릴 수 없어요</small>';return}wipe();toFirst()};
 setInterval(()=>{const e=$('#clock');if(!e||!cur||!cur.m||cur.done)return;const m=cur.m;e.textContent=fmt(m.run?battleMs(m.run)+m.pen*1000+Date.now()-m.t0:Date.now()-cur.t0)},500);
 bar();route();
 
