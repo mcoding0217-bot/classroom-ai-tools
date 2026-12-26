@@ -55,7 +55,7 @@
 | `teacher/quiz-show/` | 퀴즈 쇼 (모둠 대항 화면 퀴즈, 드론 기초 60문항 내장) |
 | `teacher/contest-board/` | 수업 대회 진행판 (순서 뽑기, 타이머, 점수판, 토너먼트, 시상대, 상장 그림 저장) |
 | `teacher/level-check/` | 급수 심사표 (번호별 급수 심사, 표를 그림으로 저장) |
-| `teacher/certificate/` | 수료증·상장 만들기 (명단으로 한 번에, PDF 인쇄) |
+| `teacher/certificate/` | 수료증·상장 만들기 (명단으로 한 번에, PDF·그림 저장) |
 
 각 사이트는 `index.html` 파일 하나로 되어 있어서, 내려받아 브라우저로 열어도 그대로 쓸 수 있어요.
 

@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>코디니 설계도 만들기</title>
-<meta name="claude:search" content="KT AI 코디니 IoT 키트로 만들 작품의 설계도를 뽑아 주는 수업용 도구예요. 신호등, 반려로봇, 탐험 로봇, 스마트 금고, 스마트 홈, 스마트 선풍기, 자동 차단기 가운데 하나를 고르고 질문에 답하면 돌려 볼 수 있는 3D 모습, 부품표, 단계별 조립 그림, 배선도, 코딩 순서가 나와요. 인쇄해서 활동지로도 써요.">
+<meta name="claude:search" content="KT AI 코디니 IoT 키트로 만들 작품의 설계도를 뽑아 주는 수업용 도구예요. 신호등, 반려로봇, 탐험 로봇, 스마트 금고, 스마트 홈, 스마트 선풍기, 자동 차단기 가운데 하나를 고르고 질문에 답하면 돌려 볼 수 있는 3D 모습, 부품표, 단계별 조립 그림, 배선도, 코딩 순서가 나와요. 그림으로 저장해서 활동지로도 써요.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Jua&family=Gowun+Dodum&display=swap" rel="stylesheet">
@@ -108,10 +108,11 @@ ul.t li{padding:2px 0 2px 20px}ul.t li::before{width:11px;height:11px;top:5px}in
 <div class="top"><div><div class="np"><div class="view pic"><canvas id="cv2" tabindex="0" role="img" aria-label="완성된 작품의 3D 모습. 화살표 키로 돌릴 수 있어요."></canvas></div>
 <div class="tools" id="tools"><button data-k="l">왼쪽으로</button><button data-k="r">오른쪽으로</button><button data-k="u">위에서</button><button data-k="d">아래에서</button><button data-k="+">크게</button><button data-k="-">작게</button><button data-k="0">처음 방향</button></div></div>
 <img class="po pic" id="big" alt="완성 모습"></div>
-<div><h2 id="rt" tabindex="-1"></h2><p class="po" style="margin-top:8px">만든 날: ____월 ____일 &nbsp; 이름: ______________</p>
+<div><h2 id="rt" tabindex="-1"></h2><p class="po" id="made" style="margin-top:8px"></p>
 <label for="nm">작품 이름</label><input type="text" id="nm" maxlength="24" placeholder="예: 졸지 않는 신호등" autocomplete="off">
 <ul class="pick" id="pick"></ul><div id="notes"></div>
-<div class="row np" style="margin-top:16px"><button class="p" id="print">설계도 인쇄하기</button><button id="copy">글로 복사하기</button></div><p class="mut np" id="msg" role="status"></p></div></div>
+<div class="np" style="margin-top:12px"><label for="who">내 이름</label><input type="text" id="who" maxlength="12" placeholder="안 써도 돼요" autocomplete="off"></div>
+<div class="row np" style="margin-top:16px"><button class="p" id="print">설계도 저장하기</button><button id="copy">글로 복사하기</button></div><p class="mut np" id="msg" role="status"></p></div></div>
 <section><h2>부품 모으기</h2><p>찾은 부품에 표시해요. 그림은 키트 구성표의 모습 그대로 그렸어요. 모두 키트 한 상자에 들어 있는 개수 안에서 골랐어요.</p><ul class="parts" id="parts"></ul></section>
 <section><h2>차례대로 조립하기</h2><p id="stepSay"></p><ul class="tips" id="tips" hidden></ul><ol class="steps" id="steps"></ol></section>
 <section class="keep"><h2>선 연결하기</h2><p>LED와 서보모터는 OUTPUT, 센서는 INPUT, DC모터는 L·R MOTOR에 꽂아요. 코딩 블록에서는 OUTPUT 1번을 <b>OUT1</b>, INPUT A를 <b>IN1</b>, B를 <b>IN2</b>, C를 <b>IN3</b>이라고 해요.</p><div class="scroll" id="wire"></div></section>
@@ -960,7 +961,7 @@ const show=p=>{['pHome','pAsk','pRes'].forEach(i=>$(i).hidden=i!=p);$('home').hi
 const full=()=>Object.fromEntries(W.qs.map(q=>[q.id,A[q.id]??(q.multi?[q.opts[0].v]:q.opts[0].v)]));
 const DEMO={light:{who:'car',dir:'h',tall:9,trig:'time',sec:5,deco:'eye'},pet:{ani:'dog',react:['ir'],joy:'trot',tail:'fix',heart:'no'},car:{job:'avoid',body:'race',lamp:'two',fast:'보통 빠르기로'},safe:{key:'tap',num:3,lamp:'two',lock:5,face:'paper'},home:{trig:'cds',off:0,col:'ledG',plus:'no',deco:'no'},fan:{on:'voice',size:'big',blade:4,turn:'no',lamp:'no'},gate:{bar:'long',see:'ir',lamp:'two',deg:90,sec:3}};
 $('works').innerHTML=WORKS.map(w=>`<button data-w="${w.id}">${ok?`<img class="pic" alt="" src="${V3.shot(design(w,DEMO[w.id]),null,960,720,V3.TH,.35,true)}">`:''}<span><b>${w.name}</b><small>${w.sub}<br>주인공 부품: ${w.main}</small></span></button>`).join('');
-$('works').onclick=e=>{const b=e.target.closest('button');if(!b)return;W=WORKS.find(w=>w.id==b.dataset.w);A={};qi=0;back=false;$('nm').value=$('why').value='';ask()};
+$('works').onclick=e=>{const b=e.target.closest('button');if(!b)return;W=WORKS.find(w=>w.id==b.dataset.w);A={};qi=0;back=false;$('nm').value=$('why').value=$('who').value='';ask()};
 $('home').onclick=()=>{W=null;job++;history.replaceState(null,'',location.pathname+location.search);show('pHome')};
 
 function ask(){job++;show('pAsk');const q=W.qs[qi];
@@ -999,7 +1000,66 @@ function result(){const me=++job;show('pRes');save();D=design(W,A);
  $('rt').focus({preventScroll:true})}
 $('pick').onclick=e=>{const b=e.target.closest('button');if(!b)return;old={...A};back=true;qi=+b.dataset.i;ask()};
 $('tools').onclick=e=>{const b=e.target.closest('button');if(b)v2.turn(b.dataset.k)};
-$('print').onclick=()=>print();
+/*<SAVE-PAGE>*/
+/* 화면을 그림(PNG)이나 PDF 파일로 바로 저장하는 공용 도구. 원본: save-page/save-page.js, 고친 뒤 save-page/apply.py 실행
+   인쇄용 모양(@media print)을 그대로 그림에 씁니다. */
+const SavePage=(()=>{
+ const memo={},b64=b=>new Promise((y,n)=>{const f=new FileReader();f.onload=()=>y(f.result);f.onerror=n;f.readAsDataURL(b)});
+ const get=u=>memo[u]??=fetch(u).then(r=>{if(!r.ok)throw 0;return r.blob()}).then(b64).catch(()=>{delete memo[u];return''});
+ /* 글자에 필요한 글꼴 조각만 담기 */
+ async function fonts(text){const cs=[...new Set(text)].map(c=>c.codePointAt(0));let out='';
+  const hit=r=>{const[a,b=a]=r.trim().replace(/^U\+/i,'').split('-').map(x=>parseInt(x,16));return cs.some(c=>c>=a&&c<=b)};
+  for(const l of document.querySelectorAll('link[href*="fonts.googleapis.com/css"]')){
+   const css=await(memo[l.href]??=fetch(l.href).then(r=>r.text()).catch(()=>{delete memo[l.href];return''}));
+   out+=(await Promise.all((css.match(/@font-face\s*{[^}]*}/g)||[]).map(async f=>{const r=/unicode-range:([^;}]+)/.exec(f),u=/url\(([^)]+)\)/.exec(f);
+    if(!u||r&&!r[1].split(',').some(hit))return'';const d=await get(u[1]);return d?f.replace(u[1],d):''}))).join('\n')}
+  return out}
+ async function copy(node){const c=node.cloneNode(true),Q='input,textarea,select,canvas,img,image',A=[...node.querySelectorAll(Q)],B=[...c.querySelectorAll(Q)];
+  await Promise.all(A.map(async(o,i)=>{const n=B[i],t=o.localName;
+   if(t==='input'){if(/checkbox|radio/.test(o.type))n.toggleAttribute('checked',o.checked);else n.setAttribute('value',o.value)}
+   else if(t==='textarea')n.textContent=o.value;
+   else if(t==='select')[...n.options].forEach((x,j)=>x.toggleAttribute('selected',j===o.selectedIndex));
+   else if(t==='canvas'){const m=document.createElement('img');m.className=o.className;m.style.cssText=o.style.cssText;m.src=o.toDataURL();n.replaceWith(m)}
+   else{const u=t==='img'?o.currentSrc||o.src:o.href.baseVal;if(u&&!u.startsWith('data:'))n.setAttribute(t==='img'?'src':'href',await get(new URL(u,location.href).href))}}));
+  c.querySelectorAll('script').forEach(s=>s.remove());let top=c;
+  if(node.isConnected)for(let p=node.parentElement;p&&p!==document.documentElement;p=p.parentElement){const s=p.cloneNode(false);s.append(top);top=s}
+  else{top=document.createElement('body');top.append(c)}
+  if(top.localName==='body')top.removeAttribute('style');return top}
+ async function canvas(node,{w=794,h=0,css='',scale=2}={}){
+  const body=await copy(node),mine=[...document.querySelectorAll('style')].map(s=>s.textContent).join('\n').replace(/@media\s+print/g,'@media all').replace(/\(\s*prefers-color-scheme\s*:\s*dark\s*\)/g,'(max-width:1px)');
+  const st=await fonts(body.textContent+[...body.querySelectorAll('[value]')].map(x=>x.getAttribute('value')).join('')+'0123456789')+mine+'\n:root{color-scheme:light!important}*,*::before,*::after{animation:none!important;transition:none!important}html,body{overflow:visible!important}'+css;
+  const f=document.createElement('iframe');f.setAttribute('aria-hidden','true');f.tabIndex=-1;f.style.cssText=`position:fixed;left:-20000px;top:0;border:0;width:${w}px;height:${h||10}px`;document.body.append(f);
+  try{const d=f.contentDocument;d.open();d.write('<!DOCTYPE html><html lang="ko"><head><meta charset="utf-8"></head><body></body></html>');d.close();
+   const s=d.createElement('style');s.textContent=st;d.head.append(s);d.body.replaceWith(d.adoptNode(body));
+   await Promise.all([...d.images].map(i=>i.decode().catch(()=>{})));d.body.offsetHeight;if(d.fonts)await d.fonts.ready;
+   const H=h||Math.ceil(Math.max(d.documentElement.scrollHeight,d.body.scrollHeight)),k=Math.min(scale,Math.sqrt(16e6/(w*H)),16000/H);
+   const svg=`<svg xmlns="http://www.w3.org/2000/svg" width="${w}" height="${H}"><foreignObject x="0" y="0" width="${w}" height="${H}">${new XMLSerializer().serializeToString(d.documentElement)}</foreignObject></svg>`.replace(/[\x00-\x08\x0b\x0c\x0e-\x1f]/g,'');
+   const im=new Image();im.src='data:image/svg+xml;charset=utf-8,'+encodeURIComponent(svg);await im.decode();
+   const c=document.createElement('canvas');c.width=Math.round(w*k);c.height=Math.round(H*k);const g=c.getContext('2d');
+   /* 사파리는 첫 번에 그림과 글꼴이 빠질 수 있어 한 번 더 그린다 */
+   for(let i=0;i<(/^((?!chrome|android).)*safari/i.test(navigator.userAgent)?3:1);i++){if(i)await new Promise(r=>setTimeout(r,250));g.fillStyle='#fff';g.fillRect(0,0,c.width,c.height);g.drawImage(im,0,0,c.width,c.height)}
+   return c}finally{f.remove()}}
+ const blob=(c,t,q)=>new Promise((y,n)=>c.toBlob(b=>b?y(b):n(Error('그림 만들기')),t,q));
+ const clean=s=>s.replace(/[\\/:*?"<>|.\s]+/g,' ').trim().replace(/ /g,'_');
+ function down(b,file){const a=document.createElement('a');a.href=URL.createObjectURL(b);a.download=file;document.body.append(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(a.href),20000)}
+ async function png(node,file,o){down(await blob(await canvas(node,o),'image/png'),clean(file)+'.png')}
+ /* 여러 장을 PDF 한 파일로. make(i)가 i번째 장의 요소를 준다. 단위는 화면 px(96dpi) */
+ async function pdf(n,make,file,{w,h,step=()=>{},...o}){const E=new TextEncoder(),P=[],off=[];let len=0;const put=x=>{x=typeof x==='string'?E.encode(x):x;P.push(x);len+=x.length},obj=(i,...x)=>{off[i]=len;put(i+' 0 obj\n');x.forEach(put);put('\nendobj\n')};
+  const W=+(w*.75).toFixed(2),H=+(h*.75).toFixed(2);put('%PDF-1.4\n');obj(1,'<</Type/Catalog/Pages 2 0 R>>');obj(2,`<</Type/Pages/Count ${n}/Kids[${Array.from({length:n},(_,i)=>3+i*3+' 0 R').join(' ')}]>>`);
+  for(let i=0;i<n;i++){step(i+1,n);const c=await canvas(make(i),{w,h,...o}),j=new Uint8Array(await(await blob(c,'image/jpeg',.92)).arrayBuffer()),a=3+i*3,s=`q ${W} 0 0 ${H} 0 0 cm /I Do Q`;
+   obj(a,`<</Type/Page/Parent 2 0 R/MediaBox[0 0 ${W} ${H}]/Resources<</XObject<</I ${a+1} 0 R>>>>/Contents ${a+2} 0 R>>`);
+   obj(a+1,`<</Type/XObject/Subtype/Image/Width ${c.width}/Height ${c.height}/ColorSpace/DeviceRGB/BitsPerComponent 8/Filter/DCTDecode/Length ${j.length}>>stream\n`,j,'\nendstream');obj(a+2,`<</Length ${s.length}>>stream\n${s}\nendstream`)}
+  const x=len;put(`xref\n0 ${off.length}\n0000000000 65535 f \n${off.slice(1).map(v=>String(v).padStart(10,'0')+' 00000 n \n').join('')}trailer<</Size ${off.length}/Root 1 0 R>>\nstartxref\n${x}\n%%EOF`);
+  down(new Blob(P,{type:'application/pdf'}),clean(file)+'.pdf')}
+ let box;function say(t){if(!box){box=document.createElement('div');box.setAttribute('role','status');box.style.cssText='position:fixed;left:50%;bottom:24px;transform:translateX(-50%);z-index:99;background:#fff;color:#17713a;border:3px solid #17713a;border-radius:16px;padding:12px 20px;font:18px/1.5 Jua,"Malgun Gothic",sans-serif;width:max-content;max-width:88vw;text-align:center;word-break:keep-all'}
+  if(!box.isConnected)document.body.append(box);box.textContent=t;clearTimeout(say.t);if(!t.endsWith('…'))say.t=setTimeout(()=>box.remove(),7000)}
+ /* 단추를 누르면: 만드는 중 → 저장 → 안내 */
+ async function run(btn,job){if(btn?.disabled)return;if(btn)btn.disabled=true;say('만드는 중이에요…');
+  try{await job();say('저장했어요! 다운로드 폴더에서 찾을 수 있어요.')}catch(e){console.error(e);say('저장하지 못했어요. 잠시 뒤 다시 눌러 주세요.')}finally{if(btn)btn.disabled=false}}
+ const today=()=>{const d=new Date();return`${d.getFullYear()}년 ${d.getMonth()+1}월 ${d.getDate()}일`};
+ return{canvas,png,pdf,run,say,today}})();
+/*</SAVE-PAGE>*/
+$('print').onclick=e=>SavePage.run(e.currentTarget,async()=>{for(let i=0;i<300&&[...$('steps').querySelectorAll('img.pic')].some(x=>!x.src);i++)await new Promise(r=>setTimeout(r,100));const n=$('who').value.trim();$('made').textContent=[n&&'이름: '+n,'만든 날: '+SavePage.today()].filter(Boolean).join('   ·   ');return SavePage.png($('pRes'),`${$('nm').value.trim()||W.name} 설계도 ${n}`,{css:'body{padding:10mm}'})});
 
 function wiring(D){const f='font-family="Jua,Malgun Gothic,sans-serif"',o=D.wires.filter(w=>w.port=='OUTPUT'),n=D.wires.filter(w=>w.port=='INPUT'),m=D.wires.filter(w=>/MOTOR/.test(w.port));
  const bw=108,xs=(arr,c0)=>arr.map((_,i)=>c0+i*(bw+8)),T0=o.length+n.length,tot=T0*(bw+8)+(o.length&&n.length?24:0),VW=Math.max(780,tot+20),x0=(VW-tot)/2,bx=VW/2-170,by=230;
@@ -1015,7 +1075,7 @@ function wiring(D){const f='font-family="Jua,Malgun Gothic,sans-serif"',o=D.wire
  m.forEach((w,j)=>{const x=j?VW-66:66,e=j?bx+340:bx;s+=`<path d="M${x} ${by+118}H${e}" stroke="${V3.wireColor('motor')}" stroke-width="5"/>`+chip(x,by+86,w)});
  return s+'</svg>'}
 $('copy').onclick=async()=>{const n=$('nm').value.trim(),y=$('why').value.trim(),t=[`[${n||'나만의 '+W.name}] 코디니 설계도`,'','내가 고른 조건',...W.qs.map(q=>`- ${q.q} ${said(q)}`),...D.notes.map(x=>'* '+x),'','부품',...ORDER.filter(k=>D.count[k]).map(k=>`- ${KIT[k][0]} ${D.count[k]}개`),'','조립',...D.steps.map((s,i)=>`${i+1}. ${s.t}: ${[].concat(s.d,s.o.ok?'(확인) '+s.o.ok:[]).join(' ').replace(/<[^>]+>/g,'')}`),'','배선',...D.wires.map(w=>`- ${w.p.name}: ${port(w)}`),'','코딩 순서',...D.code.map(([i,,t,m])=>'  '.repeat(i)+t+(m?' ('+m+')':'')),...(y?['','이렇게 설계한 까닭',y]:[])].join('\n');
- try{await navigator.clipboard.writeText(t)}catch(e){const x=document.createElement('textarea');x.value=t;document.body.append(x);x.select();const good=document.execCommand('copy');x.remove();if(!good){$('msg').textContent='복사하지 못했어요. 인쇄하기를 써 주세요.';return}}
+ try{await navigator.clipboard.writeText(t)}catch(e){const x=document.createElement('textarea');x.value=t;document.body.append(x);x.select();const good=document.execCommand('copy');x.remove();if(!good){$('msg').textContent='복사하지 못했어요. 설계도 저장하기를 써 주세요.';return}}
  $('msg').textContent='복사했어요. 원하는 곳에 붙여 넣으세요.'};
 // 주소에 저장된 설계 다시 열기
 {const h=decodeURIComponent(location.hash.slice(1)).split('-'),w=WORKS.find(w=>w.id==h[0]);

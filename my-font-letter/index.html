@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>내 글씨 폰트로 편지 쓰기</title>
-<meta name="claude:search" content="종이에 쓴 한글 70글자를 사진으로 올리면 자음과 모음을 나누어 모든 한글을 쓸 수 있는 손글씨 폰트(ttf)를 만들고, 그 폰트로 편지를 쓰고, 그림 AI에 보낼 배경 프롬프트를 만들어 편지지 배경까지 꾸미는 수업용 도구예요. 연습지 인쇄, 글자 고쳐 그리기, 글씨가 타자처럼 찍히거나 위에서 아래로 나타나고 편지지와 배경이 움직이는 애니메이션, 동영상과 PNG 저장, 인쇄를 할 수 있어요.">
+<meta name="claude:search" content="종이에 쓴 한글 70글자를 사진으로 올리면 자음과 모음을 나누어 모든 한글을 쓸 수 있는 손글씨 폰트(ttf)를 만들고, 그 폰트로 편지를 쓰고, 그림 AI에 보낼 배경 프롬프트를 만들어 편지지 배경까지 꾸미는 수업용 도구예요. 연습지 저장, 글자 고쳐 그리기, 글씨가 타자처럼 찍히거나 위에서 아래로 나타나고 편지지와 배경이 움직이는 애니메이션, 동영상과 PNG 저장을 할 수 있어요.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Jua&family=Gowun+Dodum&family=Nanum+Pen+Script&display=swap" rel="stylesheet">
@@ -52,9 +52,8 @@ dialog{border:0;border-radius:20px;background:var(--card);color:var(--ink);paddi
 .bgs button[aria-pressed=true]{border-color:var(--red)}.bgs canvas{width:100%;height:auto}
 .side{position:sticky;top:12px}@media(max-width:860px){.side{position:static;order:-1}}
 #letter{touch-action:pan-y;max-width:560px;margin:0 auto}
-#printme{display:none}[hidden]{display:none!important}
+[hidden]{display:none!important}
 @page{size:A4 portrait;margin:0}
-@media print{body>*:not(#printme){display:none!important}body{background:#fff}#printme{display:block}#printme img{display:block;width:210mm;height:296mm}}
 </style>
 </head>
 <body>
@@ -65,8 +64,8 @@ dialog{border:0;border-radius:20px;background:var(--card);color:var(--ink);paddi
 <main class="panel">
 <section id="s0" class="two">
  <div><h2>종이에 70글자를 써요</h2>
- <p>연습지를 인쇄해서 칸마다 한 글자씩 크게 써요. 진한 사인펜이나 네임펜이 가장 잘 돼요.</p>
- <div class="row"><button class="btn p" id="printSheet">연습지 인쇄</button><button class="btn" id="saveSheet">연습지 그림 저장</button></div>
+ <p>연습지를 저장해 종이로 받은 다음, 칸마다 한 글자씩 크게 써요. 종이로 받기 어려우면 흰 종이에 써도 돼요. 진한 사인펜이나 네임펜이 가장 잘 돼요.</p>
+ <div class="row"><button class="btn p" id="saveSheet">연습지 저장하기</button></div>
  <h3>잘 쓰는 법</h3>
  <p>칸 가운데에 크게 쓰고 선에 닿지 않게 해요. 자음과 모음 사이를 살짝 띄우면 다른 글자를 만들 때 더 예쁘게 나와요.</p>
  <h3>연습지가 없다면</h3>
@@ -78,7 +77,7 @@ dialog{border:0;border-radius:20px;background:var(--card);color:var(--ink);paddi
 <section id="s1" class="two" hidden>
  <div><h2>사진을 올려요</h2>
  <p>종이를 위에서 똑바로 찍어요. 네 모서리가 다 보이고 그림자가 적을수록 좋아요. 사진은 이 컴퓨터 안에서만 처리돼요.</p>
- <label class="l">어떤 종이에 썼나요?</label><div class="row" id="modes"><button class="chip" data-m="print">인쇄한 연습지</button><button class="chip" data-m="free">흰 종이 (14글자 5줄)</button></div>
+ <label class="l">어떤 종이에 썼나요?</label><div class="row" id="modes"><button class="chip" data-m="print">연습지</button><button class="chip" data-m="free">흰 종이 (14글자 5줄)</button></div>
  <div class="row"><label class="btn p" for="file" tabindex="0">사진 고르기</label><input id="file" type="file" accept="image/*" hidden><button class="btn" id="turn" disabled>사진 돌리기</button></div>
  <div class="note" id="photoMsg" role="status">아직 올린 사진이 없어요.</div>
  <label class="l" for="thr">글씨 진하기</label><input type="range" id="thr" min="50" max="88" value="72">
@@ -126,14 +125,13 @@ dialog{border:0;border-radius:20px;background:var(--card);color:var(--ink);paddi
  <h3>스티커</h3><div class="row" id="stk"></div>
  <p class="mut">스티커는 편지 위에서 끌어 옮겨요.</p><button class="btn" id="unstk">마지막 스티커 빼기</button></div>
  <div class="side"><canvas id="letter" width="1240" height="1754" aria-label="완성된 편지 미리보기"></canvas>
- <div class="row" style="justify-content:center"><button class="btn p" id="png">편지 그림 저장</button><button class="btn" id="printLetter">편지 인쇄</button></div><div class="note" id="letMsg" role="status"></div></div>
+ <div class="row" style="justify-content:center"><button class="btn p" id="png">편지 저장하기</button></div><div class="note" id="letMsg" role="status"></div></div>
 </section>
 </main></div>
 <dialog id="dlg"><h3 id="dlgT" style="margin-top:0"></h3><canvas id="pad" width="512" height="512"></canvas>
 <div class="row"><button class="chip" id="pen" aria-pressed="true">그리기</button><button class="chip" id="era" aria-pressed="false">지우기</button><button class="chip" id="clr">모두 지우기</button></div>
 <label class="l" for="pw">펜 굵기</label><input type="range" id="pw" min="4" max="24" value="9">
 <div class="row"><button class="btn p" id="ok">이 글자로 바꾸기</button><button class="btn" id="no">그만두기</button></div></dialog>
-<div id="printme"></div>
 <script>
 /* 손글씨 사진 → 글자 조각 → 진짜 트루타입(.ttf) 폰트. 외부 라이브러리 없이 동작해요. */
 const HF = (() => {
@@ -539,7 +537,6 @@ function maskCanvas(m, white) { const c = mk(N, N), g = c.getContext('2d'), d = 
 const readMask = c => { const t = mk(N, N), g = t.getContext('2d', {willReadFrequently: true}); g.fillStyle = '#fff'; g.fillRect(0, 0, N, N); g.drawImage(c, 0, 0, N, N); const d = g.getImageData(0, 0, N, N).data; return Float32Array.from({length: N * N}, (_, i) => 1 - d[i * 4] / 255); };
 const dl = (blob, name) => { const a = document.createElement('a'); a.href = URL.createObjectURL(blob); a.download = name; a.click(); setTimeout(() => URL.revokeObjectURL(a.href), 9000); };
 const loadImg = src => new Promise((r, j) => { const i = new Image(); i.onload = () => r(i); i.onerror = j; i.src = src; });
-async function printCanvas(c) { const i = await loadImg(c.toDataURL('image/png')); $('#printme').replaceChildren(i); window.print(); }
 
 /* 단계 */
 const STEPS = ['종이에 쓰기', '사진 올리기', '폰트 확인', '편지 꾸미기'];
@@ -561,7 +558,7 @@ function drawSheet(k, write) {
   return c;
 }
 $('#order').innerHTML = [0, 1, 2, 3, 4].map(r => HF.CHARS.slice(r * 14, r * 14 + 14).join('')).join('<br>');
-$('#printSheet').onclick = () => printCanvas(drawSheet(8)); $('#saveSheet').onclick = () => drawSheet(8).toBlob(b => dl(b, '나만의폰트_연습지.png'));
+$('#saveSheet').onclick = () => drawSheet(8).toBlob(b => dl(b, '나만의폰트_연습지.png'));
 $('#demo').onclick = async () => {
   try { await document.fonts.load('20px "Nanum Pen Script"', HF.CHARS.join('')); } catch (e) {}
   const sh = drawSheet(7, (g, ch, x, y, i) => { g.save(); g.translate(x, y); g.rotate(Math.sin(i * 7) * .05); g.fillStyle = '#22252e'; g.font = '25px "Nanum Pen Script","Malgun Gothic"'; g.fillText(ch, 0, 0); g.restore(); });
@@ -676,7 +673,7 @@ $('#unstk').onclick = () => { S.stk.pop(); draw(); save(); };
 let hold = null; L.onpointerdown = e => { const p = posOn(L, e); hold = [...S.stk].reverse().find(s => Math.hypot(s.x - p[0], s.y - p[1]) < 85) || null; if (hold) { L.setPointerCapture(e.pointerId); e.preventDefault(); } };
 L.addEventListener('touchstart', e => { const p = posOn(L, e.touches[0]); if (S.stk.some(s => Math.hypot(s.x - p[0], s.y - p[1]) < 85)) e.preventDefault(); }, {passive: false});
 L.onpointermove = e => { if (hold) { [hold.x, hold.y] = posOn(L, e); draw(); } }; L.onpointerup = L.onpointercancel = () => { if (hold) save(); hold = null; };
-$('#png').onclick = () => { still(); L.toBlob(b => dl(b, '내글씨편지.png')); }; $('#printLetter').onclick = () => { still(); printCanvas(L); };
+$('#png').onclick = () => { still(); L.toBlob(b => dl(b, '내글씨편지.png')); };
 /* 움직이는 편지: 글씨(fx) + 편지지 종이(pm) + 배경(bm). frame(t)가 t초일 때의 한 장면을 그림. t = Infinity면 멈춘 완성본 */
 let raf = 0, rec = null;
 const FX = {none: '글씨는 그대로', type: '타자처럼 찍히기', wipe: '위에서 아래로', write: '손으로 쓰듯이', drop: '위에서 떨어지기', rise: '아래에서 떠오르기', fade: '스르르 나타나기', pop: '통통 튀어나오기', fly: '흩어졌다 모이기'};

@@ -239,7 +239,7 @@ footer{text-align:center;color:var(--mut);font-size:14px;padding:0 16px 30px}
 <div id="sheet" hidden role="dialog" aria-label="재료 한눈에 보기">
   <div class="wrap">
     <div class="shhead"><h2>📋 게임 만들기 재료 한눈에 보기</h2>
-      <div class="btns" style="margin:0"><button class="ghost" id="printBtn" type="button">🖨 인쇄하기</button><button class="big run" id="sheetClose" type="button">닫기 ✕</button></div></div>
+      <div class="btns" style="margin:0"><button class="ghost" id="printBtn" type="button">💾 저장하기</button><button class="big run" id="sheetClose" type="button">닫기 ✕</button></div></div>
     <div class="shgrid" id="shGrid"></div>
   </div>
 </div>
@@ -1930,7 +1930,66 @@ function renderSheet(){
 $('sheetBtn').onclick=()=>{stopGame();renderSheet();$('sheet').hidden=false;document.body.style.overflow='hidden';$('sheetClose').focus();};
 function closeSheet(){$('sheet').hidden=true;document.body.style.overflow='';$('sheetBtn').focus();}
 $('sheetClose').onclick=closeSheet;
-$('printBtn').onclick=()=>window.print();
+/*<SAVE-PAGE>*/
+/* 화면을 그림(PNG)이나 PDF 파일로 바로 저장하는 공용 도구. 원본: save-page/save-page.js, 고친 뒤 save-page/apply.py 실행
+   인쇄용 모양(@media print)을 그대로 그림에 씁니다. */
+const SavePage=(()=>{
+ const memo={},b64=b=>new Promise((y,n)=>{const f=new FileReader();f.onload=()=>y(f.result);f.onerror=n;f.readAsDataURL(b)});
+ const get=u=>memo[u]??=fetch(u).then(r=>{if(!r.ok)throw 0;return r.blob()}).then(b64).catch(()=>{delete memo[u];return''});
+ /* 글자에 필요한 글꼴 조각만 담기 */
+ async function fonts(text){const cs=[...new Set(text)].map(c=>c.codePointAt(0));let out='';
+  const hit=r=>{const[a,b=a]=r.trim().replace(/^U\+/i,'').split('-').map(x=>parseInt(x,16));return cs.some(c=>c>=a&&c<=b)};
+  for(const l of document.querySelectorAll('link[href*="fonts.googleapis.com/css"]')){
+   const css=await(memo[l.href]??=fetch(l.href).then(r=>r.text()).catch(()=>{delete memo[l.href];return''}));
+   out+=(await Promise.all((css.match(/@font-face\s*{[^}]*}/g)||[]).map(async f=>{const r=/unicode-range:([^;}]+)/.exec(f),u=/url\(([^)]+)\)/.exec(f);
+    if(!u||r&&!r[1].split(',').some(hit))return'';const d=await get(u[1]);return d?f.replace(u[1],d):''}))).join('\n')}
+  return out}
+ async function copy(node){const c=node.cloneNode(true),Q='input,textarea,select,canvas,img,image',A=[...node.querySelectorAll(Q)],B=[...c.querySelectorAll(Q)];
+  await Promise.all(A.map(async(o,i)=>{const n=B[i],t=o.localName;
+   if(t==='input'){if(/checkbox|radio/.test(o.type))n.toggleAttribute('checked',o.checked);else n.setAttribute('value',o.value)}
+   else if(t==='textarea')n.textContent=o.value;
+   else if(t==='select')[...n.options].forEach((x,j)=>x.toggleAttribute('selected',j===o.selectedIndex));
+   else if(t==='canvas'){const m=document.createElement('img');m.className=o.className;m.style.cssText=o.style.cssText;m.src=o.toDataURL();n.replaceWith(m)}
+   else{const u=t==='img'?o.currentSrc||o.src:o.href.baseVal;if(u&&!u.startsWith('data:'))n.setAttribute(t==='img'?'src':'href',await get(new URL(u,location.href).href))}}));
+  c.querySelectorAll('script').forEach(s=>s.remove());let top=c;
+  if(node.isConnected)for(let p=node.parentElement;p&&p!==document.documentElement;p=p.parentElement){const s=p.cloneNode(false);s.append(top);top=s}
+  else{top=document.createElement('body');top.append(c)}
+  if(top.localName==='body')top.removeAttribute('style');return top}
+ async function canvas(node,{w=794,h=0,css='',scale=2}={}){
+  const body=await copy(node),mine=[...document.querySelectorAll('style')].map(s=>s.textContent).join('\n').replace(/@media\s+print/g,'@media all').replace(/\(\s*prefers-color-scheme\s*:\s*dark\s*\)/g,'(max-width:1px)');
+  const st=await fonts(body.textContent+[...body.querySelectorAll('[value]')].map(x=>x.getAttribute('value')).join('')+'0123456789')+mine+'\n:root{color-scheme:light!important}*,*::before,*::after{animation:none!important;transition:none!important}html,body{overflow:visible!important}'+css;
+  const f=document.createElement('iframe');f.setAttribute('aria-hidden','true');f.tabIndex=-1;f.style.cssText=`position:fixed;left:-20000px;top:0;border:0;width:${w}px;height:${h||10}px`;document.body.append(f);
+  try{const d=f.contentDocument;d.open();d.write('<!DOCTYPE html><html lang="ko"><head><meta charset="utf-8"></head><body></body></html>');d.close();
+   const s=d.createElement('style');s.textContent=st;d.head.append(s);d.body.replaceWith(d.adoptNode(body));
+   await Promise.all([...d.images].map(i=>i.decode().catch(()=>{})));d.body.offsetHeight;if(d.fonts)await d.fonts.ready;
+   const H=h||Math.ceil(Math.max(d.documentElement.scrollHeight,d.body.scrollHeight)),k=Math.min(scale,Math.sqrt(16e6/(w*H)),16000/H);
+   const svg=`<svg xmlns="http://www.w3.org/2000/svg" width="${w}" height="${H}"><foreignObject x="0" y="0" width="${w}" height="${H}">${new XMLSerializer().serializeToString(d.documentElement)}</foreignObject></svg>`.replace(/[\x00-\x08\x0b\x0c\x0e-\x1f]/g,'');
+   const im=new Image();im.src='data:image/svg+xml;charset=utf-8,'+encodeURIComponent(svg);await im.decode();
+   const c=document.createElement('canvas');c.width=Math.round(w*k);c.height=Math.round(H*k);const g=c.getContext('2d');
+   /* 사파리는 첫 번에 그림과 글꼴이 빠질 수 있어 한 번 더 그린다 */
+   for(let i=0;i<(/^((?!chrome|android).)*safari/i.test(navigator.userAgent)?3:1);i++){if(i)await new Promise(r=>setTimeout(r,250));g.fillStyle='#fff';g.fillRect(0,0,c.width,c.height);g.drawImage(im,0,0,c.width,c.height)}
+   return c}finally{f.remove()}}
+ const blob=(c,t,q)=>new Promise((y,n)=>c.toBlob(b=>b?y(b):n(Error('그림 만들기')),t,q));
+ const clean=s=>s.replace(/[\\/:*?"<>|.\s]+/g,' ').trim().replace(/ /g,'_');
+ function down(b,file){const a=document.createElement('a');a.href=URL.createObjectURL(b);a.download=file;document.body.append(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(a.href),20000)}
+ async function png(node,file,o){down(await blob(await canvas(node,o),'image/png'),clean(file)+'.png')}
+ /* 여러 장을 PDF 한 파일로. make(i)가 i번째 장의 요소를 준다. 단위는 화면 px(96dpi) */
+ async function pdf(n,make,file,{w,h,step=()=>{},...o}){const E=new TextEncoder(),P=[],off=[];let len=0;const put=x=>{x=typeof x==='string'?E.encode(x):x;P.push(x);len+=x.length},obj=(i,...x)=>{off[i]=len;put(i+' 0 obj\n');x.forEach(put);put('\nendobj\n')};
+  const W=+(w*.75).toFixed(2),H=+(h*.75).toFixed(2);put('%PDF-1.4\n');obj(1,'<</Type/Catalog/Pages 2 0 R>>');obj(2,`<</Type/Pages/Count ${n}/Kids[${Array.from({length:n},(_,i)=>3+i*3+' 0 R').join(' ')}]>>`);
+  for(let i=0;i<n;i++){step(i+1,n);const c=await canvas(make(i),{w,h,...o}),j=new Uint8Array(await(await blob(c,'image/jpeg',.92)).arrayBuffer()),a=3+i*3,s=`q ${W} 0 0 ${H} 0 0 cm /I Do Q`;
+   obj(a,`<</Type/Page/Parent 2 0 R/MediaBox[0 0 ${W} ${H}]/Resources<</XObject<</I ${a+1} 0 R>>>>/Contents ${a+2} 0 R>>`);
+   obj(a+1,`<</Type/XObject/Subtype/Image/Width ${c.width}/Height ${c.height}/ColorSpace/DeviceRGB/BitsPerComponent 8/Filter/DCTDecode/Length ${j.length}>>stream\n`,j,'\nendstream');obj(a+2,`<</Length ${s.length}>>stream\n${s}\nendstream`)}
+  const x=len;put(`xref\n0 ${off.length}\n0000000000 65535 f \n${off.slice(1).map(v=>String(v).padStart(10,'0')+' 00000 n \n').join('')}trailer<</Size ${off.length}/Root 1 0 R>>\nstartxref\n${x}\n%%EOF`);
+  down(new Blob(P,{type:'application/pdf'}),clean(file)+'.pdf')}
+ let box;function say(t){if(!box){box=document.createElement('div');box.setAttribute('role','status');box.style.cssText='position:fixed;left:50%;bottom:24px;transform:translateX(-50%);z-index:99;background:#fff;color:#17713a;border:3px solid #17713a;border-radius:16px;padding:12px 20px;font:18px/1.5 Jua,"Malgun Gothic",sans-serif;width:max-content;max-width:88vw;text-align:center;word-break:keep-all'}
+  if(!box.isConnected)document.body.append(box);box.textContent=t;clearTimeout(say.t);if(!t.endsWith('…'))say.t=setTimeout(()=>box.remove(),7000)}
+ /* 단추를 누르면: 만드는 중 → 저장 → 안내 */
+ async function run(btn,job){if(btn?.disabled)return;if(btn)btn.disabled=true;say('만드는 중이에요…');
+  try{await job();say('저장했어요! 다운로드 폴더에서 찾을 수 있어요.')}catch(e){console.error(e);say('저장하지 못했어요. 잠시 뒤 다시 눌러 주세요.')}finally{if(btn)btn.disabled=false}}
+ const today=()=>{const d=new Date();return`${d.getFullYear()}년 ${d.getMonth()+1}월 ${d.getDate()}일`};
+ return{canvas,png,pdf,run,say,today}})();
+/*</SAVE-PAGE>*/
+$('printBtn').onclick=e=>SavePage.run(e.currentTarget,()=>SavePage.png($('sheet'),'게임 만들기 재료 한눈에 보기',{w:1240,css:'.shcat pre{white-space:pre-wrap}'}));
 document.addEventListener('keydown',e=>{if(e.key==='Escape'&&!$('sheet').hidden)closeSheet();});
 
 /* =============== 복사·알림 =============== */

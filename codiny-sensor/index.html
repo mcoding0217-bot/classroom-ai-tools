@@ -423,6 +423,68 @@ function board(ports){const P={};let s='';
  ${but(80,262,20,'POWER')}${but(240,266,14,'MODE')}${but(310,266,14,'START')}<text x="424" y="150" font-size="12" fill="#fff" text-anchor="end">USB</text>
  ${ports?Object.keys(P).map(hit).join(''):''}</svg>`}
 
+/*<SAVE-PAGE>*/
+/* 화면을 그림(PNG)이나 PDF 파일로 바로 저장하는 공용 도구. 원본: save-page/save-page.js, 고친 뒤 save-page/apply.py 실행
+   인쇄용 모양(@media print)을 그대로 그림에 씁니다. */
+const SavePage=(()=>{
+ const memo={},b64=b=>new Promise((y,n)=>{const f=new FileReader();f.onload=()=>y(f.result);f.onerror=n;f.readAsDataURL(b)});
+ const get=u=>memo[u]??=fetch(u).then(r=>{if(!r.ok)throw 0;return r.blob()}).then(b64).catch(()=>{delete memo[u];return''});
+ /* 글자에 필요한 글꼴 조각만 담기 */
+ async function fonts(text){const cs=[...new Set(text)].map(c=>c.codePointAt(0));let out='';
+  const hit=r=>{const[a,b=a]=r.trim().replace(/^U\+/i,'').split('-').map(x=>parseInt(x,16));return cs.some(c=>c>=a&&c<=b)};
+  for(const l of document.querySelectorAll('link[href*="fonts.googleapis.com/css"]')){
+   const css=await(memo[l.href]??=fetch(l.href).then(r=>r.text()).catch(()=>{delete memo[l.href];return''}));
+   out+=(await Promise.all((css.match(/@font-face\s*{[^}]*}/g)||[]).map(async f=>{const r=/unicode-range:([^;}]+)/.exec(f),u=/url\(([^)]+)\)/.exec(f);
+    if(!u||r&&!r[1].split(',').some(hit))return'';const d=await get(u[1]);return d?f.replace(u[1],d):''}))).join('\n')}
+  return out}
+ async function copy(node){const c=node.cloneNode(true),Q='input,textarea,select,canvas,img,image',A=[...node.querySelectorAll(Q)],B=[...c.querySelectorAll(Q)];
+  await Promise.all(A.map(async(o,i)=>{const n=B[i],t=o.localName;
+   if(t==='input'){if(/checkbox|radio/.test(o.type))n.toggleAttribute('checked',o.checked);else n.setAttribute('value',o.value)}
+   else if(t==='textarea')n.textContent=o.value;
+   else if(t==='select')[...n.options].forEach((x,j)=>x.toggleAttribute('selected',j===o.selectedIndex));
+   else if(t==='canvas'){const m=document.createElement('img');m.className=o.className;m.style.cssText=o.style.cssText;m.src=o.toDataURL();n.replaceWith(m)}
+   else{const u=t==='img'?o.currentSrc||o.src:o.href.baseVal;if(u&&!u.startsWith('data:'))n.setAttribute(t==='img'?'src':'href',await get(new URL(u,location.href).href))}}));
+  c.querySelectorAll('script').forEach(s=>s.remove());let top=c;
+  if(node.isConnected)for(let p=node.parentElement;p&&p!==document.documentElement;p=p.parentElement){const s=p.cloneNode(false);s.append(top);top=s}
+  else{top=document.createElement('body');top.append(c)}
+  if(top.localName==='body')top.removeAttribute('style');return top}
+ async function canvas(node,{w=794,h=0,css='',scale=2}={}){
+  const body=await copy(node),mine=[...document.querySelectorAll('style')].map(s=>s.textContent).join('\n').replace(/@media\s+print/g,'@media all').replace(/\(\s*prefers-color-scheme\s*:\s*dark\s*\)/g,'(max-width:1px)');
+  const st=await fonts(body.textContent+[...body.querySelectorAll('[value]')].map(x=>x.getAttribute('value')).join('')+'0123456789')+mine+'\n:root{color-scheme:light!important}*,*::before,*::after{animation:none!important;transition:none!important}html,body{overflow:visible!important}'+css;
+  const f=document.createElement('iframe');f.setAttribute('aria-hidden','true');f.tabIndex=-1;f.style.cssText=`position:fixed;left:-20000px;top:0;border:0;width:${w}px;height:${h||10}px`;document.body.append(f);
+  try{const d=f.contentDocument;d.open();d.write('<!DOCTYPE html><html lang="ko"><head><meta charset="utf-8"></head><body></body></html>');d.close();
+   const s=d.createElement('style');s.textContent=st;d.head.append(s);d.body.replaceWith(d.adoptNode(body));
+   await Promise.all([...d.images].map(i=>i.decode().catch(()=>{})));d.body.offsetHeight;if(d.fonts)await d.fonts.ready;
+   const H=h||Math.ceil(Math.max(d.documentElement.scrollHeight,d.body.scrollHeight)),k=Math.min(scale,Math.sqrt(16e6/(w*H)),16000/H);
+   const svg=`<svg xmlns="http://www.w3.org/2000/svg" width="${w}" height="${H}"><foreignObject x="0" y="0" width="${w}" height="${H}">${new XMLSerializer().serializeToString(d.documentElement)}</foreignObject></svg>`.replace(/[\x00-\x08\x0b\x0c\x0e-\x1f]/g,'');
+   const im=new Image();im.src='data:image/svg+xml;charset=utf-8,'+encodeURIComponent(svg);await im.decode();
+   const c=document.createElement('canvas');c.width=Math.round(w*k);c.height=Math.round(H*k);const g=c.getContext('2d');
+   /* 사파리는 첫 번에 그림과 글꼴이 빠질 수 있어 한 번 더 그린다 */
+   for(let i=0;i<(/^((?!chrome|android).)*safari/i.test(navigator.userAgent)?3:1);i++){if(i)await new Promise(r=>setTimeout(r,250));g.fillStyle='#fff';g.fillRect(0,0,c.width,c.height);g.drawImage(im,0,0,c.width,c.height)}
+   return c}finally{f.remove()}}
+ const blob=(c,t,q)=>new Promise((y,n)=>c.toBlob(b=>b?y(b):n(Error('그림 만들기')),t,q));
+ const clean=s=>s.replace(/[\\/:*?"<>|.\s]+/g,' ').trim().replace(/ /g,'_');
+ function down(b,file){const a=document.createElement('a');a.href=URL.createObjectURL(b);a.download=file;document.body.append(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(a.href),20000)}
+ async function png(node,file,o){down(await blob(await canvas(node,o),'image/png'),clean(file)+'.png')}
+ /* 여러 장을 PDF 한 파일로. make(i)가 i번째 장의 요소를 준다. 단위는 화면 px(96dpi) */
+ async function pdf(n,make,file,{w,h,step=()=>{},...o}){const E=new TextEncoder(),P=[],off=[];let len=0;const put=x=>{x=typeof x==='string'?E.encode(x):x;P.push(x);len+=x.length},obj=(i,...x)=>{off[i]=len;put(i+' 0 obj\n');x.forEach(put);put('\nendobj\n')};
+  const W=+(w*.75).toFixed(2),H=+(h*.75).toFixed(2);put('%PDF-1.4\n');obj(1,'<</Type/Catalog/Pages 2 0 R>>');obj(2,`<</Type/Pages/Count ${n}/Kids[${Array.from({length:n},(_,i)=>3+i*3+' 0 R').join(' ')}]>>`);
+  for(let i=0;i<n;i++){step(i+1,n);const c=await canvas(make(i),{w,h,...o}),j=new Uint8Array(await(await blob(c,'image/jpeg',.92)).arrayBuffer()),a=3+i*3,s=`q ${W} 0 0 ${H} 0 0 cm /I Do Q`;
+   obj(a,`<</Type/Page/Parent 2 0 R/MediaBox[0 0 ${W} ${H}]/Resources<</XObject<</I ${a+1} 0 R>>>>/Contents ${a+2} 0 R>>`);
+   obj(a+1,`<</Type/XObject/Subtype/Image/Width ${c.width}/Height ${c.height}/ColorSpace/DeviceRGB/BitsPerComponent 8/Filter/DCTDecode/Length ${j.length}>>stream\n`,j,'\nendstream');obj(a+2,`<</Length ${s.length}>>stream\n${s}\nendstream`)}
+  const x=len;put(`xref\n0 ${off.length}\n0000000000 65535 f \n${off.slice(1).map(v=>String(v).padStart(10,'0')+' 00000 n \n').join('')}trailer<</Size ${off.length}/Root 1 0 R>>\nstartxref\n${x}\n%%EOF`);
+  down(new Blob(P,{type:'application/pdf'}),clean(file)+'.pdf')}
+ let box;function say(t){if(!box){box=document.createElement('div');box.setAttribute('role','status');box.style.cssText='position:fixed;left:50%;bottom:24px;transform:translateX(-50%);z-index:99;background:#fff;color:#17713a;border:3px solid #17713a;border-radius:16px;padding:12px 20px;font:18px/1.5 Jua,"Malgun Gothic",sans-serif;width:max-content;max-width:88vw;text-align:center;word-break:keep-all'}
+  if(!box.isConnected)document.body.append(box);box.textContent=t;clearTimeout(say.t);if(!t.endsWith('…'))say.t=setTimeout(()=>box.remove(),7000)}
+ /* 단추를 누르면: 만드는 중 → 저장 → 안내 */
+ async function run(btn,job){if(btn?.disabled)return;if(btn)btn.disabled=true;say('만드는 중이에요…');
+  try{await job();say('저장했어요! 다운로드 폴더에서 찾을 수 있어요.')}catch(e){console.error(e);say('저장하지 못했어요. 잠시 뒤 다시 눌러 주세요.')}finally{if(btn)btn.disabled=false}}
+ const today=()=>{const d=new Date();return`${d.getFullYear()}년 ${d.getMonth()+1}월 ${d.getDate()}일`};
+ return{canvas,png,pdf,run,say,today}})();
+/*</SAVE-PAGE>*/
+/* 활동지를 그림으로 저장: 이름은 저장된 그림에만 들어간다 */
+function saver(node,title){const b=$('#sv');b.onclick=()=>SavePage.run(b,async()=>{const n=$('#snm').value.trim(),p=document.createElement('p');p.textContent=[n&&'이름: '+n,SavePage.today()].filter(Boolean).join('   ·   ');node.prepend(p);try{await SavePage.png(node,`${title} 활동지 ${n}`,{css:'body{padding:12mm}'})}finally{p.remove()}})}
+
 /* 목표 표시 */
 function goalsUI(el,goals,stage,val,ondone){const s=[];let ok=false;el.innerHTML=`<ul class="goals">${goals.map(g=>`<li>${g[0]}</li>`).join('')}</ul><div></div>`;const li=$$('li',el);
  stage.L.push(e=>{goals.forEach((g,i)=>{if(!s[i]&&g[1](e,Array.isArray(val)?s:val())){s[i]=1;li[i].classList.add('y')}});if(!ok&&goals.every((_,i)=>s[i])){ok=true;ondone(el.lastElementChild)}});stage.draw()}
@@ -471,8 +533,8 @@ sort(){
 ch(id){const c=CH.find(x=>x.id==id);
  if(!c){app.innerHTML=`<h1>도전 미션</h1><p>부품을 두 가지 넘게 섞어서 생활에 도움이 되는 작품을 만들어요. 별이 많을수록 어려워요.</p><div class="chs">${CH.map(c=>`<a href="#ch/${c.id}"><span class="lv" role="img" aria-label="난이도 ${c.lv}">${'★'.repeat(c.lv)}${'☆'.repeat(3-c.lv)}</span><h3>${c.title}${S[c.id]?' <span style="color:var(--ok)">✓</span>':''}</h3><p>${c.story}</p><small>${Object.values(c.dev).map(k=>NAME[k]).join(' + ')}</small></a>`).join('')}</div>`;return}
  const n=CH[CH.indexOf(c)+1];
- app.innerHTML=`<h1>${c.title}</h1><p style="font-size:20px;margin-top:8px">${c.story}</p><button type="button" class="noprint" onclick="print()">활동지 인쇄</button><div class="two sec"><div><h2>생각하는 순서</h2><ol class="think">${c.flow.map(f=>`<li>${f}</li>`).join('')}</ol></div><div><h2>선 잇기</h2>${wires(c.dev)}</div></div><div class="sec"><h2>만드는 방법</h2><p>${c.idea}</p></div><div class="sec"><h2>코딩 완성하기</h2><div id="lab"></div></div><div class="pn"><a class="btn" href="#ch">← 미션 목록</a>${n?`<a class="btn go" href="#ch/${n.id}">다음 미션 →</a>`:''}</div>`;
- lab($('#lab'),{c:c.c,dev:c.dev,blanks:true,onpass(){S[c.id]=1;save()}})}};
+ app.innerHTML=`<h1>${c.title}</h1><p style="font-size:20px;margin-top:8px">${c.story}</p><div class="row noprint" style="margin:12px 0 18px"><input type="text" id="snm" maxlength="12" placeholder="이름 (안 써도 돼요)" aria-label="이름" autocomplete="off" style="width:12em;text-align:left;min-height:46px;padding:6px 12px;border:2px solid var(--ink);border-radius:12px;font:inherit"><button type="button" id="sv">활동지 저장하기</button></div><div class="two sec"><div><h2>생각하는 순서</h2><ol class="think">${c.flow.map(f=>`<li>${f}</li>`).join('')}</ol></div><div><h2>선 잇기</h2>${wires(c.dev)}</div></div><div class="sec"><h2>만드는 방법</h2><p>${c.idea}</p></div><div class="sec"><h2>코딩 완성하기</h2><div id="lab"></div></div><div class="pn"><a class="btn" href="#ch">← 미션 목록</a>${n?`<a class="btn go" href="#ch/${n.id}">다음 미션 →</a>`:''}</div>`;
+ lab($('#lab'),{c:c.c,dev:c.dev,blanks:true,onpass(){S[c.id]=1;save()}});saver(app,c.title)}};
 
 function s1(p,el,ok){el.innerHTML=`<div class="two"><div><h2>${eun(p.name)} 무엇일까요?</h2><p>${p.what}</p><p>${p.body}</p><p class="val">${p.val}</p></div><div><h2>직접 움직여 봐요</h2><div class="stage"></div><div class="gl"></div></div></div>`;
  const sg=new Stage($('.stage',el),{[p.port]:p.pic},{manual:true});cur=sg;goalsUI($('.gl',el),p.goals,sg,[],d=>{d.innerHTML=done('실험 성공! 첫 번째 도장을 받았어요.');ok()})}
@@ -489,13 +551,13 @@ function s3(p,el,ok){const mot=p.id=='motor',sv=p.id=='servo',good=k=>mot?k=='L'
   g.onclick=f;g.onkeydown=e=>{if(e.key=='Enter'||e.key==' '){e.preventDefault();f()}}})}
 function s4(p,el,ok){const c=p.code;el.innerHTML=`<h2>${c.title}</h2><p>${c.say}</p><div id="lab"></div><div class="sec"><details><summary>생각해 보기: ${c.q}</summary><p>${c.a}</p></details><details><summary>진짜 키트로 실행하는 방법</summary><ol><li>USB 케이블로 AI 보드와 컴퓨터를 잇고, 보드 전원을 켜요.</li><li>크롬에서 aicodiny.com에 들어가 <b>만들기</b>를 눌러요.</li><li>왼쪽 메뉴에서 위 그림과 같은 색의 블록을 찾아 이어 붙여요.</li><li>▶ 단추를 누르고 <b>웹시리얼 모드</b>를 골라요.</li><li>목록에서 <b>CP2102</b>라고 적힌 것을 고르고 <b>연결</b>을 눌러요. 안 보이면 선생님께 말해요.</li></ol></details>${p.io=='in'&&p.id!='touch'?'<details><summary>진짜 센서 값은 어떻게 볼까요?</summary><p>오브젝트 메뉴의 <b>알림창에 표시</b> 블록에 <b>아날로그 IN1 번 핀 읽기</b>를 넣고 실행해요. 숫자는 교실의 밝기나 거리에 따라 이 사이트와 다를 수 있어요. 재어 본 숫자로 기준을 정해요.</p></details>':''}</div>`;
  lab($('#lab',el),{c:c.c,dev:c.dev,goals:c.goals,onpass(d){d.innerHTML=done('코딩 실험 성공! 도장을 받았어요.');ok()}})}
-function s5(p,el,ok){const m=p.mission;el.innerHTML=`<div class="row" style="justify-content:space-between"><h2>${m.title}</h2><button type="button" class="noprint" onclick="print()">활동지 인쇄</button></div><p style="font-size:20px">${m.story}</p>
+function s5(p,el,ok){const m=p.mission;el.innerHTML=`<h2>${m.title}</h2><div class="row noprint" style="margin:12px 0 18px"><input type="text" id="snm" maxlength="12" placeholder="이름 (안 써도 돼요)" aria-label="이름" autocomplete="off" style="width:12em;text-align:left;min-height:46px;padding:6px 12px;border:2px solid var(--ink);border-radius:12px;font:inherit"><button type="button" id="sv">활동지 저장하기</button></div><p style="font-size:20px">${m.story}</p>
  <div class="sec"><h2>1. 부품 모으기</h2><ul class="kit">${m.parts.map(([k,n])=>`<li><img src="${PHOTO[k]}" alt="">${NAME[k]} <b>${n}개</b></li>`).join('')}</ul></div>
  <div class="sec"><h2>2. 조립하기</h2><p>주황색 테두리가 이번 단계에 새로 붙이는 부품이에요.</p><ol class="build">${m.build.map((b,i)=>`<li>${ISO.draw(p.id,i)}<h3><b>${i+1}</b>${b[0]}</h3><p>${b[1]}</p></li>`).join('')}</ol></div>
  <div class="sec"><h2>3. 선 확인하기</h2>${wires(m.dev)}</div>
  <div class="sec"><h2>4. 코딩 완성하기</h2><div id="lab"></div></div>
  <div class="two sec"><div class="checks"><h2>5. 진짜 키트로 시험하기</h2>${m.test.map(t=>`<label><input type="checkbox"><span>${t}</span></label>`).join('')}${m.tip?`<p class="val" style="margin-top:12px"><b>도움말</b> ${m.tip}</p>`:''}</div><div><h2>6. 더 멋지게 바꾸기</h2><ul class="more">${m.more.map(t=>`<li>${t}</li>`).join('')}</ul></div></div>`;
- lab($('#lab',el),{c:m.c,dev:m.dev,blanks:true,onpass:ok})}
+ lab($('#lab',el),{c:m.c,dev:m.dev,blanks:true,onpass:ok});saver(el,m.title)}
 function s6(p,el,ok){let n=0;el.innerHTML=`<h2>${p.name} 퀴즈</h2>${p.quiz.map((q,i)=>`<div class="q" data-i="${i}"><h3>${i+1}. ${q[0]}</h3><div class="row">${q[1].map((o,j)=>`<button type="button" data-j="${j}">${o}</button>`).join('')}</div><div class="m" role="status"></div></div>`).join('')}<div class="end"></div>`;
  $$('.q',el).forEach(d=>{const q=p.quiz[d.dataset.i];$$('button',d).forEach(b=>b.onclick=()=>{const y=b.dataset.j==q[2];b.classList.add(y?'y':'n');b.disabled=true;$('.m',d).innerHTML=`<p>${y?'<b>정답!</b> '+q[3]:'다시 골라 봐요.'}</p>`;if(y){$$('button',d).forEach(x=>x.disabled=true);if(++n==p.quiz.length){ok();$('.end',el).innerHTML=done(STEPS.every((_,i)=>has(p.id,i))?`${p.name} 도장 6개를 모두 모았어요!`:'퀴즈를 모두 맞혔어요! 남은 도장도 모아 보세요.')}}})})}
 
