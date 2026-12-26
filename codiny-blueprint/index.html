@@ -865,7 +865,10 @@ const tex={};
 function label(txt,bg,fg,w,h){const k=txt+bg;if(tex[k])return tex[k];const c=document.createElement('canvas');c.width=w*64;c.height=h*64;const x=c.getContext('2d');x.fillStyle=bg;x.fillRect(0,0,c.width,c.height);x.fillStyle=fg;x.textAlign='center';x.textBaseline='middle';let f=h*46;x.font=`800 ${f}px "Malgun Gothic",sans-serif`;const m=x.measureText(txt).width;if(m>c.width*.88)f*=c.width*.88/m;x.font=`800 ${f}px "Malgun Gothic",sans-serif`;x.fillText(txt,c.width/2,c.height/2);
  return tex[k]=new THREE.MeshBasicMaterial({map:new THREE.CanvasTexture(c)})}
 // 센서와 보드 앞면 그림 (키트 사진의 배치 그대로)
-function face(k,w,h){if(tex['f'+k])return tex['f'+k];const c=document.createElement('canvas'),Z=k=='board'?110:96;c.width=w*Z;c.height=h*Z;const x=c.getContext('2d'),W=c.width,H=c.height,F=(t,px,py,s,col='#fff')=>{x.fillStyle=col;x.font=`800 ${s}px "Malgun Gothic",sans-serif`;x.fillText(t,px,py)},el=(px,py,a,b,col)=>{x.fillStyle=col;x.beginPath();x.ellipse(px,py,a,b,0,0,7);x.fill()};
+// 센서 앞면은 sensor-art.js의 선명한 그림. 다 읽으면 V3.ready가 끝난다
+const ARTI={};
+V3.ready=typeof SENSOR_ART=='undefined'?Promise.resolve():Promise.race([Promise.all(['ledR','ledY','ledG','ir','cds','touch'].map(k=>new Promise(ok=>{const i=new Image();i.onload=()=>{const c=document.createElement('canvas');c.height=1400;c.width=Math.round(1400*i.width/i.height);c.getContext('2d').drawImage(i,0,0,c.width,c.height);ARTI[k]=c;delete tex['f'+k];ok()};i.onerror=ok;i.src=SENSOR_ART[k]}))),new Promise(ok=>setTimeout(ok,4000))]);
+function face(k,w,h){if(tex['f'+k])return tex['f'+k];if(ARTI[k]){const q=new THREE.CanvasTexture(ARTI[k]);q.anisotropy=8;return tex['f'+k]=new THREE.MeshBasicMaterial({map:q})}const c=document.createElement('canvas'),Z=k=='board'?180:96;c.width=w*Z;c.height=h*Z;const x=c.getContext('2d'),W=c.width,H=c.height,F=(t,px,py,s,col='#fff')=>{x.fillStyle=col;x.font=`800 ${s}px "Malgun Gothic",sans-serif`;x.fillText(t,px,py)},el=(px,py,a,b,col)=>{x.fillStyle=col;x.beginPath();x.ellipse(px,py,a,b,0,0,7);x.fill()};
  x.fillStyle=k=='board'?'#4b4c4a':'#1d1f23';x.fillRect(0,0,W,H);x.textAlign='center';x.textBaseline='middle';
  if(k=='board'){const X=v=>W*v/262,Y=v=>H*v/202;x.fillStyle='#b6b3bd';x.fillRect(X(80),Y(88),X(97),Y(33));F('KT AI 코딩',X(128.5),Y(105.5),Y(14.5),'#1a1b1f');
   for(const[t,cx,n]of[['OUTPUT',85,'1234'],['INPUT',173,'ABCR']]){F(t,X(cx),Y(13),Y(10));for(let i=0;i<4;i++){for(let j=0;j<3;j++)el(X(cx-13.5+i*9),Y(24+j*8),X(1.9),X(1.9),'#c9b27a');F(n[i],X(cx-13.5+i*9),Y(49),Y(8))}}
@@ -887,7 +890,8 @@ function pieces(k,dim){
  if(k=='L90'||k=='L135')return[[G('L90',()=>{const s=new THREE.Shape();[[-1.5,-1.5],[1.5,-1.5],[1.5,-.5],[-.5,-.5],[-.5,1.5],[-1.5,1.5]].forEach((p,i)=>i?s.lineTo(...p):s.moveTo(...p));[[-1,-1],[0,-1],[1,-1],[-1,0],[-1,1]].forEach(p=>hole(s,...p));return ext(s,T)}),c]];
  if(k=='br1'||k=='br2'){const n=dim[0],f=(len,o)=>{const s=rr(-n/2,-len/2,n/2,len/2,.2);for(let i=0;i<n;i++)for(let j=0;j<2;j++)hole(s,i-n/2+.5,len/2-.5-j,.27);return ext(s,.5)};
   return[[G(k,()=>f(3)),c,[0,0,-1.25]],[G(k+'h',()=>{const g=f(2.5);g.rotateX(Math.PI/2);return g}),c,[0,-1.25,.25]]]}
- if(/^led|^ir$|^cds$|^touch$/.test(k)){const[w,h,d]=dim,a=[[G('mod'+w,()=>ext(rr(-w/2,-h/2,w/2,h/2,.25),d)),COL.body],['face',k,w*.94,h*.95,[0,0,d/2+.015]]],lc={ledR:'#ff3b30',ledY:'#ffb81a',ledG:'#35c04f'}[k];
+ if(/^led|^ir$|^cds$|^touch$/.test(k)){const[w,h,d]=dim,a=[[G('mod'+w,()=>ext(rr(-w/2,-h/2,w/2,h/2,.25),d)),COL.body],['face',k,w*(ARTI[k]?.98:.94),h*(ARTI[k]?.98:.95),[0,0,d/2+.015]]],lc={ledR:'#ff3b30',ledY:'#ffb81a',ledG:'#35c04f'}[k];
+  if(ARTI[k])return a;
   if(lc)a.push([G('lens',()=>new THREE.SphereGeometry(.36,16,12)),lc,[0,h*.31,d/2+.05],{e:lc}]);
   if(k=='ir')a.push([G('eye1',()=>cyl(.3,.3,'z')),'#c2302c',[0,h*.36,d/2]],[G('eye1'),'#3a1213',[0,h*.17,d/2]]);
   if(k=='cds')a.push([G('cd',()=>cyl(.46,.2,'z')),'#e9b6a4',[0,h*.32,d/2]]);return a}
@@ -1007,7 +1011,7 @@ V3.viewer=(cv)=>{if(!V3.ok)return{show(){},turn(){}};let R;try{R=new THREE.WebGL
 
 </script>
 <script>
-{const $=i=>document.getElementById(i),esc=s=>String(s).replace(/[&<>"']/g,c=>'&#'+c.charCodeAt(0)+';');
+V3.ready.then(()=>{const $=i=>document.getElementById(i),esc=s=>String(s).replace(/[&<>"']/g,c=>'&#'+c.charCodeAt(0)+';');
 let W=null,A={},qi=0,back=false,job=0,D=null;
 const ok=V3.init(),v1=V3.viewer($('cv1')),v2=V3.viewer($('cv2'));
 if(!ok)document.querySelectorAll('.view').forEach(e=>{e.innerHTML='<p style="padding:24px;color:#18211c">이 컴퓨터에서는 3D 그림을 볼 수 없어요. 부품표와 조립 설명은 그대로 쓸 수 있어요.</p>'});
@@ -1134,7 +1138,7 @@ $('copy').onclick=async()=>{const n=$('nm').value.trim(),y=$('why').value.trim()
 // 주소에 저장된 설계 다시 열기
 {const h=decodeURIComponent(location.hash.slice(1)).split('-'),w=WORKS.find(w=>w.id==h[0]);
  if(w&&h.length==w.qs.length+1){const a={};const good=w.qs.every((q,i)=>{const v=h[i+1].split('+').filter(x=>/^\d$/.test(x)).map(x=>q.opts[x]).filter(Boolean).map(o=>o.v);if(!v.length)return false;a[q.id]=q.multi?v:v[0];return true});if(good){W=w;A=a;result()}}}
-}
+})
 
 </script>
 
