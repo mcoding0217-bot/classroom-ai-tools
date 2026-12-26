@@ -248,8 +248,8 @@ let NAMES={},who1=null,aseq=0,CV=null;
 const AW={1:['🥇','#a86a00','#fff3c4'],2:['🥈','#4c5f86','#e8eef8'],3:['🥉','#a04e1c','#fde8d8']};
 const plain=k=>D.mode==='team'?D.teams[k].name:k+'번',nameOf=x=>(NAMES[x.k]||'').trim()||plain(x.k);
 const placeOf=x=>(G().kind!=='cup'&&winners().filter(y=>y.rank===x.rank).length>1?'공동 ':'')+x.rank+'등';
-const certSet=()=>{try{return JSON.parse(localStorage.getItem('lesson-level-certificate-v1'))||{}}catch(e){return{}}},setOf=k=>D[k]??certSet()[k]??''; // 수료증에 넣은 기관·선생님 이름을 이어 쓴다
-async function drawAward(){const me=++aseq,x=who1,[md,c1,c2]=AW[x.rank],nm=nameOf(x),pl=placeOf(x),t=G().t,rec=x.r?'기록  '+showRes(x.r):['','우승','준우승','준결승 진출'][x.rank],m1=`위 ${D.mode==='team'?'팀':'사람'}은 수업 대회 ‘${t}’에서`,m2=`즐겁게 도전하여 ${pl}을 하였으므로 이 상장을 드립니다.`,foot=[setOf('date')||today(),setOf('org'),(setOf('who')||'담당')+' 선생님'].filter(Boolean).join('      ');
+const certSet=()=>{try{return JSON.parse(localStorage.getItem('lesson-level-certificate-v1'))||{}}catch(e){return{}}},setOf=k=>D[k]??certSet()[k]??''; // 수료증에 넣은 날짜를 이어 쓴다
+async function drawAward(){const me=++aseq,x=who1,[md,c1,c2]=AW[x.rank],nm=nameOf(x),pl=placeOf(x),t=G().t,rec=x.r?'기록  '+showRes(x.r):['','우승','준우승','준결승 진출'][x.rank],m1=`위 ${D.mode==='team'?'팀':'사람'}은 수업 대회 ‘${t}’에서`,m2=`즐겁게 도전하여 ${pl}을 하였으므로 이 상장을 드립니다.`,foot=setOf('date')||today();
  await needFonts(['상장',nm,pl,rec,m1,m2,foot].join(''));if(me!==aseq)return;
  const c=document.createElement('canvas'),g=c.getContext('2d'),W=1754,X=W/2;c.width=W;c.height=1240;
  g.fillStyle=c2;g.fillRect(0,0,W,1240);g.fillStyle='#fff';g.fillRect(34,34,W-68,1172);g.strokeStyle=c1;g.lineWidth=9;g.strokeRect(54,54,W-108,1132);g.lineWidth=2;g.strokeRect(70,70,W-140,1100);
@@ -262,7 +262,7 @@ function award(){const W=winners();if(!W.length){D.step='podium';return podium()
  app.innerHTML=`<div class="stack"><div><h1>🏅 상장 만들기</h1><p class="lead">받는 사람을 고르고 이름을 써요. 저장하면 그림으로 간직할 수 있어요.</p></div>
  <div class="two"><div class="stack"><section class="stack"><h2>1. 받는 사람</h2>${chips('aw',W.map(x=>[x.k,`${AW[x.rank][0]} ${label(x.k)}`]),who1.k)}</section>
  <section class="stack"><h2>2. 이름</h2><input type="text" id="awn" maxlength="14" autocomplete="off" value="${esc(NAMES[who1.k]||'')}" placeholder="여기에 이름을 써요" aria-label="상장에 넣을 이름"><p class="mut">비워 두면 이렇게 들어가요: ${label(who1.k)}. 이름은 이 기기에 남지 않아요.</p></section>
- <details><summary>선생님 설정</summary><div class="row">${[['org','기관 이름',24,''],['who','선생님 이름',12,''],['date','날짜',20,today()]].map(([k,n,m,ph])=>`<label class="f"><span>${n}</span><input type="text" maxlength="${m}" data-aset="${k}" placeholder="${ph}" value="${esc(setOf(k))}"></label>`).join('')}</div></details></div>
+ <details><summary>선생님 설정</summary><div class="row">${[['date','날짜',20,today()]].map(([k,n,m,ph])=>`<label class="f"><span>${n}</span><input type="text" maxlength="${m}" data-aset="${k}" placeholder="${ph}" value="${esc(setOf(k))}"></label>`).join('')}</div></details></div>
  <div class="stack"><img id="pv" class="pvw" alt=""><button class="btn go big" data-act="saveaw">💾 상장 저장하기</button><p id="msg" aria-live="polite"></p><button class="btn" data-act="podium2">시상식으로 돌아가기</button></div></div></div>`;drawAward()}
 /* ---------- 누르기 ---------- */
 on('click','aw',k=>{who1=winners().find(x=>String(x.k)===k);draw()});
