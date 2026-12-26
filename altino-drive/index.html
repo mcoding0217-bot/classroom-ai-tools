@@ -1,0 +1,482 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>알티노 운전 학교</title>
+<meta name="description" content="코디니 기초 블록으로 가상 알티노를 움직이며 배우는 자율주행 학습 사이트">
+<style>
+:root{--ink:#23272e;--asp:#2f3640;--paper:#fff;--bg:#eef1f4;--line:#cfd6de;--mute:#55606d;--ye:#ffc72c;--gr:#0b8a6a;--bl:#2f74b5;--pu:#5a63c4;--re:#c93a22}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 "Malgun Gothic","Apple SD Gothic Neo","Noto Sans KR",sans-serif;word-break:keep-all}
+.wrap{max-width:1180px;margin:0 auto;padding:0 18px}
+header{background:var(--asp);color:#fff}
+.top{display:flex;align-items:baseline;gap:6px 16px;flex-wrap:wrap;padding-top:16px;padding-bottom:10px}
+h1{font-size:26px;margin:0}.top p{margin:0;color:#d5dbe2}#stamps{margin-left:auto;font-weight:700;color:var(--ye)}
+nav{display:flex;gap:4px;overflow-x:auto}
+nav button{flex:none;background:none;border:0;color:#fff;padding:12px 16px;border-radius:10px 10px 0 0;font-weight:700}
+nav button[aria-current=page]{background:var(--bg);color:var(--ink)}nav button:not([aria-current]):hover{background:#434c59}
+button,select,input{font:inherit;color:inherit}button{cursor:pointer}
+:focus-visible{outline:3px solid var(--ye);outline-offset:2px}
+main.wrap{padding-top:22px;padding-bottom:30px}h2{font-size:24px;margin:0 0 4px}h3{font-size:18px;margin:0 0 8px}.lead{margin:0 0 16px;color:var(--mute)}
+.panel{background:var(--paper);border-radius:14px;padding:18px}
+.two{display:grid;grid-template-columns:minmax(0,1.35fr) minmax(0,1fr);gap:16px;align-items:start}
+.three{display:grid;grid-template-columns:repeat(3,1fr);gap:12px;margin-bottom:16px}
+.three>div{border-radius:14px;padding:14px 18px;color:#fff}.three b{display:block;font-size:22px}
+canvas{width:100%;display:block;border-radius:10px;background:#39414d}canvas.drag{touch-action:none;cursor:grab}
+.btn{border:0;border-radius:10px;padding:10px 18px;font-weight:700;background:#dfe5eb}.btn:hover{filter:brightness(.95)}.btn.main{background:var(--gr);color:#fff}.btn.stop{background:var(--re);color:#fff}.btn[disabled]{opacity:.45;cursor:default}
+.row{display:flex;gap:8px;flex-wrap:wrap;align-items:center}.mt{margin-top:12px}
+.vals{display:grid;grid-template-columns:repeat(auto-fit,minmax(92px,1fr));gap:6px;margin-top:10px}
+.vals div{background:var(--bg);border-radius:8px;padding:5px 8px;font-size:14px;display:flex;justify-content:space-between}.vals b{font-variant-numeric:tabular-nums}.vals .hot{background:#ffe0d9;color:#8f2312}
+.msg{border-radius:10px;padding:11px 14px;margin-top:10px;background:var(--bg);font-weight:700;min-height:48px}.msg.ok{background:#d3f3e8;color:#075a45}.msg.no{background:#ffe5df;color:#8f2312}
+.check{list-style:none;padding:0;margin:0}.check li{padding:7px 0 7px 32px;position:relative}.check li:before{content:"";position:absolute;left:0;top:9px;width:20px;height:20px;border:2px solid #8a94a0;border-radius:6px}.check li.on{font-weight:700}.check li.on:before{content:"✓";background:var(--gr);border-color:var(--gr);color:#fff;line-height:17px;text-align:center;font-size:14px}
+/* 실습 */
+.mis{display:flex;gap:6px;flex-wrap:wrap;margin:8px 0 14px}.mis button{flex:none;border:2px solid transparent;background:#fff;border-radius:10px;padding:7px 12px;font-size:15px;font-weight:700}.mis button.sel{border-color:var(--ink)}.mis .st{color:var(--gr)}
+.lab{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.12fr);gap:16px;align-items:start}
+.pal{display:flex;flex-wrap:wrap;gap:6px;margin-bottom:10px}.pal .blk{cursor:grab;border:0;touch-action:none}
+.edit{background:#fafbfc;border:1px solid var(--line);border-radius:10px;padding:14px;overflow:auto;min-height:300px;background-image:radial-gradient(#d5dbe2 1px,transparent 1px);background-size:20px 20px}
+.edit>.list{width:max-content;min-width:100%}
+.blk{display:inline-flex;align-items:center;gap:6px;color:#fff;font-weight:700;font-size:15px;border-radius:6px;padding:5px 9px;min-height:38px;white-space:nowrap;user-select:none;-webkit-user-select:none}
+.blk.gr,.cap{background:var(--gr)}.blk.bl{background:var(--bl)}.blk.pu{background:var(--pu)}
+.node{width:max-content;border-radius:7px;cursor:grab;touch-action:pan-x pan-y}.node .grip{touch-action:none;padding:4px 3px;opacity:.75;cursor:grab;font-weight:400}
+.node.sel{box-shadow:0 0 0 3px var(--ye)}.node.run{box-shadow:0 0 0 3px #ff6b52}
+.blk select,.blk input,.head select,.head input{color:var(--ink);background:#fff;border:0;border-radius:5px;height:30px;padding:0 5px;font-size:15px;font-weight:700}.blk input,.head input{width:62px;text-align:center}.blk input.w{width:96px}
+.del{background:rgba(0,0,0,.22);color:#fff;border:0;border-radius:5px;width:28px;height:28px;line-height:1;font-size:16px}.del:hover{background:rgba(0,0,0,.45)}
+.box{background:var(--bl);color:#fff;font-weight:700;font-size:15px;border-radius:7px;padding-bottom:9px}
+.head{display:flex;align-items:center;gap:6px;padding:4px 8px;min-height:38px;white-space:nowrap}.cap{display:inline-flex;gap:6px;align-items:center;border-radius:5px;padding:2px 6px}
+.arm{display:flex}.arm>.lbl{flex:none;width:76px;padding:9px 0 0 10px}.arm+.arm{margin-top:7px}
+.arm>.list{flex:1;background:#fafbfc;border-radius:6px 0 0 6px;padding:1px 6px 1px 0;color:var(--ink)}
+.slot{height:7px;border-radius:4px;margin:0;transition:height .1s}.slot.empty{height:38px;min-width:170px;border:2px dashed #9aa5b1;display:flex;align-items:center;justify-content:center;color:var(--mute);font-size:14px;font-weight:700;margin:3px;cursor:pointer;background:#fff}
+.slot.sel{background:var(--ye)}.slot.empty.sel{border-color:#b98500;background:#fff2c9;color:var(--ink)}
+.dragging .slot:not(.empty){height:18px;background:#dde3e9}.dragging .slot.over,.dragging .slot.empty.over{background:var(--ye)}
+.ghost{position:fixed;z-index:50;pointer-events:none;opacity:.9;transform:translate(-20px,-20px)}
+.note{font-size:14px;color:var(--mute);margin:8px 0 0}
+/* 놀이·표정·퀴즈 */
+.pick{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin:8px 0 14px}.pick.two2{grid-template-columns:1fr 1fr}.pick button,.opt{border:2px solid var(--line);background:#fff;border-radius:10px;padding:12px;font-weight:700}.pick button.sel{border-color:var(--ink);background:#fff2c9}
+.opt{display:block;width:100%;text-align:left;margin-top:8px}.opt:hover:not([disabled]){border-color:var(--ink)}.opt.good{background:#d3f3e8;border-color:var(--gr)}.opt.bad{background:#ffe5df;border-color:var(--re)}
+.dots{display:grid;grid-template-columns:44px repeat(8,1fr);gap:5px;max-width:460px;background:var(--asp);padding:14px;border-radius:14px;color:#fff;align-items:center}.dots span{text-align:center;font-weight:700;font-size:14px;color:var(--ye)}.dots .sum{color:#fff}.dots button{aspect-ratio:1;border:0;border-radius:50%;background:#5f6b78;padding:0}.dots button.on{background:#ff6048}
+footer.wrap{padding-top:4px;padding-bottom:28px;color:var(--mute);font-size:14px}
+@media(max-width:860px){.two,.lab{grid-template-columns:minmax(0,1fr)}.three{grid-template-columns:1fr;gap:8px}.three>div{padding:10px 14px}.panel{padding:13px}.wrap{padding-left:12px;padding-right:12px}h1{font-size:22px}.edit{min-height:200px;padding:10px}}
+@media(prefers-reduced-motion:reduce){*{transition:none!important}}
+
+</style>
+</head>
+<body>
+<header>
+  <div class="wrap top"><h1>알티노 운전 학교</h1><p>코디니 기초 블록으로 배우는 자율주행</p><div id="stamps" aria-live="polite"></div></div>
+  <nav class="wrap" id="nav" aria-label="학습 메뉴"></nav>
+</header>
+<main class="wrap" id="main"></main>
+<footer class="wrap">화면 속 자동차는 연습용이에요. 진짜 알티노는 바닥, 배터리, 밝기에 따라 속도와 센서 값이 달라요.</footer>
+<script>
+/* 가상 알티노: 길이 단위는 cm, 각도는 라디안(0 = 오른쪽, 시계 방향이 +) */
+const CAR = { L: 18, W: 10, base: 11 };
+const SPEED = 0.08;              // 뒷바퀴구동 300 → 초속 24cm (가상 값)
+const SENSORS = {                // 앞쪽 거리, 오른쪽 거리, 보는 방향
+  1: [8, -4, -Math.PI / 6], 2: [9, 0, 0], 3: [8, 4, Math.PI / 6],
+  4: [0, 5, Math.PI / 2], 5: [0, -5, -Math.PI / 2], 6: [-9, 0, Math.PI]
+};
+const irValue = d => Math.round(2000 * Math.exp(-Math.max(0, d) / 3.8));   // 가까울수록 커짐 (0~2000)
+
+function rayRect(x, y, dx, dy, r) {
+  let t0 = 0, t1 = Infinity;
+  for (const [p, d, lo, hi] of [[x, dx, r.x, r.x + r.w], [y, dy, r.y, r.y + r.h]]) {
+    if (Math.abs(d) < 1e-9) { if (p < lo || p > hi) return Infinity; continue; }
+    let a = (lo - p) / d, b = (hi - p) / d; if (a > b) [a, b] = [b, a];
+    t0 = Math.max(t0, a); t1 = Math.min(t1, b); if (t0 > t1) return Infinity;
+  }
+  return t0;
+}
+
+class Sim {
+  constructor(map) {
+    this.map = map; this.W = map.W || 200; this.H = map.H || 130;
+    this.rects = map.rects || []; this.goal = map.goal || null; this.tunnel = map.tunnel || null;
+    [this.x, this.y] = map.start; this.a = (map.start[2] || 0) * Math.PI / 180;
+    this.l = this.r = 0; this.steer = 0; this.light = {}; this.sound = null; this.show = '';
+    this.t = 0; this.dist = 0; this.bump = false; this.ended = false; this.endT = 0; this.still = 0;
+    this.gen = null; this.wait = 0; this.node = null; this.trail = [[this.x, this.y]]; this.mem = {};
+  }
+  load(prog) { this.prog = prog; this.gen = this.exec(prog); this.wait = 0; }
+  *exec(list) {
+    for (const n of list) {
+      this.node = n;
+      if (n.t === 'go') { this.l = +n.l || 0; this.r = +n.r || 0; }
+      else if (n.t === 'steer') this.steer = +n.v;
+      else if (n.t === 'wait') yield Math.max(0.02, +n.s || 0);
+      else if (n.t === 'stop') { this.l = this.r = this.steer = 0; this.light = {}; this.sound = null; this.show = ''; }
+      else if (n.t === 'light') this.light[n.w] = n.on === '켜기';
+      else if (n.t === 'sound') this.sound = n.n === '끄기' ? null : n.n;
+      else if (n.t === 'show') this.show = String(n.text);
+      else if (n.t === 'if') yield* this.exec(this.test(n) ? n.a : n.b);
+      else if (n.t === 'loop') while (true) { yield* this.exec(n.body); yield 0.08; }
+    }
+  }
+  test(n) {
+    const v = this.read(n.s), k = +n.v || 0;
+    return n.op === '>' ? v > k : n.op === '<' ? v < k : v === k;
+  }
+  read(s) { return s === '조도' ? (this.inTunnel() ? 60 : 500) : irValue(this.ray(+s).d); }
+  inTunnel() { const g = this.tunnel; return !!g && this.x > g.x && this.x < g.x + g.w && this.y > g.y && this.y < g.y + g.h; }
+  ray(i) {
+    const [f, s, da] = SENSORS[i], c = Math.cos(this.a), n = Math.sin(this.a);
+    const x = this.x + f * c - s * n, y = this.y + f * n + s * c, dx = Math.cos(this.a + da), dy = Math.sin(this.a + da);
+    let d = Math.min(dx > 0 ? (this.W - x) / dx : dx < 0 ? -x / dx : Infinity, dy > 0 ? (this.H - y) / dy : dy < 0 ? -y / dy : Infinity);
+    for (const r of this.rects) d = Math.min(d, rayRect(x, y, dx, dy, r));
+    return { x, y, dx, dy, d: Math.max(0, d) };
+  }
+  hits(x, y, a) {
+    const c = Math.cos(a), n = Math.sin(a), hl = CAR.L / 2, hw = CAR.W / 2;
+    for (const f of [-hl, -hl / 2, 0, hl / 2, hl]) for (const s of [-hw, 0, hw]) {
+      const px = x + f * c - s * n, py = y + f * n + s * c;
+      if (px < 0 || py < 0 || px > this.W || py > this.H) return true;
+      for (const r of this.rects) if (px > r.x && px < r.x + r.w && py > r.y && py < r.y + r.h) return true;
+    }
+    for (const r of this.rects) for (const [qx, qy] of [[r.x, r.y], [r.x + r.w, r.y], [r.x, r.y + r.h], [r.x + r.w, r.y + r.h]]) {
+      const ex = qx - x, ey = qy - y; if (Math.abs(ex * c + ey * n) < hl && Math.abs(-ex * n + ey * c) < hw) return true;
+    }
+    return false;
+  }
+  get v() { const m = q => Math.abs(q) < 300 ? 0 : Math.max(-1000, Math.min(1000, q)) * SPEED; return [m(this.l), m(this.r)]; }
+  get moving() { const [a, b] = this.v; return a !== 0 || b !== 0; }
+  step(dt) {
+    this.t += dt;
+    if (this.gen && !this.ended) {
+      this.wait -= dt;
+      while (this.wait <= 1e-9) {
+        const r = this.gen.next();
+        if (r.done) { this.ended = true; this.endT = this.t; this.node = null; break; }
+        this.wait += r.value;
+      }
+    }
+    const [vl, vr] = this.v, v = (vl + vr) / 2;
+    const w = v / CAR.base * Math.tan(this.steer * Math.PI / 180) + (vl - vr) / CAR.W * 0.35;
+    const a = this.a + w * dt, x = this.x + v * Math.cos(this.a + w * dt / 2) * dt, y = this.y + v * Math.sin(this.a + w * dt / 2) * dt;
+    if (this.moving && this.hits(x, y, a)) { this.bump = true; this.still += dt; }
+    else { this.x = x; this.y = y; this.a = a; this.dist += Math.abs(v) * dt; this.still = this.moving ? 0 : this.still + dt; }
+    const q = this.trail[this.trail.length - 1];
+    if (Math.hypot(q[0] - this.x, q[1] - this.y) > 2) { this.trail.push([this.x, this.y]); if (this.trail.length > 1500) this.trail.shift(); }
+  }
+  inGoal() { const g = this.goal; return !!g && this.x > g.x && this.x < g.x + g.w && this.y > g.y && this.y < g.y + g.h; }
+}
+
+/* ---------- 그리기 ---------- */
+function drawSim(cv, sim, opt = {}) {
+  const cssW = cv.clientWidth || 600, k = cssW / sim.W, dpr = Math.min(2, window.devicePixelRatio || 1);
+  const pw = Math.round(cssW * dpr), ph = Math.round(sim.H * k * dpr);
+  if (cv.width !== pw || cv.height !== ph) { cv.width = pw; cv.height = ph; cv.style.height = sim.H * k + 'px'; }
+  const g = cv.getContext('2d'); g.setTransform(k * dpr, 0, 0, k * dpr, 0, 0);
+  g.fillStyle = '#39414d'; g.fillRect(0, 0, sim.W, sim.H);
+  g.strokeStyle = '#48525f'; g.lineWidth = .3; g.beginPath();
+  for (let i = 10; i < sim.W; i += 10) { g.moveTo(i, 0); g.lineTo(i, sim.H); }
+  for (let i = 10; i < sim.H; i += 10) { g.moveTo(0, i); g.lineTo(sim.W, i); }
+  g.stroke();
+  const label = (t, x, y, c = '#fff', s = 6) => { g.fillStyle = c; g.font = `700 ${s}px "Malgun Gothic",sans-serif`; g.textAlign = 'center'; g.textBaseline = 'middle'; g.fillText(t, x, y); };
+  if (sim.goal) { const q = sim.goal; g.fillStyle = 'rgba(38,196,150,.35)'; g.fillRect(q.x, q.y, q.w, q.h); g.setLineDash([3, 2]); g.strokeStyle = '#5ff0c4'; g.lineWidth = 1; g.strokeRect(q.x, q.y, q.w, q.h); g.setLineDash([]); label('도착', q.x + q.w / 2, q.y + 6, '#c9ffec'); }
+  if (sim.trail.length > 1) { g.strokeStyle = 'rgba(255,199,44,.75)'; g.lineWidth = .9; g.setLineDash([2.5, 2]); g.beginPath(); sim.trail.forEach((p, i) => i ? g.lineTo(p[0], p[1]) : g.moveTo(p[0], p[1])); g.stroke(); g.setLineDash([]); }
+  for (const r of sim.rects) { g.fillStyle = r.c || '#e9edf1'; g.fillRect(r.x, r.y, r.w, r.h); g.strokeStyle = '#aab4bf'; g.lineWidth = .6; g.strokeRect(r.x, r.y, r.w, r.h); if (r.t) label(r.t, r.x + r.w / 2, r.y + r.h / 2, '#23272e', 5); }
+  if (opt.rays !== false) for (const i of [1, 2, 3, 4, 5, 6]) {
+    const q = sim.ray(i), val = irValue(q.d), d = Math.min(q.d, 22);
+    g.strokeStyle = val > 5 ? 'rgba(255,96,72,.95)' : 'rgba(255,255,255,.28)'; g.lineWidth = val > 5 ? 1 : .5;
+    g.beginPath(); g.moveTo(q.x, q.y); g.lineTo(q.x + q.dx * d, q.y + q.dy * d); g.stroke();
+  }
+  g.save(); g.translate(sim.x, sim.y); g.rotate(sim.a);
+  if (sim.light['전방']) { g.fillStyle = 'rgba(255,240,150,.4)'; g.beginPath(); g.moveTo(9, -4); g.lineTo(38, -15); g.lineTo(38, 15); g.lineTo(9, 4); g.fill(); }
+  g.fillStyle = '#12151a';
+  for (const s of [-1, 1]) { g.fillRect(-7.5, s * 5 - 1.2, 4.5, 2.4); g.save(); g.translate(5, s * 5); g.rotate(sim.steer * Math.PI / 180); g.fillRect(-2.2, -1.2, 4.4, 2.4); g.restore(); }
+  g.fillStyle = sim.bump ? '#d9432a' : '#3f8fdc'; g.beginPath(); g.roundRect(-9, -5, 18, 10, 3); g.fill();
+  g.fillStyle = '#e8f1fa'; g.beginPath(); g.roundRect(1, -3.6, 3, 7.2, 1); g.fill(); g.beginPath(); g.roundRect(-6.5, -3, 2, 6, .8); g.fill();
+  if (sim.l < 0 || sim.light['후진']) { g.fillStyle = '#fff'; g.fillRect(-9.4, -4, .9, 2); g.fillRect(-9.4, 2, .9, 2); }
+  if (sim.light['브레이크']) { g.fillStyle = '#ff4a30'; g.fillRect(-9.6, -4.4, 1.2, 2.6); g.fillRect(-9.6, 1.8, 1.2, 2.6); }
+  g.restore();
+  if (sim.tunnel) { const q = sim.tunnel; g.fillStyle = 'rgba(12,16,26,.62)'; g.fillRect(q.x, q.y, q.w, q.h); label('터널', q.x + q.w / 2, q.y + 7, '#ffd766'); }
+  if (opt.nums) for (const i of [1, 2, 3, 4, 5, 6]) { const [f, s] = SENSORS[i], c = Math.cos(sim.a), n = Math.sin(sim.a), z = 1.75; const X = sim.x + f * z * c - s * z * n * 1.25, Y = sim.y + f * z * n + s * z * c * 1.25; g.fillStyle = irValue(sim.ray(i).d) > 5 ? '#ff6048' : '#fff'; g.beginPath(); g.arc(X, Y, 3, 0, 7); g.fill(); label(i, X, Y + .2, '#23272e', 4.2); }
+  if (sim.show) { const t = sim.show.slice(0, 8), w = 6 + t.length * 5; g.fillStyle = '#23272e'; g.beginPath(); g.roundRect(sim.x - w / 2, sim.y - 21, w, 9, 2); g.fill(); label(t, sim.x, sim.y - 16.3, '#ff6b52', 6); }
+}
+
+const go = (l, r = l) => ({ t: 'go', l, r }), steer = v => ({ t: 'steer', v }), wait = s => ({ t: 'wait', s });
+const loop = (...body) => ({ t: 'loop', body }), iff = (s, op, v, a, b) => ({ t: 'if', s, op, v, a, b });
+const light = (w, on) => ({ t: 'light', w, on });
+
+/* 끝까지 실행한 뒤 도착 칸에 서 있어야 하는 미션 */
+function parkCheck(s) {
+  if (!s.ended) return null;
+  if (s.moving) return s.t > s.endT + 1.2 ? { ok: false, msg: "코드는 끝났는데 자동차가 계속 달려요. 마지막에 뒷바퀴구동 0을 넣어 봐요." } : null;
+  if (s.t < s.endT + .4) return null;
+  return s.inGoal() ? { ok: true } : { ok: false, msg: "초록 칸 안에 서지 못했어요. 시간(초)이나 방향을 바꿔 봐요." };
+}
+const usesIf = s => JSON.stringify(s.prog).includes('"t":"if"');
+const rnd = (a, b) => a + Math.random() * (b - a);
+
+const MISSIONS = [
+  { name: "전진하고 멈추기", goal: "300 속도로 앞으로 달려 초록 칸 안에 멈추세요.", hint: "뒷바퀴구동 300 → 멈추기 1초 → 뒷바퀴구동 0 순서예요. '멈추기 1초' 동안에도 자동차는 계속 달려요.",
+    map: () => ({ start: [40, 65, 0], goal: { x: 53, y: 48, w: 24, h: 34 } }), limit: 15, check: parkCheck, blocks: ['go', 'wait'], sol: [go(300), wait(1), go(0)] },
+  { name: "후진하고 멈추기", goal: "뒤로 달려 초록 칸 안에 멈추세요.", hint: "0보다 작은 수를 넣으면 후진해요. -300으로 2초 달려 봐요.",
+    map: () => ({ start: [140, 65, 0], goal: { x: 80, y: 48, w: 26, h: 34 } }), limit: 15, check: parkCheck, blocks: ['go', 'wait'], sol: [go(-300), wait(2), go(0)] },
+  { name: "왼쪽으로 돌기", goal: "앞으로 달리다가 왼쪽으로 돌아 초록 칸에 멈추세요.", hint: "2초 직진 → 조향 왼쪽으로-20으로 2초 → 조향 중앙으로 1초 → 뒷바퀴구동 0. 숫자는 직접 바꿔 가며 찾아요.",
+    map: () => ({ start: [30, 105, 0], goal: { x: 92, y: 34, w: 32, h: 34 } }), limit: 25, check: parkCheck, blocks: ['go', 'wait', 'steer'],
+    sol: [go(300), wait(2), steer(-20), wait(2), steer(0), wait(1), go(0)] },
+  { name: "장애물 앞에서 멈추기", goal: "벽에 부딪히기 전에 스스로 멈추세요. 벽은 실행할 때마다 자리가 바뀌어요!", hint: "무한 반복하기 안에 '만약'을 넣어요. 적외선-2가 15보다 크면 뒷바퀴구동 0, 아니라면 300이에요.",
+    map: () => ({ start: [25, 65, 0], rects: [{ x: Math.round(rnd(95, 165)), y: 25, w: 12, h: 80, t: '벽' }] }), limit: 25, blocks: ['go', 'loop', 'if', 'wait', 'steer'],
+    check: s => s.dist > 20 && s.still > 1 ? (s.ray(2).d < 30 ? { ok: true } : { ok: false, msg: "벽에서 너무 먼 곳에 멈췄어요. 센서로 벽을 알아채고 멈춰야 해요." }) : s.dist <= 20 && s.t > 4 && !s.moving ? { ok: false, msg: "자동차가 출발하지 않았어요. '아니라면' 칸에 뒷바퀴구동 300을 넣었나요?" } : null,
+    sol: [loop(iff('2', '>', 15, [go(0)], [go(300)]))] },
+  { name: "물러나서 방향 바꾸기", goal: "벽을 만나면 뒤로 물러나며 방향을 바꾸세요. 부딪히지 않고 옆으로 돌아서면 성공이에요.", hint: "적외선-2가 10보다 크면 조향 오른쪽으로-20과 뒷바퀴구동 -300, 아니라면 조향 중앙과 뒷바퀴구동 300이에요.",
+    map: () => ({ start: [40, Math.round(rnd(70, 90)), 0], rects: [{ x: 130, y: 0, w: 12, h: 130, t: '벽' }] }), limit: 40, blocks: ['go', 'steer', 'loop', 'if', 'wait'],
+    check: s => { if (s.ray(2).d < 25) s.mem.saw = true; const turned = Math.abs(Math.atan2(Math.sin(s.a), Math.cos(s.a))); return usesIf(s) && s.mem.saw && turned > .9 ? { ok: true } : null; },
+    sol: [loop(iff('2', '>', 10, [steer(20), go(-300)], [steer(0), go(300)]))] },
+  { name: "요리조리 피해 달리기", goal: "30초 동안 한 번도 부딪히지 않고 달리세요.", hint: "'아니라면' 칸에 새 '만약'을 넣어요. 1번이 막히면 오른쪽으로-10, 3번이 막히면 왼쪽으로-10, 모두 비었으면 중앙이에요.",
+    map: () => ({ start: [30, 65, Math.round(rnd(-15, 15))], rects: [{ x: 88, y: 53, w: 24, h: 24, t: '상자' }] }), limit: 45, blocks: ['go', 'steer', 'loop', 'if', 'wait'],
+    check: s => s.t >= 30 ? (!usesIf(s) ? { ok: false, msg: "부딪히지는 않았지만 센서를 쓰지 않았어요. '만약' 블록으로 장애물을 살펴봐요." } : s.dist > 200 ? { ok: true } : { ok: false, msg: "부딪히지는 않았지만 거의 움직이지 않았어요. 더 달려야 해요." }) : null, clock: 30,
+    sol: [loop(iff('2', '>', 10, [steer(20), go(-300)], [iff('1', '>', 10, [steer(10), go(300)], [iff('3', '>', 10, [steer(-10), go(300)], [steer(0), go(300)])])]))] },
+  { name: "터널에서 불 켜기", goal: "터널 안에서만 앞 라이트를 켜고 도착 칸까지 가세요.", hint: "먼저 뒷바퀴구동 300. 그다음 무한 반복 안에서 센서 조도가 100보다 작으면 라이트 전방 켜기, 아니라면 끄기예요.",
+    map: () => ({ start: [20, 65, 0], tunnel: { x: Math.round(rnd(60, 85)), y: 38, w: 55, h: 54 }, goal: { x: 160, y: 42, w: 32, h: 46 } }), limit: 25, blocks: ['go', 'loop', 'if', 'light', 'wait'],
+    check: s => { const dt = 1 / 60, on = !!s.light['전방']; if (s.inTunnel()) { s.mem.in = (s.mem.in || 0) + dt; if (on) s.mem.lit = (s.mem.lit || 0) + dt; } else if (on && s.t > .5) s.mem.waste = (s.mem.waste || 0) + dt;
+      if (!s.inGoal()) return null; if ((s.mem.lit || 0) < s.mem.in * .8) return { ok: false, msg: "터널 안이 어두웠어요. 조도 값이 작을 때 라이트를 켜요." };
+      return (s.mem.waste || 0) > .6 ? { ok: false, msg: "밝은 곳에서도 라이트가 켜져 있었어요. '아니라면' 칸에서 꺼 줘요." } : { ok: true }; },
+    sol: [go(300), loop(iff('조도', '<', 100, [light('전방', '켜기')], [light('전방', '끄기')]))] },
+  { name: "자유 운전", free: true, goal: "모든 블록을 써서 마음껏 달려 보세요. 벽에 닿으면 자동차가 멈춰 서요.", hint: "경적(소리)을 울리고, 모둠 이름을 띄우고, 우리 동네를 한 바퀴 돌아 봐요.",
+    map: () => ({ start: [25, 110, 0], rects: [{ x: 50, y: 35, w: 38, h: 40, t: '시장' }, { x: 120, y: 30, w: 34, h: 30, t: '학교' }, { x: 125, y: 85, w: 30, h: 22, t: '병원' }] }), limit: 180,
+    blocks: ['go', 'steer', 'wait', 'loop', 'if', 'light', 'sound', 'show', 'stop'], check: () => null,
+    sol: [{ t: 'sound', n: '도' }, wait(1), { t: 'sound', n: '끄기' }, { t: 'show', text: '콜버스' }, go(300), wait(2), { t: 'stop' }] }
+];
+
+/* 막힌 센서 → [전진 1 / 후진 -1, 왼쪽 -1 / 중앙 0 / 오른쪽 1] */
+const CASES = [
+  { on: [], name: "막힌 곳이 없어요", v: 1, s: 0, why: "막힌 곳이 없으니 똑바로 달리면 돼요." },
+  { on: [1], name: "왼쪽 앞만 막혔어요", v: 1, s: 1, why: "왼쪽 앞이 막혔으니 비어 있는 오른쪽으로 살짝 피해요." },
+  { on: [3], name: "오른쪽 앞만 막혔어요", v: 1, s: -1, why: "오른쪽 앞이 막혔으니 비어 있는 왼쪽으로 살짝 피해요." },
+  { on: [1, 2, 3], name: "앞이 모두 막혔어요", v: -1, s: 0, why: "앞은 모두 막히고 양옆은 비었으니 똑바로 물러나요." },
+  { on: [1, 2], name: "왼쪽 앞이 넓게 막혔어요", v: -1, s: -1, why: "왼쪽으로 꺾고 후진하면 자동차 앞이 비어 있는 오른쪽을 향해요." },
+  { on: [2, 3], name: "오른쪽 앞이 넓게 막혔어요", v: -1, s: 1, why: "오른쪽으로 꺾고 후진하면 자동차 앞이 비어 있는 왼쪽을 향해요." },
+  { on: [1, 2, 3, 4], name: "앞과 오른쪽이 막혔어요", v: -1, s: 1, why: "오른쪽으로 꺾고 후진하면 자동차 앞이 비어 있는 왼쪽을 향해요." },
+  { on: [1, 2, 3, 5], name: "앞과 왼쪽이 막혔어요", v: -1, s: -1, why: "왼쪽으로 꺾고 후진하면 자동차 앞이 비어 있는 오른쪽을 향해요." }
+];
+
+const QUIZ = [
+  ["자율주행이 계속 반복하는 세 가지 일은?", ["감지 → 판단 → 동작", "동작 → 충전 → 정지", "판단 → 청소 → 감지"], 0, "센서로 감지하고, 코드로 판단하고, 바퀴로 동작해요."],
+  ["장애물이 가까워지면 적외선 센서 값은?", ["작아져요", "커져요", "변하지 않아요"], 1, "가까우면 적외선이 많이 돌아와 값이 커져요."],
+  ["왼쪽 앞을 보는 적외선 센서는?", ["1번", "3번", "6번"], 0, "자동차 뒤에서 앞을 보고 왼쪽부터 1, 2, 3번이에요."],
+  ["뒷바퀴구동에 -300을 넣으면?", ["멈춰요", "앞으로 가요", "뒤로 가요"], 2, "0보다 작은 수는 후진이에요."],
+  ["달리는 중에 '멈추기 1초'를 만나면 자동차는?", ["바로 멈춰요", "1초 동안 계속 달려요", "뒤로 가요"], 1, "다음 블록으로 넘어가지 않고 1초를 기다릴 뿐, 바퀴는 계속 돌아요."],
+  ["장애물을 계속 확인하려면 '만약' 블록을 어디에 넣을까요?", ["무한 반복하기 안", "시작버튼 위", "코드 맨 끝"], 0, "반복 안에 있어야 쉬지 않고 확인해요."],
+  ["왼쪽으로 돈 다음 똑바로 가려면?", ["조향 왼쪽으로-20", "조향 중앙", "라이트 켜기"], 1, "조향을 중앙으로 돌려놓지 않으면 계속 돌아요."],
+  ["콜버스는 어떤 버스일까요?", ["정해진 시간에만 오는 버스", "승객이 부르면 찾아오는 버스", "학생만 타는 버스"], 1, "정해진 노선과 시간표 없이, 부르면 가까운 정류장으로 와요."]
+];
+
+const $ = (s, r = document) => r.querySelector(s);
+function el(tag, attrs = {}, ...kids) {
+  const e = document.createElement(tag);
+  for (const [k, v] of Object.entries(attrs)) {
+    if (k.startsWith('on')) e.addEventListener(k.slice(2), v); else if (k === 'class') e.className = v;
+    else if (v === true) e.setAttribute(k, ''); else if (v !== false && v != null) e.setAttribute(k, v);
+  }
+  e.append(...kids.flat().filter(x => x != null)); return e;
+}
+const KEY = 'altino-drive-v1';
+let S = { done: {}, progs: {}, face: null };
+try { S = Object.assign(S, JSON.parse(localStorage.getItem(KEY) || '{}')); } catch (e) { }
+const save = () => { try { localStorage.setItem(KEY, JSON.stringify(S)); } catch (e) { } };
+const clone = o => JSON.parse(JSON.stringify(o));
+
+const TABS = [['sensor', '1. 센서', sensorPage], ['block', '2. 운전 연습', blockPage], ['think', '3. 판단 놀이', thinkPage], ['code', '4. 코딩 실습', codePage], ['face', '5. 표정 만들기', facePage], ['quiz', '6. 퀴즈', quizPage]];
+const codeDone = () => MISSIONS.every((m, i) => m.free || S.done['m' + i]);
+const isDone = id => id === 'code' ? codeDone() : !!S.done[id];
+let tick = null, raf = 0, last = 0;
+function loopFrame(now) { const dt = Math.min(.1, (now - last) / 1000 || 0); last = now; if (tick) tick(dt); raf = requestAnimationFrame(loopFrame); }
+function mark(id) { if (!S.done[id]) { S.done[id] = 1; save(); } drawNav(); }
+let tab = 'sensor';
+function drawNav() {
+  $('#nav').replaceChildren(...TABS.map(([id, n]) => el('button', { 'aria-current': id === tab ? 'page' : null, onclick: () => open(id) }, n + (isDone(id) ? ' ✓' : ''))));
+  const nv = $('#nav'), cur = $('[aria-current]', nv); nv.scrollLeft = cur.offsetLeft - nv.offsetLeft - 40;
+  $('#stamps').textContent = `완료 ${TABS.filter(t => isDone(t[0])).length} / ${TABS.length}`;
+}
+function open(id) { if (!TABS.some(t => t[0] === id)) id = 'sensor'; tab = id; tick = null; beep(null); history.replaceState(null, '', '#' + id); drawNav(); const m = $('#main'); m.replaceChildren(); TABS.find(t => t[0] === id)[2](m); }
+
+/* 소리 */
+let AC, osc, mute = false; const NOTE = { 도: 262, 레: 294, 미: 330, 파: 349, 솔: 392, 라: 440, 시: 494 };
+function beep(n) {
+  if (osc && osc.n === (mute ? null : n)) return; if (osc) { try { osc.o.stop(); } catch (e) { } osc = null; }
+  if (!n || mute) return; try { AC = AC || new AudioContext(); const o = AC.createOscillator(), g = AC.createGain(); g.gain.value = .06; o.type = 'triangle'; o.frequency.value = NOTE[n]; o.connect(g).connect(AC.destination); o.start(); osc = { o, n }; } catch (e) { }
+}
+function valueBar(box, sim, withLight) {
+  const list = [1, 2, 3, 4, 5, 6].map(i => [`${i}번`, sim.read(i), 10]); if (withLight) list.push(['조도', sim.read('조도'), Infinity]);
+  while (box.children.length < list.length) box.append(el('div', {}, el('span'), el('b')));
+  list.forEach(([n, v, h], i) => { const d = box.children[i]; d.children[0].textContent = n; d.children[1].textContent = v; d.className = v > h ? 'hot' : ''; });
+}
+
+/* ---------- 1 센서 ---------- */
+function sensorPage(m) {
+  const sim = new Sim({ W: 110, H: 80, start: [55, 40, 0], rects: [{ x: 90, y: 32, w: 14, h: 14, t: '상자' }] }), box = sim.rects[0], seen = new Set();
+  const cv = el('canvas', { class: 'drag', tabindex: 0, role: 'img', 'aria-label': '자동차 둘레로 상자를 옮기는 그림. 방향키로도 옮길 수 있어요.' }), vals = el('div', { class: 'vals' });
+  const name = { 1: '왼쪽 앞', 2: '가운데 앞', 3: '오른쪽 앞', 4: '오른쪽 옆', 5: '왼쪽 옆', 6: '뒤' };
+  const lis = [1, 2, 3, 4, 5, 6].map(i => el('li', {}, `${i}번: ${name[i]}`)), msg = el('div', { class: 'msg', 'aria-live': 'polite' }, '상자를 자동차 가까이로 끌어 보세요.');
+  const place = (x, y) => { const ox = box.x, oy = box.y; box.x = Math.max(0, Math.min(sim.W - box.w, x)); box.y = Math.max(0, Math.min(sim.H - box.h, y)); if (sim.hits(sim.x, sim.y, sim.a)) { box.x = ox; box.y = oy; } upd(); };
+  function upd() {
+    drawSim(cv, sim, { nums: true }); valueBar(vals, sim);
+    const hot = [1, 2, 3, 4, 5, 6].filter(i => sim.read(i) > 10); hot.forEach(i => { seen.add(i); lis[i - 1].className = 'on'; });
+    if (hot.length) { const b = hot.reduce((p, i) => sim.read(i) > sim.read(p) ? i : p); msg.textContent = `${b}번 센서(${name[b]})가 상자를 알아챘어요. 값은 ${sim.read(b)}! 더 가까이 대면 값이 커져요.`; msg.className = 'msg no'; }
+    else { msg.textContent = '상자가 멀어서 센서 값이 작아요. 더 가까이 끌어 보세요.'; msg.className = 'msg'; }
+    if (seen.size === 6) { mark('sensor'); msg.textContent += ' 센서 6개를 모두 찾았어요!'; msg.className = 'msg ok'; }
+  }
+  let off = null; const pt = e => { const r = cv.getBoundingClientRect(), k = sim.W / r.width; return [(e.clientX - r.left) * k, (e.clientY - r.top) * k]; };
+  cv.onpointerdown = e => { cv.setPointerCapture(e.pointerId); const [x, y] = pt(e); const inBox = x > box.x - 5 && x < box.x + box.w + 5 && y > box.y - 5 && y < box.y + box.h + 5; off = inBox ? [x - box.x, y - box.y] : [box.w / 2, box.h / 2]; place(x - off[0], y - off[1]); };
+  cv.onpointermove = e => { if (off) { const [x, y] = pt(e); place(x - off[0], y - off[1]); } }; cv.onpointerup = cv.onpointercancel = () => off = null;
+  cv.onkeydown = e => { const d = { ArrowLeft: [-3, 0], ArrowRight: [3, 0], ArrowUp: [0, -3], ArrowDown: [0, 3] }[e.key]; if (d) { e.preventDefault(); place(box.x + d[0], box.y + d[1]); } };
+  m.append(el('h2', {}, '자동차의 눈, 적외선 센서'), el('p', { class: 'lead' }, '자율주행 자동차는 세 가지 일을 쉬지 않고 반복해요.'),
+    el('div', { class: 'three' }, el('div', { style: 'background:var(--ye);color:var(--ink)' }, el('b', {}, '감지'), '센서로 장애물을 살펴요'), el('div', { style: 'background:var(--bl)' }, el('b', {}, '판단'), '코드가 어떻게 할지 정해요'), el('div', { style: 'background:var(--gr)' }, el('b', {}, '동작'), '바퀴와 조향 장치가 움직여요')),
+    el('div', { class: 'two' }, el('div', { class: 'panel' }, cv, vals, msg), el('div', { class: 'panel' }, el('h3', {}, '상자를 끌어서 센서 6개를 모두 찾아요'), el('ul', { class: 'check' }, lis), el('p', { class: 'note' }, '자동차는 오른쪽을 보고 있어요. 번호는 자동차 뒤에서 앞을 보고 왼쪽부터 세요.'))));
+  upd(); window.onresize = () => tab === 'sensor' && drawSim(cv, sim, { nums: true });
+}
+
+/* ---------- 2 운전 연습 ---------- */
+function blockPage(m) {
+  let sim = new Sim({ W: 160, H: 100, start: [80, 50, 0] }); const got = new Set(), cv = el('canvas', { role: 'img', 'aria-label': '운전 연습장' });
+  const items = [['f', '전진하기 (0보다 큰 수)'], ['b', '후진하기 (0보다 작은 수)'], ['l', '왼쪽으로 꺾고 달리기'], ['r', '오른쪽으로 꺾고 달리기'], ['s', '달리다가 0으로 멈추기']], lis = Object.fromEntries(items.map(([k, t]) => [k, el('li', {}, t)]));
+  const msg = el('div', { class: 'msg', 'aria-live': 'polite' }, '뒷바퀴구동 값을 바꿔 보세요.');
+  const sp = el('input', { type: 'range', min: -1000, max: 1000, step: 100, value: 0, style: 'width:100%', 'aria-label': '뒷바퀴구동 값' }), sv = el('b', {}, '0');
+  const st = steerSelect(0, v => { sim.steer = v; say(); });
+  function say() { const v = +sp.value; sv.textContent = v; sim.l = sim.r = v; const d = sim.steer < 0 ? '왼쪽' : sim.steer > 0 ? '오른쪽' : '';
+    msg.textContent = v === 0 ? (d ? `앞바퀴가 ${d}으로 꺾였지만 움직이지는 않아요. 뒷바퀴구동이 0이니까요.` : '0이면 멈춰요.') : Math.abs(v) < 300 ? '힘이 약해서 움직이지 못해요. 바닥에서는 보통 300은 되어야 해요.' : `${v > 0 ? '앞으로' : '뒤로'} 달려요. 모터 출력은 ${Math.abs(v) / 10}%${d ? `, 조향은 ${d}이에요.` : '예요.'}`; }
+  sp.oninput = say; const set = v => { sp.value = v; say(); };
+  tick = dt => { const mv = sim.moving; for (let i = 0; i < 4; i++) sim.step(dt / 4);
+    if (mv) { sim.mem.run = (sim.mem.run || 0) + dt; if (sim.mem.run > .4) { got.add(sim.l > 0 ? 'f' : 'b'); if (sim.steer < 0) got.add('l'); if (sim.steer > 0) got.add('r'); sim.mem.ran = 1; } } else { if (sim.mem.ran && sim.l === 0) got.add('s'); sim.mem.run = 0; }
+    if (sim.bump) { msg.textContent = '벽에 닿았어요! 반대로 움직이거나 처음 자리로 돌아가요.'; sim.bump = false; }
+    got.forEach(k => lis[k].className = 'on'); if (got.size === 5 && !S.done.block) mark('block'); drawSim(cv, sim, { rays: false }); };
+  m.append(el('h2', {}, '두 블록으로 운전해요'), el('p', { class: 'lead' }, '뒷바퀴구동은 달리고 멈추는 힘, 조향은 앞바퀴의 방향이에요.'),
+    el('div', { class: 'two' }, el('div', { class: 'panel' }, cv, msg), el('div', { class: 'panel' },
+      el('div', { class: 'blk gr' }, '뒷바퀴구동 좌·우', sv), el('div', { class: 'mt' }, sp), el('div', { class: 'row' }, ...[-300, 0, 300, 500].map(v => el('button', { class: 'btn', onclick: () => set(v) }, String(v)))),
+      el('div', { class: 'blk gr mt' }, '조향', st), el('div', { class: 'row mt' }, el('button', { class: 'btn', onclick: () => { const s = sim.steer; sim = new Sim(sim.map); sim.steer = s; set(0); } }, '처음 자리로')),
+      el('h3', { style: 'margin-top:18px' }, '모두 해 보세요'), el('ul', { class: 'check' }, items.map(i => lis[i[0]])))));
+}
+const STEER = [[0, '중앙'], ...[5, 10, 15, 20].map(v => [-v, `왼쪽으로-${v}`]), ...[5, 10, 15, 20].map(v => [v, `오른쪽으로-${v}`])];
+function sel(opts, val, on, label) { const s = el('select', { 'aria-label': label, onchange: () => on(s.value) }, opts.map(o => { const [v, t] = Array.isArray(o) ? o : [o, o]; return el('option', { value: v, selected: String(v) === String(val) }, t); })); return s; }
+const steerSelect = (v, on) => sel(STEER, v, x => on(+x), '조향 방향');
+
+/* ---------- 3 판단 놀이 ---------- */
+function caseMap(c) { const r = [], on = c.on, f = [1, 2, 3].filter(i => on.includes(i)); // 자동차는 위를 보고 있음
+    if (f.length) { const a = on.includes(1) ? -14 : on.includes(2) ? -5 : 7, b = on.includes(3) ? 14 : on.includes(2) ? 5 : -7; r.push({ x: 60 + a, y: 24, w: b - a, h: 6 }); }
+    if (on.includes(4)) r.push({ x: 76, y: 30, w: 6, h: 19 }); if (on.includes(5)) r.push({ x: 38, y: 30, w: 6, h: 19 }); return { W: 120, H: 100, start: [60, 46, -90], rects: r }; }
+function thinkPage(m) {
+  let order = CASES.map((c, i) => i), k = 0, right = 0, v = null, s = null, sim = null, moveT = 0, locked = false;
+  const cv = el('canvas', { role: 'img' }), q = el('h3', { 'aria-live': 'polite' }), msg = el('div', { class: 'msg', 'aria-live': 'polite' }), vb = el('div', { class: 'pick two2' }), sb = el('div', { class: 'pick' }), next = el('button', { class: 'btn main', onclick: act });
+  function show() { const c = CASES[order[k]]; sim = new Sim(caseMap(c)); v = s = null; locked = false; moveT = 0; q.textContent = `${k + 1} / ${CASES.length}. ${c.name}`; cv.setAttribute('aria-label', c.name); msg.textContent = '전진할까요, 후진할까요? 조향은 어느 쪽일까요?'; msg.className = 'msg'; next.textContent = '정답 확인'; pick(); }
+  function pick() { vb.replaceChildren(...[[1, '전진'], [-1, '후진']].map(([x, t]) => el('button', { class: v === x ? 'sel' : '', 'aria-pressed': String(v === x), onclick: () => { if (!locked) { v = x; pick(); } } }, t))); sb.replaceChildren(...[[-1, '왼쪽'], [0, '중앙'], [1, '오른쪽']].map(([x, t]) => el('button', { class: s === x ? 'sel' : '', 'aria-pressed': String(s === x), onclick: () => { if (!locked) { s = x; pick(); } } }, t))); }
+  function act() {
+    if (locked) { k++; if (k >= CASES.length) return end(); return show(); }
+    if (v == null || s == null) { msg.textContent = '위와 아래에서 하나씩 골라 주세요.'; return; }
+    const c = CASES[order[k]], ok = v === c.v && s === c.s; if (ok) right++; locked = true; msg.className = 'msg ' + (ok ? 'ok' : 'no'); msg.textContent = (ok ? '맞았어요! ' : `이렇게 움직여요: ${c.v > 0 ? '전진' : '후진'}, ${['왼쪽', '중앙', '오른쪽'][c.s + 1]}. `) + c.why;
+    sim.steer = c.s * (c.v > 0 ? 10 : 20); sim.l = sim.r = c.v * 300; moveT = c.v > 0 ? .7 : 1; next.textContent = k + 1 < CASES.length ? '다음 문제' : '결과 보기';
+  }
+  function end() { q.textContent = `${CASES.length}문제 중 ${right}문제를 맞혔어요`; msg.className = 'msg ok'; if (right >= 6) { mark('think'); msg.textContent = '자동차처럼 판단할 수 있어요! 이제 코드로 만들어 봐요.'; } else msg.textContent = '6문제 이상 맞히면 완료예요. 한 번 더 해 볼까요?'; next.textContent = '다시 하기'; k = -1; right = 0; order.sort(() => Math.random() - .5); locked = true; }
+  tick = dt => { if (moveT > 0) { moveT -= dt; sim.step(dt); if (moveT <= 0) sim.l = sim.r = 0; } drawSim(cv, sim, { nums: false }); };
+  m.append(el('h2', {}, '내가 자동차라면?'), el('p', { class: 'lead' }, '자동차는 위쪽을 보고 있어요. 빨간 선이 나오는 센서가 장애물을 알아챘어요.'), el('div', { class: 'two' }, el('div', { class: 'panel' }, cv), el('div', { class: 'panel' }, q, el('div', {}, '움직임'), vb, el('div', {}, '조향'), sb, next, msg))); show();
+}
+
+/* ---------- 4 코딩 실습 ---------- */
+let mi = 0;
+const MAKE = { go: () => go(300), steer: () => steer(0), wait: () => wait(1), stop: () => ({ t: 'stop' }), loop: () => loop(), if: () => iff('2', '>', 10, [], []), light: () => light('전방', '켜기'), sound: () => ({ t: 'sound', n: '도' }), show: () => ({ t: 'show', text: '안녕' }) };
+const PNAME = { go: ['gr', '뒷바퀴구동'], steer: ['gr', '조향'], wait: ['bl', '멈추기 (초)'], loop: ['bl', '무한 반복하기'], if: ['bl', '만약 / 아니라면'], stop: ['gr', '정지 모두'], light: ['gr', '라이트'], sound: ['gr', '소리'], show: ['gr', '표시하기'] };
+function codePage(m) {
+  const M = MISSIONS[mi]; let prog = S.progs[mi] ? clone(S.progs[mi]) : [], hist = [], sel1 = { list: prog, i: prog.length }, sim = new Sim(M.map()), running = false, fast = 1, els = new Map(), acc = 0, lit = null, helped = false;
+  const cv = el('canvas', { role: 'img', 'aria-label': '가상 알티노 주행 화면' }), vals = el('div', { class: 'vals' }), msg = el('div', { class: 'msg', 'aria-live': 'polite' }), edit = el('div', { class: 'edit' });
+  const runB = el('button', { class: 'btn main', onclick: () => running ? halt('멈췄어요.') : run() }), undoB = el('button', { class: 'btn', onclick: undo }, '되돌리기');
+  const say = (t, c = '') => { msg.textContent = t; msg.className = 'msg ' + c; };
+  const keep = () => { S.progs[mi] = clone(prog); save(); };
+  const snap = () => { hist.push(JSON.stringify(prog)); if (hist.length > 60) hist.shift(); };
+  function undo() { if (!hist.length) return; prog = JSON.parse(hist.pop()); sel1 = { list: prog, i: prog.length }; keep(); draw(); }
+  function insert(n, list, i) { if (running) halt(); snap(); list.splice(i, 0, n); sel1 = n.t === 'loop' ? { list: n.body, i: 0 } : n.t === 'if' ? { list: n.a, i: 0 } : { list, i: i + 1 }; keep(); draw(); }
+  function remove(list, i) { if (running) halt(); snap(); list.splice(i, 1); sel1 = { list, i }; keep(); draw(); }
+  const contains = (n, list) => ['body', 'a', 'b'].some(k => n[k] && (n[k] === list || n[k].some(c => contains(c, list))));
+  function num(n, k, label, min, max, step = 1) { const i = el('input', { type: 'number', value: n[k], min, max, step, 'aria-label': label, inputmode: min < 0 ? 'text' : 'decimal' }); i.onchange = () => { snap(); let v = parseFloat(i.value); if (!isFinite(v)) v = 0; n[k] = Math.max(min, Math.min(max, v)); i.value = n[k]; keep(); }; return i; }
+  const ch = (n, k, o, l) => sel(o, n[k], v => { snap(); n[k] = k === 'v' ? +v : v; keep(); }, l);
+  function inner(n) {
+    if (n.t === 'go') return ['뒷바퀴구동 좌:', num(n, 'l', '왼쪽 바퀴 값', -1000, 1000, 100), '우:', num(n, 'r', '오른쪽 바퀴 값', -1000, 1000, 100)];
+    if (n.t === 'steer') return ['조향', ch(n, 'v', STEER, '조향 방향')]; if (n.t === 'wait') return ['멈추기', num(n, 's', '초', 0, 60, .1), '초']; if (n.t === 'stop') return ['정지 모두'];
+    if (n.t === 'light') return ['라이트', ch(n, 'w', ['전방', '브레이크', '후진'], '라이트 종류'), ch(n, 'on', ['켜기', '끄기'], '켜기 끄기')]; if (n.t === 'sound') return ['소리 4-옥타브', ch(n, 'n', [...Object.keys(NOTE), '끄기'], '음')];
+    const i = el('input', { class: 'w', value: n.text, maxlength: 8, 'aria-label': '표시할 글자' }); i.onchange = () => { snap(); n.text = i.value; keep(); }; return ['표시하기 “', i, '”'];
+  }
+  function node(n, list, i) {
+    const grip = el('span', { class: 'grip', title: '끌어서 옮기기', 'aria-hidden': 'true' }, '⠿'), del = el('button', { class: 'del', 'aria-label': '블록 지우기', onclick: e => { e.stopPropagation(); remove(list, i); } }, '×'); let e;
+    if (n.t === 'loop') e = el('div', { class: 'node box' }, el('div', { class: 'head' }, grip, '무한 반복하기', del), el('div', { class: 'arm' }, el('div', { class: 'lbl', style: 'width:26px' }), lst(n.body)));
+    else if (n.t === 'if') e = el('div', { class: 'node box' }, el('div', { class: 'head' }, grip, '만약', el('span', { class: 'cap' }, '센서', ch(n, 's', [...[1, 2, 3, 4, 5, 6].map(x => [x, '적외선-' + x]), '조도'], '센서 고르기')), ch(n, 'op', ['>', '<', '='], '비교'), num(n, 'v', '기준 숫자', 0, 2000), del), el('div', { class: 'arm' }, el('div', { class: 'lbl' }, '하기'), lst(n.a)), el('div', { class: 'arm' }, el('div', { class: 'lbl' }, '아니라면'), lst(n.b)));
+    else e = el('div', { class: `node blk ${PNAME[n.t][0]}` }, grip, ...inner(n), del);
+    e.addEventListener('click', ev => { if (ev.target.closest('.node') !== e || ev.target.closest('select,input,button,.slot')) return; sel1 = { list, i: i + 1 }; draw(); });
+    grip.addEventListener('pointerdown', ev => drag(ev, n, { list, i })); els.set(n, e); return e;
+  }
+  function slot(list, i) { const s = el('div', { class: 'slot' + (list.length ? '' : ' empty') + (sel1.list === list && sel1.i === i ? ' sel' : ''), onclick: ev => { ev.stopPropagation(); sel1 = { list, i }; draw(); } }, list.length ? '' : '여기에 블록 넣기'); s._at = { list, i }; return s; }
+  function lst(list) { const d = el('div', { class: 'list' }, slot(list, 0)); list.forEach((n, i) => d.append(node(n, list, i), slot(list, i + 1))); return d; }
+  function draw() { els = new Map(); const sc = [edit.scrollLeft, edit.scrollTop]; edit.replaceChildren(el('div', { class: 'blk pu' }, '시작버튼을 클릭했을 때'), lst(prog)); [edit.scrollLeft, edit.scrollTop] = sc; undoB.disabled = !hist.length; runB.textContent = running ? '멈춤' : '실행'; runB.className = 'btn ' + (running ? 'stop' : 'main'); }
+  function drag(ev, n, from) { // from 이 없으면 새 블록
+    if (ev.button) return; ev.preventDefault(); const x0 = ev.clientX, y0 = ev.clientY; let g = null, over = null;
+    const mv = e => { if (!g) { if (Math.hypot(e.clientX - x0, e.clientY - y0) < 6) return; const [c] = PNAME[n.t]; g = el('div', { class: `ghost blk ${c}` }, PNAME[n.t][1]); document.body.append(g); document.body.classList.add('dragging'); }
+      g.style.left = e.clientX + 'px'; g.style.top = e.clientY + 'px'; let best = null, bd = 60; for (const s of edit.querySelectorAll('.slot')) { if (from && contains(n, s._at.list)) continue; const r = s.getBoundingClientRect(), dx = Math.max(r.left - e.clientX, 0, e.clientX - r.right), dy = Math.abs(e.clientY - (r.top + r.height / 2)), d = dx + dy + (r.left < e.clientX ? (e.clientX - r.left) * .02 : 0); if (d < bd) { bd = d; best = s; } }
+      if (over !== best) { over?.classList.remove('over'); best?.classList.add('over'); over = best; } };
+    const up = e => { removeEventListener('pointermove', mv); removeEventListener('pointerup', up); removeEventListener('pointercancel', up); document.body.classList.remove('dragging'); g?.remove(); over?.classList.remove('over');
+      if (e.type === 'pointercancel') return; if (!g) { if (!from) insert(n, sel1.list, sel1.i); return; } if (!over) return; let { list, i } = over._at;
+      if (from) { if (running) halt(); snap(); from.list.splice(from.i, 1); if (list === from.list && i > from.i) i--; list.splice(i, 0, n); sel1 = { list, i: i + 1 }; keep(); draw(); } else insert(n, list, i); };
+    addEventListener('pointermove', mv); addEventListener('pointerup', up); addEventListener('pointercancel', up);
+  }
+  function run() { if (!prog.length) { say('먼저 블록을 넣어 주세요.', 'no'); return; } sim = new Sim(M.map()); sim.load(prog); running = true; acc = 0; say('달리는 중이에요…'); draw(); if (matchMedia('(max-width:860px)').matches) cv.scrollIntoView({ block: 'nearest', behavior: 'smooth' }); }
+  function halt(t) { running = false; beep(null); lit?.classList.remove('run'); lit = null; if (t) say(t); draw(); }
+  tick = dt => {
+    if (running) { acc += dt * fast; let res = null; while (acc >= 1 / 60 && !res) { acc -= 1 / 60; sim.step(1 / 60); res = judge(M, sim); }
+      const e = els.get(sim.node); if (e !== lit) { lit?.classList.remove('run'); e?.classList.add('run'); lit = e; } beep(sim.sound); if (M.clock) msg.textContent = `부딪히지 않고 ${Math.floor(sim.t)}초 / ${M.clock}초`;
+      if (res) { halt(); if (res.ok) { mark('m' + mi); say(codeDone() ? '성공! 모든 미션을 끝냈어요. 자율주행 코딩을 할 수 있어요!' : '성공! 다음 미션으로 가 볼까요?', 'ok'); misBar(); } else say(res.msg, res.ok === null ? '' : 'no'); } }
+    drawSim(cv, sim); valueBar(vals, sim, true);
+  };
+  const bar = el('div', { class: 'mis' }); function misBar() { bar.replaceChildren(...MISSIONS.map((x, i) => el('button', { class: i === mi ? 'sel' : '', 'aria-pressed': String(i === mi), onclick: () => { mi = i; open('code'); } }, `${x.free ? '' : i + 1 + '. '}${x.name} `, S.done['m' + i] ? el('span', { class: 'st' }, '✓') : ''))); }
+  const pal = el('div', { class: 'pal' }, M.blocks.map(t => { const b = el('button', { class: `blk ${PNAME[t][0]}` }, '+ ' + PNAME[t][1]); b.addEventListener('pointerdown', e => drag(e, MAKE[t](), null)); b.addEventListener('keydown', e => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); insert(MAKE[t](), sel1.list, sel1.i); } }); return b; }));
+  const fastB = el('button', { class: 'btn', onclick: () => { fast = fast === 1 ? 2 : fast === 2 ? 4 : 1; fastB.textContent = `빠르기 ${fast}배`; } }, '빠르기 1배'), muteB = el('button', { class: 'btn', onclick: () => { mute = !mute; muteB.textContent = mute ? '소리 켜기' : '소리 끄기'; } }, mute ? '소리 켜기' : '소리 끄기');
+  const solB = el('button', { class: 'btn', onclick: () => { if (!helped) { helped = true; say('힌트: ' + M.hint); solB.textContent = '예시 코드 넣기'; return; } snap(); prog = clone(M.sol); sel1 = { list: prog, i: prog.length }; keep(); if (running) halt(); draw(); say('예시 코드를 넣었어요. 실행해 보고 숫자를 바꿔 봐요.'); } }, '힌트 보기');
+  m.append(el('h2', {}, '코디니 블록으로 코딩해요'), bar, el('div', { class: 'lab' },
+    el('div', { class: 'panel' }, el('h3', {}, M.name), el('p', { class: 'lead', style: 'margin-bottom:10px' }, M.goal), cv, el('div', { class: 'row mt' }, runB, fastB, solB, M.blocks.includes('sound') ? muteB : null), msg, vals),
+    el('div', { class: 'panel' }, el('p', { class: 'note', style: 'margin:0 0 8px' }, '블록을 누르면 노란 자리에 들어가요. 끌어다 놓아도 돼요.'), pal, edit, el('div', { class: 'row mt' }, undoB, el('button', { class: 'btn', onclick: () => { if (!prog.length) return; if (running) halt(); snap(); prog = []; sel1 = { list: prog, i: 0 }; keep(); draw(); } }, '모두 지우기')))));
+  misBar(); draw(); say(S.done['m' + mi] ? '이미 성공한 미션이에요. 다른 방법으로도 해 봐요.' : '블록을 넣고 실행을 눌러 보세요.');
+}
+function judge(M, s) {
+  if (s.bump) return M.free ? { ok: null, msg: '벽에 닿았어요. 코드를 고쳐 다시 달려 봐요.' } : { ok: false, msg: '쾅! 부딪혔어요. 센서 값이나 시간, 방향을 살펴봐요.' };
+  const r = M.check(s); if (r) return r;
+  if (M.free && s.ended && !s.moving && s.t > s.endT + .3) return { ok: null, msg: '운전이 끝났어요.' };
+  if (!M.free && s.ended && !s.moving && s.t > s.endT + 1.5) return { ok: false, msg: '코드가 끝났어요. 계속 살피려면 무한 반복하기 안에 넣어야 해요.' };
+  return s.t > M.limit ? { ok: M.free ? null : false, msg: '시간이 다 되었어요. 코드를 다시 살펴봐요.' } : null;
+}
+
+/* ---------- 5 표정 ---------- */
+const BITS = [128, 64, 32, 16, 8, 4, 2, 1], SMILE = [60, 66, 169, 133, 133, 169, 66, 60];
+function facePage(m) {
+  let v = S.face ? S.face.slice() : Array(8).fill(0); const grid = el('div', { class: 'dots' }), out = el('p', { style: 'font-weight:700;font-size:18px' }), l1 = el('li', {}, '맨 왼쪽 줄의 숫자를 65로 만들기'), l2 = el('li', {}, '여섯 줄 이상 켜서 나만의 표정 만들기'), got = new Set();
+  function draw(edit) {
+    if (v[0] === 65) got.add(1); if (edit && v.filter(Boolean).length >= 6) got.add(2); if (got.has(1)) l1.className = 'on'; if (got.has(2)) l2.className = 'on'; if (got.size === 2 && !S.done.face) mark('face');
+    if (!grid.children.length) { BITS.forEach((b, r) => { grid.append(el('span', {}, String(b))); for (let c = 0; c < 8; c++) grid.append(el('button', { 'aria-label': `${c + 1}번째 줄 ${b}`, onclick: () => { v[c] ^= b; S.face = v.slice(); save(); draw(true); } })); }); grid.append(el('span', { class: 'sum' }, '합')); for (let c = 0; c < 8; c++) grid.append(el('span', { class: 'sum' })); }
+    const bs = grid.querySelectorAll('button'); BITS.forEach((b, r) => { for (let c = 0; c < 8; c++) { const on = !!(v[c] & b); bs[r * 8 + c].className = on ? 'on' : ''; bs[r * 8 + c].setAttribute('aria-pressed', String(on)); } }); [...grid.querySelectorAll('.sum')].slice(1).forEach((s, c) => s.textContent = v[c]); out.textContent = v.join(', ');
+  }
+  const set = a => { v = a.slice(); S.face = v.slice(); save(); draw(false); };
+  m.append(el('h2', {}, '도트매트릭스로 표정을 보여줘요'), el('p', { class: 'lead' }, '세로 한 줄이 숫자 하나예요. 켠 칸 옆의 노란 숫자를 모두 더해요.'), el('div', { class: 'two' }, el('div', { class: 'panel' }, grid, el('div', { class: 'row mt' }, el('button', { class: 'btn', onclick: () => set(SMILE) }, '웃는 얼굴 보기'), el('button', { class: 'btn', onclick: () => set(Array(8).fill(0)) }, '모두 끄기'))), el('div', { class: 'panel' }, el('h3', {}, '해 보세요'), el('ul', { class: 'check' }, l1, l2), el('h3', { style: 'margin-top:18px' }, "코디니 '표시하기' 블록에 넣을 숫자"), out, el('p', { class: 'note' }, '숫자 칸이 8개인 표시하기 블록에 왼쪽부터 차례로 넣어요.')))); draw(false);
+}
+
+/* ---------- 6 퀴즈 ---------- */
+function quizPage(m) {
+  let k = 0, right = 0; const p = el('div', { class: 'panel', style: 'max-width:720px' }); m.append(el('h2', {}, '퀴즈로 확인해요'), el('p', { class: 'lead' }, '8문제 중 6문제 이상 맞히면 완료예요.'), p);
+  function show() {
+    if (k >= QUIZ.length) { const ok = right >= 6; if (ok) mark('quiz'); p.replaceChildren(el('h3', {}, `${QUIZ.length}문제 중 ${right}문제를 맞혔어요`), el('div', { class: 'msg ' + (ok ? 'ok' : '') }, ok ? '훌륭해요! 이제 진짜 알티노로 달려 봐요.' : '조금만 더! 앞의 활동을 다시 보고 도전해요.'), el('button', { class: 'btn main mt', onclick: () => { k = right = 0; show(); } }, '다시 풀기')); return; }
+    const [q, o, a, why] = QUIZ[k], msg = el('div', { class: 'msg', 'aria-live': 'polite' }, '알맞은 답을 고르세요.'), next = el('button', { class: 'btn main mt', disabled: true, onclick: () => { k++; show(); } }, k + 1 < QUIZ.length ? '다음 문제' : '결과 보기');
+    const bs = o.map((t, i) => el('button', { class: 'opt', onclick: () => { bs.forEach(b => b.disabled = true); bs[a].classList.add('good'); if (i === a) right++; else bs[i].classList.add('bad'); msg.className = 'msg ' + (i === a ? 'ok' : 'no'); msg.textContent = (i === a ? '맞았어요! ' : '아쉬워요. ') + why; next.disabled = false; } }, t)); p.replaceChildren(el('h3', {}, `${k + 1} / ${QUIZ.length}. ${q}`), ...bs, msg, next);
+  } show();
+}
+
+/* ---------- 점검: 콘솔에서 checkAll() → 빈 배열이면 정상 ---------- */
+function simulate(M, prog) { const s = new Sim(M.map()); s.load(prog); for (let i = 0; i < 60 * (M.limit + 5); i++) { s.step(1 / 60); const r = judge(M, s); if (r) return { ...r, t: s.t, dist: s.dist }; } return { ok: false, msg: '끝나지 않음' }; }
+function checkAll(rep = 100) {
+  const bad = [];
+  MISSIONS.forEach((M, i) => { let f = 0, why = ''; for (let k = 0; k < rep; k++) { const r = simulate(M, clone(M.sol)); if (!(M.free ? r.ok === null && r.msg === '운전이 끝났어요.' : r.ok)) { f++; why = r.msg + ' t=' + r.t; } } if (f) bad.push(`미션 ${i + 1} 예시 실패 ${f}/${rep}: ${why}`); if (!M.free) { if (simulate(M, [go(300)]).ok) bad.push(`미션 ${i + 1}: 직진만 해도 통과`); if (simulate(M, [go(0)]).ok) bad.push(`미션 ${i + 1}: 가만히 있어도 통과`); }
+    const used = JSON.stringify(M.sol).match(/"t":"(\w+)"/g).map(x => x.slice(5, -1)); used.forEach(u => { if (!M.blocks.includes(u)) bad.push(`미션 ${i + 1}: 꾸러미에 ${u} 없음`); }); });
+  CASES.forEach(c => { const s = new Sim({ W: 400, H: 400, start: [200, 200, 0] }); s.steer = c.s * 20; s.l = s.r = c.v * 300; for (let i = 0; i < 30; i++) s.step(1 / 60); const turn = Math.abs(s.a) < 1e-6 ? 0 : Math.sign(s.a), L = c.on.includes(1) + c.on.includes(5), R = c.on.includes(3) + c.on.includes(4), want = Math.sign(L - R); if (turn !== want) bad.push(`판단 ${c.name}: 장애물 쪽으로 돎`); });
+  CASES.forEach(c => { const s = new Sim(caseMap(c)), on = [1, 2, 3, 4, 5, 6].filter(i => s.read(i) > 10); if (String(on) !== String(c.on)) bad.push(`판단 ${c.name}: 그림 센서 ${on}`); s.steer = c.s * (c.v > 0 ? 10 : 20); s.l = s.r = c.v * 300; for (let i = 0; i < 60 * (c.v > 0 ? .7 : 1); i++) s.step(1 / 60); if (s.bump) bad.push(`판단 ${c.name}: 정답대로 가도 부딪힘`); });
+  QUIZ.forEach((q, i) => { if (q[1][q[2]] == null || new Set(q[1]).size !== q[1].length) bad.push(`퀴즈 ${i + 1}`); }); if (irValue(3) <= irValue(10) || irValue(0) !== 2000) bad.push('센서 값'); return bad;
+}
+window.checkAll = checkAll;
+open(location.hash.slice(1)); raf = requestAnimationFrame(loopFrame);
+
+</script>
+</body>
+</html>
