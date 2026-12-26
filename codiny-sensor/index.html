@@ -24,6 +24,7 @@ button:active{transform:translateY(1px)}button:disabled{opacity:.45;cursor:defau
 .row{display:flex;flex-wrap:wrap;gap:10px;align-items:center}
 .bar{background:#16181c;color:#fff}.bar .w{display:flex;flex-wrap:wrap;gap:4px 22px;align-items:center;padding-block:10px}
 .logo{font-size:25px;text-decoration:none;color:var(--y);margin-right:auto}.bar nav{display:flex;gap:18px}.bar nav a{text-decoration:none;font-size:18px;padding:10px 0}.bar nav a:hover{text-decoration:underline}
+.bar .pick{flex-basis:100%;display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:8px}.bar .pick a{display:flex;align-items:center;justify-content:center;gap:8px;min-height:44px;padding:4px 6px;border:2px solid #4b5261;border-radius:10px;font-size:17px;white-space:nowrap}.bar .pick a:hover{text-decoration:none;border-color:var(--y)}.pick img{width:30px;height:30px;object-fit:contain;background:#fff;border-radius:6px}.bar nav [aria-current]{color:var(--y)}.bar .pick [aria-current]{background:var(--y);border-color:var(--y);color:#16181c}
 .bar button{color:#fff;border-color:#6b7280;font-size:16px}.bar button[aria-pressed=true]{background:var(--y);color:#16181c;border-color:var(--y)}
 .mut{color:var(--mut);font-size:16px}
 /* 첫 화면 */
@@ -97,7 +98,8 @@ details{border-top:2px solid var(--line);padding:12px 0}details:last-of-type{bor
 .chs{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:16px;margin-top:22px}.chs a{background:var(--soft);border-radius:16px;padding:18px;text-decoration:none;display:flex;flex-direction:column}.chs a:hover{box-shadow:0 0 0 3px var(--y)}.chs p{margin:0 0 12px}.chs small{margin-top:auto;color:var(--mut);font-size:15px}.lv{color:light-dark(#a86d0b,#ffc21a);letter-spacing:2px}
 .think{list-style:decimal;padding-left:28px}.think li{padding:3px 0}
 @media(max-width:820px){.two,.build{grid-template-columns:minmax(0,1fr)}.map{grid-template-columns:minmax(0,1fr)}.map>svg.cab{display:none}.map .mid{order:-1;max-width:420px;margin:auto}.life,.chs{grid-template-columns:repeat(2,minmax(0,1fr))}.steps a{font-size:17px;padding:10px}}
-@media(max-width:560px){.how,.chs{grid-template-columns:minmax(0,1fr)}.how div+div{border-left:0;border-top:2px solid var(--line)}.life button{font-size:18px}.build svg{height:240px}.pn .btn{font-size:16px;padding:8px 12px}}
+@media(max-width:820px){.bar .pick{grid-template-columns:repeat(3,minmax(0,1fr));gap:6px}}
+@media(max-width:560px){.bar .pick a{font-size:15px;gap:5px;padding:3px}.pick img{width:24px;height:24px}.how,.chs{grid-template-columns:minmax(0,1fr)}.how div+div{border-left:0;border-top:2px solid var(--line)}.life button{font-size:18px}.build svg{height:240px}.pn .btn{font-size:16px;padding:8px 12px}}
 @media print{:root{color-scheme:light}.bar,.steps,.pn,.noprint,.stage,.done{display:none!important}body{font-size:12pt}main{padding:0}.two{display:block}.build{grid-template-columns:repeat(2,minmax(0,1fr));gap:14px}.build svg{height:180px}.build li,.sec h2,.code{break-inside:avoid}.sec{margin-top:16px}*{print-color-adjust:exact;-webkit-print-color-adjust:exact}.ph img{height:60px;width:60px}}
 
 </style>
@@ -107,6 +109,7 @@ details{border-top:2px solid var(--line);padding:12px 0}details:last-of-type{bor
  <a class="logo" href="#home">센서 탐험대</a>
  <nav aria-label="메뉴"><a href="#sort">나누기 놀이</a><a href="#ch">도전 미션</a></nav>
  <button type="button" id="snd" aria-pressed="false">말소리 켜기</button>
+ <nav class="pick" id="pick" aria-label="부품 고르기"></nav>
 </div></header>
 <main id="app" class="w" tabindex="-1"></main>
 <script>
@@ -501,8 +504,10 @@ function cables(){const m=$('.map'),s=m&&$('.cab',m);if(!s||getComputedStyle(s).
  s.innerHTML=$$('.pt',m).map(c=>{const q=c.getBoundingClientRect(),t=T[c.dataset.p],o=q.left<b.left,g=o?1:-1,x=(o?q.right:q.left)-r.left,y=q.top+q.height/2-r.top,X=b.left-r.left+t[0]*k,Y=b.top-r.top+t[1]*k,d=`M${x} ${y}C${x+g*55} ${y} ${X-g*110*k} ${Y} ${X} ${Y}`;return `<path d="${d}" fill="none" stroke="#16181c" stroke-width="7"/><path d="${d}" fill="none" stroke="#e4e7ec" stroke-width="4"/>`}).join('')}
 addEventListener('resize',cables);addEventListener('load',cables);document.fonts&&document.fonts.ready.then(cables);
 
+$('#pick').innerHTML=PARTS.map(p=>`<a href="#${p.id}/0"><img src="${PHOTO[p.pic]}" alt="">${p.name}</a>`).join('');
 function route(first){if(cur){cur.stop();cur=null}const[a,b]=location.hash.slice(1).split('/'),p=PARTS.find(x=>x.id==a);
  if(p)VIEW.part(p,clamp(b,0,5));else if(a=='sort')VIEW.sort();else if(a=='ch')VIEW.ch(b);else VIEW.home();
+ $$('.bar nav a').forEach(x=>x.hash.slice(1).split('/')[0]==a?x.setAttribute('aria-current','page'):x.removeAttribute('aria-current'));
  document.title=(p?p.name+' · ':'')+'코디니 센서 탐험대';if(first!==true){scrollTo(0,0);app.focus({preventScroll:true})}}
 addEventListener('hashchange',route);
 $('#snd').onclick=e=>{SOUND=!SOUND;e.target.setAttribute('aria-pressed',SOUND);e.target.textContent=SOUND?'말소리 끄기':'말소리 켜기';if(SOUND)voice('안녕하세요!')};
