@@ -31,6 +31,7 @@
 | IoT 키트 | `codiny-blueprint/` | 코디니 설계도 만들기 |
 | IoT 키트 | `codiny-sensor/` | 코디니 센서 탐험대 |
 | 자율주행(알티노) | `altino-drive/` | 알티노 운전 학교 |
+| 자율주행(알티노) | `altino-mission/` | 알티노 미션 챌린지 |
 | 큐브 | `cube-333/` | 333 큐브 8단계 연습장 |
 | 큐브 | `ai-cube/` | AI코딩큐브 미션 |
 | AI 원리 | `ai-teach/` | AI 가르치기 놀이 |
