@@ -53,7 +53,7 @@
 | --- | --- |
 | `teacher/class-helper/` | 수업 도우미 (번호 명단·결석, 타이머, 발표자 뽑기, 모둠 만들기) |
 | `teacher/quiz-show/` | 퀴즈 쇼 (모둠 대항 화면 퀴즈, 드론 기초 60문항 내장) |
-| `teacher/contest-board/` | 수업 대회 진행판 (순서 뽑기, 타이머, 점수판, 토너먼트, 시상대) |
+| `teacher/contest-board/` | 수업 대회 진행판 (순서 뽑기, 타이머, 점수판, 토너먼트, 시상대, 상장 그림 저장) |
 | `teacher/level-check/` | 급수 심사표 (번호별 급수 심사, 표를 그림으로 저장) |
 | `teacher/certificate/` | 수료증·상장 만들기 (명단으로 한 번에, PDF 인쇄) |
 

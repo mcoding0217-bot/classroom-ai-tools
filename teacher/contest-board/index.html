@@ -48,6 +48,7 @@ label.f{display:grid;gap:4px;justify-items:start}label.f>span{font-family:Jua,sa
 .pr{margin-top:8mm}.pr td,.pr th{border:1px solid #8b94ab;padding:2mm 3mm}
 @media(max-width:900px){.board{grid-template-columns:minmax(0,1fr)}.pts{grid-template-columns:repeat(2,minmax(0,1fr))}}
 .ctr .lead{margin:0 auto}.duel{font-size:clamp(40px,7vw,80px);padding:20px 44px;border-radius:26px}
+#awn{width:100%;max-width:420px;font:30px Jua,sans-serif;min-height:64px;border-color:var(--k)}.pvw{display:block;width:100%;aspect-ratio:1754/1240;border:1px solid var(--line);border-radius:6px}summary{cursor:pointer;font:18px Jua,sans-serif;padding:8px 0}
 </style>
 </head>
 <body>
@@ -136,7 +137,7 @@ const roundName=(R,i)=>{const c=R[i].length;return c===1?'결승':c===2?'준결�
 let T={run:false,t0:0,acc:0},pen=0;
 const now=()=>T.acc+(T.run?performance.now()-T.t0:0);
 window.goHome=()=>{T={run:false,t0:0,acc:0};D.step='home';save();draw()};
-function draw(){el('#bar').innerHTML=D.step==='home'?'':`<button class="btn" data-act="home">종목 바꾸기</button>`;({home,setup,play,cup:cupView,podium}[D.step]||home)()}
+function draw(){el('#bar').innerHTML=D.step==='home'?'':`<button class="btn" data-act="home">종목 바꾸기</button>`;({home,setup,play,cup:cupView,podium,award}[D.step]||home)()}
 function home(){const going=D.order.length&&(D.cup||Object.keys(D.rec).length);
  app.innerHTML=`<div class="stack"><div><h1>오늘은 어떤 대회를 할까요?</h1><p class="lead">종목을 고르면 순서 뽑기부터 시상까지 이어져요.</p></div>
  ${going?`<div class="say ok row">${G().i} ${G().t} 대회가 진행 중이에요. <button class="btn go" data-act="resume">이어서 하기</button></div>`:''}
@@ -152,7 +153,7 @@ function setup(){const g=G(),roster=(()=>{try{return JSON.parse(localStorage.get
  <div class="row"><button class="btn go big" data-act="start">🎲 순서 뽑고 시작하기</button><span id="warn" class="mut"></span></div></div>`}
 function start(){const ns=nums(),need=D.mode==='team'?D.tn:2;if(ns.length<Math.max(2,need)){el('#warn').textContent=`참가할 사람이 ${Math.max(2,need)}명은 있어야 해요.`;return}
  if(D.mode==='team'){D.teams=Array.from({length:D.tn},(_,i)=>({name:`${i+1}팀`,m:[]}));shuffle(ns).forEach((x,i)=>D.teams[i%D.tn].m.push(x));D.teams.forEach(t=>t.m.sort((a,b)=>a-b))}
- const ks=shuffle(D.mode==='team'?D.teams.map((_,i)=>i):ns);D.order=ks;D.rec={};D.tb={};D.cup=null;D.up=1;
+ const ks=shuffle(D.mode==='team'?D.teams.map((_,i)=>i):ns);D.order=ks;D.rec={};D.tb={};D.cup=null;D.up=1;NAMES={};who1=null;
  if(G().kind==='cup'){D.cup=makeCup(ks);D.step='cup'}else{if(G().kind==='star')D.rounds=1;D.cur=nextCell();D.step='play'}resetT();save();draw();cheer()}
 function resetT(){T={run:false,t0:0,acc:0};pen=0}
 function panel(){const g=G(),[k,i]=D.cur,a=(D.rec[k]||[])[i];
@@ -180,9 +181,33 @@ let shown=0;
 function podium(){const W=winners(),has=n=>W.filter(x=>x.rank===n),st=[3,2,1].filter(n=>has(n).length);
  const col=n=>`<div class="pd p${n}"><div class="nm">${shown>=st.indexOf(n)+1&&has(n).length?has(n).map(x=>`<b>${label(x.k)}</b>${x.r?`<span>${showRes(x.r)}</span>`:''}`).join(''):has(n).length?'<b>?</b>':''}</div>${has(n).length?`<div class="bx">${['','🥇','🥈','🥉'][n]}<br>${has(n).length>1&&G().kind!=='cup'?'공동 ':''}${n}등</div>`:''}</div>`;
  app.innerHTML=`<div class="stack"><div class="ctr"><h1>${G().i} ${G().t} 시상식</h1>${W.length?'':'<p class="lead">아직 기록이 없어요.</p>'}</div><div class="pods">${col(2)}${col(1)}${col(3)}</div>
- <div class="row mid">${shown<st.length?`<button class="btn go big" data-act="open">${st[shown]}등 발표하기</button>`:`<button class="btn" data-act="print">🖨 결과 인쇄하기</button><button class="btn go" data-act="new">새 대회 하기</button>`}<button class="btn" data-act="back">점수판으로</button></div></div>`}
+ <div class="row mid">${shown<st.length?`<button class="btn go big" data-act="open">${st[shown]}등 발표하기</button>`:`${W.length?'<button class="btn go big" data-act="award">🏅 상장 만들기</button>':''}<button class="btn" data-act="print">🖨 결과 인쇄하기</button><button class="btn" data-act="new">새 대회 하기</button>`}<button class="btn" data-act="back">점수판으로</button></div></div>`}
 function resultSheet(){const R=G().kind==='cup'?winners():ranking();return`<h1>${G().i} ${G().t} 결과</h1><p>${today()} · 참가 ${D.order.length}${D.mode==='team'?'팀':'명'}</p><table class="tb pr"><thead><tr><th>순위</th><th>이름</th><th>결과</th></tr></thead><tbody>${R.map(x=>`<tr><td>${x.rank||'-'}</td><td>${label(x.k)}${D.mode==='team'?` (${D.teams[x.k].m.map(n=>n+'번').join(', ')})`:''}</td><td>${showRes(x.r)}</td></tr>`).join('')}</tbody></table>`}
+/* ---------- 상장 그림: 1754×1240 (A4 가로 비율). 이름은 저장하지 않는다 ---------- */
+let NAMES={},who1=null,aseq=0,CV=null;
+const AW={1:['🥇','#a86a00','#fff3c4'],2:['🥈','#4c5f86','#e8eef8'],3:['🥉','#a04e1c','#fde8d8']};
+const plain=k=>D.mode==='team'?D.teams[k].name:k+'번',nameOf=x=>(NAMES[x.k]||'').trim()||plain(x.k);
+const placeOf=x=>(G().kind!=='cup'&&winners().filter(y=>y.rank===x.rank).length>1?'공동 ':'')+x.rank+'등';
+const certSet=()=>{try{return JSON.parse(localStorage.getItem('lesson-level-certificate-v1'))||{}}catch(e){return{}}},setOf=k=>D[k]??certSet()[k]??''; // 급수증에 넣은 기관·선생님 이름을 이어 쓴다
+async function drawAward(){const me=++aseq,x=who1,[md,c1,c2]=AW[x.rank],nm=nameOf(x),pl=placeOf(x),t=G().t,rec=x.r?'기록  '+showRes(x.r):['','우승','준우승','준결승 진출'][x.rank],m1=`위 ${D.mode==='team'?'팀':'사람'}은 수업 대회 ‘${t}’에서`,m2=`즐겁게 도전하여 ${pl}을 하였으므로 이 상장을 드립니다.`,foot=[setOf('date')||today(),setOf('org'),(setOf('who')||'담당')+' 선생님'].filter(Boolean).join('      ');
+ await needFonts(['상장',nm,pl,rec,m1,m2,foot].join(''));if(me!==aseq)return;
+ const c=document.createElement('canvas'),g=c.getContext('2d'),W=1754,X=W/2;c.width=W;c.height=1240;
+ g.fillStyle=c2;g.fillRect(0,0,W,1240);g.fillStyle='#fff';g.fillRect(34,34,W-68,1172);g.strokeStyle=c1;g.lineWidth=9;g.strokeRect(54,54,W-108,1132);g.lineWidth=2;g.strokeRect(70,70,W-140,1100);
+ put1(g,md,X,185,150,400);put1(g,'상  장',X,350,140,1000,JUA,c1);
+ put1(g,nm,X,520,100,1100,JUA);g.fillStyle=c1;g.fillRect(X-330,586,660,4);
+ g.font=`60px ${JUA}`;const tx=`${pl}   ${rec}`,bw=Math.min(1300,g.measureText(tx).width+120);g.fillStyle=c2;g.beginPath();g.roundRect(X-bw/2,640,bw,120,60);g.fill();put1(g,tx,X,702,60,bw-80,JUA,c1);
+ put1(g,m1,X,850,52,1450);put1(g,m2,X,930,52,1450);put1(g,foot,X,1095,46,1450,JUA);
+ CV=c;const i=el('#pv');if(i){i.src=c.toDataURL('image/png');i.alt=`${t} ${pl} 상장, 받는 사람 ${nm}`}}
+function award(){const W=winners();if(!W.length){D.step='podium';return podium()}who1=W.find(x=>who1&&x.k===who1.k)||W[0];
+ app.innerHTML=`<div class="stack"><div><h1>🏅 상장 만들기</h1><p class="lead">받는 사람을 고르고 이름을 써요. 저장하면 그림으로 간직할 수 있어요.</p></div>
+ <div class="two"><div class="stack"><section class="stack"><h2>1. 받는 사람</h2>${chips('aw',W.map(x=>[x.k,`${AW[x.rank][0]} ${label(x.k)}`]),who1.k)}</section>
+ <section class="stack"><h2>2. 이름</h2><input type="text" id="awn" maxlength="14" autocomplete="off" value="${esc(NAMES[who1.k]||'')}" placeholder="여기에 이름을 써요" aria-label="상장에 넣을 이름"><p class="mut">비워 두면 이렇게 들어가요: ${label(who1.k)}. 이름은 이 기기에 남지 않아요.</p></section>
+ <details><summary>선생님 설정</summary><div class="row">${[['org','기관 이름',24,''],['who','선생님 이름',12,''],['date','날짜',20,today()]].map(([k,n,m,ph])=>`<label class="f"><span>${n}</span><input type="text" maxlength="${m}" data-aset="${k}" placeholder="${ph}" value="${esc(setOf(k))}"></label>`).join('')}</div></details></div>
+ <div class="stack"><img id="pv" class="pvw" alt=""><button class="btn go big" data-act="saveaw">💾 상장 저장하기</button><p id="msg" aria-live="polite"></p><button class="btn" data-act="podium2">시상식으로 돌아가기</button></div></div></div>`;drawAward()}
 /* ---------- 누르기 ---------- */
+on('click','aw',k=>{who1=winners().find(x=>String(x.k)===k);draw()});
+on('input','aset',(k,t)=>{D[k]=t.value;save();drawAward()});
+document.addEventListener('input',e=>{if(e.target.id==='awn'){NAMES[who1.k]=e.target.value;el('#msg').textContent='';el('#msg').className='';drawAward()}});
 const going=()=>D.order.length&&(G().kind==='cup'?D.cup:Object.keys(D.rec).length);
 on('click','game',k=>{if(going()&&!confirm(`진행 중인 ${G().t} 기록을 지우고 새 대회를 시작할까요?`))return;D.g=k;D.rounds=GAMES[k].rounds;D.pen=GAMES[k].pen??0;D.order=[];D.rec={};D.cup=null;D.step='setup';save();draw()});
 on('click','mode',m=>{D.mode=m;save();draw()});
@@ -198,7 +223,7 @@ on('change','team',(k,t)=>{D.teams[k].name=t.value.trim()||`${+k+1}팀`;save();d
 on('click','win',s=>{const [r,m,x]=s.split(',').map(Number);putWin(D.cup,r,m,D.cup[r][m][x]);save();draw();tone(784,.2)});
 on('click','act',a=>{const recd=()=>{const h=el('#hand');return h&&h.value!==''?Math.max(0,+h.value):now()/1000};
  ({home:goHome,resume(){D.step=G().kind==='cup'?'cup':'play';draw()},start,run:toggle,zero(){resetT();tick()},rec(){const t=r2(recd());if(t>0)put({t,p:pen})},dnf(){put({dnf:1})},starok(){D.cur=nextCell()||D.cur;tone(784,.2);save();draw()},
- duel(){const g=tied();duel={rank:g[0].rank,ks:g.map(x=>x.k),win:[]};duelView()},podium(){shown=0;D.step='podium';save();draw()},back(){D.step=G().kind==='cup'?'cup':'play';save();draw()},open(){shown++;const W=winners(),n=[3,2,1].filter(r=>W.some(x=>x.rank===r)).length;if(shown>=n){cheer();confetti()}else tone(600,.3);draw()},print(){printSheet(resultSheet())},new(){D.order=[];D.rec={};D.cup=null;goHome()}}[a]||(()=>{}))()});
+ duel(){const g=tied();duel={rank:g[0].rank,ks:g.map(x=>x.k),win:[]};duelView()},podium(){shown=0;D.step='podium';save();draw()},back(){D.step=G().kind==='cup'?'cup':'play';save();draw()},open(){shown++;const W=winners(),n=[3,2,1].filter(r=>W.some(x=>x.rank===r)).length;if(shown>=n){cheer();confetti()}else tone(600,.3);draw()},award(){who1=null;D.step='award';save();draw()},podium2(){D.step='podium';save();draw()},async saveaw(){await drawAward();await saveCanvas(CV,cleanName(`${G().t} ${placeOf(who1)} 상장 ${nameOf(who1)}`));el('#msg').className='say ok';el('#msg').textContent=SAVED;cheer();confetti()},print(){printSheet(resultSheet())},new(){D.order=[];D.rec={};D.cup=null;goHome()}}[a]||(()=>{}))()});
 document.addEventListener('input',e=>{if(e.target.id==='hand')el('#recb').disabled=e.target.value===''?(T.run||!T.acc):!(+e.target.value>0)});
 document.addEventListener('keydown',e=>{if(e.code==='Space'&&el('#clock')&&!e.target.matches('input,select')){e.preventDefault();if(!e.repeat)toggle()}});
 document.addEventListener('keyup',e=>{if(e.code==='Space'&&el('#clock')&&e.target.matches('button'))e.preventDefault()});
