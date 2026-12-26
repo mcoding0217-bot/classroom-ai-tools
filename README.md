@@ -11,6 +11,7 @@
 | 동영상 프롬프트 | `webtoon-maker/` | 4컷 웹툰 애니메이션 만들기 |
 | 동영상 프롬프트 | `ai-emoticon/` | 움직이는 AI 이모티콘 만들기 |
 | 파이썬 파이게임 | `pgzero-ai-buddy/` | 게임 만들기 재료 |
+| 파이썬 파이게임 | `pygame-image-prompt/` | 파이게임 그림 프롬프트 만들기 |
 | 파이썬 파이게임 | `cat-fish-game/` | 고양이 생선 먹기 게임 만들기 |
 | 파이썬 파이게임 | `space-bomb-game/` | 우주선 폭탄 피하기 게임 만들기 |
 | AI 바이브코딩 | `vibe-bomb-game/` | 1탄: 우주선 폭탄 피하기 |

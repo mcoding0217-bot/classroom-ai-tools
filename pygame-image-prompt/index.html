@@ -1,0 +1,745 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>파이게임 그림 프롬프트</title>
+<meta name="claude:search" content="파이썬 파이게임에 넣을 투명 배경 그림(스프라이트)을 AI에게 부탁하는 프롬프트를 만드는 수업용 도구입니다. 플레이어, 악당, 아이템, 장애물, 총알, 발판, 꾸미기, 버튼을 고르면 추천 크기가 정해지고, 하늘색 게임 화면에서 실제 크기를 미리 봅니다. 받은 그림의 배경을 지우고 크기를 맞춰 PNG로 저장하고, 파이게임 코드도 복사할 수 있습니다.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Jua&family=Gowun+Dodum&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light dark;
+--bg:light-dark(#5cc6f5,#0c2136);--ink:light-dark(#0d2438,#eef6fc);--sub:light-dark(#48606f,#a9c1d2);
+--card:light-dark(#fff,#16334d);--soft:light-dark(#e6f5fd,#20435f);--line:light-dark(#bcdcec,#38607f);
+--main:light-dark(#1b3fa8,#a9c6ff);--onmain:light-dark(#fff,#0c2136);--hot:light-dark(#c93a10,#ff9468);--onhot:light-dark(#fff,#2a0d02);
+--ck1:#fff;--ck2:#d5dde3}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:17px/1.55 "Gowun Dodum","Malgun Gothic",sans-serif;overflow-x:clip;word-break:keep-all;overflow-wrap:anywhere}
+h1,h2,h3,button,legend,label,.jua{font-family:Jua,"Malgun Gothic",sans-serif;font-weight:400}
+.wrap{max-width:1240px;margin:0 auto;padding:0 max(4vw,16px)}
+header{padding:28px 0 18px}
+h1{font-size:clamp(32px,5vw,50px);line-height:1.08;margin:0 0 8px}
+header p{margin:0;max-width:38em}
+h2{font-size:28px;line-height:1.15;margin:0 0 6px}
+h3{font-size:20px;margin:0}
+p{margin:0 0 12px}
+.note{color:var(--sub);font-size:15px}
+button{font-size:18px;color:inherit;cursor:pointer;min-height:44px}
+:focus-visible{outline:3px solid var(--hot);outline-offset:2px}
+.cats{display:grid;grid-template-columns:repeat(8,minmax(0,1fr));gap:8px;margin-bottom:16px}
+.cats button{border:0;border-radius:16px;background:var(--card);padding:10px 4px;line-height:1.2}
+.cats span{display:block;font-size:28px;line-height:1.25}
+.cats button[aria-pressed=true]{background:var(--main);color:var(--onmain)}
+.desk{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.05fr);gap:18px;align-items:start}
+.card{background:var(--card);border-radius:24px;padding:clamp(18px,2.6vw,30px)}
+.right{position:sticky;top:12px}
+.stage{position:relative;width:100%;border-radius:14px;overflow:hidden;container-type:inline-size;background:linear-gradient(#9fe0ff,#e4f7ff 80%)}
+.stage>svg.bg{position:absolute;inset:0;width:100%;height:100%}
+.stage.ck>svg.bg{display:none}
+.stage.ck,.ck2{background:repeating-conic-gradient(var(--ck2) 0 25%,var(--ck1) 0 50%) 0 0/20px 20px}
+.sp{position:absolute}
+.sp svg,.sp img{display:block;width:100%;height:100%;overflow:visible}
+.sp.now{outline:2px dashed #c93a10;outline-offset:2px;z-index:3}
+.sp.now b{position:absolute;left:50%;transform:translateX(-50%);bottom:calc(100% + 5px);background:#c93a10;color:#fff;font:400 14px/1 Jua,sans-serif;padding:4px 7px;border-radius:6px;white-space:nowrap}
+.sp.now.top b{bottom:auto;top:calc(100% + 5px)}
+.sp.now.edge b{left:auto;right:0;transform:none}
+.bar{display:flex;flex-wrap:wrap;gap:8px;align-items:center;justify-content:space-between;margin:12px 0}
+.lock{display:inline-flex;gap:8px;align-items:center;background:var(--soft);border-radius:999px;padding:7px 14px;font-family:Jua,sans-serif}
+.lock i{width:20px;height:20px;border-radius:5px;background-size:10px 10px!important;border:1px solid #8296a3}
+.size{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px}
+fieldset{border:0;margin:0 0 20px;padding:0}
+legend,label.t{display:block;font-size:19px;padding:0;margin:0 0 8px}
+legend small,label.t small{font:14px "Gowun Dodum",sans-serif;color:var(--sub);margin-left:6px}
+.chips{display:flex;flex-wrap:wrap;gap:8px}
+.chip{border:2px solid var(--line);border-radius:14px;background:var(--card);padding:5px 12px;font-size:17px;display:inline-flex;align-items:center;justify-content:center;gap:6px}
+.chip:hover{border-color:var(--main)}
+.chip[aria-pressed=true]{background:var(--main);border-color:var(--main);color:var(--onmain)}
+.chip i{width:18px;height:18px;border-radius:50%;border:1px solid #6b7f8c}
+.chip.z{flex-direction:column;gap:0;line-height:1.2;padding:6px 4px}
+.chip.z small{font:14px "Gowun Dodum",sans-serif}
+input[type=text],input[type=number],textarea{width:100%;font:16px/1.5 "Gowun Dodum",sans-serif;color:var(--ink);background:var(--soft);border:2px solid var(--line);border-radius:12px;padding:9px 12px;min-height:46px}
+.chips+input{margin-top:8px}
+.wh{display:flex;gap:8px;align-items:center;margin-top:10px;flex-wrap:wrap}
+.wh input{width:92px}.wh .f{flex:1 1 180px;display:flex;align-items:center;gap:6px}.wh .f input{width:auto;flex:1}
+.b{border:0;border-radius:999px;background:var(--main);color:var(--onmain);padding:8px 22px;min-height:50px;font-size:19px}
+.b.hot{background:var(--hot);color:var(--onhot)}
+.b.line{background:transparent;color:var(--ink);box-shadow:inset 0 0 0 2px var(--line)}
+.b:disabled{opacity:.45;cursor:not-allowed}
+.row{display:flex;flex-wrap:wrap;gap:10px;margin-top:12px;align-items:center}
+section.card{margin-top:18px}
+.two{display:grid;grid-template-columns:minmax(0,1.5fr) minmax(0,1fr);gap:26px}
+textarea{min-height:430px;line-height:1.6;resize:vertical}
+.fix{display:grid;gap:8px;margin-top:10px}
+.fix button{text-align:left;border:0;background:var(--soft);border-radius:14px;padding:10px 14px;font-size:17px;line-height:1.3}
+.fix button:hover{box-shadow:inset 0 0 0 2px var(--main)}
+.drop{border:3px dashed var(--line);border-radius:18px;padding:24px 16px;text-align:center;background:var(--soft)}
+.drop.on{border-color:var(--hot)}
+.drop input{position:absolute;opacity:0;width:1px;height:1px}
+.drop label{display:inline-flex;align-items:center;cursor:pointer}
+.drop input:focus-visible+label{outline:3px solid var(--hot);outline-offset:2px}
+.out{display:grid;place-items:center;min-height:220px;border-radius:14px;padding:16px;border:1px solid var(--line)}
+.out canvas{max-width:100%;max-height:300px;object-fit:contain}
+.out p{background:#fff;color:#0d2438;padding:6px 12px;border-radius:8px;margin:0;text-align:center}
+.list{display:grid;grid-template-columns:repeat(auto-fill,minmax(230px,1fr));gap:12px;margin:12px 0}
+.it{background:var(--soft);border-radius:16px;padding:12px}
+.it .top{display:grid;grid-template-columns:64px minmax(0,1fr);gap:12px;align-items:center}
+.it .pic{width:64px;height:64px;border-radius:10px;display:grid;place-items:center;font-size:34px;color:#0d2438}
+.it img{max-width:60px;max-height:60px}
+.it p{margin:0;font-size:14px;color:var(--sub)}
+.it .row{gap:6px;margin-top:10px}.it .row button{flex:1;border:0;border-radius:10px;background:var(--card);font-size:16px;padding:4px}
+pre{overflow-x:auto;background:#0c2136;color:#e8f4fc;border-radius:14px;padding:16px;font:15px/1.55 Consolas,"D2Coding",monospace;margin:12px 0 0;word-break:normal;overflow-wrap:normal}
+details summary{font:20px Jua,sans-serif;cursor:pointer;min-height:44px;display:list-item;padding:8px 0}
+li{margin-bottom:6px}
+#toast{position:fixed;left:50%;bottom:20px;transform:translateX(-50%);background:#0d2438;color:#fff;border-radius:14px;padding:12px 20px;z-index:9;width:max-content;max-width:calc(100vw - 32px);opacity:0;pointer-events:none}
+#toast.on{opacity:1}
+footer{padding:26px 0 44px;text-align:center;font-size:15px}footer p{margin:0 0 4px}
+@media(max-width:900px){.cats{grid-template-columns:repeat(4,minmax(0,1fr))}.desk,.two{grid-template-columns:minmax(0,1fr)}.right{position:static;order:-1}}
+@media(max-width:430px){.cats button{font-size:16px}.size{grid-template-columns:repeat(2,minmax(0,1fr))}}
+.cats button{position:relative}.cats em{position:absolute;right:6px;top:6px;width:24px;height:24px;border-radius:50%;background:#1e7d3c;color:#fff;font:700 15px/24px sans-serif}
+.dare{background:#ffd42a;color:#2a1d00;border-radius:14px;padding:12px 16px;font-size:18px}.dare b{font:400 20px Jua,sans-serif;margin-right:4px}
+.worlds{margin-bottom:12px;gap:6px}.worlds .chip{padding:4px 10px;font-size:16px;gap:4px}
+.play{width:100%;margin-bottom:12px;font-size:22px;min-height:56px}
+.meter{display:grid;grid-template-columns:repeat(8,minmax(0,1fr));gap:6px;margin:6px 0 10px}.meter i{font-style:normal;text-align:center;font-size:22px;line-height:40px;border-radius:10px;background:var(--soft);filter:grayscale(1);opacity:.5}.meter i.on{background:#ffd42a;filter:none;opacity:1}
+dialog{border:0;border-radius:24px;padding:18px;background:var(--card);color:var(--ink);width:min(900px,calc(100vw - 20px));max-width:none;max-height:calc(100dvh - 16px)}
+dialog::backdrop{background:#0009}
+#cv{display:block;max-width:100%;max-height:56dvh;margin:0 auto;border-radius:12px;touch-action:none}
+</style>
+</head>
+<body>
+<header><div class="wrap">
+  <h1>파이게임 그림 프롬프트 만들기</h1>
+  <p>게임에 넣을 그림을 골라 보세요. 투명 배경과 알맞은 크기가 들어간 프롬프트가 완성돼요.</p>
+</div></header>
+
+<main class="wrap">
+  <nav class="cats" id="cats" aria-label="그림 종류"></nav>
+  <div class="desk">
+    <div class="card" id="ctl"></div>
+    <div class="card right">
+      <div class="chips worlds" id="themes" role="group" aria-label="게임 세계 고르기"></div>
+      <div class="stage" id="stage" role="img" aria-label="게임 화면에서 본 그림 크기"></div>
+      <div class="bar">
+        <span class="lock"><i class="ck2"></i>배경은 항상 투명</span>
+        <button class="chip" id="ckBtn" aria-pressed="false">투명 칸무늬로 보기</button>
+      </div>
+      <button class="b hot play" id="play">🎮 내 그림으로 게임하기</button>
+      <div id="sizeBox"></div>
+      <div class="wh">
+        <label for="w">가로</label><input type="number" id="w" min="8" max="600">
+        <label for="h">세로</label><input type="number" id="h" min="8" max="600"><span>픽셀</span>
+        <span class="f"><label for="file">파일 이름</label><input type="text" id="file" maxlength="24" autocapitalize="off" spellcheck="false"><span>.png</span></span>
+      </div>
+      <p class="note" style="margin:8px 0 0">파일 이름은 영어 소문자, 숫자, _ 만 쓸 수 있어요.</p>
+    </div>
+  </div>
+
+  <section class="card">
+    <div class="two">
+      <div>
+        <h2><label for="prompt">완성된 프롬프트</label></h2>
+        <p class="note">위에서 고르면 바로 바뀌어요. 복사해서 그림 만드는 AI에 붙여 넣으세요.</p>
+        <textarea id="prompt" readonly></textarea>
+        <div class="row"><button class="b hot" id="copy">프롬프트 복사하기</button><button class="b" id="save">내 게임 목록에 담기</button></div>
+      </div>
+      <div>
+        <h3>그림을 받은 다음에 이어서 보내요</h3>
+        <p class="note">같은 대화창에 붙여 넣으면 그림을 고쳐 줘요. 누르면 복사돼요.</p>
+        <div class="fix" id="fix"></div>
+      </div>
+    </div>
+  </section>
+
+  <section class="card">
+    <h2>받은 그림을 게임 크기로 맞추기</h2>
+    <p class="note">AI는 그림을 크게 만들어 줘요. 여기에 넣으면 남은 배경을 지우고 <b id="szTxt"></b> 크기로 줄여 줘요. 그림은 인터넷으로 보내지 않아요.</p>
+    <div class="two">
+      <div>
+        <div class="drop" id="drop">
+          <input type="file" id="pick" accept="image/png,image/jpeg,image/webp"><label for="pick" class="b">그림 파일 고르기</label>
+          <p class="note" style="margin:10px 0 0">그림을 끌어다 놓거나 Ctrl + V로 붙여 넣어도 돼요.</p>
+        </div>
+        <div id="tune" hidden>
+          <p id="msg" role="status" style="margin:14px 0 8px"></p>
+          <div class="row"><button class="chip" id="rm" aria-pressed="false">배경 지우기</button><button class="chip" id="hole" aria-pressed="false">안쪽 구멍도 지우기</button></div>
+          <label class="t" for="tol" style="margin-top:14px">지우는 세기 <small>그림까지 지워지면 왼쪽으로, 배경이 남으면 오른쪽으로</small></label>
+          <input type="range" id="tol" min="5" max="120" value="36" style="width:100%;height:32px;accent-color:var(--main)">
+        </div>
+      </div>
+      <div>
+        <div class="out ck2" id="out"><p>완성된 그림이 여기에 보여요</p></div>
+        <div class="row"><button class="b hot" id="down" disabled>PNG로 저장하기</button></div>
+      </div>
+    </div>
+  </section>
+
+  <section class="card">
+    <h2>내 게임 그림 목록</h2>
+    <p class="note">담은 그림은 위 게임 화면에 함께 나와요. 그림 스타일은 모든 그림에 똑같이 들어가서 한 게임처럼 어울려요.</p>
+    <div id="goal"></div>
+    <div class="list" id="list"></div>
+    <div class="row"><button class="b line" id="copyAll">프롬프트 모두 복사하기</button><button class="b line" id="reset">처음부터 다시 하기</button></div>
+  </section>
+
+  <section class="card">
+    <h2>파이썬 코드에 넣기</h2>
+    <p class="note">파이썬 파일 옆에 <b>images</b> 폴더를 만들고 PNG 그림을 넣은 뒤 실행하세요. "진짜 게임"은 위에서 해 본 게임과 같은 규칙이에요. 아직 없는 그림은 주황색 네모로 나와요.</p>
+    <p class="note"><b>바꿔 보기:</b> 코드 위쪽의 LIVES, GOAL, SPEED 숫자를 바꾸면 게임이 어떻게 달라질까요?</p>
+    <div class="row"><button class="chip" data-code="game">🎮 진짜 게임 (파이게임)</button><button class="chip" data-code="pg">그림만 띄우기 (파이게임)</button><button class="chip" data-code="zero">그림만 띄우기 (파이게임 제로)</button><button class="b" id="copyCode">코드 복사하기</button></div>
+    <pre id="code" tabindex="0"></pre>
+  </section>
+
+  <section class="card">
+    <details>
+      <summary>선생님용 안내</summary>
+      <ul>
+        <li>재미있게 시작하기: 게임 세계를 고르고 "내 그림으로 게임하기"를 먼저 해 봐요. 그림을 넣기 전에는 이모지로 놀고, AI 그림을 넣으면 내 그림으로 바뀌어요.</li>
+        <li>짝 활동: "도전 카드"를 뽑아 서로 문제를 내고, "엉뚱 뽑기"로 나온 이름을 프롬프트로 더 자세히 꾸며요. 완성한 게임은 자리를 바꿔 서로 해 봐요.</li>
+        <li>수업 순서: 플레이어 → 악당 → 아이템 순서로 프롬프트를 만들어 목록에 담고, AI에서 그림을 받아 크기를 맞춘 뒤 코드를 실행해요.</li>
+        <li>AI가 가짜 투명 배경(칸무늬나 흰색)을 그려 줄 때가 있어요. "받은 그림을 게임 크기로 맞추기"에서 지울 수 있어요. 배경과 색이 비슷한 그림은 함께 지워질 수 있으니 세기를 조절해 주세요.</li>
+        <li>추천 크기는 고른 게임 화면에 맞춰 바뀌어요. 800 × 600 화면에서 플레이어는 64 × 64 픽셀이에요.</li>
+        <li>파이게임 제로는 그림을 파일 크기 그대로 보여 줘요. 꼭 크기를 맞춘 PNG를 넣어 주세요.</li>
+        <li>다음 학생이 같은 컴퓨터를 쓰면 "처음부터 다시 하기"를 두 번 눌러 주세요.</li>
+      </ul>
+    </details>
+  </section>
+</main>
+<footer class="wrap">
+  <p>만든 사람: 유지영 선생님</p>
+  <p>ChatGPT는 만 13세 이상만 가입할 수 있어요. 혼자 가입하지 말고 선생님과 함께 사용해요.</p>
+  <p>고른 내용은 이 컴퓨터에만 저장돼요. 이름이나 얼굴 사진은 넣지 않아요.</p>
+</footer>
+<dialog id="dlg" aria-labelledby="gt">
+  <div class="bar" style="margin:0 0 8px"><h2 id="gt">내 그림으로 게임하기</h2><button class="chip" id="close">닫기</button></div>
+  <div class="chips" id="modes"></div>
+  <p class="note" id="how" style="margin:8px 0"></p>
+  <canvas id="cv" tabindex="0" aria-label="게임 화면"></canvas>
+  <div class="row"><button class="b hot" id="go">게임 시작</button><button class="chip" id="snd" aria-pressed="false">소리</button><span id="best" class="jua"></span></div>
+</dialog>
+<div id="toast" role="status"></div>
+
+<script>
+{
+const $=i=>document.getElementById(i);
+const esc=s=>String(s).replace(/[&<>"']/g,c=>'&#'+c.charCodeAt(0)+';');
+/* 종류: [이름, 이모지, 가로, 세로, 파일이름, 방향, 이어 붙일 칸 수] (800x600 화면 기준 크기) */
+const C={
+player:{n:'플레이어',e:'🚀',x:.17,g:1,ch:1,ph:'예: 헬멧을 쓴 다람쥐',
+ s:[['우주선','🚀',64,64,'ship','위'],['고양이','🐈',64,64,'cat','오른쪽'],['강아지','🐕',64,64,'dog','오른쪽'],['토끼','🐇',64,64,'rabbit','오른쪽'],['공룡','🦖',72,72,'dino','오른쪽'],['펭귄','🐧',64,64,'penguin','앞'],['로봇','🤖',64,64,'robot','앞'],['닌자','🥷',64,64,'ninja','오른쪽'],['마법사','🧙',64,80,'wizard','오른쪽'],['요정','🧚',64,64,'fairy','오른쪽'],['자동차','🚗',96,56,'car','오른쪽'],['잠수함','🚢',96,64,'submarine','오른쪽']],
+ t:['망토','모자','고글','배낭','반짝이는 눈','통통한 몸','작은 날개','목도리'],p:['가만히 서 있기','달리기','점프하기','날아가기','손 흔들기','신나게 웃기']},
+enemy:{n:'악당',e:'👾',x:.82,g:1,ch:1,ph:'예: 심술궂은 당근 괴물',
+ s:[['외계인','👾',64,64,'alien','앞'],['슬라임','🟢',64,48,'slime','앞'],['유령','👻',64,64,'ghost','앞'],['박쥐','🦇',64,48,'bat','앞'],['버섯 괴물','🍄',64,64,'mushroom','왼쪽'],['두더지','🐹',72,72,'mole','앞'],['거미','🕷️',56,56,'spider','앞'],['문어','🐙',64,64,'octopus','앞'],['악당 로봇','🤖',64,80,'bad_robot','왼쪽'],['비행접시','🛸',80,48,'ufo','아래'],['용 (보스)','🐉',160,160,'boss_dragon','왼쪽'],['거인 (보스)','👹',160,160,'boss_giant','왼쪽']],
+ t:['뾰족한 뿔','큰 송곳니','외눈','안대','찌푸린 눈썹','가시 돋은 등','긴 꼬리','왕관'],p:['노려보기','화내기','살금살금 다가오기','날아오기','깔깔 웃기','졸고 있기']},
+item:{n:'아이템',e:'💎',x:.42,y:.36,ph:'예: 무지개 사탕',
+ s:[['동전','🪙',32,32,'coin'],['보석','💎',40,40,'gem'],['별','⭐',40,40,'star'],['하트','❤️',40,40,'heart'],['열쇠','🔑',40,40,'key'],['물약','🧪',40,48,'potion'],['딸기','🍓',40,40,'strawberry'],['생선','🐟',48,32,'fish'],['번개','⚡',40,48,'bolt'],['방패','🛡️',48,48,'shield'],['선물 상자','🎁',48,48,'gift'],['당근','🥕',40,40,'carrot']],
+ t:['반짝이는 빛','동글동글한 모양','웃는 얼굴','금빛 테두리','작은 날개','리본','무지개 빛','유리처럼 투명한 느낌']},
+hazard:{n:'장애물',e:'💣',x:.57,g:1,ph:'예: 굴러오는 큰 눈덩이',
+ s:[['폭탄','💣',48,48,'bomb'],['바위','🪨',64,56,'rock'],['가시','🔺',96,32,'spike',0,3],['나무 상자','📦',64,64,'box'],['선인장','🌵',56,80,'cactus'],['불꽃','🔥',48,64,'fire'],['운석','☄️',64,64,'meteor'],['통나무','🪵',96,48,'log'],['돌기둥','🗿',64,128,'pillar'],['번개 구름','🌩️',96,64,'storm']],
+ t:['금이 간 모양','뾰족뾰족한 모양','이끼가 낀 모양','불타는 심지','화난 얼굴','줄무늬','경고 표시 무늬','매끈한 모양']},
+shot:{n:'총알·효과',e:'💥',x:.32,y:.6,ph:'예: 하트 모양 광선',
+ s:[['레이저','🟥',16,48,'laser','위'],['불덩이','🔥',32,32,'fireball','오른쪽'],['물방울','💧',24,24,'water','오른쪽'],['눈덩이','⚪',24,24,'snowball','오른쪽'],['화살','🏹',48,16,'arrow','오른쪽'],['부메랑','🪃',40,40,'boomerang','오른쪽'],['마법 별','🌟',32,32,'magic_star','오른쪽'],['폭발','💥',96,96,'explosion',0],['반짝임','✨',64,64,'sparkle',0],['연기','💨',64,64,'smoke',0]],
+ t:['빛나는 테두리','불꽃 꼬리','별가루','동글동글한 모양','뾰족한 모양','번개 무늬']},
+block:{n:'발판·블록',e:'🧱',x:.44,y:.58,ph:'예: 초콜릿 발판',
+ s:[['풀밭 발판','🟩',128,32,'grass',0,4],['나무다리','🟫',128,32,'bridge',0,4],['구름 발판','☁️',128,48,'cloud_block',0,2],['벽돌 블록','🧱',64,64,'brick'],['얼음 블록','🧊',64,64,'ice'],['돌 블록','⬜',64,64,'stone'],['비밀 상자','❓',64,64,'mystery'],['사다리','🪜',48,128,'ladder'],['문','🚪',64,96,'door'],['깃발','🚩',64,96,'flag']],
+ t:['위에 풀이 덮인 모양','눈이 쌓인 모양','금이 간 모양','금빛 테두리','꽃 장식','나뭇결','반짝이는 표면','옆으로 이어 붙일 수 있는 모양']},
+deco:{n:'꾸미기',e:'🌳',x:.7,g:1,ph:'예: 사탕으로 만든 나무',
+ s:[['나무','🌳',112,128,'tree'],['꽃','🌷',32,48,'flower'],['덤불','🌿',80,48,'bush'],['집','🏠',160,144,'house'],['성','🏰',192,192,'castle'],['구름','☁️',128,64,'cloud'],['해','☀️',96,96,'sun'],['달','🌙',80,80,'moon'],['산','⛰️',256,160,'mountain'],['표지판','🪧',56,64,'sign']],
+ t:['웃는 얼굴','꽃 장식','눈이 쌓인 모양','동글동글한 모양','반짝이는 불빛','과일이 달린 모양','리본','낡고 오래된 느낌']},
+ui:{n:'버튼·표시',e:'❤️',x:.9,y:.12,ph:'예: 고양이 발바닥 버튼',
+ s:[['생명 하트','❤️',32,32,'life'],['시작 버튼 (재생 세모)','▶️',160,64,'start_button'],['멈춤 버튼','⏸️',48,48,'pause_button'],['소리 버튼','🔊',48,48,'sound_button'],['다시 하기 버튼','🔄',64,64,'retry_button'],['트로피','🏆',96,96,'trophy'],['금메달','🥇',64,80,'medal'],['방향 화살표','➡️',64,64,'arrow_button'],['빈 점수판','📋',160,64,'score_board']],
+ t:['둥근 모서리','입체 버튼 느낌','금빛 테두리','반짝이는 빛','나무 느낌','젤리 느낌']}};
+const COL=[['빨간색','#e5342b'],['주황색','#ff8a1f'],['노란색','#ffd42a'],['초록색','#36a84a'],['하늘색','#55c0f2'],['파란색','#2b59d9'],['보라색','#8a4fd6'],['분홍색','#ff86b5'],['갈색','#8a5a33'],['검은색','#22262b'],['하얀색','#fff'],['금색','#d9a520'],['알록달록 여러 색','conic-gradient(#e5342b,#ffd42a,#36a84a,#2b59d9,#e5342b)']];
+const STY={'귀여운 만화':'굵고 또렷한 외곽선에 색이 선명한 귀여운 만화 스타일','픽셀 아트':'옛날 오락실 게임 같은 픽셀 아트 스타일, 네모난 점이 크고 또렷하게','납작한 그림':'외곽선 없이 단순한 도형으로 된 납작한 플랫 스타일','3D 장난감':'둥글고 매끈한 3D 장난감 스타일','점토 인형':'말랑말랑한 점토로 빚은 듯한 스타일','색연필 손그림':'색연필로 진하게 칠한 손그림 스타일','종이 오리기':'색종이를 오려 붙인 듯한 스타일'};
+const SCR={'800x600':['기본',1],'600x400':['작은 화면',.75],'480x640':['세로 화면',.75],'1280x720':['큰 화면',1.25]};
+/* 게임 세계: 이름, 이모지, 프롬프트에 쓸 말, [하늘 위, 하늘 아래, 먼 언덕, 가까운 언덕, 땅, 땅 윗면], 어울리는 그림 */
+const TH={
+grass:['초원','🌼','햇살 좋은 초원',['#9fe0ff','#e4f7ff','#a6dcc0','#7cc98d','#a8703c','#4aa84f'],['고양이','슬라임','동전','폭탄','불덩이','풀밭 발판','나무','생명 하트']],
+space:['우주','🪐','별이 가득한 우주',['#141a4a','#4b3f92','#5d55a8','#3d3a86','#77748f','#b5b2c9'],['우주선','외계인','별','운석','레이저','돌 블록','달','생명 하트']],
+sea:['바다 속','🐠','깊고 푸른 바다 속',['#1c86c4','#7fdcec','#4fb3cf','#2c8fb3','#c9a565','#f0d79a'],['잠수함','문어','생선','바위','물방울','비밀 상자','덤불','생명 하트']],
+ghost:['유령의 집','👻','조금 으스스하지만 재미있는 유령의 집',['#33244f','#a0608c','#6d4579','#4b2f5e','#3a2b33','#7f5a4f'],['마법사','유령','물약','가시','마법 별','벽돌 블록','성','생명 하트']],
+ice:['얼음 나라','⛄','눈 덮인 얼음 나라',['#8fc8ee','#f3fbff','#cfe6f5','#a9d0ea','#6fa3c9','#ffffff'],['펭귄','버섯 괴물','보석','통나무','눈덩이','얼음 블록','산','생명 하트']],
+candy:['과자 나라','🍭','달콤한 과자 나라',['#ffb3d1','#fff1d6','#ffd08a','#f79ac0','#8a5233','#ffe3ee'],['토끼','거미','딸기','나무 상자','부메랑','구름 발판','집','생명 하트']]};
+const DARE=['동그라미 모양만 써서 만들어 보세요.','색을 딱 두 가지만 떠올려 만들어 보세요.','내가 제일 좋아하는 음식으로 만들어 보세요.','짝꿍이 고른 특징 3개로 만들어 보세요.','화난 것 같지만 사실은 착한 모습으로 만들어 보세요.','교실에 있는 물건을 주인공으로 바꿔 보세요.','아주 작게 줄여도 알아볼 수 있게 만들어 보세요. "작게"를 골라요.','어울리지 않는 두 가지를 합쳐 보세요. 예: 문어 + 피아노','오늘 날씨와 어울리게 만들어 보세요.','평소에 안 쓰던 그림 스타일로 만들어 보세요.','이름만 듣고 짝꿍이 그림을 맞힐 수 있게 만들어 보세요.','100년 뒤 미래에서 온 모습으로 만들어 보세요.'];
+const ODD=[['당근','🥕'],['아이스크림','🍦'],['양말','🧦'],['피자','🍕'],['연필','✏️'],['수박','🍉'],['도넛','🍩'],['선인장','🌵'],['주전자','🫖'],['바나나','🍌'],['식빵','🍞'],['우산','☂️']];
+const JOB={player:['기사','우주인','닌자','마법사','해적','탐험가','축구 선수','로봇'],enemy:['괴물','대왕','도깨비','로봇','악당','유령']};
+const HOW=['무지개','하품하는','꽁꽁 언','풍선처럼 부푼','왕관을 쓴','춤추는','방귀 뀌는','잠자는'];
+/* 이모지가 원래 보는 방향: 왼쪽 */
+const LEFT=['🐈','🐕','🐇','🦖','🚗','🚢','🐉','🐟'];
+const turn=d=>{const e=emo(d);if(e==='🚀')return[{위:-45,오른쪽:45,왼쪽:-135,아래:135}[d.dir]??-45,1];return[0,d.dir==='오른쪽'&&LEFT.includes(e)?-1:1]};
+let dare='',spin=0;
+const DIRS=['오른쪽','왼쪽','앞','위','아래'];
+const KEY='pygame-image-prompt-v1';
+const LIMW=()=>+S.scr.split('x')[0],LIMH=()=>+S.scr.split('x')[1];
+
+let S=null;
+const fresh=()=>({cat:'player',style:'귀여운 만화',scr:'800x600',d:{},list:[],code:'game',ck:false,theme:'grass',mode:'dodge',diff:'보통',best:{},snd:false});
+const sub=(c,d)=>C[c].s[d.i];
+const r8=v=>Math.max(16,Math.round(v/8)*8);
+function rec(c,d,s=S){const k=SCR[s.scr][1],u=sub(c,d);return[r8(u[2]*k),r8(u[3]*k)]}
+function draft(c,i=0){const d={cat:c,i,my:'',col:c==='player'?'빨간색':'',t:[],p:C[c].p?C[c].p[0]:'',dir:C[c].s[i][5]||'',more:'',z:'추천',file:C[c].s[i][4],img:''};[d.w,d.h]=rec(c,d);return d}
+try{S=JSON.parse(localStorage.getItem(KEY))}catch(e){}
+if(!S||!C[S.cat]||!SCR[S.scr]||!STY[S.style]||!Array.isArray(S.list))S=fresh();
+S=Object.assign(fresh(),S);if(!TH[S.theme])S.theme='grass';
+const D=()=>S.d[S.cat]||(S.d[S.cat]=draft(S.cat));
+function store(){try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){toast('저장 공간이 부족해요. 목록에서 그림을 지워 주세요.')}}
+const nameOf=d=>d.my.trim()||sub(d.cat,d)[0];
+const emo=d=>d.my.trim()?d.em||C[d.cat].e:sub(d.cat,d)[1];
+let tt;function toast(m){$('toast').textContent=m;$('toast').classList.add('on');clearTimeout(tt);tt=setTimeout(()=>$('toast').classList.remove('on'),2600)}
+async function copy(t,m){
+  try{await navigator.clipboard.writeText(t)}catch(e){
+    const a=document.createElement('textarea');a.value=t;a.style.cssText='position:fixed;top:0;opacity:0';document.body.append(a);a.select();
+    const ok=document.execCommand('copy');a.remove();if(!ok)return toast('복사가 안 됐어요. 글을 선택하고 Ctrl + C를 눌러 주세요.')}
+  toast(m)}
+
+function dirText(d){
+  if(!d.dir)return'';
+  if(d.cat==='shot')return d.dir==='앞'?'정면에서 본 모습':d.dir.replace('쪽','')+'쪽으로 날아가는 방향';
+  return{'오른쪽':'오른쪽을 보는 옆모습','왼쪽':'왼쪽을 보는 옆모습','앞':'정면을 보는 모습','위':'위에서 내려다본 모습, 앞부분이 그림 위쪽을 향하게','아래':'위에서 내려다본 모습, 앞부분이 그림 아래쪽을 향하게'}[d.dir]}
+function build(d){
+  const c=C[d.cat],r=d.w/d.h,cv=r>=1.25?'가로로 긴 캔버스(1536×1024)':r<=.8?'세로로 긴 캔버스(1024×1536)':'정사각형 캔버스(1024×1024)';
+  const L=[`파이썬 파이게임(Pygame) 게임에 넣을 "${c.n}" 그림을 1장 만들어 줘.`,'','[그릴 것]',`- 무엇: ${nameOf(d)}`];
+  if(d.col)L.push(`- 색: ${d.col}`);
+  if(d.t.length)L.push(`- 특징: ${d.t.join(', ')}`);
+  if(c.p&&d.p)L.push(`- 동작과 표정: ${d.p}`);
+  if(d.dir)L.push(`- 방향: ${dirText(d)}`);
+  if(d.more.trim())L.push(`- 더 넣을 것: ${d.more.trim()}`);
+  L.push(`- 그림 스타일: ${STY[S.style]}`,`- 게임 세계: ${TH[S.theme][2]}. 생김새와 색만 이 세계에 어울리게 하고, 배경 풍경은 그리지 마.`,'',
+  '[배경은 반드시 투명]','- 배경이 완전히 투명한 PNG 파일로 만들어 줘. (알파 채널 포함)','- 흰색 배경, 투명한 척하는 체크무늬, 풍경, 바닥, 바닥 그림자를 넣지 마.','- 그림 둘레에 흰 테두리나 번진 빛이 남지 않게 가장자리를 깨끗하게 해 줘.','',
+  '[크기]',`- 게임에서는 가로 ${d.w} × 세로 ${d.h} 픽셀로 줄여서 쓸 거야. 작아져도 알아볼 수 있게 모양은 단순하고 색은 또렷하게 그려 줘.`,`- ${cv} 한가운데에 잘리는 곳 없이 크게 그리고, 가장자리 여백은 조금만 남겨 줘.`);
+  if(r>=1.8||r<=.55)L.push(`- 그림 모양은 ${r>1?'가로':'세로'}가 ${+(r>1?r:1/r).toFixed(1)}배쯤 긴 길쭉한 모양이야.`);
+  L.push('','[꼭 지켜 줘]',`- ${d.cat==='shot'?'효과':'그림'} 하나만 그려 줘. 여러 개를 늘어놓지 마.`,'- 글자, 숫자, 로고, 워터마크를 넣지 마.','- 이미 있는 유명한 캐릭터와 닮지 않은 새로운 모습으로 그려 줘.');
+  if(c.ch||d.cat==='shot')L.push('- 피나 잔인한 모습 없이, 어린이가 봐도 괜찮게 그려 줘.');
+  return L.join('\n')}
+
+/* ---------- 고르는 칸 ---------- */
+const chip=(k,v,on,label,cls='')=>`<button class="chip ${cls}" data-k="${k}" data-v="${esc(v)}" aria-pressed="${!!on}">${label??esc(v)}</button>`;
+function controls(){
+  const d=D(),c=C[S.cat],my=d.my.trim();
+  $('cats').innerHTML=Object.entries(C).map(([k,v])=>`<button data-k="cat" data-v="${k}" aria-pressed="${k===S.cat}"><span aria-hidden="true">${v.e}</span>${v.n}${S.list.some(q=>q.cat===k)?'<em aria-label="담았어요">✓</em>':''}</button>`).join('');
+  $('ctl').innerHTML=`
+  <div class="bar" style="margin-top:0"><h2>${c.n} 꾸미기</h2><div class="chips"><button class="chip" data-k="rand" data-v="1">🎰 엉뚱 뽑기</button><button class="chip" data-k="dare" data-v="1">🃏 도전 카드</button></div></div>
+  ${dare?`<p class="dare"><b>도전!</b> ${dare}</p>`:''}
+  <fieldset><legend>무엇을 그릴까요?</legend><div class="chips">${c.s.map((s,i)=>chip('i',i,!my&&d.i===i,`<span aria-hidden="true">${s[1]}</span>${s[0]}`)).join('')}</div>
+  <input type="text" id="my" maxlength="40" aria-label="그릴 것 직접 쓰기" placeholder="직접 쓰기  ${c.ph}" value="${esc(d.my)}"></fieldset>
+  <fieldset><legend>무슨 색인가요?</legend><div class="chips">${COL.map(([n,h])=>chip('col',n,d.col===n,`<i style="background:${h}"></i>${n}`)).join('')}</div></fieldset>
+  <fieldset><legend>어떤 특징이 있나요?<small>3개까지</small></legend><div class="chips">${c.t.map(t=>chip('t',t,d.t.includes(t))).join('')}</div></fieldset>
+  ${c.p?`<fieldset><legend>무엇을 하고 있나요?</legend><div class="chips">${c.p.map(t=>chip('p',t,d.p===t)).join('')}</div></fieldset>`:''}
+  ${c.ch||S.cat==='shot'?`<fieldset><legend>어느 쪽을 보나요?<small>움직일 방향으로 골라요</small></legend><div class="chips">${DIRS.map((t,i)=>chip('dir',t,d.dir===t,`<span aria-hidden="true">${'→←●↑↓'[i]}</span>${t}`)).join('')}</div></fieldset>`:''}
+  <fieldset><label class="t" for="more">더 넣고 싶은 것<small>안 써도 돼요</small></label><input type="text" id="more" maxlength="80" placeholder="예: 가슴에 별 무늬가 있어요" value="${esc(d.more)}"></fieldset>
+  <fieldset><legend>우리 게임 그림 스타일<small>모든 그림에 똑같이</small></legend><div class="chips">${Object.keys(STY).map(t=>chip('style',t,S.style===t)).join('')}</div></fieldset>
+  <fieldset style="margin:0"><legend>게임 화면 크기<small>추천 크기가 함께 바뀌어요</small></legend><div class="chips">${Object.entries(SCR).map(([k,v])=>chip('scr',k,S.scr===k,`${v[0]} ${k.replace('x',' × ')}`)).join('')}</div></fieldset>`;
+  $('w').value=d.w;$('h').value=d.h;$('file').value=d.file;
+  outputs()}
+function outputs(){
+  const d=D(),[a,b]=rec(S.cat,d),Z=[['작게',.75],['추천',1],['크게',1.5],['아주 크게',2]];
+  $('sizeBox').innerHTML=`<div class="size">${Z.map(([n,k])=>{const w=Math.min(600,r8(a*k)),h=Math.min(600,r8(b*k));return chip('z',n,d.w===w&&d.h===h&&d.z===n,`${n}<small>${w} × ${h}</small>`,'z')}).join('')}</div>`;
+  $('prompt').value=build(d);
+  $('szTxt').textContent=`${d.w} × ${d.h} 픽셀`;
+  const f=[['배경이 투명하지 않아요','방금 그림에서 배경을 모두 지우고, 배경이 진짜로 투명한 PNG 파일로 다시 만들어 줘. 흰색이나 체크무늬를 그리지 마. 그림 모양은 그대로 둬.'],
+  ['너무 복잡해요',`방금 그림을 더 단순하게 바꿔 줘. 가로 ${d.w} × 세로 ${d.h} 픽셀로 줄여도 알아볼 수 있게 작은 무늬는 빼고 선은 굵게 해 줘. 배경은 계속 투명하게.`],
+  ['그림이 잘렸어요','방금 그림이 잘리지 않게 전체 모습이 다 보이도록 다시 그려 줘. 가장자리에 여백을 조금 남기고, 배경은 계속 투명하게.']];
+  if(C[S.cat].ch)f.push(['걷는 모습도 만들기','방금 그린 것과 똑같은 캐릭터로 걷는 모습을 새 그림 1장으로 만들어 줘. 색, 옷, 크기, 보는 방향은 그대로 두고 팔다리만 바꿔 줘. 배경은 투명한 PNG로.'],['부딪힌 모습도 만들기','방금 그린 것과 똑같은 캐릭터로 부딪혀서 깜짝 놀란 모습을 새 그림 1장으로 만들어 줘. 색, 옷, 크기는 그대로 두고 배경은 투명한 PNG로.']);
+  else f.push(['다른 색으로도 만들기','방금 그림과 모양은 똑같고 색만 다른 그림을 새로 1장 만들어 줘. 배경은 투명한 PNG로.']);
+  $('fix').innerHTML=f.map((x,i)=>`<button data-fix="${i}">${x[0]}</button>`).join('');
+  $('fix').onclick=e=>{const b=e.target.closest('button');if(b)copy(f[b.dataset.fix][1],'고치는 말을 복사했어요.')};
+  stage();list();code();store()}
+
+/* ---------- 게임 화면 ---------- */
+function place(d,n=0){const c=C[d.cat],W=LIMW(),H=LIMH();
+  let x=(c.x+n*.14)%1*W-d.w/2,y=c.g&&!['cloud','sun','moon'].includes(d.file)?H*.84-d.h:H*(c.y||.2)-d.h/2;
+  return[Math.round(Math.max(4,Math.min(W-d.w-4,x))),Math.round(Math.max(4,Math.min(H-d.h-4,y)))]}
+function pic(d){if(d.img)return`<img src="${d.img}" alt="">`;const n=!d.my.trim()&&sub(d.cat,d)[6]||1;
+  return`<svg viewBox="0 0 ${100*n} 100" preserveAspectRatio="none" aria-hidden="true">${Array.from({length:n},(_,i)=>`<text x="0" y="3" font-size="80" text-anchor="middle" dominant-baseline="central" fill="#0d2438" transform="translate(${50+i*100} 50) scale(${turn(d)[1]} 1) rotate(${turn(d)[0]})">${emo(d)}</text>`).join('')}</svg>`}
+function scene(){const d=D(),m={},o=[];
+  for(const q of S.list)if(!(q.cat===d.cat&&q.file===d.file)){m[q.cat]=(m[q.cat]??(q.cat===d.cat?0:-1))+1;o.push([q,...place(q,m[q.cat])])}
+  if(d.cat!=='player'&&!S.list.some(q=>q.cat==='player')){const q=S.d.player||draft('player');o.push([q,...place(q)])}
+  o.sort((a,b)=>(b[0].cat==='deco')-(a[0].cat==='deco'));
+  return[...o,[d,...place(d),1]]}
+const LAND=['M0 72Q18 50 38 70T78 64T100 70V100H0Z','M0 80Q24 64 50 78T100 76V100H0Z','M0 84H100V100H0Z','M0 84H100V88H0Z'];
+function stage(){const W=LIMW(),H=LIMH(),e=$('stage');e.style.background=S.ck?'':`linear-gradient(${TH[S.theme][3][0]},${TH[S.theme][3][1]} 80%)`;
+  $('themes').innerHTML=Object.entries(TH).map(([k,v])=>chip('theme',k,S.theme===k,`<span aria-hidden="true">${v[1]}</span>${v[0]}`)).join('');
+  e.style.aspectRatio=W+'/'+H;e.style.maxWidth=W<H?'360px':'';e.style.marginInline='auto';e.classList.toggle('ck',S.ck);$('ckBtn').setAttribute('aria-pressed',S.ck);
+  e.innerHTML=`<svg class="bg" viewBox="0 0 100 100" preserveAspectRatio="none" aria-hidden="true">${LAND.map((q,i)=>`<path d="${q}" fill="${TH[S.theme][3][i+2]}"/>`).join('')}</svg>`+
+  scene().map(([d,x,y,now])=>`<div class="sp ${now?'now':''} ${y<H*.1?'top':''} ${x+d.w>W*.88?'edge':''}" style="left:${x/W*100}%;top:${y/H*100}%;width:${d.w/W*100}%;height:${d.h/H*100}%">${now?`<b>${d.w} × ${d.h}</b>`:''}${pic(d)}</div>`).join('');
+  e.setAttribute('aria-label',`${W}×${H} 게임 화면 속 ${nameOf(D())}, 크기 ${D().w}×${D().h}`)}
+
+/* ---------- 목록과 코드 ---------- */
+function list(){
+  $('list').innerHTML=S.list.map((d,i)=>`<div class="it"><div class="top"><div class="pic ck2">${d.img?`<img src="${d.img}" alt="">`:`<span aria-hidden="true">${emo(d)}</span>`}</div><div><h3>${esc(nameOf(d))}</h3><p>${C[d.cat].n}, ${d.w} × ${d.h}</p><p>${esc(d.file)}.png</p></div></div><div class="row"><button data-a="copy" data-n="${i}">복사</button><button data-a="edit" data-n="${i}">고치기</button><button data-a="del" data-n="${i}">빼기</button></div></div>`).join('')||'<p class="note">아직 담은 그림이 없어요. 프롬프트를 완성하고 "내 게임 목록에 담기"를 눌러 보세요.</p>';
+  const got=Object.keys(C).filter(k=>S.list.some(q=>q.cat===k)),nx=Object.keys(C).find(k=>!got.includes(k)),pics=S.list.filter(q=>q.img).length;
+  $('goal').innerHTML=`<div class="meter" role="img" aria-label="8가지 중 ${got.length}가지">${Object.entries(C).map(([k,v])=>`<i class="${got.includes(k)?'on':''}">${v.e}</i>`).join('')}</div><p><b>${['게임 디자이너 준비 중','새싹 디자이너','새싹 디자이너','게임 디자이너','게임 디자이너','멋진 디자이너','멋진 디자이너','멋진 디자이너','게임 그림 박사'][got.length]}</b>  8가지 중 ${got.length}가지를 모았고, 진짜 그림은 ${pics}장 넣었어요. ${nx?`다음은 ${C[nx].n}!`:'모두 모았어요!'}</p>`;
+  for(const b of $('cats').children)if(got.includes(b.dataset.v)!==!!b.querySelector('em')){if(b.querySelector('em'))b.querySelector('em').remove();else b.insertAdjacentHTML('beforeend','<em aria-label="담았어요">✓</em>')}
+  $('copyAll').disabled=!S.list.length}
+function code(){
+  const L=S.list.length?S.list:[D()],W=LIMW(),H=LIMH(),n={};
+  const P=L.map(d=>{n[d.cat]=(n[d.cat]??-1)+1;return[d,...place(d,n[d.cat])]});
+  P.sort((a,b)=>(b[0].cat==='deco')-(a[0].cat==='deco'));
+  const v=d=>'img_'+d.file;
+  $('code').textContent=S.code==='game'?gameCode():S.code==='pg'?
+`import pygame
+
+pygame.init()
+screen = pygame.display.set_mode((${W}, ${H}))
+clock = pygame.time.Clock()
+
+# 투명 배경 그림을 불러와서 게임 크기로 맞춰요
+${P.map(([d])=>`${v(d)} = pygame.image.load("images/${d.file}.png").convert_alpha()  # ${nameOf(d)}
+${v(d)} = pygame.transform.smoothscale(${v(d)}, (${d.w}, ${d.h}))`).join('\n')}
+
+running = True
+while running:
+    for event in pygame.event.get():
+        if event.type == pygame.QUIT:
+            running = False
+
+    screen.fill("skyblue")
+${P.map(([d,x,y])=>`    screen.blit(${v(d)}, (${x}, ${y}))`).join('\n')}
+    pygame.display.flip()
+    clock.tick(60)
+
+pygame.quit()`:
+`import pgzrun
+
+WIDTH = ${W}
+HEIGHT = ${H}
+
+# images 폴더 안의 그림을 불러와요 (.png는 쓰지 않아요)
+${P.map(([d,x,y])=>`${v(d)} = Actor("${d.file}", (${x+Math.round(d.w/2)}, ${y+Math.round(d.h/2)}))  # ${nameOf(d)}`).join('\n')}
+
+def draw():
+    screen.fill("skyblue")
+${P.map(([d])=>`    ${v(d)}.draw()`).join('\n')}
+
+pgzrun.go()`;
+  document.querySelectorAll('[data-code]').forEach(b=>b.setAttribute('aria-pressed',b.dataset.code===S.code))}
+
+/* ---------- 누르기 ---------- */
+function pick(k,v){
+  let d=D();
+  if(k==='cat'){if(S.cat===v)return;S.cat=v;clearSrc();dare=''}
+  else if(k==='i'){const o=d;d=S.d[S.cat]=draft(S.cat,+v);Object.assign(d,{col:o.col,t:o.t,p:o.p,more:o.more});clearSrc()}
+  else if(k==='t'){const j=d.t.indexOf(v);if(j>=0)d.t.splice(j,1);else if(d.t.length<3)d.t.push(v);else return toast('특징은 3개까지 고를 수 있어요.')}
+  else if(k==='col'||k==='p'||k==='dir')d[k]=d[k]===v?'':v;
+  else if(k==='style')S.style=v;
+  else if(k==='scr'){let lost=0;const before=S.scr;S.scr=v;
+    for(const q of new Set([...Object.values(S.d),...S.list]))if(q.z!=='직접'){const m={작게:.75,추천:1,크게:1.5,'아주 크게':2}[q.z];const w0=q.w,h0=q.h;[q.w,q.h]=rec(q.cat,q).map(n=>Math.min(600,r8(n*m)));if(q.img&&q!==d&&(q.w!==w0||q.h!==h0)){q.img='';lost=1}}
+    if(before!==v)finish();if(lost)toast('화면 크기가 바뀌었어요. 저장했던 그림은 새 크기로 다시 맞춰 주세요.')}
+  else if(k==='z'){const m={작게:.75,추천:1,크게:1.5,'아주 크게':2}[v];d.z=v;[d.w,d.h]=rec(S.cat,d).map(n=>Math.min(600,r8(n*m)));finish()}
+  else if(k==='theme'){S.theme=v;for(const[c,o]of Object.entries(C)){const i=o.s.findIndex(x=>TH[v][4].includes(x[0]));if(i>=0&&!S.d[c]?.img&&!S.d[c]?.my?.trim())S.d[c]=draft(c,i)}clearSrc();toast(`${TH[v][0]} 세계로 바꿨어요. 어울리는 그림도 골라 뒀어요.`)}
+  else if(k==='dare'){let n;do n=DARE[Math.floor(Math.random()*DARE.length)];while(n===dare);dare=n}
+  else if(k==='rand'){if(spin)return;
+    spin=matchMedia('(prefers-reduced-motion:reduce)').matches?1:7;clearSrc();
+    const go=()=>{roll();spin--;controls();if(spin>0)setTimeout(go,90);else{clearSrc();document.querySelector('[data-k=rand]')?.focus({preventScroll:true});toast(`"${nameOf(D())}" 나왔어요!`)}};
+    return go()}
+  controls();
+  document.querySelector(`[data-k="${k}"][data-v="${CSS.escape(v)}"]`)?.focus({preventScroll:true})}
+function roll(){const r=a=>a[Math.floor(Math.random()*a.length)],c=C[S.cat],i=Math.floor(Math.random()*c.s.length),d=S.d[S.cat]=draft(S.cat,i),o=r(ODD);
+  if(JOB[S.cat]){d.my=o[0]+' '+r(JOB[S.cat]);d.em=o[1]}else{d.my=r(HOW)+' '+c.s[i][0];d.em=c.s[i][1]}
+  d.file='my_'+S.cat;let n=2;while(S.list.some(q=>q.file===d.file))d.file='my_'+S.cat+n++;
+  d.col=r(COL)[0];d.t=[...c.t].sort(()=>Math.random()-.5).slice(0,2);if(c.p)d.p=r(c.p)}
+document.addEventListener('click',e=>{const b=e.target.closest('[data-k]');if(b&&!(spin&&b.dataset.k!=='rand'))pick(b.dataset.k,b.dataset.v)});
+$('ctl').addEventListener('input',e=>{const d=D();
+  if(e.target.id==='more')d.more=e.target.value;
+  if(e.target.id==='my'){const had=!!d.my.trim();d.my=e.target.value;d.em='';const has=!!d.my.trim();
+    if(had!==has){d.file=has?'my_'+S.cat:sub(S.cat,d)[4];if(!has)[d.w,d.h]=rec(S.cat,d),d.z='추천',$('w').value=d.w,$('h').value=d.h;$('file').value=d.file}
+    if(d.img||src){d.img='';clearSrc()}
+    $('ctl').querySelectorAll('[data-k=i]').forEach((b,i)=>b.setAttribute('aria-pressed',!has&&i===d.i))}
+  outputs()});
+for(const k of['w','h']){
+  $(k).addEventListener('change',e=>{const n=Math.round(+e.target.value);if(n){D()[k]=Math.max(8,Math.min(600,n));D().z='직접';finish();outputs()}$(k).value=D()[k]})}
+$('file').addEventListener('input',e=>{const s=e.target.value.toLowerCase().replace(/[^a-z0-9_]/g,'');if(s!==e.target.value)e.target.value=s;if(s){D().file=s;outputs()}});
+$('file').addEventListener('change',e=>{e.target.value=D().file});
+$('ckBtn').onclick=()=>{S.ck=!S.ck;stage();store()};
+$('copy').onclick=()=>copy($('prompt').value,'프롬프트를 복사했어요. AI에 붙여 넣어 보세요.');
+$('save').onclick=()=>{const d=JSON.parse(JSON.stringify(D())),i=S.list.findIndex(q=>q.file===d.file);
+  if(i>=0){S.list[i]=d;toast(`${d.file}.png를 새 내용으로 바꿨어요. 따로 담으려면 파일 이름을 바꿔 주세요.`)}
+  else if(S.list.length>=20)return toast('20개까지 담을 수 있어요.');
+  else{S.list.push(d);toast('목록에 담았어요. 다른 그림도 만들어 보세요.')}
+  outputs()};
+$('list').onclick=e=>{const b=e.target.closest('button');if(!b)return;const d=S.list[b.dataset.n];
+  if(b.dataset.a==='copy')copy(build(d),'프롬프트를 복사했어요.');
+  if(b.dataset.a==='del'){S.list.splice(b.dataset.n,1);outputs()}
+  if(b.dataset.a==='edit'){S.cat=d.cat;S.d[d.cat]=JSON.parse(JSON.stringify(d));clearSrc();controls();$('cats').scrollIntoView()}};
+$('copyAll').onclick=()=>copy(S.list.map((d,i)=>`===== ${i+1}. ${nameOf(d)} (${d.file}.png) =====\n${build(d)}`).join('\n\n\n'),'모두 복사했어요. AI에는 한 개씩 보내 주세요.');
+$('copyCode').onclick=()=>copy($('code').textContent,'코드를 복사했어요.');
+document.querySelectorAll('[data-code]').forEach(b=>b.onclick=()=>{S.code=b.dataset.code;code();store()});
+let armed;$('reset').onclick=e=>{const b=e.currentTarget;
+  if(!armed){armed=setTimeout(()=>{armed=0;b.textContent='처음부터 다시 하기'},3000);b.textContent='한 번 더 누르면 모두 지워져요';return}
+  clearTimeout(armed);armed=0;b.textContent='처음부터 다시 하기';S=fresh();clearSrc();controls();scrollTo(0,0)};
+
+/* ---------- 받은 그림 다듬기 ---------- */
+let src=null,job=0;
+function clearSrc(){src=null;job++;$('tune').hidden=true;$('down').disabled=!D().img;$('pick').value='';
+  $('out').innerHTML=D().img?`<img src="${D().img}" alt="맞춘 그림">`:'<p>완성된 그림이 여기에 보여요</p>'}
+async function load(f){
+  if(!f||!/^image\/(png|jpeg|webp)$/.test(f.type))return toast('PNG, JPG, WEBP 그림만 넣을 수 있어요.');
+  let b;const my=++job;try{b=await createImageBitmap(f)}catch(e){return toast('그림을 열 수 없어요. 다른 파일을 골라 주세요.')}
+  if(my!==job)return;
+  const k=Math.min(1,1024/Math.max(b.width,b.height)),c=document.createElement('canvas');
+  c.width=Math.max(1,Math.round(b.width*k));c.height=Math.max(1,Math.round(b.height*k));
+  const g=c.getContext('2d',{willReadFrequently:true});g.drawImage(b,0,0,c.width,c.height);
+  src=g.getImageData(0,0,c.width,c.height);
+  const E=edge();let clear=0;for(const p of E)if(src.data[p*4+3]<30)clear++;
+  src.ok=clear/E.length>.5;
+  $('rm').setAttribute('aria-pressed',!src.ok);$('hole').setAttribute('aria-pressed',false);$('tol').value=36;$('tune').hidden=false;
+  finish();outputs()}
+function edge(){const w=src.width,h=src.height,E=[];for(let x=0;x<w;x++)E.push(x,(h-1)*w+x);for(let y=1;y<h-1;y++)E.push(y*w,y*w+w-1);return E}
+function cut(tol,hole){/* 가장자리에 많이 나오는 색(칸무늬면 두 가지)을 배경으로 보고 바깥에서부터 지운다 */
+  const w=src.width,h=src.height,a=new Uint8ClampedArray(src.data),E=edge(),B={};
+  for(const p of E){const i=p*4;if(a[i+3]<30)continue;const k=(a[i]>>4)+','+(a[i+1]>>4)+','+(a[i+2]>>4),q=B[k]||(B[k]=[0,0,0,0]);q[0]++;q[1]+=a[i];q[2]+=a[i+1];q[3]+=a[i+2]}
+  const top=Object.values(B).sort((x,y)=>y[0]-x[0]).filter((q,i)=>!i||q[0]>E.length*.08).slice(0,4).map(q=>[q[1]/q[0],q[2]/q[0],q[3]/q[0]]);
+  const T=tol*tol*3,is=p=>{const i=p*4;if(a[i+3]<30)return true;for(const c of top){const x=a[i]-c[0],y=a[i+1]-c[1],z=a[i+2]-c[2];if(x*x+y*y+z*z<=T)return true}return false};
+  const seen=new Uint8Array(w*h);
+  if(hole){for(let p=0;p<w*h;p++)if(is(p))seen[p]=1}
+  else{const st=[];const go=p=>{if(!seen[p]&&is(p)){seen[p]=1;st.push(p)}};E.forEach(go);
+    while(st.length){const p=st.pop(),x=p%w;if(x)go(p-1);if(x<w-1)go(p+1);if(p>=w)go(p-w);if(p<w*(h-1))go(p+w)}}
+  for(let p=0;p<w*h;p++)if(seen[p])a[p*4+3]=0;
+  return new ImageData(a,w,h)}
+function finish(){
+  const d=D();
+  if(!src){if(d.img&&(d.w!==d.iw||d.h!==d.ih)){d.img='';clearSrc();toast('크기가 바뀌었어요. 그림을 다시 넣어 주세요.')}return}
+  const on=$('rm').getAttribute('aria-pressed')==='true',im=on?cut(+$('tol').value,$('hole').getAttribute('aria-pressed')==='true'):src,{width:w,height:h,data:a}=im;
+  let x0=w,y0=h,x1=-1,y1=-1;
+  for(let y=0;y<h;y++)for(let x=0;x<w;x++)if(a[(y*w+x)*4+3]>24){if(x<x0)x0=x;if(x>x1)x1=x;if(y<y0)y0=y;if(y>y1)y1=y}
+  if(x1<0){d.img='';$('down').disabled=true;$('out').innerHTML='<p>모두 지워졌어요. 세기를 줄여 보세요.</p>';$('msg').textContent='그림까지 모두 지워졌어요.';return}
+  $('msg').textContent=on?'배경을 지웠어요. 오른쪽 그림에서 배경이 칸무늬로 보이는지 확인해요.':src.ok?'진짜 투명 배경이에요. 크기만 맞췄어요.':'배경이 아직 남아 있어요. "배경 지우기"를 눌러 주세요.';
+  let c=document.createElement('canvas');c.width=w;c.height=h;c.getContext('2d').putImageData(im,0,0);
+  let cw=x1-x0+1,ch=y1-y0+1,t=document.createElement('canvas');t.width=cw;t.height=ch;t.getContext('2d').drawImage(c,-x0,-y0);
+  const k=Math.min(d.w/cw,d.h/ch),fw=Math.max(1,Math.round(cw*k)),fh=Math.max(1,Math.round(ch*k));
+  while(cw/2>=fw&&ch/2>=fh&&cw>2&&ch>2){const n=document.createElement('canvas');n.width=Math.round(cw/2);n.height=Math.round(ch/2);const g=n.getContext('2d');g.imageSmoothingQuality='high';g.drawImage(t,0,0,n.width,n.height);t=n;cw=n.width;ch=n.height}
+  const o=document.createElement('canvas');o.width=d.w;o.height=d.h;const g=o.getContext('2d');g.imageSmoothingQuality='high';
+  g.drawImage(t,Math.floor((d.w-fw)/2),C[d.cat].g?d.h-fh:Math.floor((d.h-fh)/2),fw,fh);
+  d.img=o.toDataURL('image/png');d.iw=d.w;d.ih=d.h;const L=S.list.find(q=>q.file===d.file&&q.cat===d.cat);if(L)Object.assign(L,{img:d.img,w:d.w,h:d.h,iw:d.w,ih:d.h,z:d.z});o.style.width=Math.min(280,Math.max(d.w,160*Math.min(1,d.w/d.h)))+'px';o.setAttribute('role','img');o.setAttribute('aria-label','크기를 맞춘 그림');
+  $('out').replaceChildren(o);$('down').disabled=false}
+const re=()=>{finish();outputs()};
+for(const k of['rm','hole'])$(k).onclick=()=>{const b=$(k),v=b.getAttribute('aria-pressed')!=='true';b.setAttribute('aria-pressed',v);if(k==='hole'&&v)$('rm').setAttribute('aria-pressed',true);if(k==='rm'&&!v)$('hole').setAttribute('aria-pressed',false);re()};
+$('tol').onchange=()=>{$('rm').setAttribute('aria-pressed',true);re()};
+$('pick').onchange=e=>{if(e.target.files[0])load(e.target.files[0])};
+for(const t of['dragover','drop'])document.addEventListener(t,e=>{if(!e.dataTransfer?.types.includes('Files'))return;e.preventDefault();$('drop').classList.toggle('on',t==='dragover');if(t==='drop')load(e.dataTransfer.files[0])});
+document.addEventListener('dragleave',e=>{if(!e.relatedTarget)$('drop').classList.remove('on')});
+document.addEventListener('paste',e=>{const f=[...(e.clipboardData?.files||[])][0];if(f){e.preventDefault();load(f)}});
+$('down').onclick=()=>{const d=D();if(!d.img)return;const a=document.createElement('a');a.href=d.img;a.download=d.file+'.png';document.body.append(a);a.click();a.remove();toast(`${d.file}.png로 저장했어요. images 폴더에 넣어 주세요.`)};
+
+/* ---------- 내 그림으로 게임하기 ---------- */
+const MODE={dodge:['☔ 피하기','← → 키나 손가락으로 움직여요. 악당은 피하고 아이템은 먹어요.'],jump:['🦘 점프','스페이스바를 누르거나 화면을 톡 치면 뛰어요. 장애물을 넘고 아이템을 먹어요.'],shoot:['🔫 쏘기','← → 키로 움직이고 스페이스바를 누르고 있으면 쏴요. 손가락은 누른 채 끌면 돼요.']};
+const DIF={쉬움:.7,보통:1,어려움:1.4},GOAL=100;
+const one=c=>S.cat===c?D():S.list.filter(q=>q.cat===c).pop()||S.d[c]||draft(c);
+function pool(cs){const a=S.list.filter(q=>cs.includes(q.cat)&&!(S.cat===q.cat&&q.file===D().file));if(cs.includes(S.cat))a.push(D());return a.length?a:[S.d[cs[0]]||draft(cs[0])]}
+function cast(){const W=LIMW(),H=LIMH(),J=S.mode==='jump',fit=(d,a,b)=>{const k=J?Math.min(1,H*a/d.h,W*b/d.w):Math.min(1,H*.3/d.h,W*.3/d.w);return[d,Math.max(8,Math.round(d.w*k)),Math.max(8,Math.round(d.h*k))]};
+  return{player:fit(one('player'),.16,.16),bad:pool(J?['hazard','enemy']:['enemy','hazard']).map(d=>fit(d,.12,.1)),item:pool(['item']).map(d=>fit(d,.12,.1)),shot:fit(one('shot'),.1,.1)}}
+function nums(){const W=LIMW(),H=LIMH(),f=DIF[S.diff]||1,J=S.mode==='jump',r=n=>Math.round(n*100)/100;
+  return{ground:Math.round(H*.84),speed:r((J?Math.max(W,H)/160:H/180)*f),gap:Math.round((J?75:45)/f),move:r(W/110),jump:r(H*.03),grav:r(H*.0014),shot:r(H/50)}}
+async function sprite([d,w,h]){const c=document.createElement('canvas');c.width=w;c.height=h;const g=c.getContext('2d');
+  if(d.img){const m=new Image();m.src=d.img;try{await m.decode();g.drawImage(m,0,0,w,h);return c}catch(e){}}
+  const n=!d.my.trim()&&sub(d.cat,d)[6]||1,[a,f]=turn(d);g.scale(w/100/n,h/100);g.font='80px "Segoe UI Emoji","Apple Color Emoji","Noto Color Emoji",sans-serif';g.textAlign='center';g.textBaseline='middle';
+  for(let i=0;i<n;i++){g.save();g.translate(50+i*100,50);g.scale(f,1);g.rotate(a*Math.PI/180);g.fillText(emo(d),0,6);g.restore()}return c}
+let G=null,gj=0,raf=0,key={},ptr=null,ac;
+const cv=$('cv'),X=cv.getContext('2d'),dlg=$('dlg');
+function beep(f,t=.09){if(!S.snd)return;try{ac=ac||new AudioContext();const o=ac.createOscillator(),v=ac.createGain();o.type='square';o.frequency.value=f;v.gain.setValueAtTime(.06,ac.currentTime);v.gain.exponentialRampToValueAtTime(.001,ac.currentTime+t);o.connect(v).connect(ac.destination);o.start();o.stop(ac.currentTime+t)}catch(e){}}
+function menu(){
+  $('modes').innerHTML=Object.entries(MODE).map(([k,v])=>`<button class="chip" data-m="${k}" aria-pressed="${S.mode===k}">${v[0]}</button>`).join('')+'<span style="flex:1"></span>'+Object.keys(DIF).map(k=>`<button class="chip" data-f="${k}" aria-pressed="${S.diff===k}">${k}</button>`).join('');
+  $('how').textContent=MODE[S.mode][1]+` ${GOAL}점을 모으면 성공!`;$('snd').setAttribute('aria-pressed',S.snd);$('best').textContent=`최고 점수 ${S.best[S.mode]||0}점`}
+async function ready(){const my=++gj;cancelAnimationFrame(raf);G=null;menu();
+  const W=LIMW(),H=LIMH(),c=cast(),n=nums();
+  const [p,b,i,s]=await Promise.all([sprite(c.player),Promise.all(c.bad.map(sprite)),Promise.all(c.item.map(sprite)),sprite(c.shot)]);
+  if(my!==gj||!dlg.open)return false;cv.width=W;cv.height=H;
+  G={W,H,n,m:S.mode,p,b,i,s,x:S.mode==='jump'?W*.12:W/2-p.width/2,y:n.ground-p.height,vy:0,o:[],sh:[],pop:[],t:0,score:0,life:3,safe:0,cd:0,on:false,end:''};
+  $('go').textContent='게임 시작';draw();return true}
+const hit=(a,b)=>{const q=r=>[r.x+r.w/8,r.y+r.h/8,r.x+r.w*7/8,r.y+r.h*7/8],A=q(a),B=q(b);return A[0]<B[2]&&A[2]>B[0]&&A[1]<B[3]&&A[3]>B[1]};
+function step(){const g=G,{W,H,n}=g,J=g.m==='jump';g.t++;if(g.safe)g.safe--;if(g.cd)g.cd--;
+  if(J){if((key.up||ptr)&&g.y>=n.ground-g.p.height){g.vy=-n.jump;beep(520)}g.vy+=n.grav;g.y=Math.min(n.ground-g.p.height,g.y+g.vy);if(g.y>=n.ground-g.p.height)g.vy=0}
+  else{if(key.left)g.x-=n.move;if(key.right)g.x+=n.move;if(ptr){const q=ptr.x-g.p.width/2-g.x;g.x+=Math.max(-n.move,Math.min(n.move,q))}g.x=Math.max(0,Math.min(W-g.p.width,g.x));
+    if(g.m==='shoot'&&(key.up||ptr)&&!g.cd){g.cd=15;g.sh.push({x:g.x+g.p.width/2-g.s.width/2,y:g.y-g.s.height,w:g.s.width,h:g.s.height});beep(880,.05)}}
+  if(g.t%n.gap===0){const it=Math.random()<.4,a=it?g.i:g.b,c=a[Math.floor(Math.random()*a.length)],w=c.width,h=c.height;
+    g.o.push({it,c,w,h,x:J?W:Math.random()*(W-w),y:J?(it?n.ground-h-Math.random()*H*.22:n.ground-h):-h})}
+  const v=n.speed*(1+g.score/200),me={x:g.x,y:g.y,w:g.p.width,h:g.p.height},pop=(o,t,c)=>g.pop.push({x:o.x+o.w/2,y:o.y+o.h/2,t,c,n:36});
+  for(const s of g.sh)s.y-=n.shot;g.sh=g.sh.filter(s=>s.y>-s.h);
+  g.o=g.o.filter(o=>{if(J)o.x-=v;else o.y+=v;
+    if(!o.it&&g.m==='shoot'){const k=g.sh.findIndex(s=>hit(s,o));if(k>=0){g.sh.splice(k,1);g.score+=5;pop(o,'+5','#ffd42a');beep(300);return false}}
+    if(hit(me,o)){if(o.it){g.score+=10;pop(o,'+10','#ffd42a');beep(990);return false}
+      if(!g.safe){g.life--;g.safe=60;pop(me,'앗!','#fff');beep(130,.25);return false}}
+    if(o.x<-o.w||o.y>H){if(!o.it&&g.m!=='shoot')g.score+=2;return false}return true});
+  g.pop=g.pop.filter(q=>(q.y-=1,--q.n));
+  if(g.score>=GOAL)g.end='성공! 🎉';else if(g.life<=0)g.end='게임 끝';
+  if(g.end){g.on=false;S.best[g.m]=Math.max(S.best[g.m]||0,g.score);store();$('best').textContent=`최고 점수 ${S.best[g.m]}점`;$('go').textContent='다시 하기';beep(g.score>=GOAL?1200:90,.4)}}
+function word(t,x,y,z,c='#fff'){X.font=`${z}px Jua,"Malgun Gothic",sans-serif`;X.lineWidth=z/5;X.lineJoin='round';X.strokeStyle='#0d2438';X.fillStyle=c;X.strokeText(t,x,y);X.fillText(t,x,y)}
+function draw(){const g=G,{W,H}=g,P=TH[S.theme][3],z=Math.min(W,H)/20;
+  const s=X.createLinearGradient(0,0,0,H*.8);s.addColorStop(0,P[0]);s.addColorStop(1,P[1]);X.fillStyle=s;X.fillRect(0,0,W,H);
+  X.save();X.scale(W/100,H/100);LAND.forEach((q,i)=>{X.fillStyle=P[i+2];X.fill(new Path2D(q))});X.restore();
+  for(const q of g.sh)X.drawImage(g.s,q.x,q.y);for(const o of g.o)X.drawImage(o.c,o.x,o.y);
+  if(!(g.safe&&g.safe%10<5))X.drawImage(g.p,g.x,g.y);
+  X.textAlign='center';X.textBaseline='middle';for(const q of g.pop)word(q.t,q.x,q.y,z,q.c);
+  X.textAlign='left';word(`점수 ${g.score}`,z*.7,z*1.1,z);X.textAlign='right';word('♥'.repeat(Math.max(0,g.life)),W-z*.7,z*1.1,z*1.2,'#ff5a6e');
+  if(!g.on){X.textAlign='center';word(g.end||'준비됐나요?',W/2,H*.4,z*2.4,g.score>=GOAL?'#ffd42a':'#fff');word(g.end?`${g.score}점이에요`:'게임 시작을 누르세요',W/2,H*.4+z*2.4,z*1.1)}}
+async function begin(){if(!await ready())return;G.on=true;$('go').textContent='처음부터';key={};ptr=null;cv.focus({preventScroll:true});let last=performance.now(),acc=0;
+  const f=now=>{if(!G||!G.on)return;acc+=Math.min(100,now-last);last=now;while(acc>=1000/60&&G.on){acc-=1000/60;step()}draw();if(G.on)raf=requestAnimationFrame(f)};raf=requestAnimationFrame(f)}
+$('play').onclick=()=>{dlg.showModal();ready()};
+$('go').onclick=begin;$('close').onclick=()=>dlg.close();
+dlg.addEventListener('close',()=>{gj++;cancelAnimationFrame(raf);G=null;key={};ptr=null;code();store()});
+$('snd').onclick=()=>{S.snd=!S.snd;$('snd').setAttribute('aria-pressed',S.snd);beep(660);store()};
+$('modes').onclick=e=>{const b=e.target.closest('button');if(!b)return;if(b.dataset.m)S.mode=b.dataset.m;else S.diff=b.dataset.f;store();ready();document.querySelector(b.dataset.m?`[data-m="${b.dataset.m}"]`:`[data-f="${b.dataset.f}"]`).focus()};
+const KEYS={ArrowLeft:'left',KeyA:'left',ArrowRight:'right',KeyD:'right',ArrowUp:'up',Space:'up',KeyW:'up'};
+for(const t of['keydown','keyup'])document.addEventListener(t,e=>{const k=KEYS[e.code];if(!k||!G||!G.on)return;e.preventDefault();key[k]=t==='keydown'});
+addEventListener('blur',()=>{key={};ptr=null});
+const at=e=>{const r=cv.getBoundingClientRect();ptr={x:(e.clientX-r.left)*cv.width/r.width}};
+cv.onpointerdown=e=>{if(!G)return;if(!G.on){if(!G.end)begin();return}cv.setPointerCapture(e.pointerId);at(e)};
+cv.onpointermove=e=>{if(ptr)at(e)};cv.onpointerup=cv.onpointercancel=()=>{ptr=null};
+
+function gameCode(){const c=cast(),n=nums(),W=LIMW(),H=LIMH(),P=TH[S.theme][3],J=S.mode==='jump',Z=S.mode==='shoot',ld=([d,w,h])=>`load("${d.file}", ${w}, ${h})`,ls=a=>'[\n'+a.map(q=>`    ${ld(q)},  # ${nameOf(q[0])}`).join('\n')+'\n]';
+return`import os
+import random
+import pygame
+
+# 숫자를 바꿔 보세요!
+LIVES = 3        # 생명
+GOAL = ${GOAL}       # 이 점수를 모으면 성공
+SPEED = ${n.speed}     # 물체가 움직이는 빠르기
+GAP = ${n.gap}         # 작을수록 자주 나와요
+
+WIDTH, HEIGHT = ${W}, ${H}
+GROUND = ${n.ground}     # 땅의 높이
+
+pygame.init()
+screen = pygame.display.set_mode((WIDTH, HEIGHT))
+pygame.display.set_caption("My Game")
+clock = pygame.time.Clock()
+font = pygame.font.Font(None, 40)
+big_font = pygame.font.Font(None, 90)
+FOLDER = os.path.dirname(os.path.abspath(__file__))
+
+
+def load(name, w, h):
+    """images 폴더에서 투명 PNG를 불러와요. 없으면 주황색 네모!"""
+    path = os.path.join(FOLDER, "images", name + ".png")
+    if os.path.exists(path):
+        image = pygame.image.load(path).convert_alpha()
+    else:
+        image = pygame.Surface((w, h), pygame.SRCALPHA)
+        image.fill("orange")
+    return pygame.transform.smoothscale(image, (w, h))
+
+
+def touch(a, b):
+    """그림 둘레는 비어 있으니 조금 작은 네모로 부딪힘을 확인해요."""
+    a = a.inflate(-a.w // 4, -a.h // 4)
+    b = b.inflate(-b.w // 4, -b.h // 4)
+    return a.colliderect(b)
+
+
+player_img = ${ld(c.player)}  # ${nameOf(c.player[0])}
+bad_imgs = ${ls(c.bad)}
+item_imgs = ${ls(c.item)}
+${Z?`shot_img = ${ld(c.shot)}  # ${nameOf(c.shot[0])}\n`:''}
+player = player_img.get_rect(midbottom=(${J?`${Math.round(W*.12)} + player_img.get_width() // 2`:'WIDTH // 2'}, GROUND))
+things = []      # 움직이는 물체: [아이템인가?, 그림, 네모]
+${Z?'shots = []       # 내가 쏜 총알\nwait = 0         # 다음 총알까지 기다리는 시간\n':''}${J?'jump_speed = 0\n':''}score = 0
+lives = LIVES
+safe = 0         # 부딪힌 뒤 잠깐 안전한 시간
+frame = 0
+message = ""
+
+running = True
+while running:
+    for event in pygame.event.get():
+        if event.type == pygame.QUIT:
+            running = False
+
+    if not message:
+        frame += 1
+        safe = max(0, safe - 1)
+        keys = pygame.key.get_pressed()
+
+${J?`        # 스페이스바로 점프
+        if keys[pygame.K_SPACE] and player.bottom >= GROUND:
+            jump_speed = -${n.jump}
+        jump_speed += ${n.grav}
+        player.y += round(jump_speed)
+        if player.bottom >= GROUND:
+            player.bottom = GROUND
+            jump_speed = 0
+`:`        # 화살표 키로 움직이기
+        if keys[pygame.K_LEFT]:
+            player.x -= ${Math.round(n.move)}
+        if keys[pygame.K_RIGHT]:
+            player.x += ${Math.round(n.move)}
+        player.clamp_ip(screen.get_rect())
+`}${Z?`
+        # 스페이스바로 쏘기
+        wait = max(0, wait - 1)
+        if keys[pygame.K_SPACE] and wait == 0:
+            shots.append(shot_img.get_rect(midbottom=player.midtop))
+            wait = 15
+        for shot in shots[:]:
+            shot.y -= ${Math.round(n.shot)}
+            if shot.bottom < 0:
+                shots.remove(shot)
+`:''}
+        # 새 물체 만들기 (열 번에 네 번은 아이템)
+        if frame % GAP == 0:
+            is_item = random.random() < 0.4
+            image = random.choice(item_imgs if is_item else bad_imgs)
+            rect = image.get_rect()
+${J?`            rect.left = WIDTH
+            rect.bottom = GROUND
+            if is_item:
+                rect.y -= random.randint(0, ${Math.round(H*.22)})
+`:`            rect.x = random.randint(0, WIDTH - rect.w)
+            rect.bottom = 0
+`}            things.append([is_item, image, rect])
+
+        # 물체 움직이기 (점수가 오르면 빨라져요)
+        now_speed = round(SPEED * (1 + score / 200))
+        for thing in things[:]:
+            is_item, image, rect = thing
+            rect.${J?'x -':'y +'}= now_speed
+${Z?`            hits = [s for s in shots if touch(s, rect)]
+            if hits and not is_item:
+                shots.remove(hits[0])
+                things.remove(thing)
+                score += 5
+                continue
+`:''}            if touch(player, rect):
+                if is_item:
+                    things.remove(thing)
+                    score += 10
+                    continue
+                if safe == 0:
+                    things.remove(thing)
+                    lives -= 1
+                    safe = 60
+                    continue
+            if ${J?'rect.right < 0':'rect.top > HEIGHT'}:
+                things.remove(thing)
+${Z?'':`                if not is_item:
+                    score += 2
+`}
+        if score >= GOAL:
+            message = "YOU WIN!"
+        elif lives <= 0:
+            message = "GAME OVER"
+
+    # 화면 그리기
+    screen.fill("${P[1]}")
+    pygame.draw.rect(screen, "${P[4]}", (0, GROUND, WIDTH, HEIGHT - GROUND))
+    pygame.draw.rect(screen, "${P[5]}", (0, GROUND, WIDTH, ${Math.round(H*.04)}))
+${Z?`    for shot in shots:
+        screen.blit(shot_img, shot)
+`:''}    for is_item, image, rect in things:
+        screen.blit(image, rect)
+    if safe % 10 < 5:
+        screen.blit(player_img, player)
+    screen.blit(font.render(f"Score {score}   Life {lives}", True, "black"), (16, 14))
+    if message:
+        text = big_font.render(message, True, "red")
+        screen.blit(text, text.get_rect(center=(WIDTH // 2, HEIGHT // 3)))
+    pygame.display.flip()
+    clock.tick(60)
+
+pygame.quit()`}
+
+controls();clearSrc();
+}
+</script>
+</body>
+</html>
