@@ -1,0 +1,219 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>수업 대회 진행판</title>
+<meta name="description" content="드론, 알티노, 큐브, IoT 대회를 큰 화면에서 진행해요. 순서 뽑기, 타이머, 점수판, 시상대까지 이어져요.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Jua&family=Gowun+Dodum&display=swap" rel="stylesheet">
+<style>
+:root{--k:#b8431a;--c:#ffe9dc}
+:root{color-scheme:light;--ink:#2b3350;--mut:#596381;--line:#d5dbea;--y:#ffcf3d;--ok:#17713a;--no:#b3301d}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:#fff;color:var(--ink);font:18px/1.6 "Gowun Dodum","Malgun Gothic",sans-serif;word-break:keep-all;overflow-wrap:anywhere}
+h1,h2,h3,button,.btn,.logo,.jua,b,th,legend{font-family:Jua,"Malgun Gothic",sans-serif;font-weight:400;line-height:1.3}
+h1,h2,h3,p,ol,ul,figure{margin:0}ol,ul{padding:0;list-style:none}[hidden]{display:none!important}img{max-width:100%}
+h1{font-size:clamp(30px,4.4vw,46px);color:var(--k)}h2{font-size:26px;color:var(--k)}h3{font-size:21px}
+.w{max-width:1160px;margin:0 auto;padding-inline:max(16px,3vw)}main{padding-block:26px 56px}footer{padding-block:0 28px;color:var(--mut);font-size:16px}
+:focus-visible{outline:3px solid var(--k);outline-offset:3px}
+.bar{background:var(--c)}.bar .w{display:flex;flex-wrap:wrap;justify-content:space-between;align-items:center;gap:6px 16px;min-height:60px}.logo{font-size:24px;text-decoration:none;color:var(--k)}
+button,input,select,textarea{font:inherit;color:inherit}button{cursor:pointer;font-family:Jua,"Malgun Gothic",sans-serif}
+.btn{min-height:48px;padding:8px 20px;border-radius:12px;border:2px solid #98a3c0;background:#fff;font-size:18px}.btn:hover{background:var(--c)}.btn.go{background:var(--y);border-color:#dda900}.btn.go:hover{background:#ffdc70}.btn.big{font-size:24px;min-height:62px;padding:10px 30px}.btn:disabled{opacity:.45;cursor:default}button:active{transform:translateY(1px)}
+.row{display:flex;flex-wrap:wrap;gap:10px;align-items:center}.stack{display:grid;gap:18px}.mut{color:var(--mut)}.lead{font-size:20px;max-width:38em}
+.soft{background:var(--c);border-radius:22px;padding:clamp(16px,2.4vw,28px)}
+.tabs{display:flex;flex-wrap:wrap;gap:8px}.chip{min-height:46px;padding:6px 16px;border-radius:12px;border:2px solid var(--line);background:#fff;font-size:18px}.chip:hover{border-color:var(--k)}.chip[aria-pressed=true],.chip[aria-selected=true]{background:var(--k);border-color:var(--k);color:#fff}
+input[type=text],input[type=number],input[type=date],select,textarea{min-height:46px;padding:7px 12px;border:2px solid #98a3c0;border-radius:10px;background:#fff;max-width:100%}textarea{width:100%;line-height:1.5}input[type=number]{width:96px}
+label.f{display:grid;gap:4px;justify-items:start}label.f>span{font-family:Jua,sans-serif}
+.pick{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:14px}.pick button{text-align:left;background:var(--c);border:3px solid transparent;border-radius:20px;padding:18px;display:grid;gap:4px;align-content:start}.pick button:hover,.pick [aria-pressed=true]{border-color:var(--k)}.pick i{font-style:normal;font-size:44px;line-height:1.2}.pick b{font-size:22px}.pick span{font-family:"Gowun Dodum",sans-serif;font-size:17px;color:var(--mut)}
+.two{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:clamp(18px,3vw,36px);align-items:start}
+.say{border-radius:14px;padding:12px 16px;font-size:19px}.say.ok{background:#e1f5e6;color:var(--ok)}.say.no{background:#ffe7e0;color:var(--no)}
+.scroll{overflow-x:auto}table{border-collapse:collapse}
+.conf{position:fixed;inset:0;overflow:hidden;pointer-events:none;z-index:9}.conf i{position:absolute;top:-50px;font-size:34px;font-style:normal;animation:fall 2.2s ease-in forwards}@keyframes fall{to{transform:translateY(112vh) rotate(300deg)}}
+#sheet{display:none}
+@media(max-width:820px){.two{grid-template-columns:minmax(0,1fr)}}
+@media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}.conf{display:none}}
+@media print{@page{size:A4;margin:12mm}body{font-size:12pt}*{print-color-adjust:exact;-webkit-print-color-adjust:exact}body>*:not(#sheet){display:none!important}#sheet{display:block}}
+.nums{display:grid;grid-template-columns:repeat(auto-fill,minmax(52px,1fr));gap:8px}.nums button{min-height:48px;border-radius:12px;border:0;background:var(--c);font-size:20px}.nums [aria-pressed=true]{background:#eceef4;color:#7a839c;text-decoration:line-through}
+.sp{justify-content:space-between}.mid{justify-content:center}.ctr{text-align:center}
+.board{display:grid;grid-template-columns:minmax(0,1.1fr) minmax(0,1fr);gap:28px;align-items:start}.stage{background:var(--c);border-radius:28px;padding:24px;display:grid;gap:14px;text-align:center}
+.rd{font-size:20px}.who{font:clamp(64px,10vw,130px)/1.05 Jua,sans-serif;color:var(--k)}.mem{font-size:20px}.nxt b{font-size:22px}
+.clock{font:clamp(64px,10vw,120px)/1.1 Jua,sans-serif;font-variant-numeric:tabular-nums;background:#fff;border-radius:22px}.pn{font-size:30px;min-width:1.5em}
+.pts{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:10px}.pts button{background:#fff;border:3px solid transparent;border-radius:18px;padding:14px 4px;font-size:18px}.pts b{display:block;font-size:42px;color:var(--k)}.pts button:hover,.pts .on{border-color:var(--k)}
+.stars{display:grid;gap:6px}.stars>div{display:flex;flex-wrap:wrap;justify-content:space-between;align-items:center;background:#fff;border-radius:14px;padding:4px 16px}.stars b{font-size:22px}.stars button{border:0;background:none;font-size:38px;line-height:1.2;color:#c9cfdf;padding:0 4px}.stars .on{color:#e59a00}
+.tb{width:100%;font-size:18px}.tb th{text-align:left;color:var(--mut);padding:6px 8px;white-space:nowrap}.tb td{padding:4px 8px;border-top:1px solid var(--line);white-space:nowrap}.tb .me td{background:#fff6d6}.rk{font-size:22px}.cell{border:2px solid transparent;background:none;border-radius:8px;min-height:44px;min-width:44px;padding:2px 6px;font-variant-numeric:tabular-nums}.cell:hover,.cell.on{border-color:var(--k)}.tn{width:7.5em}
+.cup{display:flex;gap:22px;min-width:max-content;padding:4px 4px 12px}.cr{width:170px;display:flex;flex-direction:column;gap:10px}.cr h3{text-align:center}.cm{flex:1;display:flex;flex-direction:column;justify-content:space-around;gap:12px}.mt{background:var(--c);border-radius:14px;padding:6px;display:grid;gap:5px}.mt button{min-height:44px;border:0;border-radius:10px;background:#fff;font-size:19px;color:var(--ink)}.mt button:hover:enabled{background:#fff3c4}.mt .win{background:var(--y)}.mt .lose{color:#7a839c;text-decoration:line-through}.mt :disabled{cursor:default}
+.pods{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px;max-width:820px;width:100%;margin:0 auto;align-items:end}.pd{text-align:center}.nm{min-height:80px;display:flex;flex-direction:column;justify-content:flex-end;padding-bottom:8px}.nm b{font-size:clamp(28px,5vw,54px);color:var(--k)}.bx{border-radius:18px 18px 0 0;font:28px/1.4 Jua,sans-serif;padding-top:16px}.p1 .bx{background:#ffd95f;height:230px}.p2 .bx{background:#dbe3f1;height:165px}.p3 .bx{background:#f7cfae;height:120px}
+.pr{margin-top:8mm}.pr td,.pr th{border:1px solid #8b94ab;padding:2mm 3mm}
+@media(max-width:900px){.board{grid-template-columns:minmax(0,1fr)}.pts{grid-template-columns:repeat(2,minmax(0,1fr))}}
+.ctr .lead{margin:0 auto}.duel{font-size:clamp(40px,7vw,80px);padding:20px 44px;border-radius:26px}
+</style>
+</head>
+<body>
+<header class="bar"><div class="w"><a class="logo" href="#">수업 대회 진행판</a><span id="bar"></span></div></header>
+<main id="app" class="w"></main>
+<footer class="w">만든 사람: 유지영 선생님 · 기록은 이 기기 브라우저에만 저장돼요.</footer>
+<div id="sheet"></div>
+<script>
+const IMG={};
+</script>
+<script>
+/* 7개 사이트가 함께 쓰는 도우미 */
+{const q=(s,r=document)=>r.querySelector(s);window.$1=q}
+const el=$1,els=(s,r=document)=>[...r.querySelectorAll(s)],app=el('#app');
+const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const SKEY='lesson-contest-board-v1';
+const load=d=>{try{return Object.assign(d,JSON.parse(localStorage.getItem(SKEY)||'{}'))}catch(e){return d}};
+const store=o=>{try{localStorage.setItem(SKEY,JSON.stringify(o))}catch(e){}};
+const shuffle=a=>{a=[...a];for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]]}return a};
+const chips=(name,list,v)=>`<div class="tabs" role="group">${list.map(([k,t])=>`<button type="button" class="chip" data-${name}="${esc(k)}" aria-pressed="${String(k)===String(v)}">${t}</button>`).join('')}</div>`;
+const today=()=>{const d=new Date();return `${d.getFullYear()}년 ${d.getMonth()+1}월 ${d.getDate()}일`};
+let actx=null;
+function tone(f,d=.15,at=0){try{actx=actx||new(window.AudioContext||window.webkitAudioContext)();if(actx.state==='suspended')actx.resume();const o=actx.createOscillator(),g=actx.createGain(),t=actx.currentTime+at;o.type='triangle';o.frequency.value=f;g.gain.setValueAtTime(.15,t);g.gain.exponentialRampToValueAtTime(.001,t+d);o.connect(g).connect(actx.destination);o.start(t);o.stop(t+d)}catch(e){}}
+const cheer=()=>[523,659,784,1047].forEach((f,i)=>tone(f,.25,i*.12));
+function confetti(){const c=document.createElement('div');c.className='conf';c.innerHTML=Array.from({length:26},()=>`<i style="left:${Math.random()*100}%;animation-delay:${Math.random()*.7}s">${['🎉','⭐','🎊','💛'][Math.floor(Math.random()*4)]}</i>`).join('');document.body.append(c);setTimeout(()=>c.remove(),3200)}
+async function printSheet(html,page='A4'){const s=el('#sheet');s.innerHTML=`<style>@media print{@page{size:${page}}}</style>`+html;await Promise.all(els('img',s).map(i=>i.decode().catch(()=>{})));if(document.fonts)await document.fonts.ready;window.print()}
+/* 위임: on('click','이름',fn) → data-이름 이 있는 요소 */
+const on=(ev,name,fn)=>document.addEventListener(ev,e=>{const t=e.target.closest&&e.target.closest(`[data-${name}]`);if(t&&!t.disabled)fn(t.getAttribute('data-'+name),t,e)});
+el('.logo').addEventListener('click',e=>{e.preventDefault();window.goHome?goHome():scrollTo(0,0)});
+/* ---------- 그림으로 저장하기 ---------- */
+/* 구글 한글 글꼴은 글자 묶음별로 나뉘어 있어서 쓸 글자를 알려 줘야 불러온다. 인터넷이 없으면 기본 글꼴로 그린다 */
+const needFonts=t=>Promise.race([Promise.all(['Jua','"Gowun Dodum"'].map(f=>document.fonts.load('40px '+f,t).catch(()=>{}))),new Promise(r=>setTimeout(r,2500))]);
+const JUA='Jua,"Malgun Gothic",sans-serif',DODUM='"Gowun Dodum","Malgun Gothic",sans-serif';
+/* 칸보다 길면 글자를 줄여서 한 줄로 쓴다 */
+function put1(g,t,x,y,size,max,font=DODUM,color='#2b3350',align='center'){g.fillStyle=color;g.textAlign=align;g.textBaseline='middle';do{g.font=`${size}px ${font}`}while(g.measureText(t).width>max&&(size-=1)>12);g.fillText(t,x,y);return g.measureText(t).width}
+const imgOf=src=>new Promise((ok,no)=>{const i=new Image();i.onload=()=>ok(i);i.onerror=no;i.src=src});
+const cleanName=s=>s.replace(/[\\/:*?"<>|.\s]+/g,' ').trim();
+function saveCanvas(c,file){return new Promise(ok=>c.toBlob(b=>{const a=document.createElement('a');a.href=URL.createObjectURL(b);a.download=file.replace(/ /g,'_')+'.png';document.body.append(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(a.href),20000);ok()},'image/png'))}
+const SAVED='저장했어요! 다운로드 폴더에서 찾을 수 있어요. 태블릿에서 안 보이면 그림을 길게 눌러 저장해요.';
+
+</script>
+<script>
+/* 종목: kind = point(점수) time(시간+감점) avg(여러 번 평균) star(심사) cup(토너먼트) */
+const GAMES={
+ land:{i:'🎯',t:'드론 정밀 착륙',d:'과녁 가운데에 가까울수록 높은 점수',kind:'point',rounds:3,pts:[['가운데',50],['둘째 원',30],['바깥 원',10],['벗어남',0]],how:'착륙한 드론의 가운데가 어느 원 안에 있는지 보고 점수를 눌러요. 점수를 모두 더해요.'},
+ ring:{i:'🚁',t:'드론 링 통과',d:'빨리 통과하고 착륙하기',kind:'time',rounds:2,pen:5,pn:'링을 건드림',how:'이륙할 때 시작, 착륙할 때 멈춤. 링을 건드리면 시간이 늘어나요. 가장 빠른 한 번으로 겨뤄요.'},
+ altino:{i:'🚗',t:'알티노 코스 완주',d:'시간과 벽에 부딪힌 횟수',kind:'time',rounds:2,pen:5,pn:'벽에 부딪힘',how:'출발선을 넘을 때 시작, 도착선을 넘을 때 멈춤. 벽에 부딪히면 시간이 늘어나요. 가장 빠른 한 번으로 겨뤄요.'},
+ cube:{i:'🧩',t:'큐브 5번 평균',d:'가장 빠른 것과 느린 것은 빼기',kind:'avg',rounds:5,how:'5번 맞추고, 가장 빠른 기록과 가장 느린 기록을 뺀 나머지 3개의 평균으로 겨뤄요.'},
+ cup:{i:'🏆',t:'1:1 토너먼트',d:'큐브, 드론, 알티노 모두 가능',kind:'cup',rounds:1,how:'둘씩 겨뤄 이긴 쪽을 눌러요. 마지막까지 남으면 우승이에요.'},
+ show:{i:'💡',t:'IoT 작품 발표',d:'네 가지를 별점으로 심사',kind:'star',rounds:1,cr:['아이디어','작동','발표','협동'],how:'발표를 듣고 네 가지에 별을 1개에서 5개까지 줘요. 별을 모두 더해요.'}
+};
+let D=load({step:'home',g:'land',mode:'one',n:10,tn:4,off:[],teams:[],order:[],rounds:3,pen:5,rec:{},cur:null,cup:null});
+const G=()=>GAMES[D.g],save=()=>store(D);
+const nums=()=>Array.from({length:D.n},(_,i)=>i+1).filter(i=>!D.off.includes(i));
+const label=k=>D.mode==='team'?esc(D.teams[k]?.name):`${k}번`;
+/* ---------- 계산 ---------- */
+const DNF=Infinity,val=r=>r==null?null:r.dnf?DNF:r.t+(r.p||0)*D.pen;
+const r2=x=>Math.round(x*100)/100;
+function average(v){ // 5번이면 처음과 끝을 뺀 가운데 3개, 그보다 적으면 그냥 평균
+ if(v.length<D.rounds||v.some(x=>x==null))return null;const s=[...v].sort((a,b)=>a-b),m=s.length>=5?s.slice(1,-1):s;return r2(m.reduce((a,b)=>a+b,0)/m.length)}
+function result(k){const a=D.rec[k]||[],g=G();
+ if(g.kind==='point'){const v=a.filter(x=>x!=null);return v.length?{s:v.reduce((x,y)=>x+y,0),up:true}:null}
+ if(g.kind==='star'){const v=a[0];return v&&v.every(Boolean)?{s:v.reduce((x,y)=>x+y,0),up:true}:null}
+ const v=Array.from({length:D.rounds},(_,i)=>val(a[i])),got=v.filter(x=>x!=null);
+ if(g.kind==='time')return got.length?{s:Math.min(...got),b:0}:null;
+ const m=average(v);return m==null?null:{s:m,b:Math.min(...v)}}
+function ranking(){const L=D.order.map(k=>({k,r:result(k)})),tb=k=>(D.tb||{})[k]||0,cmp=(x,y)=>(x.r.s===y.r.s?0:x.r.up?y.r.s-x.r.s:x.r.s-y.r.s)||(x.r.b===y.r.b?0:x.r.b-y.r.b)||tb(x.k)-tb(y.k),done=L.filter(x=>x.r).sort(cmp);
+ done.forEach((x,i)=>{const p=done[i-1];x.rank=p&&cmp(p,x)===0?p.rank:i+1});return[...done,...L.filter(x=>!x.r)]}
+/* 동점 결승: 3등 안의 첫 동점 묶음. D.tb = 번호별 이긴 순서 */
+function tied(){const R=ranking().filter(x=>x.rank&&x.rank<=3&&x.r.s!==DNF);for(const n of [1,2,3]){const g=R.filter(x=>x.rank===n);if(g.length>1)return g}return null}
+let duel=null;
+function duelView(){const n=duel.rank,left=duel.ks.filter(k=>!duel.win.includes(k));app.innerHTML=`<div class="stack ctr"><h1>동점 결승!</h1><p class="lead">${n}등 자리를 두고 한 번 더 겨뤄요. ${duel.win.length?'다음으로 잘한 쪽을 눌러요.':'이긴 쪽을 눌러요.'}</p><div class="row mid">${left.map(k=>`<button class="btn go duel" data-duel="${k}">${label(k)}</button>`).join('')}</div><div><button class="btn" data-act="back">그만두고 점수판으로</button></div></div>`}
+const sec=s=>s===DNF?'실패':s>=60?`${Math.floor(s/60)}분 ${(s%60).toFixed(2)}초`:s.toFixed(2)+'초';
+const showRes=r=>!r?'':G().kind==='point'?r.s+'점':G().kind==='star'?'★ '+r.s:sec(r.s);
+const cellTxt=(k,i)=>{const v=(D.rec[k]||[])[i];if(v==null)return'·';if(G().kind==='point')return v;if(G().kind==='star')return v.map((x,j)=>x||'·').join(' ');return v.dnf?'실패':val(v).toFixed(2)+(v.p?`<small> 감점 ${v.p}</small>`:'')};
+const isDone=(k,i)=>{const v=(D.rec[k]||[])[i];return v!=null&&(G().kind!=='star'||v.every(Boolean))};
+function nextCell(){for(let i=0;i<D.rounds;i++)for(const k of D.order)if(!isDone(k,i))return[k,i];return null}
+/* ---------- 토너먼트: rounds[r][m]=[a,b,이긴 쪽] ---------- */
+function makeCup(ks){let size=2;while(size<ks.length)size*=2;const s=shuffle(ks),pairs=[],by=size-ks.length;for(let m=0;m<size/2;m++)pairs.push([s.shift(),null,null]);
+ const slots=shuffle(pairs.map((_,i)=>i)).slice(by);slots.forEach(i=>pairs[i][1]=s.shift());
+ const R=[pairs];while(R[R.length-1].length>1)R.push(Array.from({length:R[R.length-1].length/2},()=>[null,null,null]));pairs.forEach((p,i)=>{if(p[1]==null)putWin(R,0,i,p[0])});return R}
+function putWin(R,r,m,w){R[r][m][2]=w;if(R[r+1]){const n=R[r+1][m>>1],old=n[m%2];if(old!==w){n[m%2]=w;if(n[2]!=null){n[2]=null;clearUp(R,r+1,m>>1)}}}}
+function clearUp(R,r,m){if(!R[r+1])return;const n=R[r+1][m>>1];n[m%2]=null;n[2]=null;clearUp(R,r+1,m>>1)}
+const roundName=(R,i)=>{const c=R[i].length;return c===1?'결승':c===2?'준결승':`${c*2}강`};
+/* ---------- 화면 ---------- */
+let T={run:false,t0:0,acc:0},pen=0;
+const now=()=>T.acc+(T.run?performance.now()-T.t0:0);
+window.goHome=()=>{T={run:false,t0:0,acc:0};D.step='home';save();draw()};
+function draw(){el('#bar').innerHTML=D.step==='home'?'':`<button class="btn" data-act="home">종목 바꾸기</button>`;({home,setup,play,cup:cupView,podium}[D.step]||home)()}
+function home(){const going=D.order.length&&(D.cup||Object.keys(D.rec).length);
+ app.innerHTML=`<div class="stack"><div><h1>오늘은 어떤 대회를 할까요?</h1><p class="lead">종목을 고르면 순서 뽑기부터 시상까지 이어져요.</p></div>
+ ${going?`<div class="say ok row">${G().i} ${G().t} 대회가 진행 중이에요. <button class="btn go" data-act="resume">이어서 하기</button></div>`:''}
+ <div class="pick">${Object.entries(GAMES).map(([k,g])=>`<button data-game="${k}"><i>${g.i}</i><b>${g.t}</b><span>${g.d}</span></button>`).join('')}</div></div>`}
+function setup(){const g=G(),roster=(()=>{try{return JSON.parse(localStorage.getItem('teacher-class-helper-v2')).classes||[]}catch(e){return[]}})();
+ app.innerHTML=`<div class="stack"><div><h1>${g.i} ${g.t}</h1><p class="lead">${g.how}</p></div>
+ <div class="two"><section class="stack"><h2>누가 겨루나요?</h2>${chips('mode',[['one','한 명씩'],['team','팀끼리']],D.mode)}
+ <div class="row"><label class="f"><span>우리 반 인원</span><input type="number" min="2" max="40" value="${D.n}" data-num="n"></label>${D.mode==='team'?`<label class="f"><span>팀 수</span><input type="number" min="2" max="12" value="${D.tn}" data-num="tn"></label>`:''}
+ ${['time','avg','point'].includes(g.kind)?`<label class="f"><span>한 번에 몇 번씩?</span><select data-num="rounds">${(g.kind==='avg'?[3,5]:[1,2,3,4,5]).map(n=>`<option ${n===D.rounds?'selected':''}>${n}</option>`).join('')}</select></label>`:''}
+ ${g.kind==='time'?`<label class="f"><span>감점 1번에 몇 초?</span><input type="number" min="0" max="60" value="${D.pen}" data-num="pen"></label>`:''}</div>
+ ${roster.length?`<div class="row">수업 도우미 반: ${roster.map((c,i)=>`<button class="btn" data-class="${i}">${esc(c.name)} ${c.count}명</button>`).join('')}</div>`:''}</section>
+ <section class="stack"><h2>오늘 안 온 번호는 눌러서 빼요</h2><div class="nums">${Array.from({length:D.n},(_,i)=>i+1).map(i=>`<button data-off="${i}" aria-pressed="${D.off.includes(i)}" aria-label="${i}번 ${D.off.includes(i)?'빠짐':'참가'}">${i}</button>`).join('')}</div><p class="mut">${nums().length}명이 참가해요.</p></section></div>
+ <div class="row"><button class="btn go big" data-act="start">🎲 순서 뽑고 시작하기</button><span id="warn" class="mut"></span></div></div>`}
+function start(){const ns=nums(),need=D.mode==='team'?D.tn:2;if(ns.length<Math.max(2,need)){el('#warn').textContent=`참가할 사람이 ${Math.max(2,need)}명은 있어야 해요.`;return}
+ if(D.mode==='team'){D.teams=Array.from({length:D.tn},(_,i)=>({name:`${i+1}팀`,m:[]}));shuffle(ns).forEach((x,i)=>D.teams[i%D.tn].m.push(x));D.teams.forEach(t=>t.m.sort((a,b)=>a-b))}
+ const ks=shuffle(D.mode==='team'?D.teams.map((_,i)=>i):ns);D.order=ks;D.rec={};D.tb={};D.cup=null;D.up=1;
+ if(G().kind==='cup'){D.cup=makeCup(ks);D.step='cup'}else{if(G().kind==='star')D.rounds=1;D.cur=nextCell();D.step='play'}resetT();save();draw();cheer()}
+function resetT(){T={run:false,t0:0,acc:0};pen=0}
+function panel(){const g=G(),[k,i]=D.cur,a=(D.rec[k]||[])[i];
+ if(g.kind==='point')return`<div class="pts">${g.pts.map(([n,p])=>`<button data-pt="${p}" class="${a===p?'on':''}"><b>${p}</b>${n}</button>`).join('')}</div>`;
+ if(g.kind==='star')return`<div class="stars">${g.cr.map((c,j)=>`<div><b>${c}</b><span role="group" aria-label="${c}">${[1,2,3,4,5].map(n=>`<button data-star="${j},${n}" aria-label="${c} 별 ${n}개" class="${a&&a[j]>=n?'on':''}">★</button>`).join('')}</span></div>`).join('')}</div><button class="btn go big" data-act="starok" ${a&&a.every(Boolean)?'':'disabled'}>점수 확정하고 다음</button>`;
+ return`<div class="clock" id="clock">0.00</div><div class="row mid"><button class="btn go big" data-act="run" id="run">시작</button><button class="btn" data-act="zero">다시 0으로</button></div>
+ ${g.pn?`<div class="row mid"><span>${g.pn}</span><button class="btn" data-pen="-1" aria-label="감점 빼기">−</button><b class="pn" id="pn">0</b><button class="btn" data-pen="1" aria-label="감점 더하기">+</button><span class="mut">1번에 ${D.pen}초</span></div>`:''}
+ <div class="row mid"><button class="btn go" data-act="rec" id="recb" disabled>이 기록 적기</button><button class="btn" data-act="dnf">실패로 적기</button><label class="row">직접 적기 <input type="number" step="0.01" min="0" id="hand" aria-label="기록을 초로 적기" placeholder="초"></label></div><p class="mut">스페이스바로도 시작하고 멈출 수 있어요.</p>`}
+function play(){const g=G(),R=ranking(),fin=!nextCell();if(!D.cur)D.cur=[D.order[0],0];const [k,i]=D.cur,ix=D.order.indexOf(k),nx=D.order.filter(x=>x!==k&&!isDone(x,i)).slice(0,4);
+ app.innerHTML=`<div class="board"><section class="stage"><p class="rd">${g.i} ${g.t}${D.rounds>1?` · ${i+1}번째 도전`:''}</p><div class="who">${label(k)}</div>${D.mode==='team'?`<p class="mem">${D.teams[k].m.map(x=>x+'번').join(', ')}</p>`:''}${panel()}
+ ${nx.length?`<p class="nxt">다음 차례 <b>${nx.map(label).join(' → ')}</b></p>`:''}</section>
+ <section>${fin&&tied()?`<div class="say ok row">${tied()[0].rank}등이 ${tied().length}${D.mode==='team'?'팀':'명'}이에요. <button class="btn go" data-act="duel">동점 결승 하기</button></div>`:''}<div class="row sp"><h2>점수판</h2>${fin?'<button class="btn go" data-act="podium">🏆 시상하기</button>':'<button class="btn" data-act="podium">여기서 끝내고 시상</button>'}</div>
+ <div class="scroll"><table class="tb"><thead><tr><th>순위</th><th>이름</th>${Array.from({length:D.rounds},(_,j)=>`<th>${g.kind==='star'?'별점':j+1+'번째'}</th>`).join('')}<th>${g.kind==='avg'?'평균':g.kind==='time'?'최고':'합계'}</th></tr></thead><tbody>
+ ${R.map(x=>`<tr class="${x.k===k?'me':''}"><td class="rk">${x.rank?(['','🥇','🥈','🥉'][x.rank]||x.rank):'-'}</td><td>${D.mode==='team'?`<input type="text" class="tn" maxlength="12" value="${label(x.k)}" data-team="${x.k}" aria-label="팀 이름">`:label(x.k)}</td>${Array.from({length:D.rounds},(_,j)=>`<td><button class="cell ${x.k===k&&j===i?'on':''}" data-cell="${x.k},${j}" aria-label="${label(x.k)} ${j+1}번째 기록 고르기">${cellTxt(x.k,j)}</button></td>`).join('')}<td><b>${showRes(x.r)}</b></td></tr>`).join('')}</tbody></table></div>
+ <p class="mut">칸을 누르면 그 기록을 다시 적을 수 있어요.</p></section></div>`;tick()}
+function put(v,go=true){D.tb={};const [k,i]=D.cur;(D.rec[k]=D.rec[k]||[])[i]=v;for(let j=0;j<i;j++)if(D.rec[k][j]===undefined)D.rec[k][j]=null;if(go){D.cur=nextCell()||D.cur;resetT();tone(784,.2)}save();draw()}
+function tick(){const c=el('#clock');if(!c)return;const s=now()/1000;c.textContent=s>=60?`${Math.floor(s/60)}:${(s%60).toFixed(2).padStart(5,'0')}`:s.toFixed(2);el('#run').textContent=T.run?'멈춤':T.acc?'이어서':'시작';el('#recb').disabled=T.run||!T.acc;const p=el('#pn');if(p)p.textContent=pen;if(T.run)requestAnimationFrame(tick)}
+function toggle(){if(T.run){T.acc=now();T.run=false;tone(440,.2)}else{T.t0=performance.now();T.run=true;tone(880,.2)}tick()}
+function cupView(){const R=D.cup,last=R[R.length-1][0];
+ app.innerHTML=`<div class="stack"><div class="row sp"><div><h1>🏆 1:1 토너먼트</h1><p class="lead">이긴 쪽을 눌러요. 잘못 눌렀으면 다른 쪽을 다시 누르면 돼요.</p></div>${last[2]!=null?'<button class="btn go big" data-act="podium">시상하기</button>':''}</div>
+ <div class="scroll"><div class="cup">${R.map((ms,r)=>`<div class="cr"><h3>${roundName(R,r)}</h3><div class="cm">${ms.map((m,i)=>`<div class="mt">${[0,1].map(s=>{const k=m[s],bye=r===0&&m[1]==null;return`<button ${k==null||m[1-s]==null?'disabled':''} data-win="${r},${i},${s}" class="${m[2]!=null&&m[2]===k?'win':m[2]!=null?'lose':''}">${k==null?(bye?'부전승':'?'):label(k)}</button>`}).join('')}</div>`).join('')}</div></div>`).join('')}</div></div></div>`}
+function winners(){if(D.g==='cup'||G().kind==='cup'){const R=D.cup,f=R[R.length-1][0],o=[{k:f[2],rank:1}];if(f[2]==null)return[];o.push({k:f[2]===f[0]?f[1]:f[0],rank:2});const s=R[R.length-2];if(s)s.forEach(m=>{const l=m[2]===m[0]?m[1]:m[0];if(l!=null)o.push({k:l,rank:3})});return o}
+ return ranking().filter(x=>x.rank<=3&&x.r&&x.r.s!==DNF)}
+let shown=0;
+function podium(){const W=winners(),has=n=>W.filter(x=>x.rank===n),st=[3,2,1].filter(n=>has(n).length);
+ const col=n=>`<div class="pd p${n}"><div class="nm">${shown>=st.indexOf(n)+1&&has(n).length?has(n).map(x=>`<b>${label(x.k)}</b>${x.r?`<span>${showRes(x.r)}</span>`:''}`).join(''):has(n).length?'<b>?</b>':''}</div>${has(n).length?`<div class="bx">${['','🥇','🥈','🥉'][n]}<br>${has(n).length>1&&G().kind!=='cup'?'공동 ':''}${n}등</div>`:''}</div>`;
+ app.innerHTML=`<div class="stack"><div class="ctr"><h1>${G().i} ${G().t} 시상식</h1>${W.length?'':'<p class="lead">아직 기록이 없어요.</p>'}</div><div class="pods">${col(2)}${col(1)}${col(3)}</div>
+ <div class="row mid">${shown<st.length?`<button class="btn go big" data-act="open">${st[shown]}등 발표하기</button>`:`<button class="btn" data-act="print">🖨 결과 인쇄하기</button><button class="btn go" data-act="new">새 대회 하기</button>`}<button class="btn" data-act="back">점수판으로</button></div></div>`}
+function resultSheet(){const R=G().kind==='cup'?winners():ranking();return`<h1>${G().i} ${G().t} 결과</h1><p>${today()} · 참가 ${D.order.length}${D.mode==='team'?'팀':'명'}</p><table class="tb pr"><thead><tr><th>순위</th><th>이름</th><th>결과</th></tr></thead><tbody>${R.map(x=>`<tr><td>${x.rank||'-'}</td><td>${label(x.k)}${D.mode==='team'?` (${D.teams[x.k].m.map(n=>n+'번').join(', ')})`:''}</td><td>${showRes(x.r)}</td></tr>`).join('')}</tbody></table>`}
+/* ---------- 누르기 ---------- */
+const going=()=>D.order.length&&(G().kind==='cup'?D.cup:Object.keys(D.rec).length);
+on('click','game',k=>{if(going()&&!confirm(`진행 중인 ${G().t} 기록을 지우고 새 대회를 시작할까요?`))return;D.g=k;D.rounds=GAMES[k].rounds;D.pen=GAMES[k].pen??0;D.order=[];D.rec={};D.cup=null;D.step='setup';save();draw()});
+on('click','mode',m=>{D.mode=m;save();draw()});
+on('click','off',n=>{n=+n;D.off=D.off.includes(n)?D.off.filter(x=>x!==n):[...D.off,n];save();draw();el(`[data-off="${n}"]`).focus()});
+on('click','class',i=>{const c=JSON.parse(localStorage.getItem('teacher-class-helper-v2')).classes[i];D.n=Math.min(40,c.count);D.off=[...(c.absent||[])];save();draw()});
+on('change','num',(k,t)=>{let v=Math.round(+t.value)||0;if(t.min)v=Math.max(+t.min,Math.min(+t.max,v));D[k]=v;D.off=D.off.filter(x=>x<=D.n);save();draw()});
+on('click','pt',p=>put(+p));
+on('click','star',s=>{const [j,n]=s.split(',').map(Number),[k]=D.cur,a=[...((D.rec[k]||[])[0]||[0,0,0,0])];a[j]=n;put([...a],false)});
+on('click','pen',v=>{pen=Math.max(0,pen+ +v);tick()});
+on('click','duel',k=>{duel.win.push(+k);tone(784,.2);const rest=duel.ks.filter(x=>!duel.win.includes(x));if(rest.length>1)return duelView();D.tb=D.tb||{};[...duel.win,...rest].forEach((x,i)=>D.tb[x]=i+1);save();cheer();draw()});
+on('click','cell',s=>{const [k,i]=s.split(',').map(Number);D.cur=[k,i];resetT();save();draw()});
+on('change','team',(k,t)=>{D.teams[k].name=t.value.trim()||`${+k+1}팀`;save();draw()});
+on('click','win',s=>{const [r,m,x]=s.split(',').map(Number);putWin(D.cup,r,m,D.cup[r][m][x]);save();draw();tone(784,.2)});
+on('click','act',a=>{const recd=()=>{const h=el('#hand');return h&&h.value!==''?Math.max(0,+h.value):now()/1000};
+ ({home:goHome,resume(){D.step=G().kind==='cup'?'cup':'play';draw()},start,run:toggle,zero(){resetT();tick()},rec(){const t=r2(recd());if(t>0)put({t,p:pen})},dnf(){put({dnf:1})},starok(){D.cur=nextCell()||D.cur;tone(784,.2);save();draw()},
+ duel(){const g=tied();duel={rank:g[0].rank,ks:g.map(x=>x.k),win:[]};duelView()},podium(){shown=0;D.step='podium';save();draw()},back(){D.step=G().kind==='cup'?'cup':'play';save();draw()},open(){shown++;const W=winners(),n=[3,2,1].filter(r=>W.some(x=>x.rank===r)).length;if(shown>=n){cheer();confetti()}else tone(600,.3);draw()},print(){printSheet(resultSheet())},new(){D.order=[];D.rec={};D.cup=null;goHome()}}[a]||(()=>{}))()});
+document.addEventListener('input',e=>{if(e.target.id==='hand')el('#recb').disabled=e.target.value===''?(T.run||!T.acc):!(+e.target.value>0)});
+document.addEventListener('keydown',e=>{if(e.code==='Space'&&el('#clock')&&!e.target.matches('input,select')){e.preventDefault();if(!e.repeat)toggle()}});
+document.addEventListener('keyup',e=>{if(e.code==='Space'&&el('#clock')&&e.target.matches('button'))e.preventDefault()});
+draw();
+/* ---------- 점검 ---------- */
+function checkAll(){const bad=[],keep=JSON.stringify(D),ok=(c,m)=>c||bad.push(m);
+ D.mode='one';D.g='cube';D.rounds=5;D.order=[1,2,3];D.pen=5;D.rec={1:[{t:10},{t:12},{t:11},{t:30},{t:9}],2:[{t:10},{t:12},{t:11},{dnf:1},{t:9}],3:[{t:10},{dnf:1},{t:11},{dnf:1},{t:9}]};
+ ok(result(1).s===11,'평균');ok(result(2).s===11,'실패 1번 평균');ok(result(3).s===DNF,'실패 2번');ok(ranking()[0].rank===1&&ranking()[1].rank===1&&ranking()[2].rank===3,'동점 순위');
+ D.g='altino';D.rounds=2;D.rec={1:[{t:20,p:1},{t:30}],2:[{t:22}]};ok(result(1).s===25&&ranking()[0].k===2,'감점');
+ D.g='land';D.rec={1:[50,0],2:[30,30]};ok(ranking()[0].k===2,'점수');
+ for(let n=2;n<=40;n++){const R=makeCup(Array.from({length:n},(_,i)=>i+1)),s=R[0].flatMap(m=>m.slice(0,2)).filter(x=>x!=null);ok(new Set(s).size===n&&s.length===n,'대진표 '+n);
+  R.forEach((ms,r)=>ms.forEach((m,i)=>{ok(m[0]!=null,'빈 자리 '+n);if(m[2]==null)putWin(R,r,i,m[1]!=null&&i%2?m[1]:m[0])}));ok(R[R.length-1][0][2]!=null,'우승자 '+n)}
+ D.g='land';D.rounds=1;D.order=[1,2,3];D.rec={1:[50],2:[50],3:[30]};D.tb={};ok(tied().length===2,'동점 찾기');D.tb={2:1,1:2};ok(!tied()&&ranking().map(x=>x.k+':'+x.rank).join()==='2:1,1:2,3:3','동점 결승');
+ D=JSON.parse(keep);return bad}
+
+</script>
+</body>
+</html>
