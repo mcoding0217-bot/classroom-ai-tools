@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>수료증·상장 만들기 · 선생님 도구함</title>
-<meta name="claude:search" content="학생 이름 목록만 넣으면 수료증, 상장, 참가증을 한 번에 만들어 A4 한 장씩 PDF나 그림으로 저장하는 선생님용 도구입니다. 클래식 금테, 알록달록, 깔끔한 디자인과 세로·가로 방향, 과정명, 기간, 날짜, 기관명, 원장·선생님 이름, 증서 번호, 격식체와 다정한 말 본문, 학생마다 다른 상 이름, 로고와 도장 그림 넣기 또는 글자 도장 자동 만들기를 지원하고, 수업 도우미의 반 명단을 불러올 수 있습니다. 수료증 만들기, 상장 양식, 참가증, 특강 수료증이라고도 합니다.">
+<meta name="claude:search" content="학생 이름 목록만 넣으면 수료증, 상장, 참가증을 한 번에 만들어 A4 한 장씩 PDF나 그림으로 저장하는 선생님용 도구입니다. 클래식 금테, 알록달록, 깔끔한 디자인과 세로·가로 방향, 과정명, 기간, 날짜, 증서 번호, 격식체와 다정한 말 본문, 학생마다 다른 상 이름, 로고 그림 넣기를 지원하고, 수업 도우미의 반 명단을 불러올 수 있습니다. 수료증 만들기, 상장 양식, 참가증, 특강 수료증이라고도 합니다.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Jua&family=Gowun+Dodum&family=Gowun+Batang:wght@400;700&display=swap" rel="stylesheet">
@@ -78,13 +78,8 @@ textarea{resize:vertical;line-height:1.6}
 .cert .body{font-size:7.6mm;line-height:2;margin:14mm 8mm 0;text-align:justify;word-break:keep-all;white-space:pre-wrap}
 .cert.land .body{margin:8mm 14mm 0}
 .cert .grow{flex:1}
-.cert .date{text-align:center;font-size:7mm;letter-spacing:.6mm;margin-bottom:12mm}
-.cert.land .date{margin-bottom:6mm}
-.cert .sign{display:flex;justify-content:center;align-items:center;gap:4mm;font-size:8.6mm;font-weight:700;margin-bottom:8mm;position:relative}
-.cert .sign .org{letter-spacing:1mm}
-.cert .seal{position:relative;width:22mm;height:22mm;margin-left:-2mm;flex:none}
-.cert .seal img{width:100%;height:100%;object-fit:contain;mix-blend-mode:multiply}
-.autoseal{width:100%;height:100%;border:1.2mm solid #c8262c;border-radius:1.5mm;color:#c8262c;display:flex;align-items:center;justify-content:center;writing-mode:vertical-rl;font-weight:700;line-height:1;transform:rotate(-3deg);opacity:.88;padding:1mm;text-align:center;overflow:hidden}
+.cert .date{text-align:center;font-size:7mm;letter-spacing:.6mm;margin-bottom:14mm}
+.cert.land .date{margin-bottom:10mm}
 /* 클래식 */
 .cert.classic{background:#fffaf0}
 .cert.classic::before{content:"";position:absolute;inset:6mm;border:2.2mm solid #b8902f;outline:.6mm solid #b8902f;outline-offset:-4.2mm}
@@ -95,7 +90,7 @@ textarea{resize:vertical;line-height:1.6}
 .cert.color{background:#fffef9;font-family:Jua,"Gowun Dodum",sans-serif}
 .cert.color::before{content:"";position:absolute;inset:6mm;border-radius:10mm;border:4mm solid transparent;background:linear-gradient(#fffef9,#fffef9) padding-box,linear-gradient(135deg,#ff5d73,#ffb703,#3cc46b,#4d8bff,#9b6dff) border-box}
 .cert.color .ttl{font-family:Jua,sans-serif;font-weight:400;color:#ff5d73;letter-spacing:3mm;text-shadow:1.2mm 1.2mm 0 #ffd84d}
-.cert.color .body,.cert.color .who,.cert.color .date,.cert.color .sign,.cert.color .award,.cert.color .no{font-family:"Gowun Dodum",sans-serif}
+.cert.color .body,.cert.color .who,.cert.color .date,.cert.color .award,.cert.color .no{font-family:"Gowun Dodum",sans-serif}
 .cert.color .award{color:#4d8bff}
 .cert.color .deco{position:absolute;font-size:13mm;z-index:1}
 /* 깔끔 */
@@ -107,7 +102,6 @@ textarea{resize:vertical;line-height:1.6}
 .cert.simple .award{text-align:left}
 .cert.simple .who{margin-left:0}
 .cert.simple .date{text-align:left;margin-left:8mm}
-.cert.simple .sign{justify-content:flex-start;margin-left:8mm}
 footer{text-align:center;color:var(--mut);font-size:14px;padding:10px 16px 30px}
 </style>
 </head>
@@ -152,23 +146,12 @@ footer{text-align:center;color:var(--mut);font-size:14px;padding:10px 16px 30px}
     <textarea id="body" data-k="body" rows="4" style="margin-top:8px"></textarea>
     <label class="opt"><input type="checkbox" id="useNo" data-k="useNo"> 증서 번호 넣기 (제 <input type="text" id="noPre" data-k="noPre" style="width:110px;min-height:34px;padding:2px 8px;display:inline-block"> - 1 호)</label>
 
-    <h2>4. 주는 곳</h2>
-    <div class="two">
-      <div><label class="l" for="date">날짜</label><input type="text" id="date" data-k="date" maxlength="30"></div>
-      <div><label class="l" for="role">직함</label><input type="text" id="role" data-k="role" maxlength="20" placeholder="예: 원장, 담당 선생님"></div>
-    </div>
-    <div class="two">
-      <div><label class="l" for="org">기관 이름</label><input type="text" id="org" data-k="org" maxlength="30" placeholder="예: ○○코딩학원"></div>
-      <div><label class="l" for="person">이름</label><input type="text" id="person" data-k="person" maxlength="20" placeholder="예: 홍길동"></div>
-    </div>
-    <div class="l">도장</div>
-    <div class="chips" id="sealMode"></div>
-    <div class="row" id="sealTextRow"><input type="text" id="sealText" data-k="sealText" maxlength="10" placeholder="도장 글자 (예: 홍길동인)"></div>
-    <div class="imgs" style="margin-top:10px">
-      <label class="up" id="sealUp">도장 그림 넣기<span id="sealPrev"></span><input type="file" accept="image/*" hidden data-img="seal"></label>
+    <h2>4. 날짜</h2>
+    <label class="l" for="date">날짜 <small>비우면 만드는 날이 들어가요.</small></label><input type="text" id="date" data-k="date" maxlength="30">
+    <div class="imgs" style="margin-top:14px">
       <label class="up">로고 넣기 (선택)<span id="logoPrev"></span><input type="file" accept="image/*" hidden data-img="logo"></label>
     </div>
-    <p class="hint">도장·로고 그림은 흰 배경이나 투명 배경이면 가장 자연스러워요.</p>
+    <p class="hint">로고 그림은 흰 배경이나 투명 배경이면 가장 자연스러워요.</p>
   </section>
 
   <section class="pv" aria-label="미리보기">
@@ -196,7 +179,7 @@ const KINDS={
   join:{t:'참가증',award:false,body:['위 학생은 {과정}에 성실히 참여하여 끝까지 최선을 다하였으므로 이 증서를 드립니다.','{이름} 친구는 {과정}에 즐겁게 참여하고 끝까지 최선을 다했어요. 함께해 줘서 고마워요!']}
 };
 const today=()=>{const d=new Date();return `${d.getFullYear()}년 ${d.getMonth()+1}월 ${d.getDate()}일`};
-let D={kind:'cert',design:'classic',orient:'p',tone:0,names:'',award:'최우수상',group:'',course:'',period:'',body:KINDS.cert.body[0],useNo:false,noPre:'',date:'',role:'원장',org:'',person:'',sealMode:'auto',sealText:'',seal:'',logo:''};
+let D={kind:'cert',design:'classic',orient:'p',tone:0,names:'',award:'최우수상',group:'',course:'',period:'',body:KINDS.cert.body[0],useNo:false,noPre:'',date:'',logo:''};
 try{const s=JSON.parse(localStorage.getItem(KEY));if(s)D={...D,...s}}catch(e){}
 const save=()=>{try{localStorage.setItem(KEY,JSON.stringify(D))}catch(e){alert('그림이 너무 커서 저장하지 못했어요. 더 작은 그림을 넣어 주세요.')}};
 let idx=0;
@@ -212,14 +195,6 @@ function josa(txt){return txt.replace(/([가-힣A-Za-z0-9)」』"']+)\s?(을\(�
 function fill(t,p){return josa(t.replace(/\{이름\}/g,p.n).replace(/\{과정\}/g,D.course||'○○ 과정').replace(/\{기간\}/g,D.period||'○○ 기간').replace(/\{상\}/g,p.a||D.award))}
 
 /* ---------- 증서 그리기 ---------- */
-function sealHTML(){
-  if(D.sealMode==='none')return '';
-  if(D.sealMode==='img'&&D.seal)return `<div class="seal"><img src="${D.seal}" alt=""></div>`;
-  if(D.sealMode!=='auto')return '';
-  const t=(D.sealText||(D.person?D.person+'인':'')).replace(/\s/g,'');if(!t)return '';
-  const n=[...t].length,rows=Math.ceil(Math.sqrt(n)),fs=Math.min(9,16/rows*.95);
-  return `<div class="seal"><div class="autoseal" style="font-size:${fs}mm;height:100%">${esc(t)}</div></div>`;
-}
 function certHTML(p,i){
   const K=KINDS[D.kind],a=p.a||D.award,num=D.useNo?`<div class="no">제 ${esc(D.noPre||new Date().getFullYear())}-${i+1} 호</div>`:'<div class="no"></div>';
   const deco=D.design==='color'?`<span class="deco" style="left:12mm;top:12mm">⭐</span><span class="deco" style="right:12mm;top:12mm">🌟</span><span class="deco" style="left:12mm;bottom:12mm">✨</span><span class="deco" style="right:12mm;bottom:12mm">🎉</span>`
@@ -232,7 +207,6 @@ function certHTML(p,i){
     <div class="body">${esc(fill(D.body,p))}</div>
     <div class="grow"></div>
     <div class="date">${esc(D.date||today())}</div>
-    <div class="sign"><span class="org">${esc(D.org||'○○기관')}</span><span>${esc(D.role)} ${esc(D.person)}</span>${sealHTML()}</div>
   </div></div>`;
 }
 function renderPreview(){
@@ -252,14 +226,14 @@ function renderForm(){
   chips('#design',[['classic','👑 클래식 금테'],['color','🌈 알록달록'],['simple','▍ 깔끔']],'design');
   chips('#orient',[['p','세로'],['l','가로']],'orient');
   $('#tone').innerHTML=[[0,'격식체'],[1,'다정한 말']].map(([v,l])=>`<button class="chip ${D.tone===v&&D.body===KINDS[D.kind].body[v]?'on':''}" data-tone="${v}">${l}</button>`).join('');
-  chips('#sealMode',[['auto','🔴 글자 도장'],['img','🖼 도장 그림'],['none','없음']],'sealMode');
+
   $('#awardBox').hidden=!KINDS[D.kind].award;
-  $('#sealTextRow').hidden=D.sealMode!=='auto';$('#sealUp').hidden=D.sealMode!=='img';
+
   $('#date').placeholder=today()+' (비우면 오늘)';$('#noPre').placeholder=String(new Date().getFullYear());
-  $('#sealText').placeholder=`도장 글자 (비우면 "${D.person?D.person+'인':'이름+인'}")`;
+
   $$('[data-k]').forEach(el=>{const k=el.dataset.k;if(el.type==='checkbox')el.checked=!!D[k];else if(document.activeElement!==el)el.value=D[k]??''});
   $('#names').value=D.names;
-  $('#sealPrev').innerHTML=D.seal?`<img src="${D.seal}" alt="도장"><button class="x" data-clear="seal">빼기</button>`:'';
+
   $('#logoPrev').innerHTML=D.logo?`<img src="${D.logo}" alt="로고"><button class="x" data-clear="logo">빼기</button>`:'';
 }
 document.addEventListener('click',e=>{
@@ -272,12 +246,12 @@ document.addEventListener('click',e=>{
 });
 document.addEventListener('input',e=>{const t=e.target;
   if(t.id==='names'){D.names=t.value}
-  else if(t.dataset.k){D[t.dataset.k]=t.type==='checkbox'?t.checked:t.value;if(t.dataset.k==='body'||t.dataset.k==='person')renderForm()}
+  else if(t.dataset.k){D[t.dataset.k]=t.type==='checkbox'?t.checked:t.value;if(t.dataset.k==='body')renderForm()}
   else return;save();renderPreview()});
 document.addEventListener('change',e=>{const t=e.target;if(t.type==='checkbox'&&t.dataset.k){D[t.dataset.k]=t.checked;save();renderPreview()}
   if(t.dataset.img&&t.files[0]){const k=t.dataset.img,f=t.files[0];t.value='';const u=URL.createObjectURL(f),im=new Image();
     im.onload=()=>{const m=500,sc=Math.min(1,m/Math.max(im.width,im.height)),c=document.createElement('canvas');c.width=Math.round(im.width*sc);c.height=Math.round(im.height*sc);c.getContext('2d').drawImage(im,0,0,c.width,c.height);URL.revokeObjectURL(u);
-      D[k]=c.toDataURL('image/png');if(k==='seal')D.sealMode='img';save();renderForm();renderPreview()};im.src=u}});
+      D[k]=c.toDataURL('image/png');save();renderForm();renderPreview()};im.src=u}});
 $('#prev').onclick=()=>{idx--;renderPreview()};$('#next').onclick=()=>{idx++;renderPreview()};
 document.addEventListener('keydown',e=>{if(e.target.matches('input,textarea,select'))return;if(e.key==='ArrowLeft'){idx--;renderPreview()}else if(e.key==='ArrowRight'){idx++;renderPreview()}});
 window.addEventListener('resize',renderPreview);
