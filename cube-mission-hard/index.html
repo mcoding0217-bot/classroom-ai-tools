@@ -3,8 +3,8 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>큐브 챌린지</title>
-<meta name="description" content="333 큐브로 푸는 중학생용 추리와 전략 미션 30개">
+<title>큐브 챌린지 v2</title>
+<meta name="description" content="333 큐브로 푸는 추리와 전략 미션 30개">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Do+Hyeon&family=IBM+Plex+Sans+KR:wght@400;600&display=swap" rel="stylesheet">
@@ -68,7 +68,7 @@ body{font-size:17px}header{border-bottom:2px solid var(--ink)}
 </style>
 </head>
 <body>
-<header><div class="w"><a class="logo" href="#home">큐브 챌린지</a><span id="tot"></span><button type="button" class="sm" id="skin" title="보라색 큐브와 주황색 큐브 바꾸기"></button><button type="button" class="sm" id="snd" aria-pressed="false">소리 켜기</button></div></header>
+<header><div class="w"><a class="logo" href="#home">큐브 챌린지 v2</a><span id="tot"></span><button type="button" class="sm" id="skin" title="보라색 큐브와 주황색 큐브 바꾸기"></button><button type="button" class="sm" id="snd" aria-pressed="false">소리 켜기</button></div></header>
 <main id="app" class="w" tabindex="-1"></main>
 <script>
 'use strict';
@@ -179,8 +179,8 @@ const rnd=n=>Math.floor(Math.random()*n),mix=a=>{a=[...a];for(let i=a.length-1;i
 /* 8단계 공식 (선생님 PPT) */
 const FX={3:'알슈랄',4:'슈알슈랄슈슈알슈랄',5:'파알유랄슈바',6:'엘유렐유엘유유렐유',7:'랄바렐파알바엘파',8:'파랄파엘엘바알파엘엘파파'};
 const DAISY=ap(SOLVED,'파파y파파y파파y파파y');
-/* ===== 버전 2: 중학생용 미션 30개 ===== */
-const SITE={mode:'hard',key:'cube-mission-hard',title:'큐브 챌린지',read:false,h1:'외우지 말고, 추리하라',lead:'최소 횟수, 공간 추리, 수 규칙, 공식 복구, 실전 마무리. 다섯 분야의 문제 30개에 도전해 보세요.',heroSt:'알유파슈렐바',yay:['해결!'],worlds:[
+/* ===== v2 미션 30개 ===== */
+const SITE={mode:'hard',key:'cube-mission-hard',title:'큐브 챌린지 v2',read:false,h1:'외우지 말고, 추리하라',lead:'최소 횟수, 공간 추리, 수 규칙, 공식 복구, 실전 마무리. 다섯 분야의 문제 30개에 도전해 보세요.',heroSt:'알유파슈렐바',yay:['해결!'],worlds:[
 {t:'최소 횟수',d:'정해진 횟수 안에 큐브를 되돌리거나 목표 무늬를 만들어요.',ms:[
  {t:'2수 되돌리기',type:'solve',start:'알유',sol:'슈랄',limit:2,s:'두 번 섞인 큐브예요. 한 번 돌리는 것을 1수라고 해요.',q:'<b>2수</b> 안에 완성하세요.',ok:'알, 유로 섞였다면 슈, 랄로 풀어요. 순서도 방향도 거꾸로예요.'},
  {t:'3수 되돌리기',type:'solve',start:'파슈알',sol:'랄유바',limit:3,s:'세 층이 차례로 움직였어요. 어느 층을 되돌리면 색 덩어리가 가장 커지는지 비교하세요.',q:'<b>3수</b> 안에 완성하세요.',ok:'마지막에 움직인 층부터 찾아 하나씩 거꾸로 풀었어요.'},

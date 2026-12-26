@@ -3,8 +3,8 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>큐브 구조대</title>
-<meta name="description" content="333 큐브로 푸는 초등학생용 쉽고 재미있는 미션 30개">
+<title>큐브 구조대 v1</title>
+<meta name="description" content="333 큐브로 푸는 쉽고 재미있는 미션 30개">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Jua&family=Gowun+Dodum&display=swap" rel="stylesheet">
@@ -68,7 +68,7 @@ canvas{display:block;touch-action:none}
 </style>
 </head>
 <body>
-<header><div class="w"><a class="logo" href="#home">큐브 구조대</a><span id="tot"></span><button type="button" class="sm" id="skin" title="보라색 큐브와 주황색 큐브 바꾸기"></button><button type="button" class="sm" id="snd" aria-pressed="false">소리 켜기</button></div></header>
+<header><div class="w"><a class="logo" href="#home">큐브 구조대 v1</a><span id="tot"></span><button type="button" class="sm" id="skin" title="보라색 큐브와 주황색 큐브 바꾸기"></button><button type="button" class="sm" id="snd" aria-pressed="false">소리 켜기</button></div></header>
 <main id="app" class="w" tabindex="-1"></main>
 <script>
 'use strict';
@@ -179,9 +179,9 @@ const rnd=n=>Math.floor(Math.random()*n),mix=a=>{a=[...a];for(let i=a.length-1;i
 /* 8단계 공식 (선생님 PPT) */
 const FX={3:'알슈랄',4:'슈알슈랄슈슈알슈랄',5:'파알유랄슈바',6:'엘유렐유엘유유렐유',7:'랄바렐파알바엘파',8:'파랄파엘엘바알파엘엘파파'};
 const DAISY=ap(SOLVED,'파파y파파y파파y파파y');
-/* ===== 버전 1: 초등학생용 미션 30개 =====
+/* ===== v1 미션 30개 =====
  s=이야기, q=할 일, ok=끝난 뒤 한마디. {U}노랑 {D}하양 {F}보라 {R}파랑 {B}빨강 {L}초록 */
-const SITE={mode:'easy',key:'cube-mission-easy',title:'큐브 구조대',read:true,h1:'큐브 마을을 도와줘!',lead:'뒤죽박죽이 된 큐브 마을에 구조대가 필요해요. 미션을 풀고 별을 모아요.',heroSt:'알유파랄',yay:['성공!','구조 완료!','대단해요!','해냈어요!'],worlds:[
+const SITE={mode:'easy',key:'cube-mission-easy',title:'큐브 구조대 v1',read:true,h1:'큐브 마을을 도와줘!',lead:'뒤죽박죽이 된 큐브 마을에 구조대가 필요해요. 미션을 풀고 별을 모아요.',heroSt:'알유파랄',yay:['성공!','구조 완료!','대단해요!','해냈어요!'],worlds:[
 {ic:'🏘️',t:'블록 마을',d:'큐브에는 어떤 블록이 살까요?',ms:[
  {ic:'👑',t:'가운데 대장 찾기',type:'tap',kind:1,n:3,s:'면마다 한가운데에 대장 블록이 살아요. 대장은 절대 이사를 가지 않아요.',q:'가운데에 있는 <b>센터블록 3개</b>를 눌러요.',hint:'한 면에는 칸이 9개 있어요. 그중 딱 한가운데 칸을 눌러요.',ok:'센터블록은 자리가 바뀌지 않아요. 그래서 센터 색이 그 면의 색이에요.'},
  {ic:'⭐',t:'뾰족한 꼭짓점 찾기',type:'tap',kind:3,n:4,s:'큐브의 뾰족한 꼭짓점에는 코너블록이 살아요. 색이 3개나 있어요!',q:'꼭짓점에 있는 <b>코너블록 4개</b>를 눌러요.',hint:'세 면이 만나는 뾰족한 곳을 찾아봐요.',ok:'코너블록은 모두 8개이고, 색을 3개씩 가지고 있어요.'},
