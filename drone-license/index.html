@@ -39,7 +39,7 @@ label.f{display:grid;gap:4px;justify-items:start}label.f>span{font-family:Jua,sa
 .dr{max-width:360px;width:100%;justify-self:center}.ck{display:grid;gap:8px}.ck button{display:flex;gap:14px;align-items:center;text-align:left;border:3px solid transparent;background:var(--c);border-radius:16px;padding:9px 16px}.ck button:hover{border-color:var(--k)}.ck [aria-pressed=true]{background:#e1f5e6}.ck i{font-style:normal;font-size:30px;width:40px;text-align:center;flex:none}.ck span{font:17px/1.4 "Gowun Dodum",sans-serif;color:var(--mut)}.ck b{display:block;font-size:20px;color:var(--ink)}
 .mid.soft{display:grid;justify-items:center;text-align:center;gap:18px;padding-block:44px}.res{font:80px/1.1 Jua,sans-serif;color:var(--k)}.wr{background:#fff;border-radius:18px;padding:18px 26px;text-align:left;display:grid;gap:10px}
 .qz{max-width:820px;margin:0 auto}.an{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}.an button{min-height:84px;font-size:23px;border-radius:18px;border:3px solid #a9c6e6;background:#fff;padding:12px}.an button:hover:enabled{background:var(--c)}.an :disabled{cursor:default}.an .yes{background:#e1f5e6;border-color:var(--ok)}.an .nope{background:#ffe7e0;border-color:var(--no)}
-#face{width:240px;height:288px;border:3px solid var(--k);border-radius:18px;touch-action:none;cursor:crosshair}
+
 #nm{width:100%;max-width:420px;font:30px Jua,sans-serif;min-height:64px;border-color:var(--k)}.pvw{display:block;width:100%;aspect-ratio:1400/880}label.f:has(#nm){width:100%}
 @media(max-width:620px){.steps{grid-template-columns:repeat(2,minmax(0,1fr))}.an{grid-template-columns:minmax(0,1fr)}.an button{min-height:60px}}
 </style>
@@ -115,7 +115,8 @@ const BANK=[
 ['드론을 다 쓰고 나면?',['전원을 끄고 제자리에 두기','켜 둔 채로 두기','바닥에 그냥 두기','가방에 던져 넣기'],'다음 친구도 바로 쓸 수 있어요.']];
 const NEED=8,CNT=10;
 const FLY=[['이륙해서 1m 높이로 올라가기','1번 버튼으로 떠서 천천히 올려요.'],['5초 동안 제자리에 멈춰 있기','발 한 폭 넘게 움직이지 않으면 통과예요.'],['앞으로 1m 갔다가 돌아오기','오른쪽 스틱만 살짝 써요.'],['제자리에서 한 바퀴 돌기','왼쪽 스틱을 옆으로 살짝 밀어요.'],['출발한 자리에 착륙하기','착륙장 안에 내려앉으면 통과예요.']];
-let D=load({step:0,ck:[],pass:0,score:0,fly:[],face:''}),E=null;const save=()=>store(D);
+let D=load({step:0,ck:[],pass:0,score:0,fly:[]}),E=null;const save=()=>store(D);
+if('face' in D){delete D.face;save()} // 예전에 그린 얼굴 그림이 기기에 남아 있으면 지운다
 const ok1=()=>CHECK.every((_,i)=>D.ck[i]),ok3=()=>FLY.every((_,i)=>D.fly[i]);
 const open_=i=>i===0||(i===1&&ok1())||(i===2&&ok1()&&D.pass)||(i===3&&ok1()&&D.pass&&ok3());
 window.goHome=()=>{E=null;D.step=0;save();show()};
@@ -134,28 +135,23 @@ function fly(){body(`<div class="two"><div class="stack"><h1>이제 진짜로 �
 let NAME='',seq=0,CV=null; // 이름은 저장하지 않는다
 /* 면허증 그림: 1400×880 (카드 비율) */
 async function render(){const me=++seq,nm=NAME.trim(),rows=[['이름',nm||'이름을 써 주세요'],['필기',`${D.score} / ${CNT}`],['실기','5가지 통과'],['받은 날',today()]],vow='안전하게 날리고, 위험하면 바로 착륙하겠습니다.';
- const [dr,fc]=await Promise.all([imgOf(IMG.eagle),D.face?imgOf(D.face):null,needFonts('드론 조종 면허증얼굴을 그려요'+rows.flat().join('')+vow)]);if(me!==seq)return;
+ const [dr]=await Promise.all([imgOf(IMG.eagle),needFonts('드론 조종 면허증'+rows.flat().join('')+vow)]);if(me!==seq)return;
  const c=document.createElement('canvas'),g=c.getContext('2d');c.width=1400;c.height=880;g.beginPath();g.roundRect(6,6,1388,868,44);g.clip();
  g.fillStyle='#f3f9ff';g.fillRect(0,0,1400,880);g.fillStyle='#bfe0ff';g.fillRect(0,0,1400,170);g.fillStyle='#dff0ff';g.fillRect(0,760,1400,120);
  put1(g,'드론 조종 면허증',700,92,92,1200,JUA,'#1d4f9c');put1(g,vow,700,816,42,1250);
- g.save();g.beginPath();g.roundRect(60,220,400,480,26);g.fillStyle='#fff';g.fill();g.save();g.clip();if(fc)g.drawImage(fc,60,220,400,480);g.restore();g.lineWidth=6;g.strokeStyle='#9fc0dd';g.stroke();g.restore();if(!fc)put1(g,'얼굴을 그려요',260,460,44,360,DODUM,'#6b7590');
- rows.forEach(([k,v],i)=>{const y=[285,440,550,660][i];put1(g,k,520,y,46,170,JUA,'#1d4f9c','left');put1(g,v,700,y,i?48:84,i?(i===3?640:380):640,i?DODUM:JUA,i||nm?'#2b3350':'#8a93aa','left')});g.fillStyle='#7f93b5';g.fillRect(700,340,640,4);
- g.drawImage(dr,1120,390,220,220*dr.height/dr.width);g.lineWidth=12;g.strokeStyle='#1d5fb8';g.beginPath();g.roundRect(6,6,1388,868,44);g.stroke();
+ g.beginPath();g.roundRect(60,220,400,480,26);g.fillStyle='#fff';g.fill();g.lineWidth=6;g.strokeStyle='#9fc0dd';g.stroke();const z=Math.min(350/dr.width,430/dr.height);g.drawImage(dr,260-dr.width*z/2,460-dr.height*z/2,dr.width*z,dr.height*z);
+ rows.forEach(([k,v],i)=>{const y=[285,440,550,660][i];put1(g,k,520,y,46,170,JUA,'#1d4f9c','left');put1(g,v,700,y,i?48:84,640,i?DODUM:JUA,i||nm?'#2b3350':'#8a93aa','left')});g.fillStyle='#7f93b5';g.fillRect(700,340,640,4);
+ g.lineWidth=12;g.strokeStyle='#1d5fb8';g.beginPath();g.roundRect(6,6,1388,868,44);g.stroke();
  CV=c;const i=el('#pv');if(i){i.src=c.toDataURL('image/png');i.alt=`드론 조종 면허증, 이름 ${nm||'아직 없음'}`}}
 const btn=()=>{const b=el('[data-act=save]');b.disabled=!NAME.trim();b.textContent=NAME.trim()?'💾 저장하기':'이름을 쓰면 저장할 수 있어요';el('#msg').textContent='';el('#msg').className=''};
-function card(){body(`<div class="two"><div class="stack"><h1>면허증이 나왔어요!</h1><label class="f"><span>내 이름</span><input type="text" id="nm" maxlength="12" autocomplete="off" value="${esc(NAME)}" placeholder="여기에 이름을 써요"></label><p class="lead">동그라미 안에 내 얼굴을 그려요.</p><canvas id="face" width="300" height="360" aria-label="얼굴 그리는 칸"></canvas><div><button class="btn" data-act="wipe">다시 그리기</button></div></div>
- <div class="stack"><img id="pv" class="pvw" alt=""><button class="btn go big" data-act="save"></button><p id="msg" aria-live="polite"></p><p class="mut">이름은 이 기기에 남지 않아요. 연습용 수업 면허증이에요. 진짜 드론 자격증은 나라에서 보는 시험으로 받아요.</p></div></div>`);btn();pen();render()}
-function pen(){const c=el('#face'),g=c.getContext('2d');g.fillStyle='#fff';g.fillRect(0,0,300,360);g.lineCap=g.lineJoin='round';g.strokeStyle='#2b3350';g.lineWidth=7;let d=false;
- const fresh=()=>{g.save();g.strokeStyle='#c8d6ea';g.lineWidth=4;g.setLineDash([10,12]);g.beginPath();g.ellipse(150,185,105,135,0,0,7);g.stroke();g.restore()};
- if(D.face){const i=new Image();i.onload=()=>g.drawImage(i,0,0);i.src=D.face}else fresh();
- const xy=e=>{const r=c.getBoundingClientRect();return[(e.clientX-r.left)/r.width*300,(e.clientY-r.top)/r.height*360]};
- c.onpointerdown=e=>{d=true;try{c.setPointerCapture(e.pointerId)}catch(_){}g.beginPath();g.moveTo(...xy(e));g.lineTo(...xy(e));g.stroke()};c.onpointermove=e=>{if(d){g.lineTo(...xy(e));g.stroke()}};c.onpointerup=c.onpointercancel=()=>{if(!d)return;d=false;D.face=c.toDataURL('image/png');save();btn();render()}}
+function card(){body(`<div class="two"><div class="stack"><h1>면허증이 나왔어요!</h1><label class="f"><span>내 이름</span><input type="text" id="nm" maxlength="12" autocomplete="off" value="${esc(NAME)}" placeholder="여기에 이름을 써요"></label><p class="lead">이름을 쓰면 면허증에 바로 들어가요. 저장하면 그림으로 간직할 수 있어요.</p></div>
+ <div class="stack"><img id="pv" class="pvw" alt=""><button class="btn go big" data-act="save"></button><p id="msg" aria-live="polite"></p><p class="mut">이름은 이 기기에 남지 않아요. 연습용 수업 면허증이에요. 진짜 드론 자격증은 나라에서 보는 시험으로 받아요.</p></div></div>`);btn();render()}
 on('click','step',i=>{D.step=+i;E=null;save();show();scrollTo(0,0)});
 on('click','ck',(i)=>{D.ck[i]=!D.ck[i];save();tone(D.ck[i]?784:330);show();el(`[data-ck="${i}"]`).focus()});on('click','fly',i=>{D.fly[i]=!D.fly[i];save();tone(D.fly[i]?784:330);show();el(`[data-fly="${i}"]`).focus()});
 on('click','an',a=>{E.pick=+a;if(E.pick===0){E.r++;tone(880)}else{E.wrong.push(E.q[E.i]);tone(260,.25)}quiz()});
 document.addEventListener('input',e=>{if(e.target.id==='nm'){NAME=e.target.value;btn();render()}});
-on('click','act',a=>({quiz(){E={q:shuffle(BANK).slice(0,CNT),i:0,r:0,wrong:[],pick:null};E.o=E.q.map(()=>shuffle([0,1,2,3]));quiz()},next(){E.i++;E.pick=null;quiz()},tofly(){E=null;D.step=2;save();show()},wipe(){D.face='';save();card()},async save(){await render();await saveCanvas(CV,cleanName('드론 조종 면허증 '+NAME));el('#msg').className='say ok';el('#msg').textContent=SAVED;cheer();confetti()},
- fresh(){if(confirm('지금까지 한 것을 지우고 다음 사람이 시작할까요?')){D={step:0,ck:[],pass:0,score:0,fly:[],face:''};NAME='';E=null;save();show()}}}[a])());
+on('click','act',a=>({quiz(){E={q:shuffle(BANK).slice(0,CNT),i:0,r:0,wrong:[],pick:null};E.o=E.q.map(()=>shuffle([0,1,2,3]));quiz()},next(){E.i++;E.pick=null;quiz()},tofly(){E=null;D.step=2;save();show()},async save(){await render();await saveCanvas(CV,cleanName('드론 조종 면허증 '+NAME));el('#msg').className='say ok';el('#msg').textContent=SAVED;cheer();confetti()},
+ fresh(){if(confirm('지금까지 한 것을 지우고 다음 사람이 시작할까요?')){D={step:0,ck:[],pass:0,score:0,fly:[]};NAME='';E=null;save();show()}}}[a])());
 show();
 function checkAll(){const bad=[];BANK.forEach(q=>{if(q[1].length!==4||new Set(q[1]).size!==4||!q[2])bad.push(q[0])});if(new Set(BANK.map(q=>q[0])).size!==BANK.length)bad.push('겹치는 문제');return bad}
 
