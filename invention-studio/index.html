@@ -49,7 +49,8 @@ label.f{display:grid;gap:4px;justify-items:start}label.f>span{font-family:Jua,sa
 .kit{display:grid;grid-template-columns:minmax(0,1.7fr) minmax(0,1fr);gap:24px;align-items:start}#v3{position:relative;height:min(62vh,560px);min-height:340px;background:#eef6ff;border:3px solid var(--k);border-radius:20px;overflow:hidden}#cv3{width:100%;height:100%;display:block;touch-action:none;cursor:grab}
 .look{position:absolute;right:10px;top:10px;display:grid;gap:8px}.look button{width:48px;height:48px;border-radius:14px;border:2px solid #98a3c0;background:#fff;font-size:24px}
 .pal{display:grid;grid-template-columns:repeat(auto-fill,minmax(112px,1fr));gap:8px;max-height:640px;overflow:auto}.pal button{background:var(--c);border:3px solid transparent;border-radius:14px;padding:6px;display:grid;justify-items:center;line-height:1.3}.pal img{width:100%;height:58px;object-fit:contain;background:#fff;border-radius:8px}.pal b{font-size:16px}.pal span{font-size:15px}.pal button:hover:enabled,.pal [aria-pressed=true]{border-color:var(--k)}.pal [aria-pressed=true]{background:#ffe08a}.pal :disabled{opacity:.5}
-@media(max-width:900px){#v3{height:min(52vh,480px);min-height:300px}.kit{grid-template-columns:minmax(0,1fr)}.pal{grid-template-columns:none;grid-auto-flow:column;grid-auto-columns:112px;max-height:none}}
+.pal.mod{grid-template-columns:repeat(auto-fill,minmax(128px,1fr));max-height:460px}.pal.mod img{height:92px}
+@media(max-width:900px){#v3{height:min(52vh,480px);min-height:300px}.kit{grid-template-columns:minmax(0,1fr)}.pal,.pal.mod{grid-template-columns:none;grid-auto-flow:column;grid-auto-columns:112px;max-height:none}}
 </style>
 </head>
 <body>
@@ -433,7 +434,7 @@ function s3(){val_=D.se==='touch'?0:D.se==='dark'?140:20;body(`<div><h1>생각�
  <div class="lab"><div class="sen">${img(S())}<b>${S().n}</b>${D.se==='touch'?'<button class="btn go big" id="touch">꾹 누르고 있기</button>':`<label><span class="ends"><span>${S().sl[0]}</span><span>${S().sl[1]}</span></span><input type="range" min="0" max="200" value="${val_}" id="sl" aria-label="센서 값"></label>`}<p>센서 값 <b id="v"></b></p></div><div class="ar" id="ar">➜</div><div class="outs" id="outs"></div></div><p class="say ok" id="now"></p>`);sim()}
 function sim(){const o=onNow();el('#v').textContent=D.se==='touch'?(o?0:1):val_;el('#ar').className='ar'+(o?' on':'');el('#outs').innerHTML=D.ac.map(a=>`<div class="ou ${a} ${o?'on':''}"><i>${{led:'💡',servo:'🚪',motor:'🌀',say:'🔊'}[a]}</i><b>${a==='say'?(o?`“${esc(D.say)}”`:'조용해요'):ACT[a].n}</b></div>`).join('');
  el('#now').textContent=o?`${S().t} → ${doing()}`:`지금은 기다리는 중이에요. ${{touch:'버튼을 눌러 봐요.',ir:'가깝다 쪽으로 움직여 봐요.',dark:'어둡다 쪽으로 움직여 봐요.',light:'밝다 쪽으로 움직여 봐요.'}[D.se]}`}
-function s4(){body(`<div><h1>키트로 발명품을 조립해요</h1><p class="lead">고른 센서와 부품은 미리 놓았어요. 프레임과 블록을 붙여 내 발명품 모양을 만들어요.</p></div>${lab3()}
+function s4(){body(`<div><h1>키트로 발명품을 조립해요</h1><p class="lead">고른 센서와 부품은 미리 놓았어요. 미리 만든 모양과 프레임, 블록을 붙여 내 발명품 모양을 만들어요.</p></div>${lab3()}
  <h2>이름을 지어요</h2><div class="two"><label class="f wide"><span>발명품 이름</span><input type="text" maxlength="20" id="name" value="${esc(D.name)}" placeholder="예: 반짝 화장실 길잡이"></label><label class="f wide"><span>누구에게 어떤 점이 좋을까요?</span><textarea id="good" rows="3" maxlength="90" placeholder="예: 동생이 밤에도 무섭지 않게 화장실에 갈 수 있어요.">${esc(D.good)}</textarea></label></div>`);open3()}
 /* ---------- 기획서 그림: 가로 1240, 세로는 내용만큼. 발명가 이름은 저장하지 않는다 ---------- */
 let NAME='',seq=0,CV=null;
@@ -469,16 +470,49 @@ function s5(){body(`<div><h1>발명 기획서가 완성됐어요!</h1><p class="
    at 붙은 자리, n 붙은 면의 방향, g 상대 부품의 구멍 칸 기준점 */
 const OK3=V3.init(),PAL=['f713','f515','f315','f39','f37','f35','f29','f25','f19','f15','b3','b2','gearL','gearS','wheel','deco','eye'];
 const STEP3=['세우기','눕히기','길게 세우기'],DEV={touch:['INPUT',1],ir:['INPUT',1],cds:['INPUT',1],ledR:['OUTPUT',1],servo:['OUTPUT',4],motor:['L MOTOR',1]};
-const dimOf=k=>{const m=/^f(\d)(\d+)$/.exec(k);return m?[+m[2],+m[1],T]:DIM[k]};
+/* ---------- 미리 만든 모양 ----------
+   부품 여러 개를 이어 둔 묶음. 한 부품처럼 붙이고 옮기며, 쓴 부품은 키트 수량에서 뺀다.
+   ps [부품, 가운데 자리, x·y·z축으로 돌린 각도]. 프레임은 그대로 두면 앞을 보고 선다(긴 쪽 가로).
+   dim 전체 크기, box 부딪힘을 볼 상자들, hole 구멍 칸을 맞출 기준, need 쓰는 부품 수 */
+const MOD={},FL=[-90,0,0],VR=[0,0,90],SD=[0,90,0],PM=[1,-1],PIN=/^(rivet|bush|tshaft)$/,dim0=k=>{const m=/^f(\d)(\d+)$/.exec(k);return m?[+m[2],+m[1],T]:DIM[k]};
+const rotM=(r=G0)=>new THREE.Matrix4().makeRotationFromEuler(new THREE.Euler(...r.map(v=>v*Math.PI/180))),ext3=(m,h)=>[0,1,2].map(i=>h.reduce((s,d,j)=>s+Math.abs(m.elements[j*4+i])*d,0));
+function mod(id,n,ps){const lo=[9e9,9e9,9e9],hi=[-9e9,-9e9,-9e9],box=[],need={};
+ for(const [k,c,r=G0] of ps){if(!PIN.test(k))need[k]=(need[k]||0)+1;else continue;const m=rotM(r),d=dim0(k),h=ext3(m,d.map(v=>v/2));h.forEach((v,a)=>{lo[a]=Math.min(lo[a],c[a]-v);hi[a]=Math.max(hi[a],c[a]+v)});
+  const ax=r[0]%90?1:0;if(!r.some(v=>v%90))box.push([c,h]);else for(let i=0;i<d[ax];i++){const o=[0,0,0],q=d.map(v=>v/2);o[ax]=i-d[ax]/2+.5;q[ax]=.5;const v=new THREE.Vector3(...o).applyMatrix4(m).toArray();box.push([v.map((x,a)=>x+c[a]),ext3(m,q)])}}
+ const mid=lo.map((v,a)=>(v+hi[a])/2),un=c=>c.map((v,a)=>v-mid[a]),[k,c,r=G0]=ps[0],e=new THREE.Vector3(...dim0(k).map((v,a)=>a<2&&v%2===0?.5:0)).applyMatrix4(rotM(r)).toArray();
+ MOD[id]={n,need,dim:hi.map((v,a)=>v-lo[a]),hole:un(c).map((v,a)=>v+e[a]),ps:ps.map(([k,c,r=G0])=>[k,un(c),r]),box:box.map(([c,h])=>[un(c),h])}}
+const G0=[0,0,0],Q=T/2,xy=(x,y)=>PM.flatMap(a=>PM.map(b=>[a*x,b*y])),pins=L=>L.map(([x,y])=>['rivet',[x,y,0]]);
+const square=(f,n)=>{const e=(n-1)/2;return[...PM.flatMap(v=>[[f,[0,v*e,Q]],[f,[v*e,0,-Q],VR]]),...pins(xy(e,e))]};
+const triangle=(f,n)=>{const s=n-1,t=s*Math.sqrt(3)/2;return[[f,G0],[f,[-s/4,t/2,T],[0,0,60]],[f,[s/4,t/2,-T],[0,0,-60]],['rivet',[-s/2,0,Q]],['rivet',[s/2,0,-Q]],['bush',[0,t,0]],['rivet',[0,t,.38]],['rivet',[0,t,-.38]]]};
+mod('sq9','큰 사각형',square('f19',9));mod('sq5','작은 사각형',square('f15',5));
+mod('re15','긴 사각형',[...PM.flatMap(v=>[['f215',[0,v*2.5,Q]],['f27',[v*6.5,0,-Q],VR]]),...pins([...xy(7,3),...xy(6,2)])]);
+mod('tr15','큰 삼각형',triangle('f115',15));mod('tr7','작은 삼각형',triangle('f17',7));
+{const a=6/Math.SQRT2;mod('dia','마름모',[...PM.flatMap(v=>[['f17',[v*a/2,v*a/2,Q],[0,0,-45]],['f17',[v*a/2,-v*a/2,-Q],[0,0,45]]]),...pins([[a,0],[-a,0],[0,a],[0,-a]])])}
+mod('plus','더하기',[['f39',[0,0,Q]],['f39',[0,0,-Q],VR],...pins(xy(1,1))]);
+mod('gate','문',[['f29',[0,3.5,-Q]],...PM.map(v=>['f29',[v*3.5,0,Q],VR]),...pins([[4,4],[-4,4],[3,3],[-3,3]])]);
+mod('ladder','사다리',[...PM.map(v=>['f115',[v*2,0,-Q],VR]),...[-6,-2,2,6].flatMap(y=>[['f15',[0,y,Q]],...pins([[2,y],[-2,y]])])]);
+{const r=Math.SQRT1_2,y=-(5+2*T)*r;mod('roof','지붕',[...PM.map(v=>['f59',[0,-r*(T+2.5)-r*Q,v*(r*(T+2.5)-r*Q)],[v>0?-45:-135,0,0]]),...PM.map(v=>['f17',[v*(4.5+Q),y+.5,0],SD])])}
+mod('box','상자',[['f59',[0,Q,0],FL],...PM.map(v=>['f39',[0,1.5,v*(2.5+Q)]]),...PM.map(v=>['f35',[v*(4.5+Q),1.5,0],SD]),...xy(4,2).map(([x,z])=>['b2',[x,T+1,z],VR])]);
+mod('desk','탁자',[['f59',[0,3+Q,0],FL],...xy(4,2).map(([x,z])=>['b3',[x,1.5,z],VR])]);
+mod('chair','의자',[['f35',[0,3+Q,0],FL],['f35',[0,4.5+T,Q-1.5]],...xy(2,1).map(([x,z])=>['b3',[x,1.5,z],VR])]);
+mod('stair','계단',[...[0,1,2].flatMap(i=>[['f25',[0,i*(1+T)+1+Q,-i*(2-T)],FL],['f15',[0,i*(1+T)+.5,1-Q-i*(2-T)]]]),...PM.flatMap(v=>[1,3].map(y=>['b2',[v*2,y,-2*(2-T)-.5],VR]))]);
+mod('tower','높은 탑',[...PM.map(v=>['f315',[0,7.5,v*(1.5+Q)],VR]),...PM.map(v=>['f315',[v*(1.5+Q),7.5,0],[0,90,90]]),...xy(1,1).flatMap(([x,z])=>[1,14].map(y=>['b2',[x,y,z],VR]))]);
+mod('car4','자동차',[['f37',G0,FL],['f37',[0,3+T,0],FL],...xy(2,1).map(([x,z])=>['b3',[x,Q+1.5,z],VR]),...xy(3,1).flatMap(([x,z])=>[[x>0?'wheel':'deco',[x,0,z*2.05],SD],['tshaft',[x,0,z*1.2]]])]);
+const dimOf=k=>MOD[k]?MOD[k].dim:dim0(k);
 const oddOf=(k,d)=>/^(gear|wheel|deco|eye)/.test(k)||d===1.6||d===1.5||Math.round(d)%2===1;
 const rots={};
 function rotOf(st,sp){const key=st+','+sp;if(rots[key])return rots[key];const m=new THREE.Matrix4().makeRotationY(sp*Math.PI/2).multiply([new THREE.Matrix4(),new THREE.Matrix4().makeRotationX(-Math.PI/2),new THREE.Matrix4().makeRotationZ(Math.PI/2)][st]),e=new THREE.Euler().setFromRotationMatrix(m,'XYZ'),M=m.elements;
- return rots[key]={r:[e.x,e.y,e.z].map(v=>Math.round(v*2/Math.PI)*90),ax:[0,1,2].map(i=>[0,1,2].find(j=>Math.abs(M[j*4+i])>.5))}} // ax[세계 축] = 부품 축
-const halfOf=b=>rotOf(b.st,b.sp).ax.map(j=>dimOf(b.k)[j]/2),oddAt=b=>rotOf(b.st,b.sp).ax.map(j=>oddOf(b.k,dimOf(b.k)[j]));
-const gridOf=b=>{const o=oddAt(b);return b.p.map((v,a)=>v-(o[a]?.5:0))};
-function fit(b){const h=halfOf(b),o=oddAt(b);b.p=b.p||[0,0,0];b.p=[0,1,2].map(a=>{if(b.n[a])return b.at[a]+b.n[a]*h[a];const q=b.g[a]+(o[a]?.5:0);return q+Math.round(b.at[a]-q)});return b}
-const hits=(a,b)=>{const x=halfOf(a),y=halfOf(b);return[0,1,2].every(i=>Math.abs(a.p[i]-b.p[i])<x[i]+y[i]-.03)};
-const touches=(a,b)=>{const x=halfOf(a),y=halfOf(b),d=[0,1,2].map(i=>x[i]+y[i]-Math.abs(a.p[i]-b.p[i]));return d.some((v,i)=>Math.abs(v)<.04&&d.every((w,j)=>j===i||w>.2))};
+ return rots[key]={m,r:[e.x,e.y,e.z].map(v=>Math.round(v*2/Math.PI)*90),ax:[0,1,2].map(i=>[0,1,2].find(j=>Math.abs(M[j*4+i])>.5))}} // ax[세계 축] = 부품 축
+const halfOf=b=>rotOf(b.st,b.sp).ax.map(j=>dimOf(b.k)[j]/2),oddAt=b=>MOD[b.k]?turned(b,MOD[b.k].hole).map(v=>((.5-v)%1+1)%1):rotOf(b.st,b.sp).ax.map(j=>oddOf(b.k,dimOf(b.k)[j])?.5:0); // 가운데가 구멍 칸에서 벗어난 정도
+const gridOf=b=>{const o=oddAt(b);return b.p.map((v,a)=>v-o[a])};
+function fit(b){const h=halfOf(b),o=oddAt(b);b.p=b.p||[0,0,0];b.p=[0,1,2].map(a=>{if(b.n[a])return b.at[a]+b.n[a]*h[a];const q=b.g[a]+o[a];return q+Math.round(b.at[a]-q)});return b}
+const turned=(b,v)=>new THREE.Vector3(...v).applyMatrix4(rotOf(b.st,b.sp).m).toArray();
+/* 부품이 차지하는 상자들. 사각형·삼각형은 가운데가 비어 있다 */
+const solid=b=>MOD[b.k]?MOD[b.k].box.map(([c,h])=>({p:turned(b,c).map((v,a)=>v+b.p[a]),h:turned(b,h).map(Math.abs)})):[{p:b.p,h:halfOf(b)}];
+const gaps=(x,y)=>[0,1,2].map(i=>x.h[i]+y.h[i]-Math.abs(x.p[i]-y.p[i])),apart=(a,b,e)=>gaps({p:a.p,h:halfOf(a)},{p:b.p,h:halfOf(b)}).some(v=>v<e);
+const pairs=(a,b,f)=>{const y=solid(b);return solid(a).some(q=>y.some(r=>f(gaps(q,r))))};
+const hits=(a,b)=>!apart(a,b,.03)&&pairs(a,b,d=>d.every(v=>v>.03));
+const touches=(a,b)=>!apart(a,b,-.04)&&pairs(a,b,d=>d.some((v,i)=>Math.abs(v)<.04&&d.every((w,j)=>j===i||w>.2)));
 const low=b=>b.p[1]-halfOf(b)[1],free3=(b,L)=>low(b)>-.02&&!L.some(x=>x.i!==b.i&&hits(x,b)),held=(b,L)=>low(b)<.02||L.some(x=>x.i!==b.i&&touches(x,b));
 /* 책상에서부터 이어지지 않은 부품 */
 function floating(L){const ok=new Set(L.filter(b=>low(b)<.02));let n;do{n=ok.size;for(const b of L)if(!ok.has(b)&&[...ok].some(x=>touches(x,b)))ok.add(b)}while(ok.size>n);return L.filter(b=>!ok.has(b))}
@@ -488,7 +522,7 @@ function near(b,L,R=4){const t=[0,1,2].filter(a=>!b.n[a]),o=[];for(let i=-R;i<=R
 let uid=1;
 const face3=(k,n)=>n[1]?{st:/^(f\d|gear|eye)/.test(k)?1:0,sp:0}:{st:0,sp:/^(wheel|deco)/.test(k)?(n[0]?0:1):n[2]>0?0:n[0]>0?1:n[2]<0?2:3};
 const make=(k,at,n,g,o={})=>fit({i:uid++,k,...face3(k,n),...o,at,n,g});
-const UP=[0,1,0],G0=[0,0,0];
+const UP=[0,1,0];
 function auto(k,L,spots=[]){for(const [at,n] of spots){const b=make(k,at,n,G0);b.g=[0,n[1]?0:T,0];fit(b);if(free3(b,L)&&held(b,L))return b}
  const base=L.find(b=>b.k==='f713'&&b.st===1);if(base){const y=base.p[1]+halfOf(base)[1],b=near(make(k,[base.p[0],y,base.p[2]+1],UP,gridOf(base)),L,6);const h=b&&halfOf(b),H=halfOf(base);if(b&&[0,2].every(a=>Math.abs(b.p[a]-base.p[a])+h[a]<=H[a]+.05))return b}
  return near(make(k,[6,0,11],UP,G0),L,14)}
@@ -504,16 +538,19 @@ function starter(s){const L=[fromMin(['f713',[0,0,0],1,0]),fromMin(['board',[-11
 function addDevs(L,sp){for(const k of devs())if(!L.some(b=>b.k===k)){const b=auto(k,L,sp);if(b)L.push(b)}}
 /* 앞 단계에서 센서나 움직임을 바꾸면 조립한 것에도 맞춘다 */
 function sync(){if(!D.build||!D.build.length){D.build=starter('base');return}uid=Math.max(uid,...D.build.map(b=>b.i+1));const need=devs();D.build=D.build.filter(b=>!(b.k in DEV)||need.includes(b.k));addDevs(D.build,SHAPE.base.s)}
-function model(){const parts=D.build.map(b=>({k:b.k,dim:dimOf(b.k),r:rotOf(b.st,b.sp).r,h:halfOf(b),p:b.p,s:0}));return{parts,steps:[1,1],real:true,wires:parts.filter(p=>DEV[p.k]).map(p=>({p,port:DEV[p.k][0],no:DEV[p.k][1]}))}}
+/* 미리 만든 모양은 그릴 때 프레임과 리벳으로 나눈다 */
+function split(b){const M=rotOf(b.st,b.sp).m;return MOD[b.k].ps.map(([k,c,r])=>{const m=M.clone().multiply(rotM(r)),e=new THREE.Euler().setFromRotationMatrix(m,'XYZ'),dim=dimOf(k);return{k,dim,r:[e.x,e.y,e.z].map(v=>v*180/Math.PI),h:ext3(m,dim.map(v=>v/2)),p:turned(b,c).map((v,i)=>v+b.p[i]),s:0}})}
+const icon3={},iconOf=k=>MOD[k]?icon3[k]||(icon3[k]=V3.shot({parts:split({k,st:0,sp:0,p:[0,0,0]}),steps:[1],wires:[]},null,600,420,MOD[k].dim[2]>2?.62:.4,MOD[k].dim[2]>2?.38:.2)):V3.icon(k);
+function model(){const parts=D.build.flatMap(b=>MOD[b.k]?split(b):({k:b.k,dim:dimOf(b.k),r:rotOf(b.st,b.sp).r,h:halfOf(b),p:b.p,s:0}));return{parts,steps:[1,1],real:true,wires:parts.filter(p=>DEV[p.k]).map(p=>({p,port:DEV[p.k][0],no:DEV[p.k][1]}))}}
 const view3=()=>D.view||(D.view={th:.5,ph:.42,z:1});
 const shot3=()=>{if(!OK3)return'';sync();return V3.shot(model(),null,1000,700,view3().th,view3().ph)};
-const used=k=>D.build.filter(b=>b.k===k).length,left=k=>KIT[k][1]-used(k),nameOf3=k=>k==='board'?'AI 보드':k in DEV?[...Object.values(SENSE),...Object.values(ACT)].find(x=>x.p===k).n:KIT[k][0];
-const usedText=()=>[...new Set(D.build.map(b=>b.k))].filter(k=>!(k in DEV)&&k!=='board').map(k=>`${KIT[k][0]} ${used(k)}개`).join(', ');
+const used=k=>D.build.reduce((n,b)=>n+(b.k===k?1:MOD[b.k]&&MOD[b.k].need[k]||0),0),left=k=>MOD[k]?Math.min(...Object.entries(MOD[k].need).map(([f,c])=>Math.floor(left(f)/c))):KIT[k][1]-used(k),nameOf3=k=>MOD[k]?MOD[k].n:k==='board'?'AI 보드':k in DEV?[...Object.values(SENSE),...Object.values(ACT)].find(x=>x.p===k).n:KIT[k][0];
+const usedText=()=>[...new Set(D.build.flatMap(b=>MOD[b.k]?Object.keys(MOD[b.k].need):b.k))].filter(k=>!(k in DEV)&&k!=='board').map(k=>`${KIT[k][0]} ${used(k)}개`).join(', ');
 /* ---------- 화면 ---------- */
 let R3=null,cam3,sc3,cv3,hand=null,sel=0,back3=[],note3='',raf=0;
 function draw3(){raf=0;if(!cv3||!cv3.isConnected||!R3)return;const w=cv3.clientWidth,h=cv3.clientHeight,v=view3();if(!w||!h)return;R3.setPixelRatio(Math.min(devicePixelRatio||1,2));R3.setSize(w,h,false);V3.kit.aim(cam3,V3.kit.bounds(model().parts),v.th,v.ph,v.z,w/h);R3.render(sc3,cam3)}
 const req3=()=>{if(!raf)raf=requestAnimationFrame(draw3)};
-function scene3(){if(!R3)return;if(sc3)V3.kit.free(sc3);sc3=V3.kit.sceneOf(model(),null);const box=(b,c)=>{const h=halfOf(b),m=new THREE.Mesh(new THREE.BoxGeometry(...h.map(x=>x*2+.25)),new THREE.MeshBasicMaterial({color:c,transparent:true,opacity:.28,depthWrite:false}));m.position.set(...b.p);sc3.add(m);const e=new THREE.LineSegments(new THREE.EdgesGeometry(m.geometry),new THREE.LineBasicMaterial({color:c,depthTest:false}));e.position.copy(m.position);e.renderOrder=20;sc3.add(e)};
+function scene3(){if(!R3)return;if(sc3)V3.kit.free(sc3);sc3=V3.kit.sceneOf(model(),null);const box=(b,c)=>{const h=halfOf(b),m=new THREE.Mesh(new THREE.BoxGeometry(...h.map(x=>x*2+.25)),new THREE.MeshBasicMaterial({color:c,transparent:true,opacity:MOD[b.k]?.07:.28,depthWrite:false}));m.position.set(...b.p);sc3.add(m);const e=new THREE.LineSegments(new THREE.EdgesGeometry(m.geometry),new THREE.LineBasicMaterial({color:c,depthTest:false}));e.position.copy(m.position);e.renderOrder=20;sc3.add(e)};
  floating(D.build).forEach(b=>box(b,'#e8435b'));const s=D.build.find(b=>b.i===sel);if(s)box(s,'#ff9d00');req3()}
 function boot3(){if(cv3)return;cv3=document.createElement('canvas');cv3.id='cv3';cv3.tabIndex=0;cv3.setAttribute('aria-label','3D 조립 화면. 화살표 키로 돌려 봐요.');
  try{R3=new THREE.WebGLRenderer({canvas:cv3,antialias:true,alpha:true});R3.setClearColor(0,0);R3.shadowMap.enabled=true;R3.shadowMap.type=THREE.PCFSoftShadowMap;cam3=new THREE.PerspectiveCamera()}catch(e){R3=null;return}
@@ -525,17 +562,19 @@ function boot3(){if(cv3)return;cv3=document.createElement('canvas');cv3.id='cv3'
 function look(k){const v=view3();if(k==='l')v.th-=.4;if(k==='r')v.th+=.4;if(k==='u')v.ph=Math.min(1.5,v.ph+.25);if(k==='d')v.ph=Math.max(.05,v.ph-.25);if(k==='+')v.z=Math.min(4,v.z*1.25);if(k==='-')v.z=Math.max(.6,v.z/1.25);save();req3()}
 /* 누른 곳: 부품을 상자로 보고 맞은 면을 찾는다. 구멍으로 빠져나가지 않게 하려는 것 */
 function pick3(e){const r=cv3.getBoundingClientRect(),q=new THREE.Raycaster();q.setFromCamera(new THREE.Vector2((e.clientX-r.left)/r.width*2-1,1-(e.clientY-r.top)/r.height*2),cam3);let best=null;const o=q.ray.origin;
- for(const b of D.build){const h=halfOf(b),V=s=>new THREE.Vector3(...b.p.map((v,a)=>v+s*h[a])),p=q.ray.intersectBox(new THREE.Box3(V(-1),V(1)),new THREE.Vector3());if(p){const d=p.distanceTo(o);if(!best||d<best.d){const a=p.toArray(),i=[0,1,2].reduce((m,x)=>Math.abs(Math.abs(a[x]-b.p[x])-h[x])<Math.abs(Math.abs(a[m]-b.p[m])-h[m])?x:m,0),n=[0,0,0];n[i]=Math.sign(a[i]-b.p[i]);best={d,b,at:a,n,g:gridOf(b)}}}}
+ for(const b of D.build)for(const {p:c,h} of solid(b)){const V=s=>new THREE.Vector3(...c.map((v,a)=>v+s*h[a])),p=q.ray.intersectBox(new THREE.Box3(V(-1),V(1)),new THREE.Vector3());if(p){const d=p.distanceTo(o);if(!best||d<best.d){const a=p.toArray(),i=[0,1,2].reduce((m,x)=>Math.abs(Math.abs(a[x]-c[x])-h[x])<Math.abs(Math.abs(a[m]-c[m])-h[m])?x:m,0),n=[0,0,0];n[i]=Math.sign(a[i]-c[i]);best={d,b,at:a,n,g:gridOf(b)}}}}
  if(best)return best;const p=q.ray.intersectPlane(new THREE.Plane(new THREE.Vector3(0,1,0),0),new THREE.Vector3());return p&&p.length()<40?{at:p.toArray(),n:UP,g:G0}:null}
 const keep3=()=>{back3.push(JSON.stringify(D.build));if(back3.length>40)back3.shift()};
 function tap3(e){const t=pick3(e);if(!hand){sel=t&&t.b?t.b.i:0;note3='';return ui3()}
  if(!t){note3='부품이나 책상 위를 눌러 주세요.';return ui3()}
  const old=hand.move&&D.build.find(b=>b.i===hand.move);if(old&&t.b===old){note3='다른 자리를 눌러 주세요.';return ui3()}
- put3(near(make(hand.k,t.at,t.n,t.g,old&&old.k==='board'?{st:0,sp:old.sp}:{}),D.build.filter(b=>b!==old)),old)}
+ const L=D.build.filter(b=>b!==old),o=old&&old.k==='board'?{st:0,sp:old.sp}:{},top=MOD[hand.k]&&t.b&&MOD[t.b.k]&&t.n[1]>0&&Math.abs(t.at[1]-t.b.p[1]-halfOf(t.b)[1])<.05;
+ // 미리 만든 모양 위에 다른 모양을 올리면 가운데에 먼저 맞춘다(상자 위 지붕)
+ put3(top&&near(make(hand.k,[t.b.p[0],t.at[1],t.b.p[2]],t.n,t.g),L,0)||near(make(hand.k,t.at,t.n,t.g,o),L),old)}
 function put3(b,old){if(!b){note3='여기에는 자리가 없어요. 다른 곳을 눌러 봐요.';tone(330,.2);return ui3()}keep3();if(old){b.i=old.i;D.build[D.build.indexOf(old)]=b}else D.build.push(b);sel=b.i;hand=null;note3='붙였어요! 화살표로 옮기거나 돌릴 수 있어요.';tone(784,.15);done3()}
 const done3=()=>{save();scene3();ui3()};
 function move3(k){const b=D.build.find(x=>x.i===sel);if(!b)return;const q=Math.round(view3().th/(Math.PI/2))*Math.PI/2,c=Math.round(Math.cos(q)),s=Math.round(Math.sin(q)),v={l:[-c,0,s],r:[c,0,-s],f:[s,0,c],b:[-s,0,-c],u:UP,d:[0,-1,0]}[k],L=D.build.filter(x=>x!==b),C=[];
- for(let i=1;i<=16;i++)C.push(v.map(x=>x*i));if(v[1]){const h=halfOf(b)[1];for(const y of [0,...L.map(x=>x.p[1]+halfOf(x)[1])]){const dy=y+h-b.p[1];if(dy*v[1]>.05)C.push([0,dy,0])}C.sort((x,y)=>Math.abs(x[1])-Math.abs(y[1]))}
+ for(let i=1;i<=16;i++)C.push(v.map(x=>x*i));if(v[1]){const h=halfOf(b)[1];for(const y of [0,...L.flatMap(x=>solid(x).map(q=>q.p[1]+q.h[1]))]){const dy=y+h-b.p[1];if(dy*v[1]>.05)C.push([0,dy,0])}C.sort((x,y)=>Math.abs(x[1])-Math.abs(y[1]))}
  for(const d of C){const n={...b,p:b.p.map((x,a)=>x+d[a]),at:b.at.map((x,a)=>x+d[a])};if(free3(n,L)&&held(n,L)){keep3();D.build[D.build.indexOf(b)]=n;note3='';tone(660,.1);return done3()}}
  note3='그쪽에는 붙을 자리가 없어요.';tone(330,.2);ui3()}
 function turn3(k){const b=D.build.find(x=>x.i===sel);if(!b)return;const L=D.build.filter(x=>x!==b),T3=k==='spin'?[1,2,3].map(i=>[b.st,(b.sp+i)%4]):[1,2].map(i=>[(b.st+i)%3,b.sp]);
@@ -543,17 +582,22 @@ function turn3(k){const b=D.build.find(x=>x.i===sel);if(!b)return;const L=D.buil
 function ui3(){const b=D.build.find(x=>x.i===sel),fl=floating(D.build).length,need=b&&(b.k in DEV||b.k==='board'),B=(a,t,d)=>`<button class="btn" data-mv="${a}" ${d?'disabled':''}>${t}</button>`;
  const h=el('#hint');h.className='say'+(hand||!fl?' ok':'');h.textContent=hand?`${nameOf3(hand.k)}: 붙일 곳을 눌러요.`:note3||(fl?`빨간 부품 ${fl}개가 떠 있어요. 옮기거나 받쳐 주세요.`:b?`${nameOf3(b.k)}를 골랐어요.`.replace(/(.)를 골랐/,(m,c)=>{const x=c.charCodeAt(0)-44032;return x>=0&&x<11172&&x%28?c+'을 골랐':m}):'부품을 고르고 붙일 곳을 눌러요. 끌면 돌려 볼 수 있어요.');
  el('#tools').innerHTML=hand?`<button class="btn go" data-act="any">알아서 놓기</button><button class="btn" data-act="nohand">그만두기</button>`:b?B('l','← 왼쪽')+B('r','오른쪽 →')+B('b','↑ 뒤로')+B('f','↓ 앞으로')+B('u','위로')+B('d','아래로')+B('spin','↻ 돌리기')+(b.k==='board'?'':B('stand','세우기·눕히기'))+`<button class="btn" data-act="lift">다른 곳에 놓기</button>`+(need?'<span class="mut">꼭 필요한 부품이에요</span>':'<button class="btn" data-act="out">빼기</button>'):'<span class="mut">놓인 부품을 누르면 옮기고 돌릴 수 있어요.</span>';
- els('[data-pal]').forEach(x=>{const k=x.dataset.pal,n=left(k);x.disabled=n<1;x.setAttribute('aria-pressed',!!hand&&!hand.move&&hand.k===k);x.querySelector('span').textContent=n<1?'다 썼어요':n+'개 남음'});el('[data-act=undo3]').disabled=!back3.length;scene3()}
+ els('[data-pal]').forEach(x=>{const k=x.dataset.pal,n=left(k);x.disabled=n<1;x.setAttribute('aria-pressed',!!hand&&!hand.move&&hand.k===k);x.querySelector('span').textContent=n<1?(MOD[k]&&!used(k)?'부품이 모자라요':'다 썼어요'):n+'개 남음'});el('[data-act=undo3]').disabled=!back3.length;scene3()}
 const lab3=()=>OK3?`<div class="kit"><div class="stack"><div class="row"><span>처음 모양</span>${Object.entries(SHAPE).map(([k,x])=>`<button class="btn" data-shape="${k}">${x.n}</button>`).join('')}</div>
  <p id="hint" class="say ok" aria-live="polite"></p><div id="v3"><div class="look">${[['l','왼쪽으로 돌려 보기','⟲'],['r','오른쪽으로 돌려 보기','⟳'],['+','크게 보기','+'],['-','작게 보기','−']].map(([k,t,i])=>`<button data-look="${k}" aria-label="${t}">${i}</button>`).join('')}</div></div><div id="tools" class="row"></div><div><button class="btn" data-act="undo3">↶ 되돌리기</button></div></div>
- <section class="stack"><h2>키트 부품</h2><div class="pal">${PAL.map(k=>`<button data-pal="${k}"><img src="${V3.icon(k)}" alt=""><b>${KIT[k][0]}</b><span></span></button>`).join('')}</div></section></div>
+ <section class="stack">${[['미리 만든 모양',Object.keys(MOD),' mod'],['키트 부품',PAL,'']].map(([t,L,c])=>`<h2>${t}</h2><div class="pal${c}">${L.map(k=>`<button data-pal="${k}"><img src="${iconOf(k)}" alt=""><b>${nameOf3(k)}</b><span></span></button>`).join('')}</div>`).join('')}</section></div>
  <p class="mut">화면에서는 부품끼리 맞닿으면 붙어요. 진짜로 만들 때는 구멍을 맞추고 양쪽 리벳이나 블록으로 이어요.</p>`:'<p class="say">이 기기에서는 3D 화면을 열 수 없어요. 이름만 짓고 기획서로 넘어가도 돼요.</p>';
 function open3(){if(!OK3)return;sync();boot3();if(!R3){el('#hint').textContent='이 기기에서는 3D 화면을 열 수 없어요.';return}hand=null;sel=0;note3='';el('#v3').prepend(cv3);ui3()}
 on('click','pal',k=>{hand=hand&&hand.k===k&&!hand.move?null:{k};sel=0;note3='';ui3();if(hand&&innerWidth<=900)el('#hint').scrollIntoView({behavior:'smooth'})});
 on('click','mv',k=>k==='spin'||k==='stand'?turn3(k):move3(k));on('click','look',look);
 on('click','shape',s=>{keep3();D.build=starter(s);D.view=null;hand=null;sel=0;note3='';cheer();done3()});
 const ACT3={any(){const old=hand.move&&D.build.find(b=>b.i===hand.move);put3(auto(hand.k,D.build.filter(b=>b!==old)),old)},nohand(){hand=null;note3='';ui3()},lift(){const b=D.build.find(x=>x.i===sel);hand={k:b.k,move:b.i};note3='';ui3()},out(){keep3();D.build=D.build.filter(b=>b.i!==sel);sel=0;note3='';tone(440,.15);done3()},undo3(){if(!back3.length)return;D.build=JSON.parse(back3.pop());sync();hand=null;sel=0;note3='';done3()}};
-function check3(){const bad=[],k=JSON.stringify(D),A=['led','servo','motor'];for(const s in SENSE)for(let m=0;m<8;m++)for(const f in SHAPE){D={...NEW(),prob:'x',se:s,ac:m?A.filter((_,i)=>m>>i&1):['say']};const L=D.build=starter(f),t=[s,m,f].join();if(devs().some(x=>!L.some(b=>b.k===x)))bad.push('빠짐 '+t);if(floating(L).length)bad.push('뜸 '+t+floating(L).map(b=>b.k));L.forEach((a,i)=>L.slice(i+1).forEach(b=>{if(hits(a,b))bad.push('겹침 '+t+a.k+b.k)}));if(L.some(b=>KIT[b.k][1]<used(b.k)))bad.push('수량 '+t)}D=JSON.parse(k);return bad}
+function check3(){const bad=[],k=JSON.stringify(D),A=['led','servo','motor'];for(const s in SENSE)for(let m=0;m<8;m++)for(const f in SHAPE){D={...NEW(),prob:'x',se:s,ac:m?A.filter((_,i)=>m>>i&1):['say']};const L=D.build=starter(f),t=[s,m,f].join();if(devs().some(x=>!L.some(b=>b.k===x)))bad.push('빠짐 '+t);if(floating(L).length)bad.push('뜸 '+t+floating(L).map(b=>b.k));L.forEach((a,i)=>L.slice(i+1).forEach(b=>{if(hits(a,b))bad.push('겹침 '+t+a.k+b.k)}));if(L.some(b=>KIT[b.k][1]<used(b.k)))bad.push('수량 '+t)}
+ // 미리 만든 모양: 어떤 처음 모양에도 놓이고, 돌려도 겹치거나 뜨지 않고, 키트 수량을 넘지 않는지
+ for(const m in MOD)for(const f in SHAPE){D={...NEW(),prob:'x',se:'ir',ac:['led','servo','motor']};const L=D.build=starter(f),t=f+' '+MOD[m].n;if(left(m)<1){if(!Object.keys(MOD[m].need).some(x=>used(x)))bad.push('모양 수량 '+t);continue}const b=auto(m,L);if(!b){bad.push('모양 놓기 '+t);continue}
+  for(let st=0;st<3;st++)for(let sp=0;sp<4;sp++){const c=near({...b,st,sp,at:[b.at[0],0,30],n:UP},L,2);if(!c||!held(c,[]))bad.push('모양 돌리기 '+t+st+sp)}
+  L.push(b);if(floating(L).length||L.some(x=>x!==b&&hits(x,b)))bad.push('모양 자리 '+t);if(Object.keys(MOD[m].need).some(x=>left(x)<0)||/undefined|NaN|null/.test(usedText()+JSON.stringify(model())))bad.push('모양 그림 '+t)}
+ D=JSON.parse(k);return bad}
 
 on('click','step',i=>{D.step=+i;save();show();scrollTo(0,0)});on('click','prob',i=>{D.prob=PROB[i][1];save();show()});on('click','se',k=>{D.se=k;save();show()});
 on('click','ac',k=>{D.ac=D.ac.includes(k)?D.ac.filter(x=>x!==k):Object.keys(ACT).filter(x=>x===k||D.ac.includes(x));save();show()});
