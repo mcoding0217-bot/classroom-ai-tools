@@ -1,0 +1,106 @@
+<!DOCTYPE html>
+<html lang="ko"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>파이게임 그림 만들기 학생 활동지</title><style>
+@page{size:A4 portrait;margin:0}
+*{box-sizing:border-box;-webkit-print-color-adjust:exact;print-color-adjust:exact}
+html,body{margin:0;padding:0}
+body{font-family:"Malgun Gothic","맑은 고딕","Apple SD Gothic Neo",sans-serif;color:#0d2438;background:#8a959e;font-size:10.5pt;line-height:1.5;word-break:keep-all}
+.toolbar{position:sticky;top:0;z-index:9;background:#0d2438;color:#fff;padding:10px 16px;display:flex;flex-wrap:wrap;gap:8px 14px;align-items:center;font-size:15px}
+.toolbar button{font:inherit;font-weight:700;padding:9px 18px;border:0;border-radius:8px;background:#ffd42a;color:#111;cursor:pointer}.toolbar a{color:#ffd42a}
+.scroll{overflow-x:auto}
+.page{width:210mm;height:297mm;margin:10mm auto;background:#fff;overflow:hidden;padding:11mm 13mm 10mm;break-after:page;display:flex;flex-direction:column;gap:4mm}
+.page:last-child{break-after:auto}
+@media print{body{background:#fff}.toolbar{display:none}.scroll{overflow:visible}.page{margin:0}}
+.ph{display:flex;justify-content:space-between;align-items:flex-end;background:#1b3fa8;color:#fff;border-radius:4mm;padding:3mm 5mm}
+.pk{font-size:9pt}.pt{font-size:17pt;font-weight:900;line-height:1.3}.pn{font-size:9pt}
+.who{display:flex;gap:8mm;justify-content:flex-end;font-weight:700}
+.who i{display:inline-block;width:16mm;border-bottom:.3mm solid #0d2438}.who i.w{width:34mm}
+.goal{background:#e6f5fd;border-radius:3mm;padding:2.5mm 4mm}.goal span{display:block}
+.q{border:.35mm solid #b5cfdd;border-radius:3mm;padding:3mm 4mm}.grow{flex:1;display:flex;flex-direction:column}
+.qt{font-weight:800;font-size:11.5pt;margin-bottom:1.5mm;display:flex;align-items:center;gap:2mm}
+.qn{background:#c93a10;color:#fff;border-radius:50%;width:6.5mm;height:6.5mm;display:inline-flex;align-items:center;justify-content:center;font-size:10pt;flex:none}
+p{margin:0}.fill{line-height:1.85}
+.b{display:inline-block;border-bottom:.35mm solid #0d2438;height:1.4em;vertical-align:bottom;min-width:22mm}
+.box{background:#f2f5f7;border-radius:2mm;padding:1.5mm 3mm;margin-bottom:1.5mm;font-size:10pt}
+.hint{color:#48606f;font-size:9.5pt}
+.line{border-bottom:.3mm dashed #7f96a5;height:8.5mm}
+.row{display:flex;gap:5mm;align-items:center}.row>div{flex:1}
+.pics{display:flex;gap:7mm;justify-content:center;text-align:center}.pics svg{display:block;width:38mm;height:24mm;border:.35mm solid #0d2438;border-radius:2mm}
+.match{display:grid;grid-template-columns:50mm 1fr 50mm;gap:1.6mm 0}.match div{border:.35mm solid #0d2438;border-radius:2mm;padding:.6mm 3mm;font-weight:700}.match div:nth-child(3n+2){border:0}.match div:nth-child(3n){text-align:center}
+.worlds{display:flex;gap:2.5mm;flex-wrap:wrap}.worlds span,.pill{border:.35mm solid #7f96a5;border-radius:5mm;padding:1mm 3.5mm;font-weight:700}
+.plan{display:grid;grid-template-columns:58mm 1fr;gap:5mm;flex:1}
+.sk{border:.4mm dashed #7f96a5;border-radius:3mm;padding:1.5mm 2mm;color:#6b8290;font-size:9pt;background-image:linear-gradient(#e6eef3 .2mm,transparent .2mm),linear-gradient(90deg,#e6eef3 .2mm,transparent .2mm);background-size:5mm 5mm}
+.fs{display:flex;flex-direction:column;justify-content:space-between}.f{display:flex;gap:3mm;align-items:flex-end}.f b{width:19mm;flex:none}.f i{flex:1;border-bottom:.3mm solid #7f96a5;height:6.5mm}.f span{font-size:9.5pt}
+table{border-collapse:collapse;width:100%}th,td{border:.3mm solid #b5cfdd;padding:1.8mm 2.5mm;text-align:left}th{background:#e6f5fd}td.c,th.c{text-align:center;width:23mm}
+.big td{height:10.5mm}
+.code{font:10pt/1.6 Consolas,"D2Coding","Malgun Gothic",monospace;background:#0c2136;color:#eef6fc;border-radius:2.5mm;padding:2.5mm 4mm;white-space:pre}
+.stars{font-size:15pt;letter-spacing:1mm;text-align:center;width:32mm;white-space:nowrap}
+</style></head><body>
+<div class="toolbar"><button onclick="print()">인쇄하기</button><a href="worksheet.pdf" download="파이게임그림_학생활동지.pdf">PDF로 받기</a><a href="./">사이트로 돌아가기</a><span>A4 세로 4쪽</span></div>
+<div class="scroll">
+
+<div class="page" style="gap:3mm">
+<div class="ph"><div><div class="pk">파이게임 그림 만들기 학생 활동지</div><div class="pt">1. 게임 그림의 비밀</div></div><div class="pn">1 / 4</div></div>
+<div class="who"><span>반 <i></i></span><span>번호 <i></i></span><span>이름 <i class="w"></i></span></div>
+<div class="goal"><b>오늘의 목표</b><span>☐ 게임 그림의 배경이 왜 투명해야 하는지 말할 수 있다.</span><span>☐ AI에게 자세한 프롬프트로 게임 그림을 부탁할 수 있다.</span><span>☐ 내 그림으로 파이게임 게임을 실행할 수 있다.</span></div>
+<div class="q"><div class="qt"><span class="qn">1</span>보기에서 알맞은 말을 골라 빈칸을 채워 보세요.</div>
+<p class="box"><b>보기</b>&nbsp;&nbsp; 투명 &nbsp;/&nbsp; 픽셀 &nbsp;/&nbsp; 프롬프트 &nbsp;/&nbsp; PNG</p>
+<p class="fill">AI에게 부탁하는 글을 <span class="b" style="min-width:30mm"></span>라고 해요.<br>컴퓨터 그림은 아주 작은 네모 점으로 되어 있어요. 이 점을 <span class="b"></span>이라고 해요.<br>게임 그림은 뒤 배경이 비쳐 보이게 배경을 <span class="b"></span>하게 만들어요.<br>투명한 배경을 저장할 수 있는 그림 파일은 <span class="b"></span> 파일이에요.</p></div>
+<div class="q"><div class="qt"><span class="qn">2</span>게임에 바로 쓸 수 있는 별은 어느 쪽인가요? ○ 하고 까닭을 써 보세요.</div>
+<div class="pics"><div><svg viewBox="0 0 104 66"><path fill="#9fd8f5" d="M0 0h104v66H0z"/><path fill="#5fb56b" d="M0 52h104v14H0z"/><path fill="#fff" d="M32 8h40v40H32z"/><path id="st" fill="#ffc928" stroke="#0d2438" stroke-width="1.5" stroke-linejoin="round" d="M52 12l5 11 12 1-9 8 3 12-11-6-11 6 3-12-9-8 12-1z"/></svg><b>가</b></div><div><svg viewBox="0 0 104 66"><path fill="#9fd8f5" d="M0 0h104v66H0z"/><path fill="#5fb56b" d="M0 52h104v14H0z"/><use href="#st"/></svg><b>나</b></div></div>
+<div class="line"></div></div>
+<div class="q"><div class="qt"><span class="qn">3</span>그림과 알맞은 추천 크기를 선으로 이어 보세요. (800 × 600 화면)</div>
+<div class="match"><div>플레이어 우주선</div><div></div><div>32 × 32</div><div>동전</div><div></div><div>160 × 160</div><div>커다란 보스</div><div></div><div>64 × 64</div></div></div>
+<div class="q grow"><div class="qt"><span class="qn">4</span>두 프롬프트를 비교해 보세요.</div>
+<p class="box"><b>짧은 프롬프트</b> &nbsp;고양이 그려 줘.</p>
+<p class="box"><b>자세한 프롬프트</b> &nbsp;파이게임에 넣을 고양이를 1마리 그려 줘. 주황색이고 목도리를 했어. 오른쪽으로 달리는 옆모습이야. 배경은 투명한 PNG로 만들어 줘.</p>
+<p>자세한 프롬프트에만 있는 내용을 3가지 찾아 써 보세요.</p><div class="line"></div><div class="line"></div></div>
+</div>
+
+<div class="page">
+<div class="ph"><div><div class="pk">파이게임 그림 만들기 학생 활동지</div><div class="pt">2. 내 게임 설계하기</div></div><div class="pn">2 / 4</div></div>
+<div class="q"><div class="qt"><span class="qn">5</span>내 게임의 세계와 규칙을 골라 ○ 하세요.</div>
+<p class="worlds" style="margin-bottom:2.5mm"><b>세계</b><span>초원</span><span>우주</span><span>바다 속</span><span>유령의 집</span><span>얼음 나라</span><span>과자 나라</span></p>
+<p class="worlds"><b>게임</b><span>피하기</span><span>점프</span><span>쏘기</span></p></div>
+<div class="q"><div class="f"><b style="width:auto;font-size:11.5pt"><span class="qn" style="margin-right:2mm">6</span>내 게임 제목</b><i></i></div></div>
+<div class="q grow"><div class="qt"><span class="qn">7</span>플레이어</div><div class="plan"><div class="sk">여기에 그려요</div><div class="fs"><div class="f"><b>이름</b><i></i></div><div class="f"><b>색</b><i></i></div><div class="f"><b>특징</b><i></i></div><div class="f"><b>동작, 방향</b><i></i></div><div class="f"><b>크기</b><i></i><span>×</span><i></i><span>픽셀</span></div><div class="f"><b>파일 이름</b><i></i><span>.png</span></div></div></div></div>
+<div class="q grow"><div class="qt">악당</div><div class="plan"><div class="sk">여기에 그려요</div><div class="fs"><div class="f"><b>이름</b><i></i></div><div class="f"><b>색</b><i></i></div><div class="f"><b>특징</b><i></i></div><div class="f"><b>동작, 방향</b><i></i></div><div class="f"><b>크기</b><i></i><span>×</span><i></i><span>픽셀</span></div><div class="f"><b>파일 이름</b><i></i><span>.png</span></div></div></div></div>
+<div class="q grow"><div class="qt">아이템</div><div class="plan"><div class="sk">여기에 그려요</div><div class="fs"><div class="f"><b>이름</b><i></i></div><div class="f"><b>색</b><i></i></div><div class="f"><b>특징</b><i></i></div><div class="f"><b>하는 일</b><i></i></div><div class="f"><b>크기</b><i></i><span>×</span><i></i><span>픽셀</span></div><div class="f"><b>파일 이름</b><i></i><span>.png</span></div></div></div></div>
+<p class="hint">크기는 사이트에서 "추천"을 눌러 나온 숫자를 적어요. 파일 이름은 영어 소문자, 숫자, _ 만 쓸 수 있어요.</p>
+</div>
+
+<div class="page">
+<div class="ph"><div><div class="pk">파이게임 그림 만들기 학생 활동지</div><div class="pt">3. AI 그림 검사하고 고치기</div></div><div class="pn">3 / 4</div></div>
+<div class="q"><div class="qt"><span class="qn">8</span>내 프롬프트에 이 내용이 있나요? 찾아서 ✓ 하세요.</div>
+<div class="row"><div>☐ 무엇을 그릴지<br>☐ 색과 특징<br>☐ 보는 방향</div><div>☐ 그림 스타일<br>☐ 배경이 투명한 PNG<br>☐ 게임에서 쓸 크기</div></div></div>
+<div class="q"><div class="qt"><span class="qn">9</span>AI가 준 그림을 검사해요. 잘되었으면 O, 아니면 X 하세요.</div>
+<table><tr><th>검사할 것</th><th class="c">플레이어</th><th class="c">악당</th><th class="c">아이템</th></tr>
+<tr><td>배경이 진짜로 투명해요.</td><td></td><td></td><td></td></tr><tr><td>그림이 잘린 곳이 없어요.</td><td></td><td></td><td></td></tr><tr><td>그림이 하나만 있어요.</td><td></td><td></td><td></td></tr><tr><td>내가 고른 쪽을 보고 있어요.</td><td></td><td></td><td></td></tr><tr><td>작게 줄여도 무엇인지 알 수 있어요.</td><td></td><td></td><td></td></tr></table></div>
+<div class="q grow"><div class="qt"><span class="qn">10</span>마음에 안 드는 곳을 AI에게 어떻게 고쳐 달라고 할까요?</div>
+<p class="hint">"이상해"보다 "꼬리를 더 길게 해 줘"처럼 바꿀 곳과 바꿀 모습을 함께 써요.</p>
+<div class="f" style="margin-top:3mm"><b>바꿀 곳</b><i></i></div><div class="f" style="margin-top:3mm"><b>바꿀 모습</b><i></i></div>
+<p style="margin-top:4mm">AI에게 보낼 말</p><div class="line"></div><div class="line"></div><div class="line"></div></div>
+<div class="q"><div class="qt"><span class="qn">11</span>고치기 전과 고친 뒤에 무엇이 달라졌나요?</div><div class="line"></div><div class="line"></div></div>
+<div class="goal"><b>꼭 지켜요</b><span>☐ 이름, 얼굴 사진, 주소를 AI에게 보내지 않아요.</span><span>☐ 이미 있는 유명한 캐릭터를 따라 그리지 않아요.</span><span>☐ 작품을 보여 줄 때 "AI로 만든 그림"이라고 알려요.</span></div>
+</div>
+
+<div class="page">
+<div class="ph"><div><div class="pk">파이게임 그림 만들기 학생 활동지</div><div class="pt">4. 파이썬으로 게임 실행하기</div></div><div class="pn">4 / 4</div></div>
+<div class="q"><div class="qt"><span class="qn">12</span>파일을 알맞게 놓아야 게임에 그림이 나와요. 빈칸을 채워 보세요.</div>
+<div class="row"><div class="code">내 게임 폴더
+ ├ game.py
+ └ images
+    ├ ship.png
+    └ coin.png</div><div><p class="fill">그림은 <span class="b"></span> 폴더 안에 넣어요.<br>그림 파일은 <b>.</b><span class="b" style="min-width:14mm"></span> 로 끝나요.<br>그림이 없으면 <span class="b"></span>색 네모가 나와요.</p></div></div></div>
+<div class="q"><div class="qt"><span class="qn">13</span>코드의 숫자를 바꾸면 어떻게 될까요? 먼저 예상하고 실행해 보세요.</div>
+<div class="code">LIVES = 3        # 생명
+GOAL = 100       # 이 점수를 모으면 성공
+SPEED = 3.33     # 물체가 움직이는 빠르기
+GAP = 45         # 작을수록 자주 나와요</div>
+<table class="big" style="margin-top:2.5mm"><tr><th style="width:42mm">바꾼 숫자</th><th>내 예상</th><th>실행한 결과</th></tr><tr><td>LIVES = 10</td><td></td><td></td></tr><tr><td>SPEED = 8</td><td></td><td></td></tr><tr><td>GAP = 15</td><td></td><td></td></tr><tr><td></td><td></td><td></td></tr></table>
+<p class="hint">마지막 줄은 내가 바꾸고 싶은 숫자로 해 보세요. SPEED와 GAP은 고른 게임에 따라 처음 숫자가 달라요.</p></div>
+<div class="q grow"><div class="qt"><span class="qn">14</span>짝꿍의 게임을 해 보고 써 주세요.</div>
+<div class="f"><b>게임 제목</b><i></i><span>내 점수</span><i style="flex:.5"></i></div><div class="f" style="margin-top:2mm"><b>멋진 점</b><i></i></div><div class="f" style="margin-top:2mm"><b>바꿔 볼 점</b><i></i></div></div>
+<div class="q"><div class="qt"><span class="qn">15</span>나는 얼마나 잘했나요? 별을 색칠하세요.</div>
+<table><tr><td>배경이 왜 투명해야 하는지 말할 수 있어요.</td><td class="stars">☆☆☆</td></tr><tr><td>프롬프트를 자세히 쓰고 고칠 수 있어요.</td><td class="stars">☆☆☆</td></tr><tr><td>코드의 숫자를 바꿔 게임을 바꿀 수 있어요.</td><td class="stars">☆☆☆</td></tr></table></div>
+</div>
+</div></body></html>

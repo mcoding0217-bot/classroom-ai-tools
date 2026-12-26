@@ -64,6 +64,7 @@ input[type=text],input[type=number],textarea{width:100%;font:16px/1.5 "Gowun Dod
 .wh{display:flex;gap:8px;align-items:center;margin-top:10px;flex-wrap:wrap}
 .wh input{width:92px}.wh .f{flex:1 1 180px;display:flex;align-items:center;gap:6px}.wh .f input{width:auto;flex:1}
 .b{border:0;border-radius:999px;background:var(--main);color:var(--onmain);padding:8px 22px;min-height:50px;font-size:19px}
+a.b{display:inline-flex;align-items:center;text-decoration:none;font-family:Jua,"Malgun Gothic",sans-serif}
 .b.hot{background:var(--hot);color:var(--onhot)}
 .b.line{background:transparent;color:var(--ink);box-shadow:inset 0 0 0 2px var(--line)}
 .b:disabled{opacity:.45;cursor:not-allowed}
@@ -191,8 +192,15 @@ dialog::backdrop{background:#0009}
   </section>
 
   <section class="card">
+    <h2>수업 자료</h2>
+    <p class="note">활동지에 내 게임을 먼저 설계하고 그림을 만들어 보세요. A4 4쪽이에요.</p>
+    <div class="row"><a class="b" href="worksheet.html">학생 활동지 보기</a><a class="b line" href="worksheet.pdf" download="파이게임그림_학생활동지.pdf">활동지 PDF 받기</a></div>
+  </section>
+
+  <section class="card">
     <details>
       <summary>선생님용 안내</summary>
+      <p><a class="b" href="script.html">선생님 대본과 활동지 정답 보기</a></p>
       <ul>
         <li>재미있게 시작하기: 게임 세계를 고르고 "내 그림으로 게임하기"를 먼저 해 봐요. 그림을 넣기 전에는 이모지로 놀고, AI 그림을 넣으면 내 그림으로 바뀌어요.</li>
         <li>짝 활동: "도전 카드"를 뽑아 서로 문제를 내고, "엉뚱 뽑기"로 나온 이름을 프롬프트로 더 자세히 꾸며요. 완성한 게임은 자리를 바꿔 서로 해 봐요.</li>
