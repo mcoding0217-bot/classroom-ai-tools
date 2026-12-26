@@ -1,0 +1,365 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>큐브 구조대</title>
+<meta name="description" content="333 큐브로 푸는 초등학생용 쉽고 재미있는 미션 30개">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Jua&family=Gowun+Dodum&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:18px/1.6 var(--txt);word-break:keep-all;overflow-wrap:anywhere;overflow-x:clip}
+h1,h2,h3,button,.btn,.logo,.chip,.mv,.cnt,.task,#tot,.sum{font-family:var(--disp);font-weight:400;line-height:1.25}
+h1,h2,p{margin:0}h1{text-wrap:balance}a{color:inherit}small{font-size:.75em}[hidden]{display:none!important}
+.w{max-width:1200px;margin:0 auto;padding-inline:max(16px,3vw)}main{padding-block:20px 60px;outline:none}
+:focus-visible{outline:3px solid var(--key);outline-offset:3px}
+button,.btn{font-size:18px;min-height:46px;padding:8px 18px;border-radius:var(--r);border:2px solid var(--line);background:#fff;color:var(--ink);cursor:pointer;text-decoration:none;display:inline-flex;align-items:center;justify-content:center;gap:8px;touch-action:manipulation}
+button:hover:not(:disabled),.btn:hover{border-color:var(--key)}button:active:not(:disabled){transform:translateY(1px)}button:disabled{opacity:.45;cursor:default}
+.go{background:var(--key);border-color:var(--key);color:var(--on)}.go:hover:not(:disabled){filter:brightness(1.06)}
+.sm{font-size:16px;min-height:44px;padding:6px 14px}.link{border:0;background:none;text-decoration:underline;font-size:16px;padding:0 6px;min-height:44px}
+.row{display:flex;flex-wrap:wrap;gap:10px;align-items:center}
+header{background:var(--head)}header .w{display:flex;flex-wrap:wrap;gap:8px 12px;align-items:center;padding-block:8px}.logo{font-size:25px;text-decoration:none;margin-right:auto;color:var(--logo)}#tot{font-size:19px;font-variant-numeric:tabular-nums}
+.st{color:var(--star);letter-spacing:1px;white-space:nowrap}.st i{font-style:normal;color:var(--staroff)}
+.mut,.foot{color:var(--mut);font-size:16px}.foot{margin-top:36px}
+canvas{display:block;touch-action:none}
+.hero{display:grid;grid-template-columns:minmax(0,1fr) auto;align-items:center;gap:20px}.hero p{max-width:34em;margin:10px 0 18px}.hc canvas{width:min(270px,34vw);height:auto;aspect-ratio:1;cursor:pointer}.sum{font-size:18px}
+.world{scroll-margin-top:10px}.tile{text-decoration:none}
+/* 미션 화면 */
+.ms{display:grid;grid-template-columns:minmax(0,1.05fr) minmax(0,1fr);grid-template-areas:"stage q" "stage ans";grid-template-rows:auto 1fr;gap:16px clamp(20px,3vw,40px);align-items:start}
+.q{grid-area:q}.stage{grid-area:stage;background:var(--stage);border-radius:calc(var(--r) + 8px);padding:12px}.ans{grid-area:ans}
+.top{display:flex;justify-content:space-between;align-items:center;gap:10px}.back{text-decoration:none;color:var(--mut);font-size:17px;padding:8px 0}.back:hover{text-decoration:underline}
+.mt{display:flex;gap:12px;align-items:center}.mt h1{font-size:clamp(27px,3.4vw,40px)}.story{margin:8px 0 12px}.task{font-size:21px;line-height:1.45;background:var(--task);border-radius:var(--r);padding:12px 16px}.task b{font-weight:400;color:var(--em)}.q .sm{margin-top:10px}
+.cn{font-weight:400;white-space:nowrap;color:inherit!important}.cn i{display:inline-block;width:.85em;height:.85em;border-radius:.22em;border:2px solid #26304d;margin-right:.25em;vertical-align:-.08em}
+.pad{display:grid;grid-template-columns:64px minmax(0,1fr) 64px;grid-template-areas:"a t b" "l c r" "d m e" "y y y";gap:8px;align-items:center}.pad.slim{grid-template-columns:0 minmax(0,1fr) 0}
+.pt{grid-area:t}.pb{grid-area:m}.pl{grid-area:l}.pr{grid-area:r}.pc{grid-area:c}.py{grid-area:y}.pt,.pb,.py{display:flex;gap:10px;justify-content:center;flex-wrap:wrap}.pl,.pr{display:flex;flex-direction:column;gap:12px}
+.pc canvas{width:min(100%,46vh);min-width:min(100%,250px);height:auto;aspect-ratio:1;margin:0 auto;cursor:grab}
+.mv{font-size:23px;min-width:62px;min-height:54px;padding:4px 10px;border-width:2px;border-color:var(--c);background:var(--t);gap:5px}.mv i{font:700 20px/1 sans-serif}.py .mv{font-size:16px;min-height:44px}
+.mu{--c:#4f9be8;--t:#dceeff}.mr{--c:#ee7d5b;--t:#ffe6dc}.ml{--c:#3fae6d;--t:#dcf6e5}.mf{--c:#a374dd;--t:#efe3ff}.my{--c:#c9a227;--t:#fff4cc}
+.mv.hi{animation:hi .55s 4}@keyframes hi{50%{box-shadow:0 0 0 7px var(--key)}}
+.vw{display:flex;justify-content:center;gap:8px;margin-top:8px}.vw .sm{font-size:15px;padding:4px 10px}
+.chips{display:inline-flex;flex-wrap:wrap;gap:6px}.chip{display:inline-flex;align-items:center;gap:4px;font-size:21px;min-width:40px;min-height:42px;justify-content:center;padding:2px 9px;border-radius:10px;border:2px solid var(--c,#8793b5);background:var(--t,#fff)}.chip small{font:700 15px/1 sans-serif}
+.msg .chip{min-height:32px;font-size:18px}.chip.hole{border-style:dashed;min-width:46px}.chip.now{box-shadow:0 0 0 3px var(--key)}
+.sq{margin-bottom:10px}.cnt{font-size:19px;margin:0 0 10px}.cnt b{font-weight:400;font-size:25px;color:var(--em);font-variant-numeric:tabular-nums}#lz{color:var(--good);margin-left:8px}
+.opts{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;margin-bottom:10px}.opts.eight{grid-template-columns:repeat(4,minmax(0,1fr))}.opt{min-height:56px;padding:8px 10px;font-size:19px;flex-wrap:wrap}.opt span:not(.chips):not(.chip){font-size:16px}.opts.pics .pic{width:min(100%,150px);height:auto;pointer-events:none}.opt.yes{border-color:var(--good);background:#e3f8ea;opacity:1}
+.tg{display:flex;align-items:center;gap:14px;margin-bottom:8px;font-family:var(--disp);font-size:19px}.tg canvas{width:140px;height:140px;background:var(--stage);border-radius:var(--r)}
+.num{display:flex;flex-wrap:wrap;gap:10px;align-items:center;margin-top:14px;font-family:var(--disp);font-size:20px}.num input{font:24px/1 var(--disp);width:110px;height:50px;text-align:center;border:2px solid var(--line);border-radius:var(--r);background:#fff;color:var(--ink)}
+.cards{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;margin-bottom:12px}.card{flex-direction:column;align-items:flex-start;gap:2px;text-align:left}.card b{font-weight:400;font-size:21px;color:var(--em)}.card span{font-size:16px}.card small{font:15px/1.4 var(--txt);color:var(--mut)}
+.msg{min-height:28px;margin:10px 0;font-size:18px;border-radius:var(--r)}.msg.bad,.msg.tip,.msg.good{padding:10px 14px}.msg.bad{background:#ffe7e0}.msg.tip{background:#fff3c4}.msg.good{background:#e0f7e8}.tools{margin-top:6px}
+.win{background:#e3f8ea;border-radius:calc(var(--r) + 4px);padding:16px 18px;margin-bottom:12px;scroll-margin:12px}.win .st{font-size:34px;line-height:1}.win h2{font-size:28px;margin:4px 0}.win p{margin-bottom:10px}
+.net,.big{width:100%;max-height:56vh;display:block;margin:10px auto}.big{max-width:380px}
+.conf{position:fixed;inset:0;overflow:hidden;pointer-events:none;z-index:9}.conf i{position:absolute;top:-50px;font-style:normal;font-size:32px;animation:fall 1.9s ease-in forwards}@keyframes fall{to{transform:translateY(110vh) rotate(300deg)}}
+@media(max-width:840px){.ms{grid-template-columns:minmax(0,1fr);grid-template-areas:"q" "stage" "ans";gap:12px}main{padding-top:10px}.story{margin:4px 0 8px;font-size:17px}.task{font-size:19px;padding:10px 14px}.stage{padding:8px}.pad{grid-template-columns:54px minmax(0,1fr) 54px;gap:6px}.mv{min-width:52px;font-size:21px;padding:4px 6px}.pc canvas{min-width:0}}
+@media(max-width:480px){.logo{font-size:21px;flex-basis:auto}header .sm{padding:4px 8px;font-size:14px}#tot{font-size:16px}.hero{grid-template-columns:minmax(0,1fr)}.hc{display:none}.card{padding:8px 10px}.opts.eight{grid-template-columns:repeat(4,minmax(0,1fr));gap:6px}.opt{padding:6px}}
+@media(prefers-reduced-motion:reduce){*{animation:none!important}}
+:root{--bg:#f3fbff;--ink:#26304d;--mut:#56617d;--line:#b9d3e6;--key:#ffc21a;--on:#26304d;--em:#c62a62;--good:#17713a;--head:#bfe8ff;--logo:#c62a62;--star:#e08a00;--staroff:#c9d4e2;--stage:#d9f1ff;--task:#fff3c4;--r:16px;--disp:Jua,"Malgun Gothic",sans-serif;--txt:"Gowun Dodum","Malgun Gothic",sans-serif}
+.hero h1{font-size:clamp(34px,5.6vw,60px);color:#c62a62}.hero .go{font-size:23px;min-height:58px;padding:8px 28px;border-radius:30px}
+.world{border-radius:28px;padding:18px clamp(14px,2.4vw,26px) 22px;margin-top:20px;background:var(--wb)}
+.w1{--wb:#ffeccf;--wt:#ffb84d}.w2{--wb:#ffe0ea;--wt:#ff8fb1}.w3{--wb:#dcf6e5;--wt:#6fd096}.w4{--wb:#efe5ff;--wt:#b792f0}.w5{--wb:#d9ecff;--wt:#79b8f5}.w6{--wb:#fff6bf;--wt:#f2c93a}
+.wh{display:flex;gap:12px;align-items:center;margin-bottom:12px}.wi{font-size:44px;line-height:1}.wh h2{font-size:29px}
+.tiles{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:12px}
+.tile{background:#fff;border:3px solid #fff;border-radius:20px;padding:12px 8px;display:flex;flex-direction:column;align-items:center;text-align:center;gap:4px}.tile:hover{border-color:var(--wt);transform:translateY(-3px)}.tile{transition:transform .15s}
+.tile .ti{font-size:46px;line-height:1.15}.tile b{font:400 19px/1.3 var(--disp)}.tile .tf{margin-top:auto;font-size:21px}.tile.y{border-color:var(--wt)}
+.ms .stage{background:var(--wb)}.mi{font-size:50px;line-height:1}
+@media(max-width:840px){.tiles{grid-template-columns:repeat(2,minmax(0,1fr))}.mi{font-size:36px}}
+
+</style>
+</head>
+<body>
+<header><div class="w"><a class="logo" href="#home">큐브 구조대</a><span id="tot"></span><button type="button" class="sm" id="skin" title="보라색 큐브와 주황색 큐브 바꾸기"></button><button type="button" class="sm" id="snd" aria-pressed="false">소리 켜기</button></div></header>
+<main id="app" class="w" tabindex="-1"></main>
+<script>
+'use strict';
+/* ===== 큐브 엔진: x 오른쪽, y 위, z 앞. 상태 st[자리]=원래 자리 번호 ===== */
+const $=(s,r=document)=>r.querySelector(s),$$=(s,r=document)=>[...r.querySelectorAll(s)];
+const MV={알:[0,1,-1],랄:[0,1,1],엘:[0,-1,1],렐:[0,-1,-1],유:[1,1,-1],슈:[1,1,1],파:[2,1,-1],바:[2,1,1],y:[1,null,-1],Y:[1,null,1]};
+const INV={알:'랄',랄:'알',유:'슈',슈:'유',렐:'엘',엘:'렐',파:'바',바:'파',y:'Y',Y:'y'};
+const WHAT={알:'오른쪽 줄을 위로',랄:'오른쪽 줄을 아래로',렐:'왼쪽 줄을 위로',엘:'왼쪽 줄을 아래로',유:'윗줄 앞쪽을 왼쪽으로',슈:'윗줄 앞쪽을 오른쪽으로',파:'앞면을 시계 방향으로',바:'앞면을 시계 반대 방향으로',y:'오른쪽 면을 앞으로 (통째로)',Y:'왼쪽 면을 앞으로 (통째로)'};
+const ARW={알:'↑',랄:'↓',렐:'↑',엘:'↓',유:'←',슈:'→',파:'↻',바:'↺'};
+const CLS={유:'mu',슈:'mu',렐:'ml',엘:'ml',알:'mr',랄:'mr',바:'mf',파:'mf',y:'my',Y:'my'};
+const ALL='알랄렐엘유슈파바';
+function rot(v,ax,a){const c=Math.cos(a),s=Math.sin(a),[x,y,z]=v;return ax===0?[x,y*c-z*s,y*s+z*c]:ax===1?[x*c+z*s,y,-x*s+z*c]:[x*c-y*s,x*s+y*c,z]}
+const rq=(v,ax,q)=>rot(v,ax,q*Math.PI/2).map(k=>Math.round(k)+0);
+const POS=[];for(let x=-1;x<2;x++)for(let y=-1;y<2;y++)for(let z=-1;z<2;z++){const p=[x,y,z];for(let a=0;a<3;a++)if(p[a]){const n=[0,0,0];n[a]=p[a];POS.push({p,n,k:p.filter(v=>v).length})}}
+const KEY=(p,n)=>p.join()+'|'+n.join(),IX=new Map(POS.map((s,i)=>[KEY(s.p,s.n),i]));
+const TO={};for(const m in MV){const [ax,l,q]=MV[m];TO[m]=POS.map((s,i)=>l===null||s.p[ax]===l?IX.get(KEY(rq(s.p,ax,q),rq(s.n,ax,q))):i)}
+const FN={'0,1,0':'U','0,-1,0':'D','1,0,0':'R','-1,0,0':'L','0,0,1':'F','0,0,-1':'B'};
+const FACE=POS.map(s=>FN[s.n.join()]);
+const DIR={U:[0,1,0],D:[0,-1,0],R:[1,0,0],L:[-1,0,0],F:[0,0,1],B:[0,0,-1]};
+const at=code=>{const [a,b]=code.split('.'),p=[0,0,0];for(const c of a)DIR[c].forEach((v,i)=>p[i]+=v);return IX.get(KEY(p,DIR[b]))};
+const SOLVED=POS.map((_,i)=>i);
+const mv=(st,m)=>{const t=TO[m],r=new Array(54);for(let i=0;i<54;i++)r[t[i]]=st[i];return r};
+const ap=(st,q)=>{for(const m of q)st=mv(st,m);return st},inv=q=>[...q].reverse().map(m=>INV[m]).join('');
+const cols=st=>st.map(h=>FACE[h]).join('');
+const CEN={};for(const f in DIR)CEN[f]=at(f+'.'+f);
+const colr=(st,code)=>FACE[st[at(code)]],cen=(st,f)=>FACE[st[CEN[f]]];
+const isSolved=st=>{for(let i=0;i<54;i++)if(FACE[st[i]]!==FACE[st[CEN[FACE[i]]]])return false;return true};
+const VIS=SOLVED.filter(i=>'UFR'.includes(FACE[i]));
+const sameSeen=(a,b)=>VIS.every(i=>FACE[a[i]]===FACE[b[i]]);
+const okP=(st,pc)=>[...pc].every(f=>colr(st,pc+'.'+f)===cen(st,f));
+const isDaisy=st=>[...'FRBL'].every(f=>colr(st,'U'+f+'.U')==='D');
+const isCross=st=>[...'FRBL'].every(f=>okP(st,'D'+f));
+function stageOf(st){const S=[...'FRBL'];
+ if(!isCross(st))return S.every(x=>colr(st,'U'+x+'.U')==='D'||okP(st,'D'+x))?2:1;
+ if(!['FR','FL','BR','BL'].every(x=>okP(st,x)))return 3;
+ if(!['DFR','DFL','DBR','DBL'].every(x=>okP(st,x)))return 4;
+ if(!S.every(x=>colr(st,'U'+x+'.U')==='U'))return 5;
+ if(!S.every(x=>okP(st,'U'+x)))return 6;
+ if(!['UFR','UFL','UBR','UBL'].every(x=>colr(st,x+'.U')==='U'))return 7;
+ return isSolved(st)?9:8}
+/* 단계별로 볼 칸만 켜기 (h=원래 자리 번호) */
+function lit(k,h){const s=POS[h],y=s.p[1],t=s.k;if(!k||k>=8||t===1)return true;
+ if(t===2){if(y<0)return true;if(y===0)return k>=3;return k===5?s.n[1]===1:k>=6}
+ if(y<0)return k>=4;return k===7&&s.n[1]===1}
+/* 가장 짧은 답 찾기 */
+function search(st,goal,pad,max){const P=[...pad];
+ const go=(s,d,path)=>{if(goal(s))return path;if(!d)return null;const l=path[path.length-1],l2=path[path.length-2];
+  for(const m of P){if(l&&INV[m]===l||(m===l&&m===l2))continue;const r=go(mv(s,m),d-1,path+m);if(r!==null)return r}return null};
+ for(let d=0;d<=max;d++){const r=go(st,d,'');if(r!==null)return r}return null}
+/* ===== 색 ===== */
+let skin='robot';
+const HEX=()=>({U:'#ffd21a',D:'#ffffff',F:skin==='robot'?'#a44df5':'#ff7d1a',R:'#1f6dff',B:'#ee2b34',L:'#14b54c'});
+const CNAME=()=>({U:'노랑',D:'하양',F:skin==='robot'?'보라':'주황',R:'파랑',B:'빨강',L:'초록'});
+/* ===== 그리기 ===== */
+const VIEW={R:[.6,.52],L:[-.6,.52],D:[.6,-.55]};
+const calm=matchMedia('(prefers-reduced-motion:reduce)').matches;let FAST=false;
+function draw(cv,st,o={}){
+ const g=cv.getContext('2d'),W=cv.width,C=HEX(),an=o.an,[yaw,pitch]=o.view||VIEW.R;g.clearRect(0,0,W,W);
+ const cy=Math.cos(yaw),sy=Math.sin(yaw),cp=Math.cos(pitch),sp=Math.sin(pitch),D=11,SC=W*(o.label?.186:.19)*D;
+ const cam=v=>{const x=v[0]*cy-v[2]*sy,z=v[0]*sy+v[2]*cy;return[x,v[1]*cp-z*sp,v[1]*sp+z*cp]},pr=v=>{const c=cam(v),f=SC/(D-c[2]);return[W/2+c[0]*f,W*(o.label?.475:.482)-c[1]*f]},dist=v=>{const c=cam(v);return Math.hypot(c[0],c[1],D-c[2])};
+ const cub=new Map();POS.forEach((s,i)=>{const k=s.p.join();if(!cub.has(k))cub.set(k,{p:s.p,s:[]});cub.get(k).s.push(i)});
+ const tf=(v,p)=>an&&(an.l===null||p[an.ax]===an.l)?rot(v,an.ax,an.a):v;
+ const list=[...cub.values()].map(c=>({...c,d:dist(tf(c.p,c.p)),b:an&&an.l!==null?c.p[an.ax]:0}));
+ const sd=q=>{const v=[0,0,0];if(an)v[an.ax]=q;return dist(v)};list.sort((a,b)=>a.b!==b.b?sd(b.b)-sd(a.b):b.d-a.d);
+ const quad=(ce,n,h,p)=>{const a=n.findIndex(v=>v),u=[0,0,0],w=[0,0,0];u[(a+1)%3]=h;w[(a+2)%3]=h;return[[1,1],[1,-1],[-1,-1],[-1,1]].map(([i,j])=>pr(tf(ce.map((v,q)=>v+u[q]*i+w[q]*j),p)))};
+ const path=q=>{g.beginPath();q.forEach((v,i)=>i?g.lineTo(...v):g.moveTo(...v));g.closePath()};g.lineJoin='round';const marks=[],hit=[];
+ for(const c of list)for(let a=0;a<3;a++)for(const e of[-1,1]){const n=[0,0,0];n[a]=e;const ce=c.p.map((v,i)=>v+n[i]*.5),cc=cam(tf(ce,c.p)),cn=cam(tf(n,c.p));if(-cn[0]*cc[0]-cn[1]*cc[1]+cn[2]*(D-cc[2])<=0)continue;
+  const full=quad(ce,n,.47,c.p);path(full);g.fillStyle=g.strokeStyle='#26304d';g.lineWidth=W*.012;g.fill();g.stroke();
+  const i=c.s.find(i=>POS[i].n[a]===e);if(i===undefined)continue;const h=st[i],on=lit(o.k,h);
+  path(quad(ce,n,.36,c.p));g.fillStyle=g.strokeStyle=on?C[FACE[h]]:'#66708f';g.lineWidth=W*.018;g.fill();g.stroke();hit.push([i,full]);
+  if(o.mark&&o.mark.has(h))marks.push(quad(ce,n,.4,c.p))}
+ for(const q of marks){path(q);g.strokeStyle='#fff';g.lineWidth=W*.03;g.stroke();path(q);g.strokeStyle='#ff1f7d';g.lineWidth=W*.017;g.stroke()}
+ if(o.label&&pitch>0&&cam([0,0,1])[2]>.1){const q=pr([0,-1.98,1.6]);g.font=`${W*.045}px ${getComputedStyle(document.body).getPropertyValue('--disp')||'sans-serif'}`;g.textAlign='center';g.textBaseline='middle';g.fillStyle='#26304d';g.fillText('▲ 정면',...q)}
+ return hit}
+const pic=(st,o,cls='pic')=>{const c=document.createElement('canvas');c.width=c.height=320;c.className=cls;draw(c,st,o);return c};
+class Cube{
+ constructor(cv,st,o={}){Object.assign(this,{cv,st,o,view:[...VIEW[o.view||'R']],mark:new Set,an:null,onpick:null,dead:false});cv.width=cv.height=640;this.draw();
+  document.fonts&&document.fonts.ready.then(()=>this.draw());let d=null;
+  cv.onpointerdown=e=>{d={x:e.clientX,y:e.clientY,far:0};try{cv.setPointerCapture(e.pointerId)}catch(_){}};
+  cv.onpointermove=e=>{if(!d)return;const dx=e.clientX-d.x,dy=e.clientY-d.y;d.far+=Math.abs(dx)+Math.abs(dy);if(d.far<8)return;this.view[0]-=dx*.011;this.view[1]=Math.max(-1.25,Math.min(1.25,this.view[1]+dy*.011));d.x=e.clientX;d.y=e.clientY;this.draw()};
+  cv.onpointerup=e=>{const t=d&&d.far<8;d=null;if(t&&this.onpick){const i=this.pick(e);if(i>=0)this.onpick(i)}};cv.onpointercancel=()=>d=null}
+ pick(e){const r=this.cv.getBoundingClientRect(),x=(e.clientX-r.left)/r.width*640,y=(e.clientY-r.top)/r.height*640;
+  for(const [i,q] of [...this.hit].reverse()){let s=0,ok=true;for(let k=0;k<4;k++){const a=q[k],b=q[(k+1)%4],c=Math.sign((b[0]-a[0])*(y-a[1])-(b[1]-a[1])*(x-a[0]));if(!s)s=c;else if(c&&c!==s)ok=false}if(ok)return i}return -1}
+ look(v){this.view=[...VIEW[v]];this.draw()}
+ set(st){this.an=null;this.st=st;this.draw()}
+ end(){if(!this.an)return;const a=this.an;this.an=null;this.st=mv(this.st,a.m);a.ok()}
+ turn(m,ms=260){this.end();if(FAST){this.st=mv(this.st,m);return Promise.resolve()}
+  return new Promise(ok=>{const [ax,l,q]=MV[m],me=this.an={m,ax,l,a:0,ok},t0=performance.now();ms=calm?1:ms;
+   const f=now=>{if(this.an!==me)return;const u=Math.max(0,Math.min(1,(now-t0)/ms));me.a=q*Math.PI/2*u*u*(3-2*u);if(u>=1)this.end();this.draw();if(this.an===me)requestAnimationFrame(f)};requestAnimationFrame(f);
+   setTimeout(()=>{if(this.an===me){this.end();this.draw()}},ms+150)})}
+ async run(q,ms=420){for(const m of q){if(this.dead)return false;await this.turn(m,ms)}this.draw();return !this.dead}
+ draw(){this.hit=draw(this.cv,this.st,{an:this.an,view:this.view,k:this.o.k,label:this.o.label!==false,mark:this.mark})}
+}
+/* 전개도 */
+const NET={U:[3,0,[1,0,0],[0,0,1]],L:[0,3,[0,0,1],[0,-1,0]],F:[3,3,[1,0,0],[0,-1,0]],R:[6,3,[0,0,-1],[0,-1,0]],B:[9,3,[-1,0,0],[0,-1,0]],D:[3,6,[1,0,0],[0,0,-1]]};
+function net(st){const C=HEX();let s='';for(const f in NET){const [X,Y,r,d]=NET[f];for(let i=0;i<3;i++)for(let j=0;j<3;j++){const p=DIR[f].map((v,a)=>v+r[a]*(i-1)+d[a]*(j-1));s+=`<rect x="${X+i+.06}" y="${Y+j+.06}" width=".88" height=".88" rx=".14" fill="${C[FACE[st[IX.get(KEY(p,DIR[f]))]]]}"/>`}
+  s+=`<rect x="${X}" y="${Y}" width="3" height="3" fill="none" stroke="#26304d" stroke-width=".14"/>`}
+ return `<svg class="net" viewBox="-.2 -.2 12.4 9.4" role="img" aria-label="큐브 전개도"><g><rect x="3" y="0" width="3" height="9" fill="#26304d"/><rect x="0" y="3" width="12" height="3" fill="#26304d"/></g>${s}<text x="7.6" y="7.9" font-size=".75" fill="#26304d">앞면은 가운데</text></svg>`}
+/* n×n×n 칠한 큐브 그림. on=엣지 자리 색칠 */
+function big(n,on){let s='';const a=[.866,.5],P=(o,u,v,i,j)=>[o[0]+u[0]*i+v[0]*j,o[1]+u[1]*i+v[1]*j];
+ const faces=[[[0,0],[a[0],-a[1]],[a[0],a[1]],'#ffe169'],[[0,0],[a[0],a[1]],[0,1],'#cfa3fb'],[[n*a[0],n*a[1]],[a[0],-a[1]],[0,1],'#8db8ff']];
+ for(const [o,u,v,c] of faces)for(let i=0;i<n;i++)for(let j=0;j<n;j++){const e=(i===0||i===n-1)!==(j===0||j===n-1);s+=`<polygon points="${[[i,j],[i+1,j],[i+1,j+1],[i,j+1]].map(([x,y])=>P(o,u,v,x,y).map(k=>k.toFixed(3)).join()).join(' ')}" fill="${on&&e?'#ff4d8d':c}" stroke="#26304d" stroke-width=".07" stroke-linejoin="round"/>`}
+ const w=2*n*a[0];return `<svg class="big" viewBox="-.2 ${-n*a[1]-.2} ${w+.4} ${2*n+.4}" role="img" aria-label="${n}×${n}×${n} 큐브">${s}</svg>`}
+/* ===== 소리 ===== */
+let AC=null,SOUND=false;
+function beep(f,d=.12,at=0,v=.12){if(!SOUND||FAST)return;try{AC=AC||new(window.AudioContext||window.webkitAudioContext)();if(AC.state==='suspended')AC.resume();const o=AC.createOscillator(),g=AC.createGain(),t=AC.currentTime+at;o.type='triangle';o.frequency.value=f;g.gain.setValueAtTime(v,t);g.gain.exponentialRampToValueAtTime(.001,t+d);o.connect(g).connect(AC.destination);o.start(t);o.stop(t+d)}catch(e){}}
+const rnd=n=>Math.floor(Math.random()*n),mix=a=>{a=[...a];for(let i=a.length-1;i>0;i--){const j=rnd(i+1);[a[i],a[j]]=[a[j],a[i]]}return a};
+/* 8단계 공식 (선생님 PPT) */
+const FX={3:'알슈랄',4:'슈알슈랄슈슈알슈랄',5:'파알유랄슈바',6:'엘유렐유엘유유렐유',7:'랄바렐파알바엘파',8:'파랄파엘엘바알파엘엘파파'};
+const DAISY=ap(SOLVED,'파파y파파y파파y파파y');
+/* ===== 버전 1: 초등학생용 미션 30개 =====
+ s=이야기, q=할 일, ok=끝난 뒤 한마디. {U}노랑 {D}하양 {F}보라 {R}파랑 {B}빨강 {L}초록 */
+const SITE={mode:'easy',key:'cube-mission-easy',title:'큐브 구조대',read:true,h1:'큐브 마을을 도와줘!',lead:'뒤죽박죽이 된 큐브 마을에 구조대가 필요해요. 미션을 풀고 별을 모아요.',heroSt:'알유파랄',yay:['성공!','구조 완료!','대단해요!','해냈어요!'],worlds:[
+{ic:'🏘️',t:'블록 마을',d:'큐브에는 어떤 블록이 살까요?',ms:[
+ {ic:'👑',t:'가운데 대장 찾기',type:'tap',kind:1,n:3,s:'면마다 한가운데에 대장 블록이 살아요. 대장은 절대 이사를 가지 않아요.',q:'가운데에 있는 <b>센터블록 3개</b>를 눌러요.',hint:'한 면에는 칸이 9개 있어요. 그중 딱 한가운데 칸을 눌러요.',ok:'센터블록은 자리가 바뀌지 않아요. 그래서 센터 색이 그 면의 색이에요.'},
+ {ic:'⭐',t:'뾰족한 꼭짓점 찾기',type:'tap',kind:3,n:4,s:'큐브의 뾰족한 꼭짓점에는 코너블록이 살아요. 색이 3개나 있어요!',q:'꼭짓점에 있는 <b>코너블록 4개</b>를 눌러요.',hint:'세 면이 만나는 뾰족한 곳을 찾아봐요.',ok:'코너블록은 모두 8개이고, 색을 3개씩 가지고 있어요.'},
+ {ic:'🌉',t:'다리 블록 찾기',type:'tap',kind:2,n:5,s:'코너와 코너 사이를 이어 주는 다리 같은 블록이 있어요. 이름은 엣지블록!',q:'코너 사이에 있는 <b>엣지블록 5개</b>를 눌러요.',hint:'꼭짓점 두 개의 사이, 모서리의 가운데를 눌러요.',ok:'엣지블록은 모두 12개이고, 색을 2개씩 가지고 있어요.'},
+ {ic:'🙈',t:'숨은 색 찾기',type:'choose',s:'{U} 대장의 반대편에 누가 숨어 있어요. 큐브를 손가락이나 마우스로 끌어서 돌려 봐요.',q:'{U} 면의 <b>반대편</b>은 무슨 색일까요?',opts:['{D}','{F}','{B}','{L}'],hint:'“바닥 보기”를 누르면 아래쪽이 보여요.',bad:'그 색은 옆에 있어요. 큐브를 뒤집어 봐요!',ok:'{U}의 반대편은 언제나 {D}이에요. 큐브를 맞출 때 꼭 필요한 비밀이에요.'},
+ {ic:'🎁',t:'보물 블록 찾기',type:'tap',colors:'DRB',n:1,s:'보물을 품은 블록이 하나 있어요. 색 3개가 단서예요.',q:'{D}, {R}, {B}이 <b>모두</b> 있는 블록을 찾아 눌러요.',no2:'색 3개가 모두 맞아야 해요. 큐브를 돌려서 더 찾아봐요.',hint:'“바닥 보기”를 누른 다음, 큐브를 옆으로 끌어 봐요.',ok:'보물을 찾았어요! 큐브에 똑같은 블록은 하나도 없어요.'}]},
+{ic:'🎠',t:'이름 놀이터',d:'돌리는 이름 8개와 친해져요.',ms:[
+ {ic:'🎠',t:'회전목마',type:'watch',opts:'유슈',n:3,s:'맨 윗줄이 회전목마처럼 빙글 돌아요.',q:'움직임을 보고 <b>유</b>인지 <b>슈</b>인지 맞혀요.',ok:'윗줄 앞쪽이 왼쪽으로 가면 유, 오른쪽으로 가면 슈!'},
+ {ic:'🛗',t:'오른쪽 엘리베이터',type:'watch',opts:'알랄',n:3,s:'오른쪽 줄 엘리베이터가 위아래로 움직여요.',q:'움직임을 보고 <b>알</b>인지 <b>랄</b>인지 맞혀요.',ok:'오른쪽 줄이 올라가면 알, 내려가면 랄!'},
+ {ic:'🎈',t:'왼쪽 열기구',type:'watch',opts:'렐엘',n:3,s:'이번에는 왼쪽 줄에 열기구가 떴어요.',q:'움직임을 보고 <b>렐</b>인지 <b>엘</b>인지 맞혀요.',ok:'왼쪽 줄이 올라가면 렐, 내려가면 엘!'},
+ {ic:'🌀',t:'앞면 선풍기',type:'watch',opts:'파바',n:3,s:'앞면이 선풍기처럼 돌아요. 시곗바늘을 떠올려 봐요.',q:'움직임을 보고 <b>파</b>인지 <b>바</b>인지 맞혀요.',ok:'시계 방향이면 파, 반대 방향이면 바!'},
+ {ic:'🎡',t:'놀이터 한 바퀴',type:'watch',opts:ALL,names:1,n:5,s:'놀이 기구 8개가 모두 움직여요. 이름을 다 외웠나요?',q:'움직임을 보고 이름 <b>5개</b>를 맞혀요.',ok:'이제 이름 8개를 모두 알아요. 진짜 구조대가 되었어요!'}]},
+{ic:'🚑',t:'큐브 병원',d:'아픈 큐브를 원래대로 고쳐요.',ms:[
+ {ic:'🩹',t:'살짝 삐끗',type:'solve',start:'유',sol:'슈',pad:'유슈',s:'큐브의 윗줄이 살짝 돌아갔어요.',q:'<b>한 번</b> 돌려서 모든 면을 한 가지 색으로 만들어요.',ok:'유로 돌아간 큐브는 슈로 고쳐요. 유와 슈는 서로 반대예요.'},
+ {ic:'🤕',t:'오른쪽이 아파요',type:'solve',start:'랄',sol:'알',pad:'알랄유슈',s:'이번에는 오른쪽 줄이 돌아갔어요. 어느 쪽으로 돌려야 할까요?',q:'<b>한 번</b>에 고쳐 봐요.',ok:'랄의 반대는 알! 짝꿍을 알면 언제든 되돌릴 수 있어요.'},
+ {ic:'😵',t:'앞면이 어질어질',type:'solve',start:'파파',sol:'파파',pad:'파바알랄',s:'앞면이 반 바퀴나 돌았어요.',q:'<b>두 번</b> 만에 고쳐 봐요.',ok:'반 바퀴는 어느 쪽으로 돌려도 똑같아요. 파파도, 바바도 정답!'},
+ {ic:'🌡️',t:'두 군데가 아파요',type:'solve',start:'알유',sol:'슈랄',pad:'알랄유슈',s:'두 줄이 차례로 돌아갔어요. <b>나중에</b> 돌아간 줄부터 고쳐야 해요.',q:'<b>두 번</b> 만에 고쳐 봐요.',ok:'마지막에 한 일부터 거꾸로! 신발을 벗고 양말을 벗는 것과 같아요.'},
+ {ic:'🏥',t:'응급 큐브',type:'solve',start:'유파랄',sol:'알바슈',s:'세 번이나 돌아간 응급 큐브예요. 천천히 살펴봐요.',q:'<b>세 번</b> 만에 고쳐 봐요.',ok:'거꾸로 세 번! 어려운 응급 환자까지 고쳤어요.'}]},
+{ic:'🎨',t:'똑같이 공방',d:'그림과 똑같은 무늬를 만들어요.',ms:[
+ {ic:'🎀',t:'리본 두르기',type:'solve',target:'슈',sol:'슈',pad:'유슈알랄',s:'선물 상자 위쪽에 리본을 둘러요.',q:'<b>한 번</b> 돌려서 그림과 똑같이 만들어요.',ok:'윗줄을 돌리니 옆면에 색 띠가 생겼어요.'},
+ {ic:'👔',t:'줄무늬 넥타이',type:'solve',target:'알알',sol:'알알',pad:'유슈알랄',s:'노란 면에 하얀 줄무늬 넥타이를 매요.',q:'<b>두 번</b> 돌려서 그림과 똑같이 만들어요.',ok:'반 바퀴를 돌리면 반대편 색이 와요. 그래서 노란 면에 하얀 줄이 생겼어요.'},
+ {ic:'🚩',t:'알록달록 깃발',type:'solve',target:'알파',sol:'알파',s:'마을 축제에 쓸 깃발이에요. 순서가 중요해요!',q:'<b>두 번</b> 돌려서 그림과 똑같이 만들어요.',ok:'같은 동작도 순서가 바뀌면 다른 무늬가 돼요.'},
+ {ic:'🧩',t:'조각보 만들기',type:'solve',target:'파유알',sol:'파유알',s:'색 조각을 이어 붙인 예쁜 조각보예요.',q:'<b>세 번</b> 돌려서 그림과 똑같이 만들어요.',ok:'세 번이나 순서를 맞혔어요. 관찰력이 최고예요!'},
+ {ic:'🦓',t:'얼룩말 옷',type:'solve',target:'알알렐렐',sol:'알알렐렐',s:'얼룩말에게 줄무늬 옷을 선물해요. 양쪽 줄을 잘 봐요.',q:'<b>네 번</b> 돌려서 그림과 똑같이 만들어요.',ok:'오른쪽도 반 바퀴, 왼쪽도 반 바퀴! 멋진 얼룩말 옷이 되었어요.'}]},
+{ic:'🔮',t:'미래 탐정',d:'돌리기 전에 머릿속으로 먼저 봐요.',ms:[
+ {ic:'🐞',t:'무당벌레의 산책',type:'where',mark:'UF.F',seq:'슈',s:'분홍 테두리 칸에 무당벌레가 앉아 있어요.',q:'<b>슈</b>를 하면 무당벌레는 어디로 갈까요?',ok:'윗줄이 오른쪽으로 돌아서 옆면으로 갔어요.'},
+ {ic:'🐸',t:'개구리 점프',type:'where',mark:'FR.F',seq:'알',s:'분홍 테두리 칸의 개구리가 폴짝 뛰어요.',q:'<b>알</b>을 하면 개구리는 어디로 갈까요?',ok:'오른쪽 줄이 올라가서 윗면으로 폴짝!'},
+ {ic:'📸',t:'미래 사진 고르기',type:'choose',opts:['알','랄','유','파'],pics:1,seq:'알',play:'알',s:'돌린 다음의 모습을 미리 찍은 사진이 있어요.',q:'지금 큐브에서 <b>알</b>을 하면 어떤 모습일까요?',hint:'알은 오른쪽 줄이 위로 가요. 앞면의 {F} 줄이 윗면으로 올라가요.',ok:'앞면의 {F} 줄이 윗면으로 올라간 사진이 정답!'},
+ {ic:'🎯',t:'빙글빙글 제자리',type:'lab',seq:'파',a:4,unit:'번',test:()=>order('파'),s:'앞면을 계속 <b>파</b>로 돌리면 언젠가 처음 모습으로 돌아와요.',q:'파를 <b>몇 번</b> 하면 처음 모습이 될까요?',hint:'“1번 실행”을 계속 누르면서 처음 모습이 되는 때를 찾아요.',ok:'한 바퀴는 4번! 어느 줄이든 네 번 돌리면 제자리예요.'},
+ {ic:'🚀',t:'두 번 갈아타기',type:'where',mark:'DFR.F',seq:'알유',s:'우주선이 두 번 갈아타요. 먼저 <b>알</b>, 그다음 <b>유</b>!',q:'우주선은 마지막에 어디에 도착할까요?',ok:'알로 윗면에 올라가고, 유로 한 번 더 움직였어요. 미래가 보이나요?'}]},
+{ic:'🌼',t:'꽃밭',d:'진짜 큐브 맞추기의 첫걸음이에요.',ms:[
+ {ic:'🌱',t:'오른쪽 꽃잎',type:'solve',goal:'daisy',sol:'알',k:1,s:'{U} 센터 둘레에 {D} 꽃잎 4장을 모으면 꽃이 펴요. 한 장이 오른쪽에 있어요.',q:'윗면에 <b>하얀 꽃잎 4장</b>을 모아요.',ok:'2층 오른쪽에 있는 꽃잎은 알로 올려요.'},
+ {ic:'🌿',t:'왼쪽 꽃잎',type:'solve',goal:'daisy',sol:'렐',k:1,view:'L',s:'이번에는 꽃잎 한 장이 왼쪽에 있어요.',q:'윗면에 <b>하얀 꽃잎 4장</b>을 모아요.',ok:'2층 왼쪽에 있는 꽃잎은 렐로 올려요.'},
+ {ic:'🌷',t:'바닥에 떨어진 꽃잎',type:'solve',goal:'daisy',sol:'파파',k:1,s:'꽃잎 한 장이 바닥에 떨어졌어요. “바닥 보기”로 확인해 봐요.',q:'윗면에 <b>하얀 꽃잎 4장</b>을 모아요.',ok:'바닥에 있는 꽃잎은 파파, 반 바퀴로 올려요.'},
+ {ic:'🌻',t:'삐뚤어진 꽃잎',type:'solve',goal:'daisy',sol:'파슈알',k:1,s:'꽃잎 한 장이 앞면 맨 위에 삐뚤게 붙어 있어요. 바로 올릴 수 없어요!',q:'<b>세 번</b> 돌려서 꽃잎 4장을 모아요.',ok:'파로 옆에 내리고, 자리를 맞추고, 알로 올렸어요. 세 단계 작전 성공!'},
+ {ic:'🌼',t:'꽃을 땅에 심기',type:'solve',goal:'cross',sol:'파파y파파y파파y파파',pad:ALL+'yY',k:2,s:'꽃잎의 옆면 색과 센터 색이 같으면 땅에 심을 수 있어요. 앞면에서 심고, 큐브를 통째로 돌려 다음 꽃잎으로!',q:'꽃잎 4장을 모두 심어 바닥에 <b>하얀 십자</b>를 만들어요.',ok:'하얀 십자 완성! 진짜 큐브를 맞추는 첫 두 단계를 해냈어요.'}]}
+]};
+/* ===== 화면과 미션 진행 (두 사이트 공통) ===== */
+const HARD=SITE.mode==='hard',app=$('#app');
+const MS=SITE.worlds.flatMap((w,wi)=>w.ms.map((m,i)=>Object.assign(m,{w,wi,no:i+1,id:`${wi+1}-${i+1}`})));
+let db={r:{},skin:'robot'};try{const j=JSON.parse(localStorage.getItem(SITE.key));if(j&&j.r)db=j}catch(e){}skin=db.skin==='normal'?'normal':'robot';
+const save=()=>{if(!FAST)try{localStorage.setItem(SITE.key,JSON.stringify(db))}catch(e){}};
+const star=n=>`<span class="st" role="img" aria-label="별 3개 중 ${n}개">${'★'.repeat(n)}<i>${'★'.repeat(3-n)}</i></span>`;
+const fmt=ms=>{const s=Math.floor(ms/1000);return s<60?s+'초':Math.floor(s/60)+'분 '+s%60+'초'};
+const col=t=>t.replace(/\{([UDFRBL])\}/g,(_,c)=>`<b class="cn"><i style="background:${HEX()[c]}"></i>${CNAME()[c]}</b>`);
+const chip=(m,c='')=>`<span class="chip ${CLS[m]} ${c}">${m==='y'?'오른쪽 면을 앞으로':m==='Y'?'왼쪽 면을 앞으로':m+(ARW[m]?`<small>${ARW[m]}</small>`:'')}</span>`;
+const chips=q=>`<span class="chips">${[...q].map(m=>chip(m)).join('')}</span>`;
+let cur=null;
+const GOAL={solved:()=>isSolved,daisy:()=>isDaisy,cross:()=>isCross,target:m=>{const t=ap(SOLVED,m.target);return s=>sameSeen(s,t)}};
+const goalOf=m=>GOAL[m.target?'target':m.goal||'solved'](m);
+const expand=t=>t.map(x=>FX[x]||x).join('');
+const units=m=>m.cards?m.sol:[...m.sol];
+const startOf=m=>m.cards?ap(SOLVED,inv(expand(m.sol))):m.target?SOLVED:m.goal==='daisy'?ap(DAISY,inv(m.sol)):m.goal==='cross'?DAISY:ap(SOLVED,m.start);
+const cost=(m,h)=>h.filter(u=>!'yY'.includes(u)&&!(m.cards&&'유슈'.includes(u))).length;
+
+/* ----- 첫 화면 ----- */
+function home(){
+ const n=MS.filter(m=>db.r[m.id]).length,s=MS.reduce((a,m)=>a+(db.r[m.id]?.s||0),0),nx=MS.find(m=>!db.r[m.id])||MS[0];
+ app.innerHTML=`<section class="hero"><div><h1>${SITE.h1}</h1><p>${SITE.lead}</p><div class="row"><a class="btn go" href="#m/${nx.id}">${n===0?'첫 미션 시작':n<MS.length?'이어서 하기':'처음부터 다시'}</a><span class="sum">미션 ${n} / ${MS.length}, 별 ${s}개</span></div></div><div class="hc"><canvas id="hc" role="img" aria-label="눌러서 돌려 보는 큐브"></canvas></div></section>
+ ${SITE.worlds.map((w,i)=>`<section class="world w${i+1}" id="w${i+1}"><div class="wh">${w.ic?`<span class="wi" aria-hidden="true">${w.ic}</span>`:''}<div><h2>${w.t}</h2><p>${w.d}</p></div></div><div class="tiles">${w.ms.map(m=>{const r=db.r[m.id];return`<a href="#m/${m.id}" class="tile${r?' y':''}"><span class="ti">${m.ic||m.id}</span><b>${m.t}</b><span class="tf">${star(r?r.s:0)}${HARD&&r?`<small>${fmt(r.b)}</small>`:''}</span></a>`}).join('')}</div></section>`).join('')}
+ <p class="foot">기록은 이 컴퓨터의 이 브라우저에만 저장돼요. <button type="button" class="link" id="clr">기록 모두 지우기</button></p>`;
+ const c=new Cube($('#hc'),ap(SOLVED,SITE.heroSt),{label:false});cur={cube:c,home:1};c.onpick=()=>{beep(400);c.turn(ALL[rnd(8)],320)};
+ $('#clr').onclick=e=>{const b=e.target;if(b.dataset.s){db.r={};save();home()}else{b.dataset.s=1;b.textContent='한 번 더 누르면 별이 모두 지워져요';setTimeout(()=>{b.dataset.s='';b.textContent='기록 모두 지우기'},4000)}}}
+
+/* ----- 미션 화면 ----- */
+const PADB=(m,p)=>p.includes(m)?`<button type="button" class="mv ${CLS[m]}" data-m="${m}" aria-label="${m}: ${WHAT[m]}" title="${WHAT[m]}">${m==='y'?'↻ 오른쪽 면을 앞으로':m==='Y'?'↺ 왼쪽 면을 앞으로':`<i>${ARW[m]}</i>${m}`}</button>`:'';
+const padHtml=(p,inner)=>`<div class="pad${/[렐엘알랄]/.test(p)?'':' slim'}"><div class="pt">${PADB('유',p)}${PADB('슈',p)}</div><div class="pl">${PADB('렐',p)}${PADB('엘',p)}</div><div class="pc">${inner}</div><div class="pr">${PADB('알',p)}${PADB('랄',p)}</div><div class="pb">${PADB('바',p)}${PADB('파',p)}</div>${/y/i.test(p)?`<div class="py">${PADB('Y',p)}${PADB('y',p)}</div>`:''}</div>`;
+function mission(m){
+ const i=MS.indexOf(m),nx=MS[i+1];
+ app.innerHTML=`<div class="ms w${m.wi+1}"><section class="q"><div class="top"><a class="back" href="#w${m.wi+1}">← ${m.w.t}</a>${HARD?'<span class="clock" id="clock">0초</span>':''}</div>
+ <div class="mt">${m.ic?`<span class="mi" aria-hidden="true">${m.ic}</span>`:''}<h1>${HARD?`<small>${m.id}</small> `:''}${m.t}</h1></div><p class="story">${col(m.s)}</p><div class="task">${col(m.q)}</div>${SITE.read?'<button type="button" class="sm" id="read">🔊 읽어 주기</button>':''}</section>
+ <section class="stage" id="stage"></section><section class="ans"><div id="body"></div><p class="msg" id="msg" aria-live="polite"></p><div id="after"></div><div class="row tools"><button type="button" class="sm" id="hint">힌트 보기</button><button type="button" class="sm" id="again">처음부터</button></div></section></div>`;
+ const X=cur={m,wrong:0,hints:0,over:0,done:false,t0:Date.now(),pad:null,hint:()=>m.hint,cube:null,body:$('#body'),stage:$('#stage')};
+ X.say=(t,c='')=>{const e=$('#msg');e.className='msg '+c;e.innerHTML=col(t)};
+ X.no=t=>{X.wrong++;beep(180,.2);X.say(t,'bad')};
+ X.mk=(st,o={},pad='')=>{X.stage.innerHTML=padHtml(pad,'<canvas id="cv" role="img" aria-label="3D 큐브. 끌면 다른 쪽을 볼 수 있어요"></canvas>')+`<div class="vw"><button type="button" class="sm" data-v="R">오른쪽 보기</button><button type="button" class="sm" data-v="L">왼쪽 보기</button><button type="button" class="sm" data-v="D">바닥 보기</button></div>`;
+  $$('[data-v]',X.stage).forEach(b=>b.onclick=()=>X.cube.look(b.dataset.v));$$('.mv',X.stage).forEach(b=>b.onclick=()=>{if(X.pad&&!X.done){beep(420,.07);X.pad(b.dataset.m)}});return X.cube=new Cube($('#cv'),st,o)};
+ X.win=()=>{if(X.done)return;X.done=true;const s=Math.max(1,3-X.wrong-X.hints-X.over),b=Date.now()-X.t0,o=db.r[m.id];X.stars=s;db.r[m.id]={s:Math.max(s,o?.s||0),b:Math.min(b,o?.b||1e12)};save();bar();
+  [523,659,784,1047].forEach((f,i)=>beep(f,.2,i*.1));X.say('');$('#hint').hidden=true;if(HARD)$('#clock').textContent=fmt(b);
+  $('#after').innerHTML=`<div class="win">${star(s)}<h2>${HARD?'해결!':SITE.yay[rnd(SITE.yay.length)]}</h2><p>${col(m.ok)}</p>${s<3?`<p class="mut">${HARD?'힌트와 실수 없이 다시 풀면 별 3개예요.':'힌트 없이 다시 하면 별 3개를 받을 수 있어요.'}</p>`:''}<div class="row"><a class="btn go" href="${nx?'#m/'+nx.id:'#home'}">${nx?'다음 미션':'첫 화면으로'}</a></div></div>`;
+  if(!FAST){$('#after').scrollIntoView({block:'nearest',behavior:calm?'auto':'smooth'});if(!HARD&&!calm)confetti(m.ic)}};
+ $('#hint').onclick=()=>{if(X.done)return;X.hints++;const h=X.hint();if(h)X.say(h,'tip')};$('#again').onclick=()=>open(m);
+ if($('#read'))$('#read').onclick=()=>{if(!window.speechSynthesis)return;speechSynthesis.cancel();const u=new SpeechSynthesisUtterance($('.story').textContent+' '+$('.task').textContent);u.lang='ko-KR';u.rate=.95;speechSynthesis.speak(u)};
+ TYPE[m.type](m,X)}
+function confetti(ic){const d=document.createElement('div');d.className='conf';d.setAttribute('aria-hidden','true');d.innerHTML=Array.from({length:18},(_,i)=>`<i style="left:${rnd(100)}%;animation-delay:${Math.random()*.6}s">${i%3?'⭐':ic}</i>`).join('');document.body.append(d);setTimeout(()=>d.remove(),2800)}
+const blink=m=>{const b=$(`.mv[data-m="${m}"]`);if(b){b.classList.remove('hi');void b.offsetWidth;b.classList.add('hi')}};
+
+const TYPE={
+ /* 블록 찾아 누르기 */
+ tap(m,X){const c=X.mk(ap(SOLVED,m.start||''),{}),got=new Set;const upd=()=>X.body.innerHTML=`<p class="cnt">찾은 블록 <b>${got.size}</b> / ${m.n}</p>`;upd();
+  const ok=h=>m.kind?POS[h].k===m.kind:[...m.colors].sort().join('')===pieceCols(h);
+  c.onpick=i=>{if(X.done)return;const h=c.st[i],k=POS[h].p.join();if(!ok(h))return X.no(m.no2||`그건 ${['','센터','엣지','코너'][POS[h].k]}블록이에요. 다시 찾아봐요!`);if(got.has(k))return X.say('이미 찾은 블록이에요. 다른 곳을 눌러 봐요.');
+   got.add(k);SOLVED.filter(j=>POS[j].p.join()===k).forEach(j=>c.mark.add(j));c.draw();beep(660);X.say('찾았어요!','good');upd();if(got.size>=m.n)X.win()}},
+ /* 돌아가는 모습 보고 이름 맞히기 */
+ watch(m,X){const c=X.mk(SOLVED,{});let r=0,a='',busy=false,ask;const O=[...m.opts];
+  X.body.innerHTML=`<p class="cnt">문제 <b id="rn">1</b> / ${m.n}</p><div class="opts${m.names?' eight':''}">${O.map(o=>`<button type="button" class="opt" data-o="${o}">${chip(o)}${m.names?'':`<span>${WHAT[o]}</span>`}</button>`).join('')}</div><button type="button" class="sm" id="re">다시 보기</button>`;
+  const show=()=>{c.set(SOLVED);c.look('렐엘'.includes(a)?'L':'R');c.turn(a,1100)};
+  ask=()=>{let n;do n=O[rnd(O.length)];while(O.length>2&&n===a);a=X.a=n;$('#rn').textContent=r+1;busy=false;show()};
+  $('#re').onclick=()=>{if(!busy)show()};X.hint=()=>{show();return `이번 동작은 “${WHAT[a]}” 가는 동작이에요.`};
+  $$('.opt',X.body).forEach(b=>b.onclick=()=>{if(busy||X.done)return;if(b.dataset.o!==a){show();return X.no('다시 한 번 볼게요. 어느 줄이 어느 쪽으로 갔나요?')}
+   beep(660);busy=true;r++;if(r>=m.n)return X.win();X.say('맞았어요! 다음 문제!','good');FAST?ask():setTimeout(()=>{if(cur===X)ask()},900)});
+  FAST?ask():setTimeout(()=>{if(cur===X)ask()},500);a=X.a=O[0]},
+ /* 직접 돌려서 풀기: 되돌리기, 똑같이 만들기, 꽃, 공식 카드 */
+ solve(m,X){const st=startOf(m),pad=m.cards?'유슈yY':m.pad||ALL,c=X.mk(st,{k:m.k,view:m.view},pad),goal=goalOf(m),par=cost(m,units(m)),H=X.H=[];let lock=false;
+  X.body.innerHTML=(m.target?`<div class="tg"><span>이 모양을 만들어요</span></div>`:'')+(m.cards?`<div class="cards">${[5,6,7,8].map(k=>`<button type="button" class="card" data-u="${k}"><b>${k}번 공식</b><span>${CARD[k]}</span><small>${SHOW[k]}</small></button>`).join('')}</div>`:'')
+   +`<p class="cnt">${m.cards?'쓴 공식':'돌린 횟수'} <b id="used">0</b>${m.limit?` / ${m.limit}번까지`:`번 <span class="mut">(별 3개: ${par}번 안에)</span>`}</p><div class="row"><button type="button" class="sm" id="undo">↩ 한 번 뒤로</button></div>`;
+  if(m.target)$('.tg').prepend(pic(ap(SOLVED,m.target),{}));
+  const upd=()=>{$('#used').textContent=cost(m,H);$('#undo').disabled=!H.length};upd();
+  const act=async u=>{if(lock||X.done)return;if(m.limit&&cost(m,H)>=m.limit&&!'yY'.includes(u))return X.say(`${m.limit}번을 다 썼어요. 한 번 뒤로 가거나 처음부터 다시 해 봐요.`,'bad');
+   H.push(u);upd();X.say('');const q=FX[u]||u;if(q.length>1){lock=true;const ok=await c.run(q,170);lock=false;if(!ok)return}else await c.turn(u,220);
+   if(cur!==X||X.done||c.an)return;if(goal(c.st)){if(cost(m,H)>par)X.over=1;X.win()}else if(m.cards)X.say(`지금은 ${stageOf(c.st)}번 단계예요. ${CARD[stageOf(c.st)]||''}`);else if(m.limit&&cost(m,H)>=m.limit)X.say(`${m.limit}번을 다 썼어요. ↩를 누르면 횟수도 돌아와요.`,'bad')};
+  X.pad=act;$$('.card',X.body).forEach(b=>b.onclick=()=>act(b.dataset.u));
+  $('#undo').onclick=async()=>{if(lock||X.done||!H.length)return;const u=H.pop();upd();X.say('');const q=inv(FX[u]||u);if(q.length>1){lock=true;await c.run(q,110);lock=false}else c.turn(q,180)};
+  X.next=()=>{c.end();const s=units(m);if(H.length<s.length&&H.every((u,i)=>u===s[i]))return s[H.length];if(m.cards)return cardHint(c.st);if(!m.goal){const r=search(c.st,goal,pad,m.limit?Math.min(5,m.limit-H.length):Math.min(5,par));if(r)return r[0]}return null};
+  X.hint=()=>{const u=X.next();if(!u)return '길이 조금 멀어졌어요. ↩ 한 번 뒤로를 눌러 보세요.';if(FX[u]){return `지금 모양이면 바로 ${u}번 공식을 쓸 수 있어요.`}blink(u);return `${chip(u)} 를 눌러요. ${WHAT[u]} 돌아가요.`}},
+ /* 답 고르기 */
+ choose(m,X){if(m.net)X.stage.innerHTML=net(ap(SOLVED,m.net));else if(m.fig)X.stage.innerHTML=m.fig();else X.mk(ap(SOLVED,m.start||''),{});
+  const L=mix(m.opts.map((o,i)=>[o,i]));X.body.innerHTML=(m.seq?`<p class="sq">${chips(m.seq)}</p>`:'')+`<div class="opts${m.pics?' pics':''}"></div>`;
+  for(const [o,i] of L){const b=document.createElement('button');b.type='button';b.className='opt';b.dataset.i=i;if(m.pics){b.append(pic(ap(SOLVED,o),{}));b.setAttribute('aria-label','큐브 그림')}else b.innerHTML=m.seqs?chips(o):col(o);
+   b.onclick=async()=>{if(X.done)return;if(i){b.disabled=true;return X.no(m.bad||'아쉬워요. 다시 생각해 볼까요?')}b.classList.add('yes');X.win();if(X.cube&&m.play){X.cube.set(ap(SOLVED,m.playFrom||''));X.cube.look('R');X.cube.run(m.play,500)}};$('.opts',X.body).append(b)}},
+ /* 표시한 칸이 어디로 갈까? */
+ where(m,X){const c=X.mk(ap(SOLVED,m.start||''),{}),st=c.st,from=at(m.mark),h=st[from],to=ap(st,m.seq).indexOf(h);X.to=to;c.mark.add(h);c.draw();
+  X.body.innerHTML=`<p class="sq">${chips(m.seq)}</p><p class="mut">머릿속으로 돌려 본 다음, 큐브에서 도착할 칸을 눌러요.</p>`;
+  let hn=0;X.hint=()=>{hn++;if(hn===1||m.seq.length===1)return [...m.seq].map(u=>`${chip(u)} ${WHAT[u]}`).join('<br>');c.set(st);c.turn(m.seq[0],700).then(()=>{if(!FAST)setTimeout(()=>{if(cur===X&&!X.done)c.set(st)},1200)});return '첫 동작만 보여 줄게요. 분홍 테두리를 잘 보세요.'};
+  c.onpick=i=>{if(X.done||c.an)return;if(c.st!==st)c.set(st);if(i!==to)return X.no(i===from&&to!==from?'거기는 출발한 칸이에요. 어디로 움직일까요?':'그 칸은 아니에요. 어느 줄이 움직이는지 다시 봐요.');X.win();c.look('R');c.run(m.seq,650)}},
+ /* 반복 실험 후 숫자로 답하기 */
+ lab(m,X){let n=0,c=null,busy=false;if(m.seq){c=X.mk(SOLVED,{});X.body.innerHTML=`<p class="sq">${chips(m.seq)}</p><p class="cnt">실행 <b id="ln">0</b>번 <span id="lz"></span></p><div class="row"><button type="button" class="btn" data-r="1">1번 실행</button>${m.ten?'<button type="button" class="btn" data-r="10">10번 실행</button>':''}<button type="button" class="sm" data-r="0">0번으로</button></div>`}else X.stage.innerHTML=m.fig();
+  X.body.insertAdjacentHTML('beforeend',`<form class="num"><label for="nv">답</label><input id="nv" inputmode="numeric" autocomplete="off" maxlength="6"><span>${m.unit}</span><button class="btn go">확인</button></form>`);
+  if(c)$$('[data-r]',X.body).forEach(b=>b.onclick=async()=>{if(busy)return;const k=+b.dataset.r;if(!k){n=0;c.set(SOLVED)}else{busy=true;if(k===1)await c.run(m.seq,240);else c.set(ap(c.st,m.seq.repeat(k)));busy=false;if(cur!==X)return;n+=k}$('#ln').textContent=n;$('#lz').textContent=n&&isSolved(c.st)?'처음 모습으로 돌아왔어요!':''});
+  $('form',X.body).onsubmit=e=>{e.preventDefault();if(X.done)return;const v=$('#nv').value.trim().replace(/[^\d]/g,'');if(!v)return X.say('숫자로 답을 적어 주세요.');+v===m.a?X.win():X.no(m.bad||'아직이에요. 다시 해 볼까요?')};
+  X.hint=()=>{if(m.figHint)X.stage.innerHTML=m.figHint();return m.hint}},
+ /* 공식 빈칸 채우기 */
+ blank(m,X){const full=FX[m.fx],st=ap(SOLVED,inv(full)),c=X.mk(st,{k:m.fx,view:m.view},ALL),F=[...full].map((x,i)=>m.bl.includes(i)?null:x);let run=false;
+  const dr=(at=-1)=>{$('#bf').innerHTML=F.map((x,i)=>m.bl.includes(i)?`<button type="button" class="chip hole ${x?CLS[x]:''} ${i===at?'now':''}" data-i="${i}" aria-label="${x?x+' 지우기':'빈칸'}">${x||'?'}</button>`:chip(x,i===at?'now':'')).join('');$$('.hole').forEach(b=>b.onclick=()=>{if(!run){F[b.dataset.i]=null;dr()}});$('#exe').disabled=F.includes(null)||run};
+  X.body.innerHTML=`<p class="sq"><span class="chips" id="bf"></span></p><div class="row"><button type="button" class="btn go" id="exe">공식 실행</button></div><p class="mut">큐브 둘레의 버튼으로 빈칸을 채워요. 채운 칸을 누르면 지워져요.</p>`;dr();
+  X.pad=u=>{if(run)return;const i=F.indexOf(null);if(i<0)return X.say('빈칸을 다 채웠어요. 공식 실행을 눌러 보세요.');F[i]=u;dr();X.say('')};
+  X.hint=()=>{const i=m.bl.find(i=>F[i]!==full[i]);return i===undefined?'다 맞게 채웠어요. 실행해 보세요.':`${i+1}번째 칸은 ${chip(full[i])} 예요. ${WHAT[full[i]]} 돌려요.`};
+  $('#exe').onclick=async()=>{if(run||X.done||F.includes(null))return;run=true;c.set(st);for(let i=0;i<F.length;i++){dr(i);await c.turn(F[i],330);if(cur!==X)return}run=false;dr();if(isSolved(c.st))return X.win();X.no('큐브가 완성되지 않았어요. 빈칸을 바꿔 보세요.');FAST?c.set(st):setTimeout(()=>{if(cur===X&&!run&&!X.done)c.set(st)},1300)}}
+};
+const SHOW={5:'파 알유랄슈 바',6:'엘유렐유 엘유유렐 유',7:'랄바렐파 알바엘파',8:'파랄파엘엘 바알파엘엘 파파'};
+const CARD={5:'윗면 노란 십자',6:'3층 엣지 옆면 색',7:'윗면 노란 코너',8:'3층 코너 옆면 색'};
+const pieceCols=h=>SOLVED.filter(j=>POS[j].p.join()===POS[h].p.join()).map(j=>FACE[j]).sort().join('');
+/* 공식 카드 힌트: 지금 단계를 끝내는 가장 짧은 방법의 첫 동작 */
+function cardHint(st){const k=stageOf(st);if(k<5||k>8)return null;const seen=new Set([cols(st)]);let Q=[[st,null]];
+ for(let d=0;d<12&&Q.length;d++){const N=[];for(const [s,f] of Q)for(const u of [String(k),'y','Y','유','슈']){const t=ap(s,FX[u]||u),key=cols(t);if(seen.has(key))continue;if(stageOf(t)>k)return f||u;seen.add(key);N.push([t,f||u])}Q=N}return null}
+
+/* ----- 주소와 머리글 ----- */
+function bar(){const s=MS.reduce((a,m)=>a+(db.r[m.id]?.s||0),0);$('#tot').textContent=`★ ${s} / ${MS.length*3}`}
+function close(){if(cur&&cur.cube)cur.cube.dead=true;cur=null;if(window.speechSynthesis)speechSynthesis.cancel()}
+function open(m){close();mission(m);document.title=`${m.t} · ${SITE.title}`;if(!FAST)scrollTo(0,0)}
+function route(){const h=location.hash.slice(1),m=h.startsWith('m/')&&MS.find(x=>x.id===h.slice(2));if(m)return open(m);close();home();document.title=SITE.title;const w=/^w\d$/.test(h)&&document.getElementById(h);w?w.scrollIntoView():scrollTo(0,0)}
+addEventListener('hashchange',route);
+const skb=$('#skin');const skt=()=>skb.textContent=skin==='robot'?'보라 큐브':'주황 큐브';skt();skb.onclick=()=>{skin=db.skin=skin==='robot'?'normal':'robot';save();skt();route()};
+$('#snd').onclick=e=>{SOUND=!SOUND;e.target.setAttribute('aria-pressed',SOUND);e.target.textContent=SOUND?'소리 끄기':'소리 켜기';beep(660)};
+setInterval(()=>{if(HARD&&cur&&cur.m&&!cur.done)$('#clock').textContent=fmt(Date.now()-cur.t0)},500);
+bar();route();
+
+/* ===== 점검: 콘솔에서 await checkAll() → 문제가 빈 배열이면 정상 ===== */
+async function checkAll(){const bad=[],keep=JSON.stringify(db),chk=(c,t)=>{if(!c)bad.push(t)},tick=()=>new Promise(r=>setTimeout(r,0));FAST=true;let n=0;
+ const DEF=[...'FBRLUD'].every(f=>NET[f]);chk(DEF,'net');chk(isSolved(ap(SOLVED,'유슈')),'엔진');
+ const tapAt=i=>cur.cube.onpick(i);
+ for(const m of MS){const id=m.id+' '+m.t;n++;open(m);await tick();const X=cur;chk(!X.done,id+' 시작부터 끝남');for(const k of ['t','s','q','ok'])chk(m[k],id+' 글 '+k);
+  if(m.type==='solve'){const g=goalOf(m),S=units(m),st=startOf(m);chk(!g(st),id+' 이미 완성');chk(g(ap(st,expand(S))),id+' 답 틀림');if(m.limit)chk(cost(m,S)<=m.limit,id+' 제한');
+   if(!m.cards&&m.goal!=='cross')chk(search(st,g,m.pad||ALL,Math.min(5,S.length-1))===null,id+' 더 짧은 답: '+search(st,g,m.pad||ALL,Math.min(5,S.length-1)));
+   if(m.cards){let s=st,k=0;while(!isSolved(s)&&k<40){const u=cardHint(s);if(!u)break;s=ap(s,FX[u]||u);k++}chk(isSolved(s),id+' 카드 힌트로 안 풀림')}
+   /* 엉뚱한 동작 → 되돌리기 → 답 */
+   const p=(m.pad||ALL)[0];if(!m.cards){await X.pad(p);if(!X.done){$('#undo').click();await tick();chk(cols(X.cube.st)===cols(st),id+' 되돌리기')}}
+   if(!X.done)for(const u of S){chk(X.next()===u,id+' 힌트');m.cards&&FX[u]?$(`.card[data-u="${u}"]`).click():$(`.mv[data-m="${u}"]`).click();for(let i=0;i<4;i++)await tick()}}
+  else if(m.type==='tap'){const st=X.cube.st,ok=h=>m.kind?POS[h].k===m.kind:[...m.colors].sort().join('')===pieceCols(h);const w=st.findIndex(h=>!ok(h));tapAt(w);chk(X.wrong===1,id+' 오답');const seen=new Set;st.forEach((h,i)=>{const k=POS[h].p.join();if(ok(h)&&!seen.has(k)&&!X.done){seen.add(k);tapAt(i)}});chk(seen.size===m.n,id+' 개수')}
+  else if(m.type==='watch'){for(let r=0;r<m.n;r++)$(`.opt[data-o="${X.a}"]`).click()}
+  else if(m.type==='choose'){if(m.pics){const P=m.opts.map(o=>ap(SOLVED,o));for(let i=0;i<P.length;i++)for(let j=0;j<i;j++)chk(!sameSeen(P[i],P[j]),id+' 같은 그림')}if(m.test)chk(m.test(),id+' 답 계산');$('.opt[data-i="1"]').click();chk(X.wrong===1&&!X.done,id+' 오답');$('.opt[data-i="0"]').click()}
+  else if(m.type==='where'){chk(VIS.includes(at(m.mark))&&VIS.includes(X.to),id+' 안 보이는 칸');chk(X.to!==at(m.mark),id+' 제자리');tapAt((X.to+1)%54);chk(X.wrong===1,id+' 오답');tapAt(X.to)}
+  else if(m.type==='lab'){if(m.test)chk(m.test()===m.a,id+' 답 계산');$('#nv').value=m.a+1;$('form .go').click();chk(X.wrong===1&&!X.done,id+' 오답');$('#nv').value=m.a;$('form .go').click()}
+  else if(m.type==='blank'){const f=FX[m.fx];chk(X.cube.st&&!isSolved(X.cube.st),id);for(const i of m.bl)$(`.mv[data-m="${INV[f[i]]}"]`).click();$('#exe').click();for(let i=0;i<30;i++)await tick();chk(!X.done&&X.wrong===1,id+' 오답');for(const i of m.bl){$(`.hole[data-i="${i}"]`).click()}for(const i of m.bl)$(`.mv[data-m="${f[i]}"]`).click();$('#exe').click();for(let i=0;i<30;i++)await tick()}
+  await tick();chk(X.done,id+' 못 끝냄');chk(!/undefined|NaN|\{[UDFRBL]\}/.test(app.textContent),id+' 글자 오류')}
+ FAST=false;db=JSON.parse(keep);save();bar();route();return{미션:n,문제:bad}}
+const order=q=>{let s=SOLVED,n=0;do{s=ap(s,q);n++}while(!isSolved(s));return n};
+
+</script>
+</body>
+</html>

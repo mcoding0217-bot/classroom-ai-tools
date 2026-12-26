@@ -35,6 +35,8 @@
 | 자율주행(알티노) | `altino-drive/` | 알티노 운전 학교 |
 | 자율주행(알티노) | `altino-mission/` | 알티노 미션 챌린지 |
 | 큐브 | `cube-333/` | 333 큐브 8단계 연습장 |
+| 큐브 | `cube-mission-easy/` | 큐브 구조대 (초등학생) |
+| 큐브 | `cube-mission-hard/` | 큐브 챌린지 (중학생) |
 | 큐브 | `ai-cube/` | AI코딩큐브 미션 |
 | AI 원리 | `ai-teach/` | AI 가르치기 놀이 |
 
