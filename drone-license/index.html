@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>드론 조종 면허 시험장</title>
-<meta name="description" content="비행 전 점검과 필기를 통과하고, 화면 속 드론을 조종하는 실기 4문제를 시간 안에 풀면 드론 면허증이 나와요.">
+<meta name="description" content="항공안전법 안전 문제와 필기를 통과하고, 화면 속 드론을 조종하는 실기 4문제를 시간 안에 풀면 드론 면허증이 나와요.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Jua&family=Gowun+Dodum&display=swap" rel="stylesheet">
@@ -36,7 +36,7 @@ label.f{display:grid;gap:4px;justify-items:start}label.f>span{font-family:Jua,sa
 @media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}.conf{display:none}}
 @media print{@page{size:A4;margin:12mm}body{font-size:12pt}*{print-color-adjust:exact;-webkit-print-color-adjust:exact}body>*:not(#sheet){display:none!important}#sheet{display:block}}
 .steps{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:10px}.steps button{border:0;background:var(--c);border-radius:16px;min-height:60px;font-size:20px;display:flex;align-items:center;justify-content:center;gap:10px;padding:6px}.steps i{font-style:normal;width:34px;height:34px;border-radius:50%;background:#fff;display:grid;place-items:center;flex:none}.steps [aria-current=true]{background:var(--k);color:#fff}.steps [aria-current=true] i{color:var(--k)}.steps :disabled{background:#eef1f7;color:#6b7590;cursor:default}
-.dr{max-width:360px;width:100%;justify-self:center}.ck{display:grid;gap:8px}.ck button{display:flex;gap:14px;align-items:center;text-align:left;border:3px solid transparent;background:var(--c);border-radius:16px;padding:9px 16px}.ck button:hover{border-color:var(--k)}.ck [aria-pressed=true]{background:#e1f5e6}.ck i{font-style:normal;font-size:30px;width:40px;text-align:center;flex:none}.ck span{font:17px/1.4 "Gowun Dodum",sans-serif;color:var(--mut)}.ck b{display:block;font-size:20px;color:var(--ink)}
+.dr.sm{width:220px}.an.three{grid-template-columns:repeat(3,minmax(0,1fr))}
 .mid.soft{display:grid;justify-items:center;text-align:center;gap:18px;padding-block:44px}.res{font:80px/1.1 Jua,sans-serif;color:var(--k)}.wr{background:#fff;border-radius:18px;padding:18px 26px;text-align:left;display:grid;gap:10px}
 .qz{max-width:820px;margin:0 auto}.an{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}.an button{min-height:84px;font-size:23px;border-radius:18px;border:3px solid #a9c6e6;background:#fff;padding:12px}.an button:hover:enabled{background:var(--c)}.an :disabled{cursor:default}.an .yes{background:#e1f5e6;border-color:var(--ok)}.an .nope{background:#ffe7e0;border-color:var(--no)}
 
@@ -51,7 +51,7 @@ label.f{display:grid;gap:4px;justify-items:start}label.f>span{font-family:Jua,sa
 .keys{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px;font-size:16px}.keys p{display:grid;gap:5px;align-content:start}.keys span{display:flex;align-items:center;gap:8px}kbd{flex:none;display:grid;place-items:center;width:38px;height:34px;border:2px solid #98a3c0;border-radius:8px;background:#fff;font:17px Jua,sans-serif;touch-action:none;user-select:none;-webkit-user-select:none}kbd.on{background:#ff8a3d;border-color:#d96a20}
 #missions{gap:6px}#missions li{padding-block:4px}#missions b{font-size:19px}@media(max-width:820px){.pl span{display:none}.sim{grid-template-columns:minmax(0,1fr)}.sim>.stack:first-child{display:contents}.keys{order:3}#missions{gap:5px}#missions li{padding-block:2px}#missions b{font-size:17px}#clk{font-size:34px}#toast{font-size:14px;line-height:1.35}#over h2{font-size:28px}#over p{font-size:17px}#over>div{gap:6px}}
 #nm{width:100%;max-width:420px;font:30px Jua,sans-serif;min-height:64px;border-color:var(--k)}.pvw{display:block;width:100%;aspect-ratio:1400/880}label.f:has(#nm){width:100%}
-@media(max-width:620px){.steps{grid-template-columns:repeat(2,minmax(0,1fr))}.an{grid-template-columns:minmax(0,1fr)}.an button{min-height:60px}}
+@media(max-width:620px){.steps{grid-template-columns:repeat(2,minmax(0,1fr))}.an,.an.three{grid-template-columns:minmax(0,1fr)}.an button{min-height:60px}}
 </style>
 </head>
 <body>
@@ -778,8 +778,15 @@ const SAVED='저장했어요! 다운로드 폴더에서 찾을 수 있어요. �
 
 </script>
 <script>
-/* 점검표·문제는 선생님의 드론 2차시 대본과 기초문제 60문항에서 구조·조종·안전만 골라 다듬음 */
-const CHECK=[['🧍','둘레에 사람이 없어요','드론에서 두 걸음 넘게 떨어져요.'],['🟫','바닥이 평평해요','기울어진 곳에서 뜨면 옆으로 밀려요.'],['🌀','프로펠러가 모두 잘 끼워져 있어요','전원을 끄고 눈으로만 봐요.'],['🛡️','보호 가드가 튼튼해요','부러지거나 빠진 곳이 없어야 해요.'],['🔋','배터리가 넉넉해요','앞쪽 불빛이 노란색으로 깜빡이면 바꿔야 해요.'],['💡','드론 앞쪽이 나와 같은 곳을 봐요','불빛(LED)이 있는 쪽이 앞이에요.'],['🎮','조종기와 연결됐어요','조종기의 파란 불이 계속 켜져 있어요.'],['🦺','안전 요원이 준비됐어요','옆에서 드론을 지켜보는 친구예요.']];
+/* 필기 문제는 선생님의 드론 2차시 대본과 기초문제 60문항에서 구조·조종·안전만 골라 다듬음 */
+/* 안전 문제: 항공안전법 제129조·시행규칙 제310조(조종자 준수사항), 제127조(비행승인)를 초등학생 말로 쉽게 풀어 씀. 첫 번째 보기가 답 */
+const LAW=[
+['🌞 드론은 언제 날릴까요?',['해가 떠 있는 낮','깜깜한 밤','해가 진 저녁'],'어두우면 드론이 잘 안 보여서 위험해요.'],
+['👀 드론은 어디까지 날릴까요?',['내 눈에 보이는 곳까지','건물 뒤까지','산 너머까지'],'눈에 보여야 부딪히지 않게 조종할 수 있어요.'],
+['👨‍👩‍👧‍👦 사람이 많이 모인 곳 위로 날려도 될까요?',['안 돼요','빨리 지나가면 돼요','높이 날면 돼요'],'드론이 떨어지면 사람이 다칠 수 있어요.'],
+['📦 날고 있는 드론에서 물건을 떨어뜨려도 될까요?',['안 돼요','가벼우면 돼요','재미있으면 돼요'],'아래에 있는 사람이 맞으면 다쳐요.'],
+['✈️ 공항 가까이에서 드론을 날리고 싶으면?',['먼저 허락을 받아요','그냥 날려요','몰래 날려요'],'비행기와 부딪히면 아주 큰 사고가 나요.']];
+const LNEED=4;
 const BANK=[
 ['드론의 앞쪽을 알려 주는 것은?',['LED 불빛','배터리','보호 가드','전원 버튼'],'불빛이 있는 쪽이 앞이에요.'],
 ['프로펠러를 보호해 주는 부품은?',['가드','모터','배터리','센서'],'가드가 있으면 부딪혀도 덜 위험해요.'],
@@ -808,22 +815,21 @@ const BANK=[
 ['드론을 주우러 갈 때는 언제가 좋을까요?',['프로펠러가 완전히 멈춘 뒤','프로펠러가 돌 때','날고 있을 때','언제나'],'멈춘 것을 꼭 확인해요.'],
 ['드론을 다 쓰고 나면?',['전원을 끄고 제자리에 두기','켜 둔 채로 두기','바닥에 그냥 두기','가방에 던져 넣기'],'다음 친구도 바로 쓸 수 있어요.']];
 const NEED=8,CNT=10;
-const NEW=()=>({step:0,ck:[],pass:0,score:0,sim:[]}); // sim: 실기 문제마다 가장 빠른 기록(초)
+const NEW=()=>({step:0,law:0,pass:0,score:0,sim:[]}); // sim: 실기 문제마다 가장 빠른 기록(초)
 let D=load(NEW()),E=null,F=null;const save=()=>store(D);
-for(const k of['face','fly','lim','time'])if(k in D){delete D[k];save()} // 예전 방식의 기록이 기기에 남아 있으면 지운다
-const ok1=()=>CHECK.every((_,i)=>D.ck[i]),ok3=()=>FLY.every((_,i)=>D.sim[i]>0),total=()=>D.sim.slice(0,FLY.length).reduce((a,b)=>a+b,0);
+for(const k of['face','fly','lim','time','ck'])if(k in D){delete D[k];save()} // 예전 방식의 기록이 기기에 남아 있으면 지운다
+const ok1=()=>D.law>=LNEED,ok3=()=>FLY.every((_,i)=>D.sim[i]>0),total=()=>D.sim.slice(0,FLY.length).reduce((a,b)=>a+b,0);
 const open_=i=>i===0||(i===1&&ok1())||(i===2&&ok1()&&D.pass)||(i===3&&ok1()&&D.pass&&ok3());
 window.goHome=()=>{stopFly();E=null;D.step=0;save();show()};
 function show(){if(!open_(D.step))D.step=0;el('#bar').innerHTML='<button class="btn" data-act="fresh">다음 사람 시작하기</button>';
- app.innerHTML=`<div class="stack"><nav class="steps" aria-label="시험 순서">${['비행 전 점검','필기 시험','실기 시험','면허증'].map((t,i)=>`<button data-step="${i}" ${open_(i)?'':'disabled'} aria-current="${D.step===i}"><i>${[ok1(),D.pass,ok3(),false][i]?'✔':i+1}</i>${t}</button>`).join('')}</nav><div id="body"></div></div>`;[check,E?quiz:intro,fly,card][D.step]()}
+ app.innerHTML=`<div class="stack"><nav class="steps" aria-label="시험 순서">${['안전 문제','필기 시험','실기 시험','면허증'].map((t,i)=>`<button data-step="${i}" ${open_(i)?'':'disabled'} aria-current="${D.step===i}"><i>${[ok1(),D.pass,ok3(),false][i]?'✔':i+1}</i>${t}</button>`).join('')}</nav><div id="body"></div></div>`;[E?quiz:check,E?quiz:intro,fly,card][D.step]()}
 const body=h=>el('#body').innerHTML=h;
-function check(){const c=CHECK.filter((_,i)=>D.ck[i]).length;body(`<div class="two"><div class="stack"><h1>날기 전에 이것부터 확인해요</h1><p class="lead">진짜 드론을 날릴 때 꼭 지켜야 해요. 하나씩 읽고 눌러요.</p><img class="dr" src="${IMG.eagle}" alt="위에서 본 드론"></div>
- <div class="stack"><div class="ck">${CHECK.map(([i,t,d],n)=>`<button data-ck="${n}" aria-pressed="${!!D.ck[n]}"><i>${D.ck[n]?'✅':i}</i><span><b>${t}</b>${d}</span></button>`).join('')}</div><button class="btn go big" data-step="1" ${ok1()?'':'disabled'}>${ok1()?'점검 끝! 필기 시험 보기':`${CHECK.length-c}가지 더 읽어요`}</button></div></div>`)}
+function check(){body(`<div class="mid soft"><h1>드론 안전 문제</h1><img class="dr sm" src="${IMG.eagle}" alt="위에서 본 드론"><p class="lead">드론을 날릴 때 꼭 지켜야 하는 법이 있어요. 이름은 ‘항공안전법’이에요.<br>${LAW.length}문제 가운데 ${LNEED}개를 맞히면 통과예요.</p>${ok1()?`<p class="say ok">통과했어요! ${LAW.length}문제 가운데 ${D.law}개를 맞혔어요.</p>`:''}<div class="row"><button class="btn ${ok1()?'':'go'} big" data-act="law">${ok1()?'다시 풀기':'문제 풀기'}</button>${ok1()?'<button class="btn go big" data-step="1">필기 시험 보기</button>':''}</div></div>`)}
 function intro(){body(`<div class="mid soft"><h1>필기 시험</h1><p class="lead">${CNT}문제 가운데 ${NEED}개를 맞히면 합격이에요. 볼 때마다 문제가 달라져요.</p>${D.pass?`<p class="say ok">합격했어요! ${CNT}문제 가운데 ${D.score}개를 맞혔어요.</p>`:''}<div class="row"><button class="btn ${D.pass?'':'go'} big" data-act="quiz">${D.pass?'다시 보기':'시험 시작'}</button>${D.pass?'<button class="btn go big" data-step="2">실기 시험 보기</button>':''}</div></div>`)}
-function quiz(){if(E.i>=CNT){const w=E.wrong,p=E.r>=NEED;if(!E.done){E.done=1;if(p){D.pass=1;D.score=Math.max(D.score,E.r);save();cheer();confetti()}}
-  body(`<div class="mid soft"><h1>${p?'합격이에요!':'조금만 더 하면 돼요!'}</h1><p class="res">${E.r} / ${CNT}</p>${w.length?`<div class="wr"><h2>다시 볼 문제</h2>${w.map(q=>`<p><b>${q[0]}</b><br>${q[1][0]}. ${q[2]}</p>`).join('')}</div>`:'<p class="lead">모두 맞혔어요!</p>'}<div class="row"><button class="btn ${p?'':'go'} big" data-act="quiz">다시 보기</button>${p?'<button class="btn go big" data-act="tofly">실기 시험 보기</button>':''}</div></div>`);return}
- const q=E.q[E.i];body(`<div class="qz stack"><p class="lead">${E.i+1}번째 문제 <span class="mut">/ ${CNT}</span></p><h1>${q[0]}</h1><div class="an">${E.o[E.i].map(a=>`<button data-an="${a}" ${E.pick!=null?'disabled':''} class="${E.pick!=null?(a===0?'yes':a===E.pick?'nope':''):''}">${q[1][a]}</button>`).join('')}</div>
- ${E.pick!=null?`<div class="say ${E.pick===0?'ok':'no'}">${E.pick===0?'맞았어요!':'아쉬워요. 답은 ‘'+q[1][0]+'’이에요.'} ${q[2]}</div><div><button class="btn go big" data-act="next">${E.i+1<CNT?'다음 문제':'결과 보기'}</button></div>`:''}</div>`);if(E.pick!=null)el('[data-act=next]').focus()}
+function quiz(){const N=E.q.length;if(E.i>=N){const w=E.wrong,p=E.r>=(E.law?LNEED:NEED);if(!E.done){E.done=1;if(p){if(E.law)D.law=Math.max(D.law,E.r);else{D.pass=1;D.score=Math.max(D.score,E.r)}save();show();cheer();confetti();return}}
+  body(`<div class="mid soft"><h1>${p?E.law?'안전 문제 통과!':'합격이에요!':'조금만 더 하면 돼요!'}</h1><p class="res">${E.r} / ${N}</p>${w.length?`<div class="wr"><h2>다시 볼 문제</h2>${w.map(q=>`<p><b>${q[0]}</b><br>${q[1][0]}. ${q[2]}</p>`).join('')}</div>`:'<p class="lead">모두 맞혔어요!</p>'}<div class="row"><button class="btn ${p?'':'go'} big" data-act="${E.law?'law':'quiz'}">다시 풀기</button>${p?E.law?'<button class="btn go big" data-step="1">필기 시험 보기</button>':'<button class="btn go big" data-act="tofly">실기 시험 보기</button>':''}</div></div>`);return}
+ const q=E.q[E.i];body(`<div class="qz stack"><p class="lead">${E.i+1}번째 문제 <span class="mut">/ ${N}</span></p><h1>${q[0]}</h1><div class="an${E.law?' three':''}">${E.o[E.i].map(a=>`<button data-an="${a}" ${E.pick!=null?'disabled':''} class="${E.pick!=null?(a===0?'yes':a===E.pick?'nope':''):''}">${q[1][a]}</button>`).join('')}</div>
+ ${E.pick!=null?`<div class="say ${E.pick===0?'ok':'no'}">${E.pick===0?'맞았어요!':'아쉬워요. 답은 ‘'+q[1][0]+'’이에요.'} ${q[2]}</div><div><button class="btn go big" data-act="next">${E.i+1<N?'다음 문제':'결과 보기'}</button></div>`:''}</div>`);if(E.pick!=null)el('[data-act=next]').focus()}
 /* 실기: 화면 속 드론으로 문제 4개를 제한 시간 안에. F={i:지금 문제} */
 let SIM=null;
 function stopFly(){SIM?.stop();F=null}
@@ -855,13 +861,13 @@ const btn=()=>{const b=el('[data-act=save]');b.disabled=!NAME.trim();b.textConte
 function card(){body(`<div class="two"><div class="stack"><h1>면허증이 나왔어요!</h1><label class="f"><span>내 이름</span><input type="text" id="nm" maxlength="12" autocomplete="off" value="${esc(NAME)}" placeholder="여기에 이름을 써요"></label><p class="lead">이름을 쓰면 면허증에 바로 들어가요. 저장하면 그림으로 간직할 수 있어요.</p></div>
  <div class="stack"><img id="pv" class="pvw" alt=""><button class="btn go big" data-act="save"></button><p id="msg" aria-live="polite"></p><p class="mut">이름은 이 기기에 남지 않아요. 연습용 수업 면허증이에요. 진짜 드론 자격증은 나라에서 보는 시험으로 받아요.</p></div></div>`);btn();render()}
 on('click','step',i=>{stopFly();D.step=+i;E=null;save();show();scrollTo(0,0)});
-on('click','ck',(i)=>{D.ck[i]=!D.ck[i];save();tone(D.ck[i]?784:330);show();el(`[data-ck="${i}"]`).focus()});on('click','prob',i=>{F={i:+i};document.activeElement?.blur();fly();el('#ph').scrollIntoView({block:'start'})});
+on('click','prob',i=>{F={i:+i};document.activeElement?.blur();fly();el('#ph').scrollIntoView({block:'start'})});
 on('click','an',a=>{E.pick=+a;if(E.pick===0){E.r++;tone(880)}else{E.wrong.push(E.q[E.i]);tone(260,.25)}quiz()});
 document.addEventListener('input',e=>{if(e.target.id==='nm'){NAME=e.target.value;btn();render()}});
-on('click','act',a=>({quiz(){E={q:shuffle(BANK).slice(0,CNT),i:0,r:0,wrong:[],pick:null};E.o=E.q.map(()=>shuffle([0,1,2,3]));quiz()},next(){E.i++;E.pick=null;quiz()},tofly(){stopFly();E=null;D.step=2;save();show()},async save(){await render();await saveCanvas(CV,cleanName('드론 조종 면허증 '+NAME));el('#msg').className='say ok';el('#msg').textContent=SAVED;cheer();confetti()},
+on('click','act',a=>({law(){E={law:1,q:LAW,i:0,r:0,wrong:[],pick:null};E.o=LAW.map(()=>shuffle([0,1,2]));quiz()},quiz(){E={q:shuffle(BANK).slice(0,CNT),i:0,r:0,wrong:[],pick:null};E.o=E.q.map(()=>shuffle([0,1,2,3]));quiz()},next(){E.i++;E.pick=null;quiz()},tofly(){stopFly();E=null;D.step=2;save();show()},async save(){await render();await saveCanvas(CV,cleanName('드론 조종 면허증 '+NAME));el('#msg').className='say ok';el('#msg').textContent=SAVED;cheer();confetti()},
  fresh(){if(confirm('지금까지 한 것을 지우고 다음 사람이 시작할까요?')){stopFly();D=NEW();NAME='';E=null;save();show()}}}[a])());
 show();
-function checkAll(){const bad=[];BANK.forEach(q=>{if(q[1].length!==4||new Set(q[1]).size!==4||!q[2])bad.push(q[0])});if(new Set(BANK.map(q=>q[0])).size!==BANK.length)bad.push('겹치는 문제');const h=document.createElement('div');document.body.append(h);const had=SIM?.root.parentElement;stopFly();const S=sim(h);FLY.forEach((q,i)=>{const t=S.auto(i);if(!t)bad.push('못 푸는 문제: '+q.t);else if(t*2>q.limit)bad.push(`시간이 빠듯함: ${q.t} ${t}/${q.limit}`)});if(had&&had.isConnected)had.append(S.root);h.remove();
+function checkAll(){const bad=[];if(LAW.length!==5||LAW.some(q=>new Set(q[1]).size!==3||!q[2]))bad.push('안전 문제');BANK.forEach(q=>{if(q[1].length!==4||new Set(q[1]).size!==4||!q[2])bad.push(q[0])});if(new Set(BANK.map(q=>q[0])).size!==BANK.length)bad.push('겹치는 문제');const h=document.createElement('div');document.body.append(h);const had=SIM?.root.parentElement;stopFly();const S=sim(h);FLY.forEach((q,i)=>{const t=S.auto(i);if(!t)bad.push('못 푸는 문제: '+q.t);else if(t*2>q.limit)bad.push(`시간이 빠듯함: ${q.t} ${t}/${q.limit}`)});if(had&&had.isConnected)had.append(S.root);h.remove();
 if(say(60)!=='1분'||say(102)!=='1분 42초'||say(9)!=='9초'||mmss(65)!=='1:05')bad.push('시간 표시');return bad}
 
 </script>
