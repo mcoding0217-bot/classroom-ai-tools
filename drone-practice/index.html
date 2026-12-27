@@ -409,45 +409,39 @@
            { x0:-6.2, x1:-5.0, y0:11.6,y1:12.4,z0:0, z1:2.2, col:'#8f9aa6' },     // 낮은 상자
          ] },
   };
-  // 레벨 4: 터널 1 → 링 → 터널 2 (빙글 한 바퀴 도는 길에서 가운데를 비우고 링을 세웠다)
-  // 입구: 이륙한 드론 바로 앞(1m 높이, 앞을 보고 열림) → 오른쪽(시계 방향)으로 한 바퀴 돌며 3.5m까지 올라감 → 출구(앞쪽)
-  const SLIDE = { C:{ x:3, y:4.5 }, R:3, z0:1.1, z1:3.5 };
-  function slidePoint(frac){   // 한 바퀴 중 frac(0~1) 위치
+  // 레벨 4: 터널 → 링 1 → 링 2 → 링 3
+  // 터널은 이륙한 드론 바로 앞(1m 높이)에서 시작해 오른쪽(시계 방향)으로 돌며 조금씩 올라간다
+  // 난이도: 터널 굵기 TUBE_R, 링 크기는 LEVELS[4].rings 의 r
+  const TUBE_R = 1.1, SLIDE = { C:{ x:3, y:4.5 }, R:3, z0:1.1, z1:3.5, end:0.35 };
+  function slidePoint(frac){   // 원을 한 바퀴 돈다고 할 때 frac(0~1) 위치
     const th = Math.PI - frac*2*Math.PI;
     return { x: SLIDE.C.x + SLIDE.R*Math.cos(th), y: SLIDE.C.y + SLIDE.R*Math.sin(th), z: SLIDE.z0 + (SLIDE.z1-SLIDE.z0)*frac };
   }
-  const TUBE_R = 1.1;
-  function makeSlide(){
+  function makeTunnel(){
     const pts = [], step = 0.1;
-    for (let y = 1.5; y < 4.5; y += step) pts.push({ x:0, y, z:SLIDE.z0 });                 // 입구 직선
+    for (let k = 0; k < 30; k++) pts.push({ x:0, y:1.5 + k*step, z:SLIDE.z0 });             // 입구 직선
     const n = Math.round(2*Math.PI*SLIDE.R/step);
-    for (let k = 0; k < n; k++) pts.push(slidePoint(k/n));                                   // 한 바퀴
-    for (let y = 4.5; y < 5.5; y += step) pts.push({ x:0, y, z:SLIDE.z1 });                 // 출구: 조금 앞으로
-    const q = Math.round((Math.PI/2*1.5)/step);                                              // 왼쪽으로 꺾기(반지름 1.5m)
-    for (let k = 0; k < q; k++){ const a = k/q*Math.PI/2; pts.push({ x: -1.5 + 1.5*Math.cos(a), y: 5.5 + 1.5*Math.sin(a), z:SLIDE.z1 }); }
-    for (let x = -1.5; x >= -4.0001; x -= step) pts.push({ x, y:7.0, z:SLIDE.z1 });         // 왼쪽으로 짧은 직선
+    for (let k = 0; k <= n*SLIDE.end; k++) pts.push(slidePoint(k/n));                        // 오른쪽으로 도는 부분
     pts.forEach((p,i) => {   // 진행 방향(접선)
       const a = pts[Math.max(0,i-1)], b = pts[Math.min(pts.length-1,i+1)];
       const l = Math.hypot(b.x-a.x, b.y-a.y, b.z-a.z) || 1; p.tx = (b.x-a.x)/l; p.ty = (b.y-a.y)/l; p.tz = (b.z-a.z)/l;
     });
-    // 난이도: 터널 굵기 TUBE_R, 링 크기는 LEVELS[4].rings 의 r
-    const cut = f => 30 + Math.round(n*f), tube = (id, a, b) => ({ id, pts: pts.slice(a, b), r: TUBE_R, inside:false, prog:0 });
-    return { path: pts, tubes: [tube(1, 0, cut(0.35)), tube(2, cut(0.75), pts.length)] };
+    return { id:1, pts, r: TUBE_R, inside:false, prog:0 };
   }
-  LEVELS[4] = { name:'레벨 4 · 터널과 링 코스', desc:'터널 1 → 링 → 터널 2 순서로 지나가요. 오른쪽으로 천천히 돌면서(D) 조금씩 올라가요(W). 터널 벽이나 링 테두리에 부딪히면 처음부터 다시!',
-    bound:{ x0:-8, x1:8, y0:-3, y1:12 }, crash:true, ordered:true, ...makeSlide(),
-    rings:[{ ...slidePoint(0.5), r:1.1, yaw:180 }],
+  LEVELS[4] = { name:'레벨 4 · 터널과 링 코스', desc:'터널을 지나 링 3개를 번호 순서대로 통과해요. 터널에서는 오른쪽으로 천천히 돌면서(D) 조금씩 올라가요(W). 터널 벽이나 링 테두리에 부딪히면 처음부터 다시!',
+    bound:{ x0:-8, x1:8, y0:-3, y1:12 }, crash:true, ordered:true, tubes:[makeTunnel()],
+    rings:[{ x:6, y:4.5, z:2.3, r:1.1, yaw:180 }, { x:2.6, y:0, z:2.0, r:1.1, yaw:240 }, { x:-3.2, y:0.6, z:1.6, r:1.1, yaw:300 }],
     missions:[
       { id:'takeoff',   text:'1번 버튼(키보드 1)을 눌러 이륙하기' },
-      { id:'tube1_in',  text:'터널 1로 들어가기', hint:'이륙한 그 자리에서 ↑ 키만 누르면 바로 들어가요' },
-      { id:'tube1_out', text:'터널 1 빠져나오기', hint:'↑로 천천히 나아가며 D로 오른쪽으로 돌고, W로 조금씩 올라가요' },
-      { id:'ring0',     text:'링 통과하기', hint:'터널에서 나오면 잠깐 멈춰요. 링 가운데에 높이를 맞춘 뒤 지나가요' },
-      { id:'tube2_in',  text:'터널 2로 들어가기', hint:'들어가기 전에도 잠깐 멈춰서 방향과 높이를 맞춰요' },
-      { id:'tube2_out', text:'터널 2 빠져나오기', hint:'오른쪽으로 마저 돈 뒤, 끝에서 A로 왼쪽으로 꺾어 나와요' },
+      { id:'tube1_in',  text:'터널로 들어가기', hint:'이륙한 그 자리에서 ↑ 키만 누르면 바로 들어가요' },
+      { id:'tube1_out', text:'터널 빠져나오기', hint:'↑로 천천히 나아가며 D로 오른쪽으로 돌고, W로 조금씩 올라가요' },
+      { id:'ring0',     text:'1번 링 통과하기', hint:'터널에서 나오면 잠깐 멈춰요. 링 가운데에 높이를 맞춘 뒤 지나가요' },
+      { id:'ring1',     text:'2번 링 통과하기', hint:'D로 오른쪽으로 조금 더 돌고, S로 살짝 내려가요' },
+      { id:'ring2',     text:'3번 링 통과하기', hint:'착륙장 앞을 지나 왼쪽에 있어요. 1.6m 높이까지 내려가요' },
       { id:'home',      text:'H 착륙장으로 돌아와 2번 버튼으로 착륙하기' },
     ] };
   // 터널 받침대도 부딪히면 충돌
-  LEVELS[4].boxes = [slidePoint(0.25), slidePoint(0.85), { x:-3, y:7.0, z:SLIDE.z1 }].map(p =>
+  LEVELS[4].boxes = [slidePoint(0.25)].map(p =>
     ({ x0:p.x-0.18, x1:p.x+0.18, y0:p.y-0.18, y1:p.y+0.18, z0:0, z1:p.z - TUBE_R - 0.12, col:'#8f9aa6' }));
   // 순서가 있는 레벨: 앞 미션을 다 해야 다음 미션이 인정된다
   function inOrder(id){
@@ -877,7 +871,7 @@
     if (isStart || isEnd){
       const pt = isStart ? A : B, lp = P(pt.x, pt.y, pt.z + R + 0.35), fs = Math.max(12, Math.min(20, lp.s*0.18));
       ctx.font = `900 ${fs}px "Malgun Gothic", sans-serif`; ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
-      const label = `터널 ${T.id} ${isStart ? '입구' : '출구'}`, w = ctx.measureText(label).width + fs;
+      const label = `터널 ${isStart ? '입구' : '출구'}`, w = ctx.measureText(label).width + fs;
       ctx.fillStyle = isStart ? '#e8261c' : '#22a06b'; roundRect(lp.x - w/2, lp.y - fs*0.75, w, fs*1.5, fs*0.5); ctx.fill();
       ctx.fillStyle = '#fff'; ctx.fillText(label, lp.x, lp.y + 1);
     }
