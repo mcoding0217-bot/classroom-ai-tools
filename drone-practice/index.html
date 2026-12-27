@@ -103,8 +103,9 @@
   /* 상장: 레벨 1~4를 모두 완성하면 열린다 */
   #nextOpen{margin-top:12px;min-height:44px;font-size:15px;font-family:inherit} #nextOpen[hidden]{display:none}
   .lv.clear b::after{content:" ✓";color:var(--ok)} .lv.on.clear b::after{color:#fff}
-  #awardBox{margin-top:14px;background:#fff6d6;border-radius:12px;padding:12px 14px}
-  #awardBox p{margin:0 0 10px;font-size:14.5px;line-height:1.5}
+  .lvA{display:flex;flex-direction:column;align-items:flex-start;min-height:44px;padding:8px 18px;border-radius:12px;border:2px solid #e3ab00;background:#ffcb2e;color:#3b2a00;font-family:inherit;text-align:left;line-height:1.2;cursor:pointer}
+  .lvA b{font-size:16px} .lvA span{font-size:13px} .lvA:hover:enabled{background:#ffd95f} .lvA:focus-visible{outline:3px solid var(--blue-d);outline-offset:2px}
+  .lvA:disabled{background:#eef1f5;border:2px dashed #b9c6d3;color:#5b6b7d;cursor:not-allowed}
   .gold{border:2px solid #e3ab00;background:#ffcb2e;color:#3b2a00;border-radius:12px;min-height:46px;padding:8px 18px;font:700 16px/1.2 inherit;font-family:inherit;cursor:pointer}
   .gold:hover:enabled{background:#ffd95f} .gold:disabled{background:#f1ead2;border-color:#ddd3b0;color:#756a4c;cursor:default}
   .gold:focus-visible,#award input:focus-visible,#award .ghost:focus-visible{outline:3px solid var(--blue-d);outline-offset:2px}
@@ -131,6 +132,7 @@
   <a class="lv" href="#level-2" data-lv="2"><b>레벨 2</b><span>링 통과</span></a>
   <a class="lv" href="#level-3" data-lv="3"><b>레벨 3</b><span>장애물 코스</span></a>
   <a class="lv lv4" href="#level-4" data-lv="4"><b>레벨 4 🔥</b><span>미끄럼틀 코스</span></a>
+  <button type="button" class="lvA" id="awardOpen" disabled><b>🏆 드론 조종의 신(상장받기)</b><span id="awardInfo"></span></button>
   <p id="lvDesc"></p>
 </nav>
 
@@ -229,7 +231,6 @@
       <div class="row"><h2 id="missionTitle">연습 미션</h2><button class="ghost" id="reset">처음부터 다시</button></div>
       <div id="best"></div>
       <ul id="missions"></ul>
-      <div id="awardBox"><p id="awardInfo"></p><button type="button" class="gold" id="awardOpen">🏆 상장 받기</button></div>
       <button type="button" class="ghost" id="nextOpen" hidden>👋 다음 친구 시작하기</button>
     </div>
   </div>
@@ -532,7 +533,7 @@
     const left = [1,2,3,4].filter(n => !cleared.has(n));
     document.querySelectorAll('.lv').forEach(a => a.classList.toggle('clear', cleared.has(+a.dataset.lv)));
     $a('awardOpen').disabled = left.length > 0;
-    $a('awardInfo').textContent = left.length ? `레벨 1부터 4까지 모두 완성하면 “드론 조종의 신” 상장을 받아요. 남은 레벨: ${left.join(', ')}` : '레벨 4까지 모두 완성했어요! 이름을 넣어 상장을 저장해요.';
+    $a('awardInfo').textContent = left.length ? `남은 레벨 ${left.join(', ')}` : '이름 쓰고 저장하기';
   }
   function markClear(n){
     const isNew = !cleared.has(n); cleared.add(n);
