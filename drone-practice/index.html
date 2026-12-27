@@ -101,13 +101,15 @@
   #best{font-size:13px;color:var(--sub);margin:-4px 0 8px;min-height:18px}
   #missions li .hint{display:block;font-size:12px;color:var(--sub)}
   /* 상장: 레벨 1~4를 모두 완성하면 열린다 */
+  #nextOpen{margin-top:12px;min-height:44px;font-size:15px;font-family:inherit} #nextOpen[hidden]{display:none}
   .lv.clear b::after{content:" ✓";color:var(--ok)} .lv.on.clear b::after{color:#fff}
   #awardBox{margin-top:14px;background:#fff6d6;border-radius:12px;padding:12px 14px}
   #awardBox p{margin:0 0 10px;font-size:14.5px;line-height:1.5}
   .gold{border:2px solid #e3ab00;background:#ffcb2e;color:#3b2a00;border-radius:12px;min-height:46px;padding:8px 18px;font:700 16px/1.2 inherit;font-family:inherit;cursor:pointer}
   .gold:hover:enabled{background:#ffd95f} .gold:disabled{background:#f1ead2;border-color:#ddd3b0;color:#756a4c;cursor:default}
   .gold:focus-visible,#award input:focus-visible,#award .ghost:focus-visible{outline:3px solid var(--blue-d);outline-offset:2px}
-  #award{border:0;border-radius:20px;padding:20px;width:min(94vw,820px);max-height:96vh;color:var(--ink);background:#fff} #award::backdrop{background:rgba(255,226,130,.75)}
+  #award,#next{border:0;border-radius:20px;padding:20px;width:min(94vw,820px);max-height:96vh;color:var(--ink);background:#fff} #award::backdrop,#next::backdrop{background:rgba(255,226,130,.75)}
+  #next{width:min(92vw,480px)} #next h2{margin:0 0 10px;font-size:24px} #next p{margin:0 0 16px;font-size:17px;line-height:1.6} #next div{display:flex;flex-wrap:wrap;gap:10px} #next .ghost{min-height:46px;font-size:16px;font-family:inherit}
   #award h2{margin:0 0 10px;font-size:24px} #award canvas{display:block;width:auto;max-width:100%;max-height:58vh;margin:0 auto 14px;border-radius:10px}
   #award label{display:block;font-weight:700;margin-bottom:6px}
   #award .line{display:flex;flex-wrap:wrap;gap:10px} #award input{flex:1 1 200px;min-width:0;min-height:46px;padding:8px 14px;border:2px solid #8fb7d3;border-radius:12px;font:600 18px inherit;font-family:inherit;color:inherit}
@@ -228,6 +230,7 @@
       <div id="best"></div>
       <ul id="missions"></ul>
       <div id="awardBox"><p id="awardInfo"></p><button type="button" class="gold" id="awardOpen">🏆 상장 받기</button></div>
+      <button type="button" class="ghost" id="nextOpen" hidden>👋 다음 친구 시작하기</button>
     </div>
   </div>
 </main>
@@ -239,6 +242,11 @@
     <div class="line"><input id="awardName" maxlength="12" autocomplete="off" placeholder="이름"><button class="gold" id="awardSave" disabled>상장 저장하기</button><button type="button" class="ghost" id="awardClose">닫기</button></div>
     <p id="awardMsg" role="status"></p>
   </form>
+</dialog>
+<dialog id="next" aria-labelledby="nextTitle">
+  <h2 id="nextTitle">다음 친구가 시작할까요?</h2>
+  <p id="nextText">앞 친구가 완성한 레벨과 최고 기록을 모두 지워요. 지우면 되돌릴 수 없으니, 상장을 먼저 저장했는지 확인해요.</p>
+  <div><button type="button" class="ghost" id="nextNo">그만두기</button><button type="button" class="gold" id="nextYes">지우고 새로 시작</button></div>
 </dialog>
 <footer>만든 사람: 유지영 선생님</footer>
 
@@ -284,7 +292,7 @@
   const CODES = ['KeyW','KeyA','KeyS','KeyD','ArrowUp','ArrowDown','ArrowLeft','ArrowRight'];
 
   window.addEventListener('keydown', e => {
-    if (document.getElementById('award').open) return;   // 상장에 이름을 쓰는 동안은 조종하지 않는다
+    if (document.querySelector('dialog[open]')) return;   // 상장에 이름을 쓰거나 안내 창이 열린 동안은 조종하지 않는다
     if (CODES.includes(e.code)){ e.preventDefault(); keys.add(e.code); markKey(e.code, true); }
     else if (e.code === 'Digit1' || e.code === 'Numpad1'){ if (!e.repeat) takeoff(); }
     else if (e.code === 'Digit2' || e.code === 'Numpad2'){ if (!e.repeat) land(); }
@@ -569,6 +577,18 @@
   $a('awardOpen').addEventListener('click', openAward);
   $a('awardClose').addEventListener('click', () => award.close());
   $a('awardName').addEventListener('input', () => { $a('awardSave').disabled = !cleanName(); $a('awardMsg').textContent = ''; drawAward(); awardFont(); });
+  // 다음 친구 시작하기: 파일로 연 오프라인 연습장에만 보인다 (온라인은 모음 사이트 첫 화면에 같은 버튼이 있다)
+  const nextDlg = $a('next');
+  $a('nextOpen').hidden = location.protocol !== 'file:';
+  $a('nextOpen').addEventListener('click', () => { keys.clear(); nextDlg.showModal(); });
+  $a('nextNo').addEventListener('click', () => nextDlg.close());
+  $a('nextYes').addEventListener('click', () => {
+    let ok = true;
+    try { Object.keys(localStorage).filter(k => k.startsWith('drone-practice-best-')).forEach(k => localStorage.removeItem(k)); } catch(e){ ok = false; }
+    cleared.clear(); $a('awardName').value = ''; $a('awardSave').disabled = true; $a('awardMsg').textContent = ''; drawAward();
+    history.replaceState(null, '', '#level-1'); setLevel(1); showAward(); nextDlg.close();
+    toast(ok ? '새로 시작해요! 레벨 1부터 도전해 봐요' : '기록을 지우지 못했어요. 창을 닫고 다시 열어 주세요', 3500);
+  });
   $a('awardForm').addEventListener('submit', async e => {
     e.preventDefault(); const nm = cleanName(); if (!nm) return;
     await awardFont();
