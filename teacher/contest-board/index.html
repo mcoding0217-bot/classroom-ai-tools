@@ -49,6 +49,7 @@ label.f{display:grid;gap:4px;justify-items:start}label.f>span{font-family:Jua,sa
 @media(max-width:900px){.board{grid-template-columns:minmax(0,1fr)}.pts{grid-template-columns:repeat(2,minmax(0,1fr))}}
 .ctr .lead{margin:0 auto}.duel{font-size:clamp(40px,7vw,80px);padding:20px 44px;border-radius:26px}
 #awn{width:100%;max-width:420px;font:30px Jua,sans-serif;min-height:64px;border-color:var(--k)}.pvw{display:block;width:100%;aspect-ratio:1754/1240;border:1px solid var(--line);border-radius:6px}summary{cursor:pointer;font:18px Jua,sans-serif;padding:8px 0}
+.job{background:#fff;border-radius:22px;padding:14px}.job p{display:flex;flex-wrap:wrap;justify-content:center;gap:4px 28px}.job b{font-size:clamp(48px,7vw,88px);line-height:1.15;color:var(--k)}.job.safe h2,.job.safe b{color:#17713a}.tb .wrapn{white-space:normal;font-size:20px}.tb .past td{color:var(--mut)}
 </style>
 </head>
 <body>
@@ -160,7 +161,7 @@ const GAMES={
  cup:{i:'🏆',t:'1:1 토너먼트',d:'큐브, 드론, 알티노 모두 가능',kind:'cup',rounds:1,how:'둘씩 겨뤄 이긴 쪽을 눌러요. 마지막까지 남으면 우승이에요.'},
  show:{i:'💡',t:'IoT 작품 발표',d:'네 가지를 별점으로 심사',kind:'star',rounds:1,cr:['아이디어','작동','발표','협동'],how:'발표를 듣고 네 가지에 별을 1개에서 5개까지 줘요. 별을 모두 더해요.'}
 };
-let D=load({step:'home',g:'land',mode:'one',n:10,tn:4,off:[],teams:[],order:[],rounds:3,pen:5,rec:{},cur:null,cup:null});
+let D=load({step:'home',g:'land',mode:'one',n:10,tn:4,off:[],teams:[],order:[],rounds:3,pen:5,rec:{},cur:null,cup:null,cp:2,cs:2,crew:null});
 const G=()=>GAMES[D.g],save=()=>store(D);
 const nums=()=>Array.from({length:D.n},(_,i)=>i+1).filter(i=>!D.off.includes(i));
 const label=k=>D.mode==='team'?esc(D.teams[k]?.name):`${k}번`;
@@ -197,19 +198,23 @@ const roundName=(R,i)=>{const c=R[i].length;return c===1?'결승':c===2?'준결�
 let T={run:false,t0:0,acc:0},pen=0;
 const now=()=>T.acc+(T.run?performance.now()-T.t0:0);
 window.goHome=()=>{T={run:false,t0:0,acc:0};D.step='home';save();draw()};
-function draw(){el('#bar').innerHTML=D.step==='home'?'':`<button class="btn" data-act="home">종목 바꾸기</button>`;({home,setup,play,cup:cupView,podium,award}[D.step]||home)()}
+function draw(){el('#bar').innerHTML=D.step==='home'?'':`<button class="btn" data-act="home">${D.step==='crew'?'처음으로':'종목 바꾸기'}</button>`;({home,setup,play,cup:cupView,podium,award,crew:crewView}[D.step]||home)()}
 function home(){const going=D.order.length&&(D.cup||Object.keys(D.rec).length);
  app.innerHTML=`<div class="stack"><div><h1>오늘은 어떤 대회를 할까요?</h1><p class="lead">종목을 고르면 순서 뽑기부터 시상까지 이어져요.</p></div>
  ${going?`<div class="say ok row">${G().i} ${G().t} 대회가 진행 중이에요. <button class="btn go" data-act="resume">이어서 하기</button></div>`:''}
- <div class="pick">${Object.entries(GAMES).map(([k,g])=>`<button data-game="${k}"><i>${g.i}</i><b>${g.t}</b><span>${g.d}</span></button>`).join('')}</div></div>`}
-function setup(){const g=G(),roster=(()=>{try{return JSON.parse(localStorage.getItem('teacher-class-helper-v2')).classes||[]}catch(e){return[]}})();
+ <div class="pick">${Object.entries(GAMES).map(([k,g])=>`<button data-game="${k}"><i>${g.i}</i><b>${g.t}</b><span>${g.d}</span></button>`).join('')}</div>
+ <h2>드론을 돌아가며 조종할 때</h2><div class="pick"><button data-act="crew"><i>🎮</i><b>드론 조종 순서 정하기</b><span>${D.crew?'뽑아 둔 순서를 이어서 봐요':'조종자와 안전요원을 뽑아 순서대로 보여 줘요'}</span></button></div></div>`}
+const classes=()=>{try{return JSON.parse(localStorage.getItem('teacher-class-helper-v2')).classes||[]}catch(e){return[]}};
+const classRow=()=>{const c=classes();return c.length?`<div class="row">수업 도우미 반: ${c.map((c,i)=>`<button class="btn" data-class="${i}">${esc(c.name)} ${c.count}명</button>`).join('')}</div>`:''};
+const offGrid=()=>`<section class="stack"><h2>오늘 안 온 번호는 눌러서 빼요</h2><div class="nums">${Array.from({length:D.n},(_,i)=>i+1).map(i=>`<button data-off="${i}" aria-pressed="${D.off.includes(i)}" aria-label="${i}번 ${D.off.includes(i)?'빠짐':'참가'}">${i}</button>`).join('')}</div><p class="mut">${nums().length}명이 참가해요.</p></section>`;
+function setup(){const g=G();
  app.innerHTML=`<div class="stack"><div><h1>${g.i} ${g.t}</h1><p class="lead">${g.how}</p></div>
  <div class="two"><section class="stack"><h2>누가 겨루나요?</h2>${chips('mode',[['one','한 명씩'],['team','팀끼리']],D.mode)}
  <div class="row"><label class="f"><span>우리 반 인원</span><input type="number" min="2" max="40" value="${D.n}" data-num="n"></label>${D.mode==='team'?`<label class="f"><span>팀 수</span><input type="number" min="2" max="12" value="${D.tn}" data-num="tn"></label>`:''}
  ${['time','avg','point'].includes(g.kind)?`<label class="f"><span>한 번에 몇 번씩?</span><select data-num="rounds">${(g.kind==='avg'?[3,5]:[1,2,3,4,5]).map(n=>`<option ${n===D.rounds?'selected':''}>${n}</option>`).join('')}</select></label>`:''}
  ${g.kind==='time'?`<label class="f"><span>감점 1번에 몇 초?</span><input type="number" min="0" max="60" value="${D.pen}" data-num="pen"></label>`:''}</div>
- ${roster.length?`<div class="row">수업 도우미 반: ${roster.map((c,i)=>`<button class="btn" data-class="${i}">${esc(c.name)} ${c.count}명</button>`).join('')}</div>`:''}</section>
- <section class="stack"><h2>오늘 안 온 번호는 눌러서 빼요</h2><div class="nums">${Array.from({length:D.n},(_,i)=>i+1).map(i=>`<button data-off="${i}" aria-pressed="${D.off.includes(i)}" aria-label="${i}번 ${D.off.includes(i)?'빠짐':'참가'}">${i}</button>`).join('')}</div><p class="mut">${nums().length}명이 참가해요.</p></section></div>
+ ${classRow()}</section>
+ ${offGrid()}</div>
  <div class="row"><button class="btn go big" data-act="start">🎲 순서 뽑고 시작하기</button><span id="warn" class="mut"></span></div></div>`}
 function start(){const ns=nums(),need=D.mode==='team'?D.tn:2;if(ns.length<Math.max(2,need)){el('#warn').textContent=`참가할 사람이 ${Math.max(2,need)}명은 있어야 해요.`;return}
  if(D.mode==='team'){D.teams=Array.from({length:D.tn},(_,i)=>({name:`${i+1}팀`,m:[]}));shuffle(ns).forEach((x,i)=>D.teams[i%D.tn].m.push(x));D.teams.forEach(t=>t.m.sort((a,b)=>a-b))}
@@ -264,6 +269,40 @@ function award(){const W=winners();if(!W.length){D.step='podium';return podium()
  <section class="stack"><h2>2. 이름</h2><input type="text" id="awn" maxlength="14" autocomplete="off" value="${esc(NAMES[who1.k]||'')}" placeholder="여기에 이름을 써요" aria-label="상장에 넣을 이름"><p class="mut">비워 두면 이렇게 들어가요: ${label(who1.k)}. 이름은 이 기기에 남지 않아요.</p></section>
  <details><summary>선생님 설정</summary><div class="row">${[['date','날짜',20,today()]].map(([k,n,m,ph])=>`<label class="f"><span>${n}</span><input type="text" maxlength="${m}" data-aset="${k}" placeholder="${ph}" value="${esc(setOf(k))}"></label>`).join('')}</div></details></div>
  <div class="stack"><img id="pv" class="pvw" alt=""><button class="btn go big" data-act="saveaw">💾 상장 저장하기</button><p id="msg" aria-live="polite"></p><button class="btn" data-act="podium2">시상식으로 돌아가기</button></div></div></div>`;drawAward()}
+/* ---------- 드론 조종 순서: 조종자와 안전요원을 모두 돌아가며 맡는다. 두 명수가 같으면 모두 딱 1번씩 ---------- */
+const crewPlan=(n,p,s)=>{const r=Math.ceil(n/Math.min(p,s));return{r,tp:p<=s?n:r*p,ts:s<=p?n:r*s}};
+function makeCrew(ks,p,s){const n=ks.length,{r,tp,ts}=crewPlan(n,p,s);if(p+s>n)return null;let best=null,gap=99;
+ // 명수가 적은 역할(A)은 딱 1번씩 차례로, 많은 역할(B)은 가장 적게 한 사람부터 맡긴다. 같으면 곧 A를 할 사람이 먼저
+ const a=Math.min(p,s),b=Math.max(p,s),tb=Math.max(tp,ts);
+ for(let t=0;t<300&&gap>1;t++){const o=shuffle(ks),c=Object.fromEntries(ks.map(k=>[k,0])),L=[];
+  for(let i=0;i<r;i++){const A=o.slice(i*a,i*a+a),wait=k=>(o.indexOf(k)-i*a+n)%n,B=o.filter(k=>!A.includes(k)).sort((x,y)=>c[x]-c[y]||wait(x)-wait(y)).slice(0,Math.min(b,tb-i*b));B.forEach(k=>c[k]++);L.push(p<=s?{p:A,s:B}:{p:B,s:A})}
+  const v=Object.values(c),g=Math.max(...v)-Math.min(...v);if(g<gap){gap=g;best=L}}
+ return best}
+const howMany=(t,n)=>t%n?`${Math.floor(t/n)}~${Math.ceil(t/n)}번`:`${t/n}번`;
+function crewInfo(){const n=nums().length,{cp:p,cs:s}=D;if(p+s>n)return`<p class="say no">조종자와 안전요원을 더하면 ${p+s}명이에요. 오늘 온 학생이 ${p+s}명은 있어야 해요.</p>`;
+ const x=crewPlan(n,p,s);return p===s?`<p class="say ok">${n}명이 모두 조종 1번, 안전요원 1번씩 해요. 순서는 ${x.r}번까지 있어요.</p>`
+ :`<p class="say no">두 명수가 달라서 조종은 ${howMany(x.tp,n)}, 안전요원은 ${howMany(x.ts,n)}씩 하게 돼요. 모두 딱 1번씩 하려면 두 명수를 같게 골라요.</p>`}
+const manyChips=k=>chips(k,[1,2,3,4,5,6].map(n=>[n,n+'명']),D[k]);
+const bun=a=>a.map(k=>k+'번').join(', ');
+function crewView(){const C=D.crew;if(!C){app.innerHTML=`<div class="stack"><div><h1>🎮 드론 조종 순서 정하기</h1><p class="lead">조종자와 안전요원을 뽑아서 순서대로 보여 줘요.</p></div>
+ <div class="two"><section class="stack"><label class="f"><span>우리 반 전체 인원</span><input type="number" min="2" max="40" value="${D.n}" data-num="n"></label>${classRow()}
+ <h2>한 번에 드론 조종자 몇 명?</h2>${manyChips('cp')}<h2>한 번에 안전요원 몇 명?</h2>${manyChips('cs')}</section>${offGrid()}</div>
+ ${crewInfo()}<div class="row"><button class="btn go big" data-act="crewgo" ${D.cp+D.cs>nums().length?'disabled':''}>🎲 순서 뽑기</button></div></div>`;return}
+ const L=C.list,end=C.at>=L.length,x=L[C.at],nx=L[C.at+1];
+ app.innerHTML=`<div class="board"><section class="stage">${end?`<div class="who">모두 끝!</div><p class="mem">${L.length}번째 순서까지 모두 마쳤어요.</p>`:`<p class="rd">🎮 ${L.length}번 중 ${C.at+1}번째 순서</p>
+ <div class="job"><h2>드론 조종자</h2><p>${x.p.map(k=>`<b>${k}번</b>`).join('')}</p></div><div class="job safe"><h2>안전요원</h2><p>${x.s.map(k=>`<b>${k}번</b>`).join('')}</p></div>`}
+ <div class="row mid"><button class="btn" data-act="crewprev" ${C.at?'':'disabled'}>이전</button>${end?'':`<button class="btn go big" data-act="crewnext">${nx?'다음 순서':'모두 마쳤어요'}</button>`}</div>
+ ${nx?`<p class="nxt">다음 조종자 <b>${bun(nx.p)}</b></p>`:''}</section>
+ <section class="stack"><h2>전체 순서</h2><div class="scroll"><table class="tb"><thead><tr><th>순서</th><th>드론 조종자</th><th>안전요원</th></tr></thead><tbody>
+ ${L.map((r,i)=>`<tr class="${i===C.at?'me':i<C.at?'past':''}"><td><button class="cell" data-crewat="${i}" aria-label="${i+1}번째 순서 보기">${i<C.at?'✔ ':''}${i+1}</button></td><td class="wrapn">${bun(r.p)}</td><td class="wrapn">${bun(r.s)}</td></tr>`).join('')}</tbody></table></div>
+ ${C.off.length?`<p class="mut">결석해서 뺀 번호: ${bun(C.off)}</p>`:''}<div class="row"><button class="btn" data-act="crewsave">💾 순서표 저장하기</button><button class="btn" data-act="crewgo">🎲 다시 뽑기</button><button class="btn" data-act="crewset">인원, 결석, 명수 바꾸기</button></div></section></div>`}
+const crewSheet=()=>`<h1>🎮 드론 조종 순서</h1><p>${today()} · ${new Set(D.crew.list.flatMap(r=>[...r.p,...r.s])).size}명</p><table class="tb pr"><thead><tr><th>순서</th><th>드론 조종자</th><th>안전요원</th></tr></thead><tbody>${D.crew.list.map((r,i)=>`<tr><td>${i+1}</td><td class="wrapn">${bun(r.p)}</td><td class="wrapn">${bun(r.s)}</td></tr>`).join('')}</tbody></table>`;
+const crewSure=()=>!D.crew||!D.crew.at||confirm('지금 순서표를 지우고 다시 정할까요?');
+const crewTo=i=>{D.crew.at=Math.max(0,Math.min(D.crew.list.length,i));save();draw()};
+const CREW={crew(){D.step='crew';save();draw()},crewgo(){if(!crewSure())return;const list=makeCrew(nums(),D.cp,D.cs);if(!list)return;D.crew={list,at:0,off:D.off.filter(x=>x<=D.n).sort((a,b)=>a-b)};save();draw();cheer()},
+ crewnext(){crewTo(D.crew.at+1);if(D.crew.at===D.crew.list.length){cheer();confetti()}else tone(784,.2)},crewprev(){crewTo(D.crew.at-1)},crewset(){if(!crewSure())return;D.crew=null;save();draw()},crewsave(b){saveSheet(b,crewSheet(),`드론 조종 순서 ${today()}`)}};
+on('click','crewat',i=>crewTo(+i));
+for(const k of['cp','cs'])on('click',k,v=>{D[k]=+v;save();draw();el(`[data-${k}="${v}"]`).focus()});
 /* ---------- 누르기 ---------- */
 on('click','aw',k=>{who1=winners().find(x=>String(x.k)===k);draw()});
 on('input','aset',(k,t)=>{D[k]=t.value;save();drawAward()});
@@ -282,7 +321,7 @@ on('click','cell',s=>{const [k,i]=s.split(',').map(Number);D.cur=[k,i];resetT();
 on('change','team',(k,t)=>{D.teams[k].name=t.value.trim()||`${+k+1}팀`;save();draw()});
 on('click','win',s=>{const [r,m,x]=s.split(',').map(Number);putWin(D.cup,r,m,D.cup[r][m][x]);save();draw();tone(784,.2)});
 on('click','act',(a,b)=>{const recd=()=>{const h=el('#hand');return h&&h.value!==''?Math.max(0,+h.value):now()/1000};
- ({home:goHome,resume(){D.step=G().kind==='cup'?'cup':'play';draw()},start,run:toggle,zero(){resetT();tick()},rec(){const t=r2(recd());if(t>0)put({t,p:pen})},dnf(){put({dnf:1})},starok(){D.cur=nextCell()||D.cur;tone(784,.2);save();draw()},
+ ({...CREW,home:goHome,resume(){D.step=G().kind==='cup'?'cup':'play';draw()},start,run:toggle,zero(){resetT();tick()},rec(){const t=r2(recd());if(t>0)put({t,p:pen})},dnf(){put({dnf:1})},starok(){D.cur=nextCell()||D.cur;tone(784,.2);save();draw()},
  duel(){const g=tied();duel={rank:g[0].rank,ks:g.map(x=>x.k),win:[]};duelView()},podium(){shown=0;D.step='podium';save();draw()},back(){D.step=G().kind==='cup'?'cup':'play';save();draw()},open(){shown++;const W=winners(),n=[3,2,1].filter(r=>W.some(x=>x.rank===r)).length;if(shown>=n){cheer();confetti()}else tone(600,.3);draw()},award(){who1=null;D.step='award';save();draw()},podium2(){D.step='podium';save();draw()},async saveaw(){await drawAward();await saveCanvas(CV,cleanName(`${G().t} ${placeOf(who1)} 상장 ${nameOf(who1)}`));el('#msg').className='say ok';el('#msg').textContent=SAVED;cheer();confetti()},saveres(b){saveSheet(b,resultSheet(),`${G().t} 결과 ${today()}`)},new(){D.order=[];D.rec={};D.cup=null;goHome()}}[a]||(()=>{}))(b)});
 document.addEventListener('input',e=>{if(e.target.id==='hand')el('#recb').disabled=e.target.value===''?(T.run||!T.acc):!(+e.target.value>0)});
 document.addEventListener('keydown',e=>{if(e.code==='Space'&&el('#clock')&&!e.target.matches('input,select')){e.preventDefault();if(!e.repeat)toggle()}});
@@ -297,6 +336,9 @@ function checkAll(){const bad=[],keep=JSON.stringify(D),ok=(c,m)=>c||bad.push(m)
  for(let n=2;n<=40;n++){const R=makeCup(Array.from({length:n},(_,i)=>i+1)),s=R[0].flatMap(m=>m.slice(0,2)).filter(x=>x!=null);ok(new Set(s).size===n&&s.length===n,'대진표 '+n);
   R.forEach((ms,r)=>ms.forEach((m,i)=>{ok(m[0]!=null,'빈 자리 '+n);if(m[2]==null)putWin(R,r,i,m[1]!=null&&i%2?m[1]:m[0])}));ok(R[R.length-1][0][2]!=null,'우승자 '+n)}
  D.g='land';D.rounds=1;D.order=[1,2,3];D.rec={1:[50],2:[50],3:[30]};D.tb={};ok(tied().length===2,'동점 찾기');D.tb={2:1,1:2};ok(!tied()&&ranking().map(x=>x.k+':'+x.rank).join()==='2:1,1:2,3:3','동점 결승');
+ for(let n=2;n<=40;n++)for(let p=1;p<=6;p++)for(let s=1;s<=6;s++){const ks=Array.from({length:n},(_,i)=>i+3),L=makeCrew(ks,p,s),m=`드론 순서 ${n}명 ${p}+${s}`;if(p+s>n){ok(!L,m);continue}
+  const x=crewPlan(n,p,s),cnt=j=>ks.map(k=>L.filter(r=>r[j].includes(k)).length),fair=(c,t)=>c.reduce((a,b)=>a+b,0)===t&&Math.min(...c)===Math.floor(t/n)&&Math.max(...c)===Math.ceil(t/n);
+  ok(L.length===x.r&&L.every(r=>r.p.length&&r.s.length&&!r.p.some(k=>r.s.includes(k))),m+' 겹침');ok(fair(cnt('p'),x.tp),m+' 조종');ok(fair(cnt('s'),x.ts),m+' 안전요원');if(p===s)ok([...cnt('p'),...cnt('s')].every(v=>v===1),m+' 1번씩')}
  D=JSON.parse(keep);return bad}
 
 </script>
