@@ -131,7 +131,7 @@
   <a class="lv" href="#level-1" data-lv="1"><b>레벨 1</b><span>기초 조종</span></a>
   <a class="lv" href="#level-2" data-lv="2"><b>레벨 2</b><span>링 통과</span></a>
   <a class="lv" href="#level-3" data-lv="3"><b>레벨 3</b><span>장애물 코스</span></a>
-  <a class="lv lv4" href="#level-4" data-lv="4"><b>레벨 4 🔥</b><span>미끄럼틀 코스</span></a>
+  <a class="lv lv4" href="#level-4" data-lv="4"><b>레벨 4 🔥</b><span>터널과 링 코스</span></a>
   <button type="button" class="lvA" id="awardOpen" disabled><b>🏆 드론 조종의 신(상장받기)</b><span id="awardInfo"></span></button>
   <p id="lvDesc"></p>
 </nav>
@@ -409,13 +409,14 @@
            { x0:-6.2, x1:-5.0, y0:11.6,y1:12.4,z0:0, z1:2.2, col:'#8f9aa6' },     // 낮은 상자
          ] },
   };
-  // 레벨 4: 빙글빙글 미끄럼틀 같은 원형 통로(튜브)
-  // 입구: 이륙한 드론 바로 앞(1m 높이, 앞을 보고 열림) → 오른쪽(시계 방향)으로 한 바퀴 돌며 3.4m까지 올라감 → 출구(앞쪽)
-  const SLIDE = { C:{ x:3, y:4.5 }, R:3, z0:1.0, z1:3.4 };
+  // 레벨 4: 터널 1 → 링 → 터널 2 (빙글 한 바퀴 도는 길에서 가운데를 비우고 링을 세웠다)
+  // 입구: 이륙한 드론 바로 앞(1m 높이, 앞을 보고 열림) → 오른쪽(시계 방향)으로 한 바퀴 돌며 3.5m까지 올라감 → 출구(앞쪽)
+  const SLIDE = { C:{ x:3, y:4.5 }, R:3, z0:1.1, z1:3.5 };
   function slidePoint(frac){   // 한 바퀴 중 frac(0~1) 위치
     const th = Math.PI - frac*2*Math.PI;
     return { x: SLIDE.C.x + SLIDE.R*Math.cos(th), y: SLIDE.C.y + SLIDE.R*Math.sin(th), z: SLIDE.z0 + (SLIDE.z1-SLIDE.z0)*frac };
   }
+  const TUBE_R = 1.1;
   function makeSlide(){
     const pts = [], step = 0.1;
     for (let y = 1.5; y < 4.5; y += step) pts.push({ x:0, y, z:SLIDE.z0 });                 // 입구 직선
@@ -424,30 +425,42 @@
     for (let y = 4.5; y < 5.5; y += step) pts.push({ x:0, y, z:SLIDE.z1 });                 // 출구: 조금 앞으로
     const q = Math.round((Math.PI/2*1.5)/step);                                              // 왼쪽으로 꺾기(반지름 1.5m)
     for (let k = 0; k < q; k++){ const a = k/q*Math.PI/2; pts.push({ x: -1.5 + 1.5*Math.cos(a), y: 5.5 + 1.5*Math.sin(a), z:SLIDE.z1 }); }
-    for (let x = -1.5; x >= -6.5001; x -= step) pts.push({ x, y:7.0, z:SLIDE.z1 });         // 입구 왼쪽으로 긴 직선
+    for (let x = -1.5; x >= -4.0001; x -= step) pts.push({ x, y:7.0, z:SLIDE.z1 });         // 왼쪽으로 짧은 직선
     pts.forEach((p,i) => {   // 진행 방향(접선)
       const a = pts[Math.max(0,i-1)], b = pts[Math.min(pts.length-1,i+1)];
       const l = Math.hypot(b.x-a.x, b.y-a.y, b.z-a.z) || 1; p.tx = (b.x-a.x)/l; p.ty = (b.y-a.y)/l; p.tz = (b.z-a.z)/l;
     });
-    return { pts, r:0.9, inside:false, prog:0 };
+    // 난이도: 터널 굵기 TUBE_R, 링 크기는 LEVELS[4].rings 의 r
+    const cut = f => 30 + Math.round(n*f), tube = (id, a, b) => ({ id, pts: pts.slice(a, b), r: TUBE_R, inside:false, prog:0 });
+    return { path: pts, tubes: [tube(1, 0, cut(0.35)), tube(2, cut(0.75), pts.length)] };
   }
-  LEVELS[4] = { name:'레벨 4 · 미끄럼틀 코스', desc:'초고난도! 이륙하면 바로 앞에 입구가 있어요. 빙글빙글 도는 원형 미끄럼틀 통로를 벽에 닿지 않고 빠져나와요. 오른쪽으로 천천히 돌면서(D) 조금씩 올라가요(W).',
-    bound:{ x0:-8, x1:8, y0:-3, y1:12 }, crash:true, rings:[], tube: makeSlide(),
+  LEVELS[4] = { name:'레벨 4 · 터널과 링 코스', desc:'터널 1 → 링 → 터널 2 순서로 지나가요. 오른쪽으로 천천히 돌면서(D) 조금씩 올라가요(W). 터널 벽이나 링 테두리에 부딪히면 처음부터 다시!',
+    bound:{ x0:-8, x1:8, y0:-3, y1:12 }, crash:true, ordered:true, ...makeSlide(),
+    rings:[{ ...slidePoint(0.5), r:1.1, yaw:180 }],
     missions:[
       { id:'takeoff',   text:'1번 버튼(키보드 1)을 눌러 이륙하기' },
-      { id:'tube_in',   text:'미끄럼틀 입구로 들어가기', hint:'이륙한 그 자리에서 ↑ 키만 누르면 바로 들어가요' },
-      { id:'tube_half', text:'통로 절반 지나기', hint:'↑로 천천히 나아가며 D로 오른쪽으로 돌고, W로 조금씩 올라가요' },
-      { id:'tube_out',  text:'벽에 닿지 않고 출구로 나오기', hint:'한 바퀴 돈 뒤 A로 왼쪽으로 꺾어, 입구 왼쪽으로 길게 뻗은 통로 끝까지 가요' },
+      { id:'tube1_in',  text:'터널 1로 들어가기', hint:'이륙한 그 자리에서 ↑ 키만 누르면 바로 들어가요' },
+      { id:'tube1_out', text:'터널 1 빠져나오기', hint:'↑로 천천히 나아가며 D로 오른쪽으로 돌고, W로 조금씩 올라가요' },
+      { id:'ring0',     text:'링 통과하기', hint:'터널에서 나오면 잠깐 멈춰요. 링 가운데에 높이를 맞춘 뒤 지나가요' },
+      { id:'tube2_in',  text:'터널 2로 들어가기', hint:'들어가기 전에도 잠깐 멈춰서 방향과 높이를 맞춰요' },
+      { id:'tube2_out', text:'터널 2 빠져나오기', hint:'오른쪽으로 마저 돈 뒤, 끝에서 A로 왼쪽으로 꺾어 나와요' },
       { id:'home',      text:'H 착륙장으로 돌아와 2번 버튼으로 착륙하기' },
     ] };
-  // 미끄럼틀 기둥(받침대)도 부딪히면 충돌
-  LEVELS[4].boxes = [0.25, 0.5, 0.75].map(f => slidePoint(f)).concat([{ x:-3.5, y:7.0, z:SLIDE.z1 }, { x:-6, y:7.0, z:SLIDE.z1 }]).map(p =>
-    ({ x0:p.x-0.18, x1:p.x+0.18, y0:p.y-0.18, y1:p.y+0.18, z0:0, z1:p.z - 0.9 - 0.12, col:'#8f9aa6' }));
-  const timed = () => LV.rings.length > 0 || !!LV.tube;
+  // 터널 받침대도 부딪히면 충돌
+  LEVELS[4].boxes = [slidePoint(0.25), slidePoint(0.85), { x:-3, y:7.0, z:SLIDE.z1 }].map(p =>
+    ({ x0:p.x-0.18, x1:p.x+0.18, y0:p.y-0.18, y1:p.y+0.18, z0:0, z1:p.z - TUBE_R - 0.12, col:'#8f9aa6' }));
+  // 순서가 있는 레벨: 앞 미션을 다 해야 다음 미션이 인정된다
+  function inOrder(id){
+    if (!LV.ordered || done.has(id)) return true;
+    const m = missions.slice(0, missions.findIndex(x => x.id === id)).find(x => !done.has(x.id));
+    if (m) toast('순서대로 해요! 먼저: ' + m.text);
+    return !m;
+  }
+  const timed = () => LV.rings.length > 0;
 
-  // 미끄럼틀 통로 판정: 가장 가까운 통로 중심선과의 거리로 벽에 닿았는지 확인
-  function tubeCheck(){
-    const T = LV.tube; if (!T) return;
+  // 터널 판정: 가장 가까운 통로 중심선과의 거리로 벽에 닿았는지 확인
+  function tubeCheck(){ for (const T of LV.tubes || []){ if (D.mode === 'crashed') return; tubeCheck1(T); } }
+  function tubeCheck1(T){
     const pts = T.pts, N = pts.length;
     let bi = 0, bd = 1e9;
     for (let i = 0; i < N; i++){ const p = pts[i], d = (D.x-p.x)**2 + (D.y-p.y)**2 + (D.z-p.z)**2; if (d < bd){ bd = d; bi = i; } }
@@ -457,20 +470,19 @@
     const lat = (beforeStart || afterEnd) ? Math.sqrt(Math.max(0, d*d - along*along)) : d;
     const tol = T.r - 0.38, wall = T.r + 0.38;
     if (!T.inside){
-      if (beforeStart || afterEnd){ if (Math.abs(along) < 0.3 && lat > tol && lat < wall) hitObstacle('미끄럼틀 입구 테두리'); return; }
-      if (lat < tol && bi <= 4){ T.inside = true; T.prog = bi; missionEvent('tube_in'); return; }
-      if (lat < wall) hitObstacle('미끄럼틀 벽');
+      if (beforeStart || afterEnd){ if (Math.abs(along) < 0.3 && lat > tol && lat < wall) hitObstacle('터널 입구 테두리'); return; }
+      if (lat < tol && bi <= 4){ T.inside = true; T.prog = bi; if (inOrder(`tube${T.id}_in`)) missionEvent(`tube${T.id}_in`); return; }
+      if (lat < wall) hitObstacle('터널 벽');
       return;
     }
     if (afterEnd && along > 0.05){
       T.inside = false;
-      if (T.prog > N*0.85) missionEvent('tube_out'); else toast('거꾸로 나왔어요. 입구부터 다시 들어가요');
+      if (T.prog > N*0.85){ if (inOrder(`tube${T.id}_out`)) missionEvent(`tube${T.id}_out`); } else toast('거꾸로 나왔어요. 입구부터 다시 들어가요');
       return;
     }
     if (beforeStart && along < -0.05){ T.inside = false; toast('입구로 되돌아 나왔어요'); return; }
-    if (lat > tol){ hitObstacle('미끄럼틀 벽'); return; }
+    if (lat > tol){ hitObstacle('터널 벽'); return; }
     if (bi > T.prog && bi - T.prog < 40) T.prog = bi;
-    if (T.prog > N/2) missionEvent('tube_half');
   }
   let LVN = 1, LV = LEVELS[1], missions = [];
   const done = new Set(); let yawAcc = 0, fwdAcc = 0, sideAcc = 0;
@@ -560,14 +572,14 @@
     text('당신은', W/2, 478, 46, '#40566e'); text('드론 조종의 신!', W/2, 566, 122, '#e0531f');
     const nm = cleanName(); text(nm || '이름을 써 주세요', W/2, 690, 86, nm ? '#1d2a3a' : '#8a9bad', 900);
     c.strokeStyle = '#ffbf1f'; c.lineWidth = 6; c.beginPath(); c.moveTo(W/2-330,746); c.lineTo(W/2+330,746); c.stroke();
-    ['위 사람은 링을 쏙쏙 통과하고, 장애물을 휙휙 피하고,','빙글빙글 미끄럼틀까지 벽에 닿지 않고 빠져나왔습니다.','이제 하늘의 새들도 길을 비켜 주기로 했기에 이 상장을 드립니다.'].forEach((t,i) => text(t, W/2, 788+i*47, 35, '#2f4358'));
+    ['위 사람은 링을 쏙쏙 통과하고, 장애물을 휙휙 피하고,','빙글빙글 터널까지 벽에 닿지 않고 빠져나왔습니다.','이제 하늘의 새들도 길을 비켜 주기로 했기에 이 상장을 드립니다.'].forEach((t,i) => text(t, W/2, 788+i*47, 35, '#2f4358'));
     const rec = [2,3,4].filter(getBest).map(n => `레벨 ${n}  ${getBest(n).toFixed(1)}초`).join('   ·   '); if (rec) text('최고 기록   ' + rec, W/2, 932, 30, '#1d6fa8');
     const d = new Date(); text(`${d.getFullYear()}년 ${d.getMonth()+1}월 ${d.getDate()}일`, W/2, 980, 32, '#40566e'); text('드론 조종기 연습장', W/2, 1022, 36, '#1d2a3a');
     c.save(); c.translate(1390,955); c.rotate(-.16); c.strokeStyle = '#e2352b'; c.lineWidth = 8; c.beginPath(); c.arc(0,0,76,0,Math.PI*2); c.stroke(); c.lineWidth = 3; c.beginPath(); c.arc(0,0,64,0,Math.PI*2); c.stroke(); text('조종의', 0, -24, 32, '#e2352b'); text('신', 0, 22, 56, '#e2352b'); c.restore();
   }
   function awardFont(){   // 둥근 글꼴은 인터넷이 될 때만. 안 되면 맑은 고딕으로 그린다
     if (!$a('awardFont')){ const l = document.createElement('link'); l.id = 'awardFont'; l.rel = 'stylesheet'; l.href = 'https://fonts.googleapis.com/css2?family=Jua&display=swap'; l.onload = awardFont; document.head.append(l); return Promise.resolve(); }
-    const t = '상장당신은드론조종의신!위사람은링을쏙쏙통과하고,장애물휙피빙글미끄럼틀까지벽에닿않빠져나왔습니다.이제하늘새들도길비켜주기로했드립최고록레벨초년월일연습를써세요0123456789·' + cleanName();
+    const t = '상장당신은드론조종의신!위사람은링을쏙쏙통과하고,장애물휙피빙글터널까지벽에닿않빠져나왔습니다.이제하늘새들도길비켜주기로했드립최고록레벨초년월일연습를써세요0123456789·' + cleanName();
     return Promise.race([document.fonts.load('40px Jua', t), new Promise(r => setTimeout(r, 1500))]).catch(() => {}).then(drawAward);
   }
   function openAward(){
@@ -603,7 +615,7 @@
   });
   function resetLevel(){
     done.clear(); yawAcc = fwdAcc = sideAcc = 0; timer.on = false; timer.t = 0;
-    if (LV.tube){ LV.tube.inside = false; LV.tube.prog = 0; }
+    (LV.tubes || []).forEach(T => { T.inside = false; T.prog = 0; });
     Object.assign(D, { x:0, y:0, z:0, yaw:0, vx:0, vy:0, vz:0, wy:0, pitch:0, roll:0, mode:'landed', spin:0, crashT:0 });
     renderMissions();
   }
@@ -633,7 +645,7 @@
       if (d > r.r + 0.45) return;                     // 링 밖으로 지나감
       if (d > r.r - 0.12){ hitObstacle('링 테두리', px, py); return; }
       const n = nextRing();
-      if (i === n) missionEvent('ring'+i);
+      if (i === n){ if (inOrder('ring'+i)) missionEvent('ring'+i); }
       else if (!done.has('ring'+i)) toast(`순서대로 통과해요! 지금은 ${n+1}번 링이에요`);
     });
   }
@@ -824,11 +836,11 @@
     const nr = nextRing();
     LV.rings.forEach((r,i) => items.push({ d: toCam(r).z, f: () => drawRing(r, i, nr) }));
     LV.boxes.forEach(b => items.push({ d: toCam({ x:(b.x0+b.x1)/2, y:b.y0, z:(b.z0+b.z1)/2 }).z + (b.wall ? 0.2 : 0), f: () => drawBox(b) }));
-    if (LV.tube){
-      const T = LV.tube, pts = T.pts, H5 = 5;
-      for (let i = H5; i < pts.length; i += H5){
+    for (const T of LV.tubes || []){
+      const pts = T.pts, H5 = 5;
+      for (let i = H5; i < pts.length-1+H5; i += H5){
         const a = i - H5, b = Math.min(i, pts.length-1), m = pts[Math.round((a+b)/2)];
-        items.push({ d: toCam(m).z, f: () => drawTubeSeg(a, b) });
+        items.push({ d: toCam(m).z, f: () => drawTubeSeg(T, a, b) });
       }
     }
     items.sort((a,b) => b.d - a.d).forEach(it => it.f());
@@ -841,12 +853,12 @@
     const sgn = vz < 0 ? -1 : 1;
     return { x: p.x + r*(Math.cos(t)*ux + Math.sin(t)*vx*sgn), y: p.y + r*(Math.cos(t)*uy + Math.sin(t)*vy*sgn), z: p.z + r*Math.sin(t)*vz*sgn };
   }
-  function drawTubeSeg(a, b){
-    const T = LV.tube, A = T.pts[a], B = T.pts[b], R = T.r, N = T.pts.length;
+  function drawTubeSeg(T, a, b){
+    const A = T.pts[a], B = T.pts[b], R = T.r, N = T.pts.length;
     if (toCam(A).z < 0.5 || toCam(B).z < 0.5) return;
-    const passed = T.inside || done.has('tube_out') ? b <= T.prog || done.has('tube_out') : false;
+    const out = done.has(`tube${T.id}_out`), passed = out || (T.inside && b <= T.prog);
     const base = passed ? [34,160,107] : [255,150,40];
-    // 미끄럼틀 바닥면 (아래쪽 절반)
+    // 터널 바닥면 (아래쪽 절반)
     const K = 10, bottom = [];
     for (let k = 0; k <= K; k++) bottom.push(hoopPt(A, R, Math.PI + k/K*Math.PI));
     for (let k = K; k >= 0; k--) bottom.push(hoopPt(B, R, Math.PI + k/K*Math.PI));
@@ -865,7 +877,7 @@
     if (isStart || isEnd){
       const pt = isStart ? A : B, lp = P(pt.x, pt.y, pt.z + R + 0.35), fs = Math.max(12, Math.min(20, lp.s*0.18));
       ctx.font = `900 ${fs}px "Malgun Gothic", sans-serif`; ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
-      const label = isStart ? '입구' : '출구', w = ctx.measureText(label).width + fs;
+      const label = `터널 ${T.id} ${isStart ? '입구' : '출구'}`, w = ctx.measureText(label).width + fs;
       ctx.fillStyle = isStart ? '#e8261c' : '#22a06b'; roundRect(lp.x - w/2, lp.y - fs*0.75, w, fs*1.5, fs*0.5); ctx.fill();
       ctx.fillStyle = '#fff'; ctx.fillText(label, lp.x, lp.y + 1);
     }
@@ -1047,10 +1059,10 @@
     ctx.fillStyle='#ff8a3d'; ctx.fillRect(tx(BOUND.x0+2)-2,ty(BOUND.y1-1)-2,5,5); ctx.fillStyle='#4fb0e6'; ctx.fillRect(tx(BOUND.x1-2)-2,ty(BOUND.y1-1)-2,5,5);
     // 장애물
     LV.boxes.forEach(b => { ctx.fillStyle = shade(b.col, 0.8); ctx.fillRect(tx(b.x0), ty(b.y1), Math.max(2, tx(b.x1)-tx(b.x0)), Math.max(2, ty(b.y0)-ty(b.y1))); });
-    // 미끄럼틀 통로
-    if (LV.tube){
-      const pts = LV.tube.pts;
-      ctx.strokeStyle = 'rgba(255,150,40,.85)'; ctx.lineWidth = Math.max(3, mw/(BOUND.x1-BOUND.x0)*LV.tube.r*1.4); ctx.lineCap = 'round'; ctx.lineJoin = 'round';
+    // 터널
+    for (const T of LV.tubes || []){
+      const pts = T.pts;
+      ctx.strokeStyle = 'rgba(255,150,40,.85)'; ctx.lineWidth = Math.max(3, mw/(BOUND.x1-BOUND.x0)*T.r*1.4); ctx.lineCap = 'round'; ctx.lineJoin = 'round';
       ctx.beginPath(); pts.forEach((p,i) => i ? ctx.lineTo(tx(p.x), ty(p.y)) : ctx.moveTo(tx(p.x), ty(p.y))); ctx.stroke();
       ctx.fillStyle = '#e8261c'; ctx.beginPath(); ctx.arc(tx(pts[0].x), ty(pts[0].y), 3.5, 0, Math.PI*2); ctx.fill();
       ctx.fillStyle = '#22a06b'; ctx.beginPath(); ctx.arc(tx(pts[pts.length-1].x), ty(pts[pts.length-1].y), 3.5, 0, Math.PI*2); ctx.fill();
