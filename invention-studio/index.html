@@ -51,6 +51,9 @@ label.f{display:grid;gap:4px;justify-items:start}label.f>span{font-family:Jua,sa
 .pal{display:grid;grid-template-columns:repeat(auto-fill,minmax(112px,1fr));gap:8px;max-height:640px;overflow:auto}.pal button{background:var(--c);border:3px solid transparent;border-radius:14px;padding:6px;display:grid;justify-items:center;line-height:1.3}.pal img{width:100%;height:58px;object-fit:contain;background:#fff;border-radius:8px}.pal b{font-size:16px}.pal span{font-size:15px}.pal button:hover:enabled,.pal [aria-pressed=true]{border-color:var(--k)}.pal [aria-pressed=true]{background:#ffe08a}.pal :disabled{opacity:.5}
 .pal.mod{grid-template-columns:repeat(auto-fill,minmax(128px,1fr));max-height:460px}.pal.mod img{height:92px}
 @media(max-width:900px){#v3{height:min(52vh,480px);min-height:300px}.kit{grid-template-columns:minmax(0,1fr)}.pal,.pal.mod{grid-template-columns:none;grid-auto-flow:column;grid-auto-columns:112px;max-height:none}}
+.pick.way{grid-template-columns:repeat(2,minmax(0,1fr))}.pick.way [aria-pressed=true]{background:#ffe08a}
+.fbtn{position:relative;overflow:hidden;display:inline-flex;align-items:center;cursor:pointer;font-family:Jua,"Malgun Gothic",sans-serif}.fbtn input{position:absolute;inset:0;width:100%;height:100%;opacity:0;cursor:pointer}.fbtn:focus-within{outline:3px solid var(--k);outline-offset:3px}
+.how{background:var(--c);border-radius:20px;padding:18px 24px 18px 48px;list-style:decimal;display:grid;gap:8px;font-size:20px}.shot{display:block;max-width:100%;max-height:560px;border:3px solid var(--k);border-radius:16px}#pmsg:empty{display:none}
 </style>
 </head>
 <body>
@@ -407,9 +410,10 @@ const ACT={
  servo:{p:'servo',n:'서보모터',t:'문이나 뚜껑을 열어요',and:'문이나 뚜껑을 열고',port:'OUTPUT 4',on:'[OUT4] 번 서보모터 각도를 90 으로 정하기 (P)',off:'[OUT4] 번 서보모터 각도를 0 으로 정하기 (P)'},
  motor:{p:'motor',n:'DC모터',t:'바퀴나 날개를 돌려요',and:'바퀴나 날개를 돌리고',port:'L MOTOR',on:'모터 1 속도 L1 : 80 R1 : 0 으로 정하기 (P)',off:'모터 1 속도 L1 : 0 R1 : 0 으로 정하기 (P)'},
  say:{e:'🔊',n:'말하기',t:'말로 알려 줘요',and:'말로 알려 주고',port:'컴퓨터 스피커'}};
-const NEW=()=>({step:0,prob:'',se:'',ac:[],say:'안녕하세요',name:'',good:'',build:null,view:null});
+const NEW=()=>({step:0,prob:'',se:'',ac:[],say:'안녕하세요',name:'',good:'',build:null,view:null,way:'kit',photo:''}); // way 5단계 방법: kit 3D 조립, photo 연습장 그림 사진(줄인 JPEG)
 let D=load(NEW()),val_=0;delete D.pic; // pic은 예전에 펜으로 그린 그림
-const save=()=>store(D),S=()=>SENSE[D.se];
+/* 저장 공간이 모자라면 사진만 빼고 저장하고 false를 돌려준다 */
+const save=()=>{try{localStorage.setItem(SKEY,JSON.stringify(D));return true}catch(e){store({...D,photo:''});return false}},S=()=>SENSE[D.se];
 const can=i=>i===0||(i===1&&D.prob.trim())||(i===2&&D.prob.trim()&&D.se)||(i>2&&D.prob.trim()&&D.se&&D.ac.length);
 const doing=()=>D.ac.map((a,i)=>i<D.ac.length-1?ACT[a].and:ACT[a].t).join(' ');
 const rule=()=>`${S().t} ${doing()}`;
@@ -434,25 +438,40 @@ function s3(){val_=D.se==='touch'?0:D.se==='dark'?140:20;body(`<div><h1>생각�
  <div class="lab"><div class="sen">${img(S())}<b>${S().n}</b>${D.se==='touch'?'<button class="btn go big" id="touch">꾹 누르고 있기</button>':`<label><span class="ends"><span>${S().sl[0]}</span><span>${S().sl[1]}</span></span><input type="range" min="0" max="200" value="${val_}" id="sl" aria-label="센서 값"></label>`}<p>센서 값 <b id="v"></b></p></div><div class="ar" id="ar">➜</div><div class="outs" id="outs"></div></div><p class="say ok" id="now"></p>`);sim()}
 function sim(){const o=onNow();el('#v').textContent=D.se==='touch'?(o?0:1):val_;el('#ar').className='ar'+(o?' on':'');el('#outs').innerHTML=D.ac.map(a=>`<div class="ou ${a} ${o?'on':''}"><i>${{led:'💡',servo:'🚪',motor:'🌀',say:'🔊'}[a]}</i><b>${a==='say'?(o?`“${esc(D.say)}”`:'조용해요'):ACT[a].n}</b></div>`).join('');
  el('#now').textContent=o?`${S().t} → ${doing()}`:`지금은 기다리는 중이에요. ${{touch:'버튼을 눌러 봐요.',ir:'가깝다 쪽으로 움직여 봐요.',dark:'어둡다 쪽으로 움직여 봐요.',light:'밝다 쪽으로 움직여 봐요.'}[D.se]}`}
-function s4(){body(`<div><h1>키트로 발명품을 조립해요</h1><p class="lead">고른 센서와 부품은 미리 놓았어요. 미리 만든 모양과 프레임, 블록을 붙여 내 발명품 모양을 만들어요.</p></div>${lab3()}
- <h2>이름을 지어요</h2><div class="two"><label class="f wide"><span>발명품 이름</span><input type="text" maxlength="20" id="name" value="${esc(D.name)}" placeholder="예: 반짝 화장실 길잡이"></label><label class="f wide"><span>누구에게 어떤 점이 좋을까요?</span><textarea id="good" rows="3" maxlength="90" placeholder="예: 동생이 밤에도 무섭지 않게 화장실에 갈 수 있어요.">${esc(D.good)}</textarea></label></div>`);open3()}
+const WAY={kit:['🧱','키트로 조립하기','화면에서 3D 부품을 붙여 만들어요.'],photo:['✏️','연습장에 그려서 올리기','종이에 그리고 사진을 찍어 올려요.']};
+function s4(){const ph=D.way==='photo';body(`<div><h1>발명품 모양을 만들어요</h1><p class="lead">두 가지 방법 중 하나를 골라요. 고른 방법으로 만든 모습이 기획서에 들어가요.</p></div>
+ <div class="pick way">${Object.entries(WAY).map(([k,w])=>`<button data-way="${k}" aria-pressed="${D.way===k}"><i>${w[0]}</i><b>${w[1]}</b><span>${w[2]}</span></button>`).join('')}</div>
+ ${ph?'<div id="pbox" class="stack"></div>':`<p class="lead">고른 센서와 부품은 미리 놓았어요. 미리 만든 모양과 프레임, 블록을 붙여 내 발명품 모양을 만들어요.</p>${lab3()}`}
+ <h2>이름을 지어요</h2><div class="two"><label class="f wide"><span>발명품 이름</span><input type="text" maxlength="20" id="name" value="${esc(D.name)}" placeholder="예: 반짝 화장실 길잡이"></label><label class="f wide"><span>누구에게 어떤 점이 좋을까요?</span><textarea id="good" rows="3" maxlength="90" placeholder="예: 동생이 밤에도 무섭지 않게 화장실에 갈 수 있어요.">${esc(D.good)}</textarea></label></div>`);ph?photoBox():open3()}
+/* ---------- 연습장 그림 사진: 이 기기 안에서만 줄여서 쓴다(인터넷으로 보내지 않음) ---------- */
+const TOUCH=matchMedia('(any-pointer:coarse)').matches;
+const pickBtn=(t,cam,go)=>`<label class="btn big fbtn${go?' go':''}">${t}<input type="file" accept="image/*" ${cam?'capture="environment"':''} data-photo></label>`;
+function photoBox(msg='',bad){const b=el('#pbox');if(!b)return;const parts=[S(),...D.ac.map(a=>ACT[a])].map(x=>x.n).join(', ');
+ b.innerHTML=`${D.photo?`<img class="shot" src="${D.photo}" alt="내가 올린 발명품 그림">`:`<ol class="how"><li>연습장에 발명품을 크게 그려요.</li><li>${esc(parts)} 자리도 그리고 부품 이름을 써요.</li><li>밝은 곳에서 그림이 꽉 차게 사진을 찍어요. 얼굴이나 이름은 나오지 않게 해요.</li></ol>`}
+ <div class="row">${TOUCH?pickBtn('📷 사진 찍기',1,!D.photo):''}${pickBtn(D.photo?'다른 사진 고르기':'🖼️ 사진 고르기',0,!D.photo&&!TOUCH)}${D.photo?'<button class="btn big" data-act="turnp">↻ 돌리기</button><button class="btn big" data-act="delp">사진 빼기</button>':''}</div>
+ <p id="pmsg" aria-live="polite" class="${msg?'say '+(bad?'no':'ok'):''}">${msg}</p><p class="mut">사진은 인터넷에 올라가지 않고 이 기기에만 있어요.</p>`}
+/* 긴 쪽 1200px로 줄이고, q번 90도 돌린다 */
+async function shrink(src,q=0){const i=await imgOf(src),z=Math.min(1,1200/Math.max(i.naturalWidth,i.naturalHeight)),w=Math.max(1,Math.round(i.naturalWidth*z)),h=Math.max(1,Math.round(i.naturalHeight*z)),c=document.createElement('canvas'),g=c.getContext('2d');c.width=q%2?h:w;c.height=q%2?w:h;
+ g.fillStyle='#fff';g.fillRect(0,0,c.width,c.height);g.translate(c.width/2,c.height/2);g.rotate(q*Math.PI/2);g.drawImage(i,-w/2,-h/2,w,h);return c.toDataURL('image/jpeg',.85)}
+const FULL='이 기기에 저장할 자리가 모자라요. 창을 닫지 말고 기획서까지 저장해요.';
+async function setPhoto(f){if(!f)return;const u=URL.createObjectURL(f),me=D;try{const p=await shrink(u);if(me!==D)return;D.photo=p;const ok=save();photoBox(ok?'그림을 올렸어요! 옆으로 누웠으면 돌려요.':FULL,!ok);cheer()}catch(e){photoBox('이 사진은 열 수 없어요. 다른 사진을 고르거나 다시 찍어 봐요.',1);tone(330,.2)}finally{URL.revokeObjectURL(u)}}
 /* ---------- 기획서 그림: 가로 1240, 세로는 내용만큼. 발명가 이름은 저장하지 않는다 ---------- */
 let NAME='',seq=0,CV=null;
 const speech=()=>`“제 발명품 이름은 ${D.name.trim()||'아직 짓는 중'}입니다. ‘${D.prob}’ 이 문제를 해결하고 싶었습니다. 이 발명품은 ${rule()}.”`;
 /* 낱말 단위로 줄을 바꾸고, 한 낱말이 칸보다 길면 글자 단위로 자른다 */
 function lines(g,t,max){const o=[];let s='';for(const w of t.split(/\s+/)){if(s&&g.measureText(s+' '+w).width<=max){s+=' '+w;continue}if(s)o.push(s);s='';for(const ch of w){if(s&&g.measureText(s+ch).width>max){o.push(s);s=''}s+=ch}}if(s)o.push(s);return o}
 async function drawPlan(){const me=++seq,K='#4f6b14',B='#edf7d2',nm=NAME.trim(),title=D.name.trim()||'이름 없는 발명품',parts=[['AI 보드','1개'],[S().n,'INPUT A (IN1)'],...D.ac.map(a=>[ACT[a].n,ACT[a].port])],cd=code(),sp=speech();
- const src=shot3(),mine=src?usedText():'',ph=src?[]:[S(),...D.ac.map(a=>ACT[a])].filter(x=>x.p);
+ const mode=D.way==='photo',src=mode?D.photo:shot3(),mine=src&&!mode?usedText():'',ph=src?[]:[S(),...D.ac.map(a=>ACT[a])].filter(x=>x.p);
  const [shot,...pi]=await Promise.all([src?imgOf(src):null,...ph.map(x=>imgOf(pic(x.p))),needFonts([mine,'조립에 쓴 부품','나만의 발명 기획서 불편한 일 해결 방법 좋은 점 필요한 부품과 꽂을 칸 코딩 블록 발표할 때 이렇게 말해요 발명가 이름을 써 주세요',nm,title,D.good,sp,today(),...parts.flat(),...cd.map(x=>x[1])].join(''))]);if(me!==seq)return;
- const big=document.createElement('canvas'),g=big.getContext('2d'),W=1240,M=80,CW=500,R=W-M-CW;big.width=W;big.height=3200;g.fillStyle='#fff';g.fillRect(0,0,W,3200);
+ const big=document.createElement('canvas'),g=big.getContext('2d'),W=1240,M=80,CW=500,R=W-M-CW,PH=mode&&shot?Math.round(Math.max(260,Math.min(640,CW*shot.height/shot.width))):350;big.width=W;big.height=3200;g.fillStyle='#fff';g.fillRect(0,0,W,3200);
  const box=(x,y,w,h,r,f,s)=>{g.beginPath();g.roundRect(x,y,w,h,r);if(f){g.fillStyle=f;g.fill()}if(s){g.strokeStyle=s;g.lineWidth=3;g.stroke()}};
  const head=(t,x,y)=>{put1(g,t,x,y+20,36,CW+400,JUA,K,'left');return y+56};
  const para=(t,x,y,max,size=30)=>{g.font=`${size}px ${DODUM}`;for(const l of lines(g,t,max)){put1(g,l,x,y+size*.75,size,max+4,DODUM,'#2b3350','left');y+=size*1.5}return y+22};
  g.fillStyle=B;g.fillRect(0,0,W,250);put1(g,'나만의 발명 기획서',M,72,34,700,JUA,K,'left');put1(g,today(),W-M,72,30,360,DODUM,'#2b3350','right');put1(g,title,M,150,72,W-2*M,JUA,'#2b3350','left');put1(g,'발명가  '+(nm||'이름을 써 주세요'),M,215,34,W-2*M,JUA,nm?K:'#6b7590','left');
  let y=290,l=y;for(const [h,t] of [['불편한 일',D.prob],['해결 방법',rule()+'.'],['좋은 점',D.good.trim()]])if(t)l=para(t,M,head(h,M,l),CW);
- box(R,y,CW,350,20,'#fff','#b9c49f');g.save();g.beginPath();g.roundRect(R,y,CW,350,20);g.clip();
- if(shot)g.drawImage(shot,R,y,CW,350);else{const n=pi.slice(0,ph.length),w=CW/Math.max(2,n.length);n.forEach((i,j)=>{const z=Math.min((w-24)/i.width,250/i.height),cx=R+CW/2+(j-(n.length-1)/2)*w;g.drawImage(i,cx-i.width*z/2,y+145-i.height*z/2,i.width*z,i.height*z);put1(g,ph[j].n,cx,y+310,26,w-12,JUA)})}g.restore();if(shot)box(R,y,CW,350,20,null,'#b9c49f');
- y=Math.max(l,y+350)+30;let a=head('필요한 부품과 꽂을 칸',M,y),b=head('코딩 블록',R,y);
+ box(R,y,CW,PH,20,'#fff','#b9c49f');g.save();g.beginPath();g.roundRect(R,y,CW,PH,20);g.clip();
+ if(shot){const z=Math.min(CW/shot.width,PH/shot.height),w=mode?shot.width*z:CW,h=mode?shot.height*z:PH;g.drawImage(shot,R+(CW-w)/2,y+(PH-h)/2,w,h)}else{const n=pi.slice(0,ph.length),w=CW/Math.max(2,n.length);n.forEach((i,j)=>{const z=Math.min((w-24)/i.width,250/i.height),cx=R+CW/2+(j-(n.length-1)/2)*w;g.drawImage(i,cx-i.width*z/2,y+145-i.height*z/2,i.width*z,i.height*z);put1(g,ph[j].n,cx,y+310,26,w-12,JUA)})}g.restore();if(shot)box(R,y,CW,PH,20,null,'#b9c49f');
+ y=Math.max(l,y+PH)+30;let a=head('필요한 부품과 꽂을 칸',M,y),b=head('코딩 블록',R,y);
  for(const [p,q] of parts){box(M,a,CW,58,0,'#fff','#b9c49f');put1(g,p,M+18,a+31,28,200,JUA,'#2b3350','left');put1(g,q,M+240,a+31,28,240,DODUM,'#2b3350','left');a+=58}
  if(mine)a=para(mine,M,head('조립에 쓴 부품',M,a+24),CW,28);
  for(const [n,t] of cd){const x=R+n*26;g.font=`25px ${DODUM}`;const L=lines(g,t,W-M-x-28),h=L.length*34+16;box(x,b,W-M-x,h,10,B);L.forEach((s,i)=>put1(g,s,x+14,b+26+i*34,25,W-M-x-24,DODUM,'#2b3350','left'));b+=h+7}
@@ -462,7 +481,7 @@ async function drawPlan(){const me=++seq,K='#4f6b14',B='#edf7d2',nm=NAME.trim(),
 const btn=()=>{const b=el('[data-act=save]');b.disabled=!NAME.trim();b.textContent=NAME.trim()?'💾 기획서 저장하기':'이름을 쓰면 저장할 수 있어요';el('#msg').textContent='';el('#msg').className=''};
 function s5(){body(`<div><h1>발명 기획서가 완성됐어요!</h1><p class="lead">이름을 쓰고 저장하면 그림으로 간직할 수 있어요. 센서 숫자는 교실 밝기에 맞게 바꿔요.</p></div>
  <label class="f wide"><span>발명가 이름</span><input type="text" id="inv" maxlength="20" autocomplete="off" value="${esc(NAME)}" placeholder="여기에 이름을 써요"></label>
- <p class="soft">조립한 모습은 ‘5. 조립하기’에서 마지막으로 돌려 본 방향 그대로 들어가요.</p>
+ <p class="soft">${D.way!=='photo'?'조립한 모습은 ‘5. 조립하기’에서 마지막으로 돌려 본 방향 그대로 들어가요.':D.photo?'연습장에 그린 그림이 기획서에 들어갔어요.':'아직 그림 사진이 없어요. ‘5. 조립하기’에서 사진을 올리면 여기에 들어가요.'}</p>
  <div class="sv"><button class="btn go big" data-act="save"></button><p id="msg" aria-live="polite"></p><p class="mut">이름은 이 기기에 남지 않아요.</p></div><img id="pv" class="pvw" alt="">`);btn();drawPlan()}
 /* ---------- 키트로 3D 조립하기 ----------
    부품 크기·모양은 codiny-blueprint/src의 design.js(KIT, DIM)와 view.js(V3)를 빌드할 때 가져온다. 길이 1 = 구멍 1칸, y가 위.
@@ -601,10 +620,11 @@ function check3(){const bad=[],k=JSON.stringify(D),A=['led','servo','motor'];for
 
 on('click','step',i=>{D.step=+i;save();show();scrollTo(0,0)});on('click','prob',i=>{D.prob=PROB[i][1];save();show()});on('click','se',k=>{D.se=k;save();show()});
 on('click','ac',k=>{D.ac=D.ac.includes(k)?D.ac.filter(x=>x!==k):Object.keys(ACT).filter(x=>x===k||D.ac.includes(x));save();show()});
+on('click','way',k=>{D.way=k;save();show()});on('change','photo',(_,t)=>{setPhoto(t.files[0]);t.value=''});
 document.addEventListener('input',e=>{const t=e.target;if(t.id==='inv'){NAME=t.value;btn();drawPlan();return}if(t.id==='sl'){val_=+t.value;sim();return}if(['prob','say','name','good'].includes(t.id)){D[t.id]=t.value;save();const n=el('#nx');if(n)n.disabled=!can(D.step+1);if(t.id==='prob'){el('[data-step="1"]').disabled=!can(1)}}});
 const press=v=>e=>{if(e.target.id==='touch'){val_=v;sim()}};document.addEventListener('pointerdown',press(1));document.addEventListener('pointerup',()=>{if(el('#touch')){val_=0;sim()}});
 document.addEventListener('keydown',e=>{if(e.target.id==='touch'&&(e.code==='Space'||e.code==='Enter')){e.preventDefault();val_=1;sim()}});document.addEventListener('keyup',e=>{if(e.target.id==='touch'){val_=0;sim()}});
-on('click','act',a=>({luck(){D.prob=shuffle(PROB.filter(p=>p[1]!==D.prob))[0][1];save();show()},...ACT3,async save(){await drawPlan();await saveCanvas(CV,cleanName(`${D.name.trim()||'발명품'} 기획서 ${NAME}`));el('#msg').className='say ok';el('#msg').textContent=SAVED;cheer();confetti()},new(){if(confirm('지금 발명품을 지우고 새로 만들까요?')){D=NEW();NAME='';back3=[];save();show()}}}[a])());
+on('click','act',a=>({luck(){D.prob=shuffle(PROB.filter(p=>p[1]!==D.prob))[0][1];save();show()},async turnp(){const me=D,p=await shrink(D.photo,1);if(me!==D||!D.photo)return;D.photo=p;const ok=save();photoBox(ok?'':FULL,!ok)},delp(){if(confirm('올린 사진을 뺄까요?')){D.photo='';save();photoBox()}},...ACT3,async save(){await drawPlan();await saveCanvas(CV,cleanName(`${D.name.trim()||'발명품'} 기획서 ${NAME}`));el('#msg').className='say ok';el('#msg').textContent=SAVED;cheer();confetti()},new(){if(confirm('지금 발명품을 지우고 새로 만들까요?')){D=NEW();NAME='';back3=[];save();show()}}}[a])());
 show();V3.ready.then(()=>{if(D.step>3)show()}); // 센서 앞면 그림을 다 읽으면 한 번 더 그린다
 function checkAll(){const bad=[],k=JSON.stringify(D),ks=Object.keys(ACT);for(const s in SENSE)if(!SENSOR_ART[SENSE[s].p])bad.push('센서 그림 '+s);for(const a of ks)if(ACT[a].p&&!SENSOR_ART[ACT[a].p])bad.push('그림 '+a);for(const s in SENSE)for(let m=1;m<16;m++){D={...NEW(),prob:'x',se:s,ac:ks.filter((_,i)=>m>>i&1)};const c=code().map(x=>x[1]).join();if(/undefined/.test(c+speech()))bad.push(s+m);if(D.ac.includes('led')&&!c.includes('핀 0 로'))bad.push('끄기 '+s+m)}D=JSON.parse(k);return[...bad,...check3()]}
 
