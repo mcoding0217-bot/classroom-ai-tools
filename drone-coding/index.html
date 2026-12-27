@@ -29,6 +29,11 @@
   /* 상장: 미션 1~7을 모두 성공하면 켜진다 */
   .mchip.aw{background:#ffcb2e;border-color:#e3ab00;color:#3b2a00} .mchip.aw small{color:#3b2a00} .mchip.aw:hover:enabled{background:#ffd95f}
   .mchip.aw:disabled{background:#eef1f5;border:2px dashed #b9c6d3;color:#5b6b7d;cursor:not-allowed} .mchip.aw:disabled small{font-size:15px;font-weight:700;color:#b93a0a}
+  #nextOpen{margin-top:12px;min-height:44px;padding:8px 16px;border:2px solid #b9c6d3;border-radius:12px;background:#fff;color:var(--ink);font-size:15px;font-weight:700;cursor:pointer} #nextOpen[hidden]{display:none}
+  #next{border:0;border-radius:20px;padding:20px;width:min(92vw,480px);color:var(--ink);background:#fff} #next::backdrop{background:rgba(255,226,130,.75)}
+  #next h2{margin:0 0 10px;font-size:24px;line-height:1.3} #next p{margin:0 0 16px;font-size:17px;line-height:1.6} #next div{display:flex;flex-wrap:wrap;gap:10px}
+  #next button{min-height:46px;padding:8px 18px;border-radius:12px;border:2px solid #b9c6d3;background:#fff;color:var(--ink);font-size:16px;font-weight:700;cursor:pointer} #next #nextYes{border-color:#e3ab00;background:#ffcb2e;color:#3b2a00}
+  #nextOpen:focus-visible,#next button:focus-visible{outline:3px solid var(--blue-d);outline-offset:2px}
   #award{border:0;border-radius:20px;padding:20px;width:min(94vw,820px);max-height:96vh;color:var(--ink);background:#fff} #award::backdrop{background:rgba(255,226,130,.75)}
   #award h2{margin:0 0 10px;font-size:24px;line-height:1.3} #award canvas{display:block;width:auto;max-width:100%;max-height:58vh;margin:0 auto 14px;border-radius:10px}
   #award label{display:block;font-weight:700;margin-bottom:6px} #award .line{display:flex;flex-wrap:wrap;gap:10px}
@@ -166,6 +171,7 @@
       <p id="mGoal"></p>
       <div id="mStars"></div>
       <details><summary>💡 힌트 보기</summary><div id="mHint"></div></details>
+      <button type="button" id="nextOpen" hidden>👋 다음 친구 시작하기</button>
     </div>
   </div>
 
@@ -193,6 +199,11 @@
     <div class="line"><input id="awardName" maxlength="12" autocomplete="off" placeholder="이름"><button id="awardSave">💾 내 컴퓨터에 이미지 파일로 저장하기</button><button type="button" id="awardClose">닫기</button></div>
     <p id="awardMsg" role="status"></p>
   </form>
+</dialog>
+<dialog id="next" aria-labelledby="nextTitle">
+  <h2 id="nextTitle">다음 친구가 시작할까요?</h2>
+  <p>앞 친구가 모은 별과 만든 코드를 모두 지워요. 지우면 되돌릴 수 없으니, 상장을 먼저 저장했는지 확인해요.</p>
+  <div><button type="button" id="nextNo">그만두기</button><button type="button" id="nextYes">지우고 새로 시작</button></div>
 </dialog>
 <footer>만든 사람: 유지영 선생님</footer>
 
@@ -578,6 +589,18 @@
       document.body.append(a); a.click(); a.remove(); setTimeout(() => URL.revokeObjectURL(a.href), 20000);
       $('awardMsg').textContent = `상장을 이미지 파일로 저장했어요. 내 컴퓨터의 다운로드 폴더에서 “${a.download}”를 찾아보세요.`;
     }, 'image/png');
+  });
+
+  // 다음 친구 시작하기: 파일로 연 오프라인에서만 보인다 (온라인은 모음 사이트 첫 화면에 같은 버튼이 있다)
+  $('nextOpen').hidden = location.protocol !== 'file:';
+  $('nextOpen').addEventListener('click', () => $('next').showModal());
+  $('nextNo').addEventListener('click', () => $('next').close());
+  $('nextYes').addEventListener('click', () => {
+    let ok = true;
+    try { Object.keys(localStorage).filter(k => k.startsWith('drone-coding-')).forEach(k => localStorage.removeItem(k)); } catch(e){ ok = false; }
+    Object.keys(memo).forEach(k => delete memo[k]);
+    $('awardName').value = ''; $('awardMsg').textContent = ''; setMission(0); $('next').close();
+    toast(ok ? '새로 시작해요! 미션 1부터 도전해 봐요' : '기록을 지우지 못했어요. 창을 닫고 다시 열어 주세요', 3500);
   });
 
   // ---------- 미션 고르기 ----------
