@@ -106,7 +106,7 @@
   .lvA{display:flex;flex-direction:column;align-items:flex-start;min-height:44px;padding:8px 18px;border-radius:12px;border:2px solid #e3ab00;background:#ffcb2e;color:#3b2a00;font-family:inherit;text-align:left;line-height:1.2;cursor:pointer}
   .lvA b{font-size:16px} .lvA span{font-size:13px} .lvA:hover:enabled{background:#ffd95f} .lvA:focus-visible{outline:3px solid var(--blue-d);outline-offset:2px}
   .lvA:disabled{background:#eef1f5;border:2px dashed #b9c6d3;color:#5b6b7d;cursor:not-allowed}
-  .gold{border:2px solid #e3ab00;background:#ffcb2e;color:#3b2a00;border-radius:12px;min-height:46px;padding:8px 18px;font:700 16px/1.2 inherit;font-family:inherit;cursor:pointer}
+  .gold{border:2px solid #e3ab00;background:#ffcb2e;color:#3b2a00;border-radius:12px;min-height:46px;padding:8px 18px;font-family:inherit;font-size:17px;font-weight:700;line-height:1.2;cursor:pointer}
   .gold:hover:enabled{background:#ffd95f} .gold:disabled{background:#f1ead2;border-color:#ddd3b0;color:#756a4c;cursor:default}
   .gold:focus-visible,#award input:focus-visible,#award .ghost:focus-visible{outline:3px solid var(--blue-d);outline-offset:2px}
   #award,#next{border:0;border-radius:20px;padding:20px;width:min(94vw,820px);max-height:96vh;color:var(--ink);background:#fff} #award::backdrop,#next::backdrop{background:rgba(255,226,130,.75)}
@@ -240,7 +240,7 @@
   <canvas id="awardCv" width="1600" height="1130" role="img" aria-label="드론 조종의 신 상장 미리보기"></canvas>
   <form id="awardForm">
     <label for="awardName">상장에 넣을 이름을 써요</label>
-    <div class="line"><input id="awardName" maxlength="12" autocomplete="off" placeholder="이름"><button class="gold" id="awardSave" disabled>상장 저장하기</button><button type="button" class="ghost" id="awardClose">닫기</button></div>
+    <div class="line"><input id="awardName" maxlength="12" autocomplete="off" placeholder="이름"><button class="gold" id="awardSave">💾 내 컴퓨터에 이미지 파일로 저장하기</button><button type="button" class="ghost" id="awardClose">닫기</button></div>
     <p id="awardMsg" role="status"></p>
   </form>
 </dialog>
@@ -577,7 +577,7 @@
   }
   $a('awardOpen').addEventListener('click', openAward);
   $a('awardClose').addEventListener('click', () => award.close());
-  $a('awardName').addEventListener('input', () => { $a('awardSave').disabled = !cleanName(); $a('awardMsg').textContent = ''; drawAward(); awardFont(); });
+  $a('awardName').addEventListener('input', () => { $a('awardMsg').textContent = ''; drawAward(); awardFont(); });
   // 다음 친구 시작하기: 파일로 연 오프라인 연습장에만 보인다 (온라인은 모음 사이트 첫 화면에 같은 버튼이 있다)
   const nextDlg = $a('next');
   $a('nextOpen').hidden = location.protocol !== 'file:';
@@ -586,18 +586,19 @@
   $a('nextYes').addEventListener('click', () => {
     let ok = true;
     try { Object.keys(localStorage).filter(k => k.startsWith('drone-practice-best-')).forEach(k => localStorage.removeItem(k)); } catch(e){ ok = false; }
-    cleared.clear(); $a('awardName').value = ''; $a('awardSave').disabled = true; $a('awardMsg').textContent = ''; drawAward();
+    cleared.clear(); $a('awardName').value = ''; $a('awardMsg').textContent = ''; drawAward();
     history.replaceState(null, '', '#level-1'); setLevel(1); showAward(); nextDlg.close();
     toast(ok ? '새로 시작해요! 레벨 1부터 도전해 봐요' : '기록을 지우지 못했어요. 창을 닫고 다시 열어 주세요', 3500);
   });
   $a('awardForm').addEventListener('submit', async e => {
-    e.preventDefault(); const nm = cleanName(); if (!nm) return;
+    e.preventDefault(); const nm = cleanName();
+    if (!nm){ $a('awardMsg').textContent = '이름을 먼저 써 주세요.'; $a('awardName').focus(); return; }
     await awardFont();
     $a('awardCv').toBlob(b => {
       if (!b){ $a('awardMsg').textContent = '저장하지 못했어요. 다시 눌러 주세요.'; return; }
       const a = document.createElement('a'); a.href = URL.createObjectURL(b); a.download = `드론조종의신_상장_${nm.replace(/[\\/:*?"<>|]/g,'')}.png`;
       document.body.append(a); a.click(); a.remove(); setTimeout(() => URL.revokeObjectURL(a.href), 20000);
-      $a('awardMsg').textContent = '상장을 그림 파일로 저장했어요. 다운로드 폴더를 확인해요.';
+      $a('awardMsg').textContent = `상장을 이미지 파일로 저장했어요. 내 컴퓨터의 다운로드 폴더에서 “${a.download}”를 찾아보세요.`;
     }, 'image/png');
   });
   function resetLevel(){
