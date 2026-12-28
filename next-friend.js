@@ -2,7 +2,7 @@
    새 사이트를 만들면 저장 이름을 KEYS에 넣는다 (끝이 *이면 앞부분이 같은 것 모두). 선생님 도구 기록은 넣지 않는다. */
 (()=>{
   const KEYS=['ad-shorts-photos-v1','ad-shorts-v1','ai-cube-v1','ai-teach-v1','altino-drive-v1','altino-mission-*','cat-fish-steps-v1','codiny-mission-v1','codiny-sensor-v1','cpp-ai-buddy-v1','cpp-editor-v1','cube333-v1','cube-mission-easy','cube-mission-hard','drone-coding-*','drone-mission-stars','drone-practice-best-*','goodsPrompt.v1','hpp-v1','my-font-letter-v1','game-ingredients-v1','posterPrompt.v1','pp-drafts-v1','pygame-image-prompt-v1','python-ai-buddy-v2','python-editor-v1','shorts4-v1','shorts4-v2','space-bomb-steps-v1','storybook-v1','vibe-bomb-v1','vibe-jump-v1','vibe-mole-v1','webtoon4-v1',
-    'lesson-altino-track-v1','lesson-cube-daily-v1','lesson-drone-license-v1','lesson-help-desk-v1','lesson-invention-studio-v1','lesson-future-car-v1','lesson-codiny-pair-v1','lesson-cube-pair-v1','lesson-python-bug-v1','lesson-drone-bug-v1','lesson-altino-bug-v1','lesson-ai-detective-v1'];
+    'lesson-altino-track-v1','lesson-cube-daily-v1','lesson-drone-license-v1','lesson-help-desk-v1','lesson-invention-studio-v1','lesson-future-car-v1','lesson-codiny-pair-v1','lesson-cube-pair-v1','lesson-python-bug-v1','lesson-drone-bug-v1','lesson-altino-bug-v1','lesson-ai-detective-v1','lesson-music-lab-v1','lesson-music-art-v1','lesson-music-bach-v1'];
   const DBS=['storybook-imgs','webtoon4-imgs'];
   const mine=k=>KEYS.some(p=>p.endsWith('*')?k.startsWith(p.slice(0,-1)):k===p);
   const found=()=>{try{return Object.keys(localStorage).filter(mine)}catch(e){return[]}};
