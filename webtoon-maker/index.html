@@ -410,7 +410,7 @@ const sheetPrompt=()=>['4컷 웹툰에 나올 인물의 설정 그림을 먼저 
 const promptAll=()=>[`"${S.title||'나의 4컷 웹툰'}"라는 4컷 웹툰에 쓸 그림 4장을 부탁해요.`,
   '모두 세로로 조금 긴 2:3 비율(1024×1536)로, 한 번에 한 장씩 그려 주세요. 먼저 1컷만 그리고, 제가 "다음"이라고 하면 다음 컷을 그려 주세요.',
   `그림 스타일: ${STYLES[S.style]||S.style} 스타일.`,`주인공: ${S.hero||'(주인공 모습을 적어 주세요)'}. 4장 모두 주인공의 생김새, 옷, 색을 똑같이 그려 주세요.`,...castLine(),
-  ...S.cuts.map((c,i)=>`${i+1}컷(${ROLES[i][0]}): ${c.scene||'(장면을 적어 주세요)'}${c.say.trim()?` / 대사 "${c.say.trim()}"에 어울리는 표정`:''}`),
+  ...S.cuts.map((c,i)=>`${i+1}컷(${ROLES[i][0]}): ${c.scene||'(장면을 적어 주세요)'}${c.say.trim()?` / 대사 "${c.say.trim()}"에 어울리는 표정`:''}${c.think.trim()?` / 속마음 "${c.think.trim()}"이 드러나는 얼굴`:''}`),
   '말풍선을 붙일 수 있게 그림 위쪽은 배경만 조금 여유 있게 비워 주세요.','모든 그림은 빈 여백이나 테두리 없이 화면 전체를 꽉 채워 주세요.',
   '그림 안에 글자, 말풍선, 효과음 글자, 칸 테두리는 넣지 마세요.','그림 파일 이름은 순서대로 01.png, 02.png, 03.png, 04.png로 저장해 주세요. (파일 이름은 그림 안에 쓰지 마세요)'].join('\n');
 
@@ -878,8 +878,8 @@ function renderPanel(){
   }else if(tab===4){
     h=`<h2>그림 프롬프트를 복사해요</h2><p class="help">그림 스타일을 고르고 프롬프트를 복사해 AI 이미지 스튜디오의 <b>그림만 만들기</b>에 붙여 넣으세요. 말풍선과 글자는 ⑥번에서 직접 붙이니까 그림에는 넣지 않아요.</p>
     <div class="chips">${Object.keys(STYLES).map(n=>`<button class="chip" type="button" data-style="${esc(n)}" aria-pressed="${S.style===n}">${esc(n)}</button>`).join('')}</div>
-    ${pbox('sheet','먼저 주인공 설정 그림 (선택)',sheetPrompt(),'<p class="note" style="margin:6px 0 0">주인공의 앞·옆·뒤 모습과 표정을 먼저 그려 두면 4컷에서 주인공이 훨씬 똑같이 나와요. AI 이미지 스튜디오에서 이 그림을 먼저 만들고, 이어서 아래 추천 프롬프트를 붙여 넣어요.</p>',130)}
-    ${pbox('all','4장 차례로 (추천)',promptAll(),'',200)}
+    ${pbox('sheet','<span class="step">1</span>주인공 설정 그림을 먼저 만들어요',sheetPrompt(),'<p class="note" style="margin:6px 0 0">주인공의 앞·옆·뒤 모습과 표정을 먼저 그려 두면 4컷에서 주인공이 훨씬 똑같이 나와요. AI 이미지 스튜디오에서 이 그림을 먼저 만들고, 이어서 아래 <b>4장 차례로</b>를 붙여 넣어요.</p>',130)}
+    ${pbox('all','<span class="step">2</span>4장 차례로',promptAll(),'',200)}
     <ol class="flow" style="margin-top:12px">
       <li><b>통째로 붙여 넣어요</b>AI 이미지 스튜디오가 네 컷으로 나누고, 버튼을 한 번 누르면 차례로 그려요.</li>
       <li><b>ChatGPT에서 할 때는</b>1컷 그림이 나온 뒤 같은 대화창에 "다음"을 세 번 보내요.</li>
@@ -1074,8 +1074,10 @@ function placeFiles(list){
   const fs=[...list].filter(isImg);if(!fs.length)return;
   const num=f=>{const m=f.name.replace(/\.[^.]*$/,'').match(/(?:^|\D)0?([1-4])(?=\D|$)/);return m?+m[1]-1:-1};
   const sorted=[...fs].sort((a,b)=>a.name.localeCompare(b.name,undefined,{numeric:true})),used=new Set(),plan=[];
-  sorted.forEach(f=>{const n=num(f);if(n>=0&&!used.has(n)){used.add(n);plan.push([n,f])}});
-  sorted.filter(f=>!plan.some(p=>p[1]===f)).forEach(f=>{for(let n=0;n<4;n++)if(!used.has(n)){used.add(n);plan.push([n,f]);break}});
+  /* 01.png and 01 (1).png: the newest one wins, so old downloads do not come back */
+  [...sorted].sort((a,b)=>b.lastModified-a.lastModified).forEach(f=>{const n=num(f);if(n>=0&&!used.has(n)){used.add(n);plan.push([n,f])}});
+  const base=f=>f.name.replace(/\.[^.]*$/,'').replace(/ ?\(\d+\)$/,'');
+  sorted.filter(f=>!plan.some(p=>base(p[1])===base(f))).forEach(f=>{for(let n=0;n<4;n++)if(!used.has(n)){used.add(n);plan.push([n,f]);break}});
   plan.forEach(([n,f])=>loadImg(n,f));
 }
 document.addEventListener('change',e=>{const t=e.target;
