@@ -1197,7 +1197,7 @@ $('aiBtn').onclick=async()=>{
   let q=`나는 파이썬 Pygame Zero로 "고양이 생선 먹기" 게임을 단계별로 만들고 있는 학생이야.\n\n[지금 단계] ${S.step+1}단계 ${s.title}: ${s.desc}\n\n[내 코드]\n\`\`\`python\n${code.value.replace(/\s+$/,'')}\n\`\`\``;
   if(lastRun&&lastRun.err&&lastRun.code===code.value)q+=`\n\n[실행했더니 나온 오류]\n${lastRun.err.short||lastRun.err.msg||'게임이 멈춤'}`;
   q+='\n\n[부탁]\n정답 코드는 보여 주지 마. 내가 스스로 고칠 수 있도록 어디를 살펴보면 되는지 힌트를 한 단계만 줘.';
-  try{await navigator.clipboard.writeText(q);toast('질문을 복사했어요! ChatGPT나 Claude 입력창에 Ctrl+V로 붙여 넣으세요.');}catch(e){toast('복사가 안 됐어요.');}
+  try{await navigator.clipboard.writeText(q);toast('질문을 복사했어요! AI 이미지 스튜디오의 "답변만 받기"에 Ctrl+V로 붙여 넣으세요.');}catch(e){toast('복사가 안 됐어요.');}
 };
 
 /* =============== 시작 =============== */

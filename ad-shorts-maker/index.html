@@ -603,7 +603,7 @@ function renderPanel(){
     <div class="pbox" style="margin-top:0"><div class="ih"><h3>방법 1 · 재료로 바로 초안 만들기</h3></div>
     <p class="note" style="margin:4px 0 10px">①번 재료로 네 장면의 장면·움직임·대사·자막 뼈대를 만들어 줘요. 고른 사진은 그대로 남아요.</p>
     <button class="b hot" type="button" id="gen">이 재료로 광고 초안 만들기</button><p class="toast" id="mgen" aria-live="polite"></p></div>
-    <div class="pbox"><div class="ih"><h3>방법 2 · ChatGPT나 Gemini에게 대본 부탁하기</h3><button class="copy" type="button" data-copy="story">복사</button></div>
+    <div class="pbox"><div class="ih"><h3>방법 2 · AI에게 대본 부탁하기</h3><button class="copy" type="button" data-copy="story">복사</button></div>
     <textarea readonly id="pstory" aria-label="광고 대본 프롬프트">${esc(storyPrompt())}</textarea><p class="toast" id="mstory" aria-live="polite"></p>
     <p class="note">AI의 답을 복사해 아래 칸에 붙여 넣으면, 마음에 드는 대본을 골라 장면 칸에 자동으로 나눠 넣어요.${P.length?' AI가 고른 사진 번호도 장면에 들어가요.':''}</p>
     <textarea id="paste" aria-label="AI 답 붙여 넣기" placeholder="제목: …&#10;장면 1 설명: …&#10;움직임: …&#10;대사: …&#10;자막: …" style="min-height:110px">${esc(S.paste||'')}</textarea>
@@ -893,7 +893,7 @@ function placeFiles(list){
 
 function copyText(id,b){
   const ta=$('#p'+id),msg=$('#m'+id);
-  const where=id==='story'?'ChatGPT나 Gemini에':'Flow에';
+  const where=id==='story'?'AI 이미지 스튜디오의 "답변만 받기"에':'Flow에';
   const done=ok=>{
     b.textContent=ok?'복사됨!':'Ctrl+C';
     if(msg)msg.textContent=ok?`복사했어요! ${where} 붙여 넣으세요.`:'글이 선택됐어요. 키보드에서 Ctrl+C를 눌러 복사하세요.';

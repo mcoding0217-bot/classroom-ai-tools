@@ -930,7 +930,7 @@ async function copyText(t){
 }
 function toast(t){const el=$('toast');el.textContent=t;el.classList.add('show');clearTimeout(toast.t);toast.t=setTimeout(()=>el.classList.remove('show'),2400);}
 function countAI(){S.ai[S.cur]=(S.ai[S.cur]||0)+1;save();}
-$('copyBtn').onclick=async()=>{if(await copyText($('prompt').value)){countAI();toast('복사했어요! AI 입력창에 Ctrl+V로 붙여 넣으세요.');}else toast('복사가 안 됐어요. 질문 칸을 직접 선택해 복사해 주세요.');};
+$('copyBtn').onclick=async()=>{if(await copyText($('prompt').value)){countAI();toast('복사했어요! AI 이미지 스튜디오의 "답변만 받기"에 Ctrl+V로 붙여 넣으세요.');}else toast('복사가 안 됐어요. 질문 칸을 직접 선택해 복사해 주세요.');};
 document.querySelectorAll('[data-open]').forEach(b=>b.onclick=async()=>{
   const ok=await copyText($('prompt').value);if(ok)countAI();
   window.open(b.dataset.open,'_blank','noopener');

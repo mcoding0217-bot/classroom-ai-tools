@@ -233,7 +233,7 @@ footer{text-align:center;color:var(--mut);font-size:14px;padding:0 16px 30px}
           <textarea class="say" id="ans" style="min-height:76px" aria-describedby="ansHelp" placeholder="예) 한 번에 한 마리만, 잡으면 바로 숨어."></textarea>
           <p class="mut" id="ansHelp" style="margin:6px 0 0">여기에 쓴 답은 내 부탁에 저절로 더해져요. 다 썼으면 아래 단추로 완성된 질문을 복사하세요.</p></div></div>
         <button class="big ask" type="button" id="askBtn">📋 질문 복사하기</button>
-        <p class="mut" style="margin-top:12px">내 게임 조건과 지금 코드는 질문에 저절로 붙어요. 복사한 다음 AI를 열어 <b>Ctrl+V</b>로 붙여 넣으세요.</p>
+        <p class="mut" style="margin-top:12px">내 게임 조건과 지금 코드는 질문에 저절로 붙어요. 복사한 다음 AI 이미지 스튜디오의 <b>답변만 받기</b>에 <b>Ctrl+V</b>로 붙여 넣으세요.</p>
         <div class="btns" style="margin-top:0"><a class="ghost" href="https://chatgpt.com/" target="_blank" rel="noopener">ChatGPT 열기</a><a class="ghost" href="https://gemini.google.com/" target="_blank" rel="noopener">Gemini 열기</a><a class="ghost" href="https://claude.ai/new" target="_blank" rel="noopener">Claude 열기</a></div>
         <details id="pvBox"><summary>AI에게 보내는 질문 전체 보기</summary><pre class="box" id="pv"></pre></details>
       </div>
@@ -1435,7 +1435,7 @@ async function ask(quick){
     if(miss.length){nudged=sayKey()+v;toast(`“${miss.join('”, “')}” 재료가 비었어요. 채우면 AI가 더 잘 알아들어요. 이대로 보내려면 한 번 더 누르세요.`);
       if(!free)$('bx'+d.findIndex((_,i)=>!(b[i]||'').trim())).focus();else $('say').focus();return;}
   }
-  if(await copy(prompt_())){S.log.push(`${cur().short} · ${{make:'만들어 줘',fix:'고쳐 줘',tell:'설명해 줘'}[mode]}: ${v.replace(/\s+/g,' ')}`);S.log=S.log.slice(-60);save();toast('질문을 복사했어요. AI 입력창에 Ctrl+V로 붙여 넣으세요.');}
+  if(await copy(prompt_())){S.log.push(`${cur().short} · ${{make:'만들어 줘',fix:'고쳐 줘',tell:'설명해 줘'}[mode]}: ${v.replace(/\s+/g,' ')}`);S.log=S.log.slice(-60);save();toast('질문을 복사했어요. AI 이미지 스튜디오의 "답변만 받기"에 Ctrl+V로 붙여 넣으세요.');}
   else{$('pvBox').open=true;toast('저절로 복사되지 않았어요. 아래 질문 전체를 직접 복사해 주세요.');}
 }
 $('askBtn').onclick=()=>ask();
