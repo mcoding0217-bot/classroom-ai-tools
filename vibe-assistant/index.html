@@ -345,14 +345,14 @@ ${OUT()}`;
  return`지금 만든 비서에 기능을 추가해 줘.
 
 [추가할 기능]
-${feats().map((f,k)=>`${f.id==='own'?fname(f):f.pk?f.n:f.n+': '+f.s}\n${li([f.pk&&t(f.pk.w)&&'언제: '+t(f.pk.w),f.pk&&t(f.pk.h)&&'어떻게: '+t(f.pk.h),S.lay.some(o=>o.id==='f'+(k+1))&&'놓을 곳: 기능 자리 '+(k+1),...f.r.map(r=>t(S.r[r[0]])&&r[4]+': '+t(S.r[r[0]]))])}`.trim()).join('\n\n')||'(6단계에서 기능을 골라 주세요)'}
+${feats().map((f,k)=>`${f.id==='own'?fname(f):f.pk?f.n:f.n+': '+f.s}\n${li([f.pk&&t(f.pk.w)&&'언제: '+t(f.pk.w),f.pk&&t(f.pk.h)&&'어떻게: '+t(f.pk.h),S.lay.some(o=>o.id==='f'+(k+1))&&'놓을 곳: 기능 자리 '+(k+1),...f.r.map(r=>t(S.r[r[0]])&&r[4]+': '+t(S.r[r[0]]))])}`.trim()).join('\n\n')||li(t(S.more[1]).split('\n'))||'(어떤 기능을 넣을지 아직 고르지 않았어요)'}
 ${cx?`
 [특별한 규칙]
 - 만약: ${t(S.cif)}
 - 그러면: ${t(S.cthen)}
 `:''}
 [조건]
-${li(['브라우저를 껐다 켜도 기록이 남아 있게 localStorage에 저장하기','날짜는 한국 시간 기준으로 계산하기',t(S.tone)&&'비서 말투는 그대로: '+t(S.tone),t(S.wx)&&'이렇게 되면 싫어: '+t(S.wx),'지금 있는 화면 구성은 그대로 두기',...COMMON,'바뀐 부분만 말고 처음부터 끝까지 전체 코드로 만들기'])}${extra(1)}
+${li(['브라우저를 껐다 켜도 기록이 남아 있게 localStorage에 저장하기','날짜는 한국 시간 기준으로 계산하기',t(S.tone)&&'비서 말투는 그대로: '+t(S.tone),t(S.wx)&&'이렇게 되면 싫어: '+t(S.wx),'지금 있는 화면 구성은 그대로 두기',...COMMON,'바뀐 부분만 말고 처음부터 끝까지 전체 코드로 만들기'])}${feats().length?extra(1):''}
 
 ${OUT()}
 그다음 내가 직접 시험해 볼 방법을 순서대로 알려 줘.`}
@@ -361,10 +361,10 @@ const PT=['첫 화면 프롬프트','기능 넣기 프롬프트'];
 const CH=[['내가 정한 자리에 부품이 있어요','말투가 내가 정한 것과 같아요','창을 좁게 줄여도 글자가 안 잘려요'],['기능이 내 규칙대로 움직여요','파일로 저장해 껐다 켜도 기록이 남아 있어요','빈칸이나 이상한 값을 넣어도 괜찮아요']];
 function missing(i){const m=[];
  if(i===0){if(!t(S.p[0]))m.push(['내 불편함',2]);if(!t(S.name))m.push(['비서 이름',2]);if(!t(S.tone))m.push(['말투',2]);if(S.lay.length<3)m.push(['화면 구성',3])}
- if(i===1){if(!feats().length)m.push(['추가할 기능',5]);if(S.f.includes('own')&&!t(S.own))m.push(['내 기능 설명',5]);if(rules().some(o=>!t(S.r[o.r[0]])))m.push(['기능 규칙',5])}
+ if(i===1){if(!feats().length&&!t(S.more[1]))m.push(['추가할 기능',5]);if(S.f.includes('own')&&!t(S.own))m.push(['내 기능 설명',5]);if(rules().some(o=>!t(S.r[o.r[0]])))m.push(['기능 규칙',5])}
  return m}
 const TERMS=[['HTML','웹페이지의 뼈대를 만드는 글. 비서 파일 이름이 index.html인 까닭이에요.'],['CSS','색, 크기, 자리처럼 모양을 꾸미는 글이에요.'],['자바스크립트','버튼을 누르면 움직이게 하는 코드예요.'],['localStorage','브라우저 안의 작은 서랍. 껐다 켜도 기록이 남아요.'],['SVG','코드로 그리는 그림이에요. 그림 파일이 없어도 돼요.'],['라이브러리','남이 만들어 둔 코드 묶음이에요. 없어도 되니 빼 달라고 해요.'],['API 키','유료 서비스를 여는 비밀 열쇠예요. 파일에 넣으면 남이 볼 수 있어요.']];
-const mode=i=>S.mode[i]==='me'?'me':'auto';
+const mode=i=>i===0&&S.mode[0]==='me'?'me':'auto';
 const ptext=i=>{if(mode(i)==='auto')return prompt(i);let v=t(S.edit[i]);if(v&&i===0)v+='\n\n'+CHARSRC();return v&&!v.includes('index.html')?v+'\n\n'+OUT():v};
 /* ①쓰기 ②보내기 */
 /* 지금 보는 칸. 세 칸은 모두 화면에 있고 하나만 보인다 */
@@ -380,12 +380,12 @@ const sendBox=(btn,msg,paper,o={})=>`<ol class="send"><li><b class="t">1. 여기
 /* 접어 두는 칸. 화면을 다시 그려도 펼친 것은 그대로 */
 const folds=new Set(),fold=(k,h,x)=>`<details class="card fold" data-fold="${k}" ${folds.has(k)?'open':''}><summary>${h}</summary>${x}</details>`;
 document.addEventListener('toggle',e=>{const k=e.target.dataset?.fold;if(k&&e.target.isConnected)e.target.open?folds.add(k):folds.delete(k)},true);
-const inList=i=>`<ul class="in">${(i?[['기능',feats().map(fname).join(', '),5],['규칙',(n=>n?n+'개 정했어요':'')(rules().filter(o=>t(S.r[o.r[0]])).length),5]]:[['내 불편함',t(S.p[0]),2],['비서 이름',t(S.name),2],['말투',t(S.tone),2],['화면 구성',S.lay.length?`부품 ${S.lay.length}개`:'',3]]).map(x=>`<li><b>${x[0]}</b><span>${x[1]?esc(x[1]):'<span class="mut">아직 없어요</span>'}</span><button class="opt" data-go="${x[2]}">${x[1]?'바꾸기':'쓰러 가기'}</button></li>`).join('')}</ul>`;
-const pbox=i=>{const me=mode(i)==='me';return[`<div class="opts"><button class="opt" data-mode="auto" data-i="${i}" aria-pressed="${!me}">내 답을 모아 만들기</button><button class="opt" data-mode="me" data-i="${i}" aria-pressed="${me}">처음부터 내가 쓰기</button></div>
+const inList=()=>`<ul class="in">${[['내 불편함',t(S.p[0]),2],['비서 이름',t(S.name),2],['말투',t(S.tone),2],['화면 구성',S.lay.length?`부품 ${S.lay.length}개`:'',3]].map(x=>`<li><b>${x[0]}</b><span>${x[1]?esc(x[1]):'<span class="mut">아직 없어요</span>'}</span><button class="opt" data-go="${x[2]}">${x[1]?'바꾸기':'쓰러 가기'}</button></li>`).join('')}</ul>`;
+const pbox=i=>{const me=mode(i)==='me';return[`${i?"":`<div class="opts"><button class="opt" data-mode="auto" data-i="${i}" aria-pressed="${!me}">내 답을 모아 만들기</button><button class="opt" data-mode="me" data-i="${i}" aria-pressed="${me}">처음부터 내가 쓰기</button></div>`}
  ${me?`<p>누가 쓰는지, 비서의 모습과 말투, 화면이나 기능, 지켜야 할 조건을 모두 내 말로 써 보세요.</p>
- <textarea data-e="${i}" rows="9" aria-label="${PT[i]}" placeholder="AI에게 부탁할 말을 직접 써 보세요">${esc(S.edit[i])}</textarea>${i?exBox():''}
+ <textarea data-e="${i}" rows="9" aria-label="${PT[i]}" placeholder="AI에게 부탁할 말을 직접 써 보세요">${esc(S.edit[i])}</textarea>
  <details><summary>빠진 것이 없는지 스스로 확인하기</summary>${WR.map((c,j)=>`<label class="chk"><input type="checkbox" data-c="w${i}-${j}" ${S.chk['w'+i+'-'+j]?'checked':''}><span>${c}</span></label>`).join('')}</details>`
- :`<h3 style="margin-top:16px">프롬프트에 들어갈 내 답</h3>${inList(i)}
+ :`${i?'':`<h3 style="margin-top:16px">프롬프트에 들어갈 내 답</h3>${inList()}`}
  ${i?exBox():''}<label class="f" for="more${i}">${i?'더 넣을 기능 (넣은 문장을 내 생각대로 고쳐 쓰세요)':'더 부탁하고 싶은 말'}</label><textarea id="more${i}" data-more="${i}" rows="${i?5:3}" maxlength="900" placeholder="${i?'위에서 고르거나 직접 써요. 예: 숙제를 끝내면 색종이가 날리게 해 줘':'예: 비서를 누르면 눈을 깜빡이게 해 줘'}">${esc(S.more[i])}</textarea>`}
  ${znext(1,'다 썼어요. AI에게 요청하기')}`,
  sendBox(`<button class="big" data-copy-p="${i}">프롬프트 복사하기</button>`,'<p id="pmsg" role="status"></p>',`<div class="paper" id="pv${i}" tabindex="0">${esc(ptext(i))||'아직 쓴 것이 없어요.'}</div>`,{wait:i?'첫 화면에 이어서 만들어 줘요. <b>다시 처음부터</b>는 누르지 말아요.':'',after:`<details><summary>어려운 말 풀이</summary>${TERMS.map(x=>`<p><b>${x[0]}</b> ${x[1]}</p>`).join('')}</details>`})]};
@@ -538,7 +538,7 @@ let xq={},xg=0,xn='',xT=0;
 const demo=n=>XD[n]?`<div class="xd" data-xd="${esc(n)}">${XD[n](xq[n]??={})}</div>`:'';
 function xgo(n,v){const e=$$('[data-xd]').find(x=>x.dataset.xd===n);if(!e)return;e.innerHTML=XD[n](xq[n]??={},v);if(xq[n].on){clearInterval(xT);xT=setInterval(()=>{const y=$$('[data-xd]').find(x=>x.dataset.xd===n);if(!y||!xq[n]?.on){clearInterval(xT);return}y.innerHTML=XD[n](xq[n],'tick')},120)}}
 /* 7단계: 고른 예시를 학생이 고쳐 쓸 수 있게 한 줄로 넣는다 */
-const xbox=()=>mode(1)==='me'?'edit':'more',xline=a=>`${a[0]}: ${a[1]} ${a[2]}`,xhas=n=>(S[xbox()][1]||'').split('\n').some(l=>l.trim().startsWith(n+':'));
+const xline=a=>`${a[0]}: ${a[1]} ${a[2]}`,xhas=n=>(S.more[1]||'').split('\n').some(l=>l.trim().startsWith(n+':'));
 const exBox=()=>`<div id="xbox"></div>`;
 function drawX(){const e=$('#xbox');if(!e)return;const G=ADD[xg][1],a=G.find(x=>x[0]===xn)||G[0];xn=a[0];const on=xhas(xn);
  e.innerHTML=`<h3 style="margin-top:22px">어떤 기능을 더 넣을까? 눌러서 먼저 해 봐요</h3><p>${t(S.p[0])?`내 불편함 <b>"${esc(t(S.p[0]))}"</b>에 도움이 될 기능을 찾아봐요. `:''}<b>3개까지</b> 넣을 수 있고, 안 넣어도 괜찮아요.</p>
@@ -772,7 +772,7 @@ button { background: gold; border-radius: 14px; }</pre><p class="mut">CSS를 더
  ${feats().length?`<h3 style="margin-top:22px">나만의 특별한 규칙 (더 하고 싶을 때)</h3><div class="rule"><p class="hint">콩이는 "시험이 7일 안이면" 공부 계획을 먼저 보여 줬어요.</p>
  <label for="i-cif">만약</label>${inp('cif','어떤 일이 생기면',120)}<label for="i-cthen" style="margin-top:10px">그러면</label>${inp('cthen','비서가 무엇을 한다',120)}</div>`:''}</section>
  <div>${side()}${S.f.length?`<div class="card" style="margin-top:18px"><h3>상황을 눌러 시험하기</h3><div class="opts">${rules().map(o=>`<button class="opt" data-sit="${o.r[0]}" aria-pressed="${sit===o.r[0]}">${o.r[3]}</button>`).join('')}</div></div>`:''}</div></div>`,
-()=>`<section class="card"><h2>비서에 기능을 넣어요</h2><p>6단계에서 정한 기능과 규칙을 AI에게 부탁해요.</p></section>${zones([...pbox(1),runner(1)])}`,
+()=>`<section class="card"><h2>비서에 기능을 넣어요</h2><p>${feats().length?`6단계에서 정한 기능(${esc(feats().map(fname).join(', '))})은 이미 들어 있어요. 더 넣고 싶은 것만 골라요.`:'넣고 싶은 기능을 골라 AI에게 부탁해요.'}</p></section>${zones([...pbox(1),runner(1)])}`,
 ()=>{const ai=meetTab()==='ai';return`<section class="card" ${ai?'id="runbox"':''}><h2>${esc(nm())} 미리 만나기</h2><p>내 비서를 진짜처럼 써 보세요. 숙제를 넣고, 버튼을 누르고, 하루를 보내면서 <b>내 규칙대로 말하는지</b> 확인해요.</p>
  <div class="opts"><button class="opt" data-tab="my" aria-pressed="${!ai}">내 설계로 만나기</button><button class="opt" data-tab="ai" aria-pressed="${ai}">AI가 만든 비서 만나기</button></div>
  ${ai?`<details ${t(S.code)?'':'open'}><summary>${t(S.code)?'새 비서 불러오기':'비서 불러오기'}</summary>${loader()}</details><p id="cmsg" role="status">${t(S.code)?'':'AI가 만든 비서를 불러오면 여기에서 바로 써 볼 수 있어요.'}</p><button class="opt" id="tofix" hidden>이 오류를 고치기 단계로 가져가기</button><div id="cut"></div><div id="pv" class="tall"></div><div class="vers" id="vers" hidden></div>`
@@ -805,6 +805,7 @@ function drawSheet(){const e=$('#sheet');if(!e)return;e.style.setProperty('--c',
  const row=[['내 불편함',t(S.p[0])],['성격과 말투',[t(S.char),t(S.tone)].filter(Boolean).join(' / ')],['기능',feats().map(fname).join(', ')],['내가 정한 규칙',R],['기획안에서 고른 기능',[S.pk.map(x=>x.n).join(', '),t(S.pkw)&&'고른 이유: '+t(S.pkw)].filter(Boolean).join('\n')],['특별한 규칙',t(S.cif)&&t(S.cthen)?`만약 ${t(S.cif)}\n그러면 ${t(S.cthen)}`:''],['써 보고 느낀 점',t(S.fix)],['만든 과정',S.vers.filter(v=>t(v.m)).map(v=>v.n+'번: '+t(v.m)).join('\n')],['고친 문제',t(S.diff)],['바이브코딩으로 배운 것',[SKILLS.filter(k=>k[3]()).map(k=>k[0]).join(', '),t(S.learn)].filter(Boolean).join('\n')],['자랑스러운 점',t(S.proud)]];
  e.innerHTML=`<div class="top"><div class="face">${me(false)}</div><div><h2>${esc(nm())}</h2><div>${esc(t(S.hello))}</div>${mk?`<div class="mut">만든 사람: ${esc(mk)}</div>`:''}</div></div><dl>${row.map(([a,b])=>`<dt>${a}</dt><dd>${b?esc(b):'<span class="mut">아직 쓰지 않았어요</span>'}</dd>`).join('')}<dt>화면 구성</dt><dd>${S.lay.length?`<div class="board mini">${board(1)}</div>${t(S.why)?esc(t(S.why)):''}`:'<span class="mut">아직 쓰지 않았어요</span>'}</dd></dl>`;drawCert()}
 function render(top){
+ if(S.mode[1]==='me'){if(t(S.edit[1]))S.more[1]=[t(S.more[1]),t(S.edit[1])].filter(Boolean).join('\n');S.edit[1]='';S.mode[1]='auto';save()}
  $('#steps').innerHTML=STEPS.map((s,i)=>`<button data-go="${i}" ${i===S.step?'aria-current="step"':''}><small>${i+1}</small>${s}</button>`).join('');
  $('#main').innerHTML=skillBar()+V[S.step]()+`<div class="nav">${S.step?`<button class="opt" data-go="${S.step-1}">이전</button>`:'<span></span>'}<span class="todo" id="todo"></span>${S.step<10?`<button class="big" data-go="${S.step+1}">다음: ${STEPS[S.step+1]}</button>`:''}</div>`;
  if(S.step===0)drawKong();drawSide();drawSheet();drawMk();drawLay();drawVer();drawMeet();drawAsk();drawX();if(S.step===10)setApp(wn());if(S.step===8&&S.wk==='look')loadFonts();if((S.step===7&&meetTab()==='ai'||[4,6,8].includes(S.step))&&t(S.code))runNow();drawCut();drawNav();
@@ -987,7 +988,7 @@ document.addEventListener('click',e=>{const b=e.target.closest('button');if(!b)r
  case'plc':if(!planReady())break;sent(planPrompt());copy(planPrompt(),b);$('#plmsg1').textContent='복사했어요! 이제 AI 창작 스튜디오에 붙여 넣어요.';break;
  case'plex':S.plan=PLANEX;$('#pltx').value=PLANEX;
  case'plgo':{const P=readPlans(S.plan),m=$('#plmsg');m.className='warn';if(!t(S.plan)){m.textContent='AI가 준 답을 먼저 붙여 넣어 주세요.';$('#pltx').focus();break}if(!P.length){m.textContent='기획안을 찾지 못했어요. 2번의 프롬프트를 다시 복사해 보내고, "기획안 1:"부터 끝까지 복사해 주세요.';break}S.plans=P;keepPk();save();render();$('#plcard').scrollIntoView();break}
- case'xadd':{const k=xbox(),a=ADDS.find(x=>x[0]===xn),L=(S[k][1]||'').split('\n').filter(l=>t(l)),on=xhas(xn);if(!on&&ADDS.filter(x=>xhas(x[0])).length>2){$('#xmsg').className='warn';$('#xmsg').textContent='벌써 3개를 넣었어요. 너무 많으면 AI가 준 코드가 잘릴 수 있어요. 나머지는 9단계에서 더해요.';break}S[k][1]=(on?L.filter(l=>!l.trim().startsWith(xn+':')):[...L,xline(a)]).join('\n');save();const e=$(k==='edit'?'[data-e="1"]':'#more1');e.value=S[k][1];$('#pv1').textContent=ptext(1)||'아직 쓴 것이 없어요.';drawX();$('#xadd').focus({preventScroll:true});$('#xmsg').textContent=on?'프롬프트에서 뺐어요.':'넣었어요! 글 칸에서 내 생각대로 고쳐 보세요.';break}
+ case'xadd':{const a=ADDS.find(x=>x[0]===xn),L=(S.more[1]||'').split('\n').filter(l=>t(l)),on=xhas(xn);if(!on&&ADDS.filter(x=>xhas(x[0])).length>2){$('#xmsg').className='warn';$('#xmsg').textContent='벌써 3개를 넣었어요. 너무 많으면 AI가 준 코드가 잘릴 수 있어요. 나머지는 9단계에서 더해요.';break}S.more[1]=(on?L.filter(l=>!l.trim().startsWith(xn+':')):[...L,xline(a)]).join('\n');save();$('#more1').value=S.more[1];$('#pv1').textContent=prompt(1);drawX();$('#xadd').focus({preventScroll:true});$('#xmsg').textContent=on?'프롬프트에서 뺐어요.':'넣었어요! 글 칸에서 내 생각대로 고쳐 보세요.';break}
  case'wno':S.redo=1;S.re=['',''];save();render();$('#re-0').scrollIntoView({block:'center'});$('#re-0').focus({preventScroll:true});break;
  case'wok':{const n=pure(S.code),v=S.vers.find(v=>v.c===n);if(v&&!t(v.m))v.m=S.wt.slice(0,60);S.redo=0;S.re=['',''];S.err='';S.fixs=[];S.adds=[];S.lk='';S.free='';S.wp='';S.wt='';S.wg='';zs[8]=0;save();render(true);pop();break}
  case'sapp':openApp();break;
@@ -1001,7 +1002,7 @@ document.addEventListener('input',e=>{const x=e.target,d=x.dataset;
  else if(d.kx){K.hw[d.kx].x=x.checked?1:0;drawKong();return}
  for(const[k,a]of[['tone',TONES],['mood',MOODS]])if(d.k===k)$$(`[data-pick=${k}]`).forEach((y,i)=>y.setAttribute('aria-pressed',a[i]===S[k]));
  if(d.k==='mypart')drawLay();
- save();if(d.more==='1'||d.e==='1')drawX();drawSide();drawSheet();drawNav();drawAsk();if($('#wpn'))$('#wpn').textContent=wn();if($('#plp'))$('#plp').textContent=planPrompt()});
+ save();if(d.more==='1')drawX();drawSide();drawSheet();drawNav();drawAsk();if($('#wpn'))$('#wpn').textContent=wn();if($('#plp'))$('#plp').textContent=planPrompt()});
 
 /* 부품 끌어 옮기기 (손가락도 됨) */
 let drag=null,dragged=false;
