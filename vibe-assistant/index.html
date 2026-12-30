@@ -66,7 +66,6 @@ iframe.pv{width:100%;height:520px;border:2px solid var(--line);border-radius:14p
 .part{border:2px solid var(--c);border-radius:10px;background:#fff5d2;color:var(--ink);font:15px/1.2 Jua,sans-serif;padding:2px;cursor:grab;touch-action:none;z-index:1;overflow:hidden}
 .part.on{background:var(--yel);outline:3px solid #e07a00}
 .board.mini{grid-template-rows:repeat(6,38px);max-width:240px;margin:0}.mini .part{font-size:12px;display:grid;place-items:center;text-align:center}.mini .cell{border-width:1px}
-.ses{display:inline-block;font:15px Jua,sans-serif;background:#dff3e6;border-radius:10px;padding:2px 10px;margin-bottom:6px}
 /* 콩이 */
 .kong{display:grid;grid-template-columns:150px minmax(0,1fr);gap:16px;align-items:center}
 @media(max-width:560px){.kong{grid-template-columns:1fr;text-align:center}}
@@ -155,8 +154,7 @@ const SavePage=(()=>{
 const $=(q,r=document)=>r.querySelector(q),$$=(q,r=document)=>[...r.querySelectorAll(q)];
 const esc=s=>String(s??'').replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
 const KEY='vibe-assistant-2';
-/* [이름, 몇 차시, 걸리는 분] 한 차시 45분 기준 */
-const STEPS=[['비서 체험',1,5],['비서 정하기',1,10],['화면 구성',1,12],['첫 화면 만들기',1,18],['AI에게 질문',2,10],['기능과 규칙',2,8],['기능 만들기',2,14],['고치기',2,8],['설계서',2,5]];
+const STEPS=['비서 체험','비서 정하기','화면 구성','첫 화면 만들기','AI에게 질문','기능과 규칙','기능 만들기','고치기','설계서'];
 const COLORS=[['초록','#17794f'],['파랑','#2468c9'],['주황','#c25a00'],['분홍','#c2387a'],['보라','#7a4cc4'],['청록','#0b7a86']];
 const SHAPES=['콩','로봇','고양이','구름'];
 const TONES=['친한 친구처럼 반말로','다정한 선배처럼','공손한 집사처럼 높임말로','열정 넘치는 코치처럼','엉뚱한 개그맨처럼'];
@@ -379,8 +377,8 @@ function drawSheet(){const e=$('#sheet');if(!e)return;e.style.setProperty('--c',
  const row=[['내 불편함',t(S.p[0])],['성격과 말투',[t(S.char),t(S.tone)].filter(Boolean).join(' / ')],['기능',feats().map(fname).join(', ')],['내가 정한 규칙',R],['내가 AI에게 한 질문',Object.values(S.q).filter(q=>t(q.q)).slice(0,3).map(q=>t(q.q)+(t(q.a)?'\n→ 고른 것: '+t(q.a):'')).join('\n')],['특별한 규칙',t(S.cif)&&t(S.cthen)?`만약 ${t(S.cif)}\n그러면 ${t(S.cthen)}`:''],['고친 문제',t(S.diff)],['자랑스러운 점',t(S.proud)]];
  e.innerHTML=`<div class="top"><div class="face">${face(S.shape,col())}</div><div><h2>${esc(nm())}</h2><div>${esc(t(S.hello))}</div>${mk?`<div class="mut">만든 사람: ${esc(mk)}</div>`:''}</div></div><dl>${row.map(([a,b])=>`<dt>${a}</dt><dd>${b?esc(b):'<span class="mut">아직 쓰지 않았어요</span>'}</dd>`).join('')}<dt>화면 구성</dt><dd>${S.lay.length?`<div class="board mini">${board(1)}</div>${t(S.why)?esc(t(S.why)):''}`:'<span class="mut">아직 쓰지 않았어요</span>'}</dd></dl>`}
 function render(top){
- $('#steps').innerHTML=STEPS.map((s,i)=>`<button data-go="${i}" ${i===S.step?'aria-current="step"':''}><small>${s[1]}차시 ${s[2]}분</small>${i+1}. ${s[0]}</button>`).join('');
- $('#main').innerHTML=(S.step===0||S.step===4?`<span class="ses">${S.step?'2차시: AI에게 물어보고 기능 넣기':'1차시: 비서를 설계하고 첫 화면 만들기'}</span>`:'')+V[S.step]()+`<div class="nav">${S.step?`<button class="opt" data-go="${S.step-1}">이전</button>`:'<span></span>'}${S.step<8?`<button class="big" data-go="${S.step+1}">${S.step===3?'2차시 시작: ':'다음: '}${STEPS[S.step+1][0]}</button>`:''}</div>`;
+ $('#steps').innerHTML=STEPS.map((s,i)=>`<button data-go="${i}" ${i===S.step?'aria-current="step"':''}><small>${i+1}단계</small>${s}</button>`).join('');
+ $('#main').innerHTML=V[S.step]()+`<div class="nav">${S.step?`<button class="opt" data-go="${S.step-1}">이전</button>`:'<span></span>'}${S.step<8?`<button class="big" data-go="${S.step+1}">다음: ${STEPS[S.step+1]}</button>`:''}</div>`;
  if(S.step===0)drawKong();drawSide();drawSheet();drawLay();askTip();
  if(top){scrollTo(0,0);const n=$('#steps'),b=$('[aria-current]',n);n.scrollLeft=b.offsetLeft-n.offsetLeft-20}}
 const go=n=>{S.step=n;save();render(true)};
