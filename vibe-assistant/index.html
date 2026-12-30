@@ -89,7 +89,7 @@ html.stay :is(header,footer,main,#steps,#page-qr){display:none!important}
 #stay .ph{position:fixed;top:12px;width:390px;height:min(740px,calc(100dvh - 24px));background:#fff;border:3px solid var(--main);border-radius:24px;overflow:hidden;display:flex;flex-direction:column}
 #stay .right{right:12px}#stay .left{left:12px}
 #stay iframe{flex:1;border:0;width:100%;background:#fff}#stay .load{flex:1;padding:24px;overflow:auto}
-#stay .bar{display:flex;gap:6px;align-items:center;padding:4px 8px;background:var(--soft);border-top:1px solid var(--line);font-size:14px}#stay .bar span{flex:1;overflow:hidden;white-space:nowrap;text-overflow:ellipsis}#stay .bar button{min-height:34px;font-size:14px;padding:2px 10px;border-radius:9px;white-space:nowrap}
+#stay .bar{display:flex;gap:6px;align-items:center;padding:4px 8px;background:var(--soft);border-bottom:1px solid var(--line);font-size:14px}#stay .bar span{font:20px Jua,sans-serif;color:var(--main);flex:1;overflow:hidden;white-space:nowrap;text-overflow:ellipsis}#stay .bar button{min-height:34px;font-size:14px;padding:2px 10px;border-radius:9px;white-space:nowrap}
 @media(max-width:600px){#stay .ph{inset:0;width:auto;height:auto;border:0;border-radius:0}}
 /* 비서 미리 만나기 */
 .meet{border:7px solid var(--c);border-radius:30px;padding:12px;background:#fff;max-width:520px;margin:14px auto;display:grid;grid-template-columns:repeat(4,minmax(0,1fr));grid-auto-rows:minmax(64px,auto);gap:8px}
@@ -117,6 +117,7 @@ html.stay :is(header,footer,main,#steps,#page-qr){display:none!important}
 .d{font:16px Jua,sans-serif;background:var(--soft);border-radius:10px;padding:2px 10px;white-space:nowrap}.d.hot{background:#ffe0d9;color:#8f2015}
 .add{display:grid;grid-template-columns:1fr 130px auto;gap:8px}@media(max-width:560px){.add{grid-template-columns:1fr}}
 .two{display:grid;grid-template-columns:1fr 1fr;gap:18px}@media(max-width:800px){.two{grid-template-columns:1fr}}
+.wprev{display:flex;justify-content:space-between;align-items:center;max-width:390px;border:2px solid var(--line);border-radius:12px 12px 0 0;background:#eef7f0;padding:8px 14px;margin:6px 0 18px}.wprev b{font:18px Jua,sans-serif;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.wprev span{flex:none;color:var(--mut);letter-spacing:4px}
 /* 설계서 */
 .sheet{background:#fff;border:4px solid var(--c);border-radius:20px;padding:24px}
 .tall iframe.pv{height:680px}
@@ -227,7 +228,7 @@ const F=[HW,
  {id:'menu',n:'메뉴 뽑기',d:'고민될 때 하나를 골라 줘요.',s:'고를 것을 여러 개 적어 두면 그중 하나를 무작위로 뽑아 주기',r:[['me1','방금 나온 것이 또 나와도 될까? 뽑고 나서 뭐라고 할까?','무작위로 뽑으면 같은 것이 연달아 나올 수도 있어요.','하나를 뽑음','뽑기 규칙은']]},
  {id:'mood',n:'기분 응원',d:'오늘 기분에 맞춰 말해 줘요.',s:'오늘 기분을 고르면 기분에 맞는 말을 해 주고 날짜별로 기록하기',r:[['md1','속상하다고 하면 비서가 뭐라고 할까?','힘내라는 말이 늘 도움이 될까요? 내가 듣고 싶은 말을 써요.','속상한 날','속상한 기분을 고르면']]},
  {id:'own',n:'내가 생각한 기능',d:'목록에 없는 기능을 직접 정해요.',s:'',r:[['ow1','이 기능은 언제, 어떻게 움직여야 할까?','무엇을 누르면 무엇이 나오는지 차례대로 써요.','내 기능을 씀','이 기능의 규칙은']]}];
-const blank=()=>({step:0,p:[''],main:0,wish:'',name:'',shape:0,color:0,tone:'',char:'',hello:'',voice:false,f:[],own:'',r:{},cif:'',cthen:'',edit:{},chk:{},lay:[],mypart:'',first:'',why:'',mood:'',m:null,tab:'',fix:'',mode:{},more:{},vers:[],vn:0,played:0,met:0,chg:0,on:0,got:0,look:{...LOOK},pl2:1,wa:'',wn:'',wd:'',wx:'',plan:'',plans:[],pk:[],pkw:'',give:'file',wk:'fix',adds:[],fixs:[],lk:'',wp:'',wt:'',wg:'',wf:0,free:'',loc:0,redo:0,re:['',''],wkn:0,fx:{k:1,font:0,bg:0},log:[],fixN:0,learn:'',cmp:-1,err:'',code:'',diff:'',proud:''});
+const blank=()=>({step:0,p:[''],main:0,wish:'',name:'',shape:0,color:0,tone:'',char:'',hello:'',voice:false,f:[],own:'',r:{},cif:'',cthen:'',edit:{},chk:{},lay:[],mypart:'',first:'',why:'',mood:'',m:null,tab:'',fix:'',mode:{},more:{},wname:'',vers:[],vn:0,played:0,met:0,chg:0,on:0,got:0,look:{...LOOK},pl2:1,wa:'',wn:'',wd:'',wx:'',plan:'',plans:[],pk:[],pkw:'',give:'file',wk:'fix',adds:[],fixs:[],lk:'',wp:'',wt:'',wg:'',wf:0,free:'',loc:0,redo:0,re:['',''],wkn:0,fx:{k:1,font:0,bg:0},log:[],fixN:0,learn:'',cmp:-1,err:'',code:'',diff:'',proud:''});
 let S=blank();try{const o=JSON.parse(localStorage.getItem(KEY));if(o&&!o.pl2&&o.step>0)o.step++;if(o){S={...S,...o,pl2:1,look:{...LOOK,...o.look}};if(o.ad?.id>=0&&!o.adds)S.adds=[o.ad];if(o.bug>=0&&!o.fixs)S.fixs=[{id:o.bug,a:o.b||['','','']}];if(o.pt!==undefined&&typeof o.edit?.[2]==='string'&&o.edit[2].trim()&&!S.free)S.free=o.edit[2];for(const k of['ad','bug','b','pt','like','ask'])delete S[k]}}catch{}
 if(!(S.step>=0&&S.step<STEPS.length))S.step=STEPS.length-1;
 /* 자리가 모자라면 오래된 버전부터 지우고 다시 저장한다 */
@@ -721,10 +722,12 @@ button { background: gold; border-radius: 14px; }</pre><p class="mut">CSS를 더
  <section class="card"><h3>발표는 이 순서로</h3><p>1. 나는 이런 점이 불편해서 비서를 만들기로 했어요.<br>2. 바이브코딩을 배워서, AI에게 이렇게 부탁했어요. (내가 쓴 프롬프트 한 문장 읽기)<br>3. 처음에는 이렇게 나왔는데, 이렇게 고쳤어요. (버전 보관함에서 처음 것과 지금 것 보여 주기)<br>4. 이 규칙과 화면은 내가 이런 이유로 정했어요.<br>5. 바이브코딩을 해 보니 이런 것을 알게 됐어요.</p></section>`,
 ()=>`<section class="card" id="runbox"><h2>완성한 ${esc(nm())}, 화면에 켜 둬요</h2><p>휴대폰만 한 비서 창을 화면 구석에 켜 두고, 다른 일을 하면서 함께 써요.</p>
  ${t(S.code)?'':'<div class="note">먼저 AI가 만든 비서 파일을 불러와 주세요.</div>'}<div class="btns"><button class="${t(S.code)?'opt':'big'}" id="pickf">${t(S.code)?'다른 index.html 불러오기':'index.html 불러오기'}</button><input type="file" id="hf" accept=".html,.htm,.txt" hidden></div><p id="cmsg" role="status"></p>
- ${t(S.code)?`<h3>어디에 켤까요?</h3><div class="btns"><button class="big" data-stay="left">왼쪽 위에 켜기</button><button class="big" data-stay="right">오른쪽 위에 켜기</button>${window.documentPictureInPicture?'<button class="big y" id="staytop">다른 창보다 항상 위에 켜기</button>':''}</div><p id="smsg" role="status"></p>`:''}
+ ${t(S.code)?`<h3 class="no"><i>1</i>창 이름 정하기</h3><label class="f" for="i-wname">비서 창 맨 위에 나올 이름</label>${inp('wname',nm(),20)}<p class="mut">비워 두면 비서 이름(${esc(nm())})이 나와요.</p><div class="wprev" aria-hidden="true"><b id="wpn">${esc(wn())}</b><span>— □ ✕</span></div>
+ <h3 class="no"><i>2</i>비서 켜기</h3><p>앱으로 켜면 <b>사이트 주소 없이 내가 정한 이름만</b> 나와요. 바탕 화면에 아이콘도 생겨요.</p><div class="btns"><button class="big" id="sapp">이름만 나오게 앱으로 켜기</button></div><p id="smsg" role="status"></p>
+ <details><summary>설치하지 않고 켜기</summary><p>브라우저가 안전을 위해 창 위쪽에 사이트 주소를 함께 보여 줘요. 이 주소는 지울 수 없어요. 정한 이름은 창 안의 맨 위에 나와요.</p><div class="btns"><button class="opt" data-stay="left">왼쪽 위에 켜기</button><button class="opt" data-stay="right">오른쪽 위에 켜기</button>${window.documentPictureInPicture?'<button class="opt" id="staytop">다른 창보다 항상 위에 켜기</button>':''}</div></details>`:''}
  <p class="mut">비서에 적은 내용은 이 기기에만 남아요. 함께 쓰는 컴퓨터라면 끝날 때 맨 아래 "처음부터 다시 하기"를 눌러 지워 주세요.</p></section>
- <section class="card"><h2>태블릿에서 켜 두기</h2><p>1. 태블릿으로 이 사이트를 열고, 이 단계에서 index.html을 불러와요.<br>2. "왼쪽 위에 켜기"나 "오른쪽 위에 켜기"를 누르면 새 화면의 그쪽에 휴대폰 크기로 나와요.<br>3. 그 화면에서 브라우저 메뉴의 <b>홈 화면에 추가</b>를 누르면 다음부터 아이콘으로 열 수 있어요. 처음 열 때 파일을 한 번 더 고를 수도 있어요.<br>4. 다른 앱과 함께 보려면 태블릿의 <b>화면 나누기</b>를 써요.</p></section>
- <section class="card"><h2>컴퓨터에서 앱처럼 쓰기</h2><p>크롬이나 엣지 메뉴에서 이 사이트를 <b>앱으로 설치</b>하면 바탕 화면 아이콘으로 비서만 열 수 있어요. 비서 창이 켜져 있는 동안에는 화면이 저절로 꺼지지 않게 해요. 창을 닫으면 비서도 쉬어요.</p></section>`];
+ <section class="card"><h2>태블릿에서 켜 두기</h2><p>1. 태블릿으로 이 사이트를 열고, 이 단계에서 index.html을 불러와요.<br>2. 창 이름을 정하고 "설치하지 않고 켜기"에서 "왼쪽 위에 켜기"나 "오른쪽 위에 켜기"를 누르면 휴대폰 크기로 나와요.<br>3. 그 화면에서 브라우저 메뉴의 <b>홈 화면에 추가</b>를 누르면 다음부터 아이콘으로 열 수 있고, 주소 없이 내 이름만 나와요. 처음 열 때 파일을 한 번 더 고를 수도 있어요.<br>4. 다른 앱과 함께 보려면 태블릿의 <b>화면 나누기</b>를 써요.</p></section>
+ <section class="card"><h2>앱을 지우고 싶을 때</h2><p>비서 창 위쪽의 점 세 개를 누르고 <b>제거</b>를 골라요. 함께 쓰는 컴퓨터라면 수업이 끝날 때 지워 주세요. 이름을 바꾸고 싶으면 앱을 지우고 새 이름으로 다시 만들어요. 비서 창이 켜져 있는 동안에는 화면이 저절로 꺼지지 않게 해요.</p></section>`];
 function drawSheet(){const e=$('#sheet');if(!e)return;e.style.setProperty('--c',col());
  const mk=t($('#mk')?.value),R=rules().filter(o=>t(S.r[o.r[0]])).map(o=>`${o.r[3]}: ${t(S.r[o.r[0]])}`).join('\n');
  const row=[['내 불편함',t(S.p[0])],['성격과 말투',[t(S.char),t(S.tone)].filter(Boolean).join(' / ')],['기능',feats().map(fname).join(', ')],['내가 정한 규칙',R],['기획안에서 고른 기능',[S.pk.map(x=>x.n).join(', '),t(S.pkw)&&'고른 이유: '+t(S.pkw)].filter(Boolean).join('\n')],['특별한 규칙',t(S.cif)&&t(S.cthen)?`만약 ${t(S.cif)}\n그러면 ${t(S.cthen)}`:''],['써 보고 느낀 점',t(S.fix)],['만든 과정',S.vers.filter(v=>t(v.m)).map(v=>v.n+'번: '+t(v.m)).join('\n')],['고친 문제',t(S.diff)],['바이브코딩으로 배운 것',[SKILLS.filter(k=>k[3]()).map(k=>k[0]).join(', '),t(S.learn)].filter(Boolean).join('\n')],['자랑스러운 점',t(S.proud)]];
@@ -732,7 +735,7 @@ function drawSheet(){const e=$('#sheet');if(!e)return;e.style.setProperty('--c',
 function render(top){
  $('#steps').innerHTML=STEPS.map((s,i)=>`<button data-go="${i}" ${i===S.step?'aria-current="step"':''}><small>${i+1}단계</small>${s}</button>`).join('');
  $('#main').innerHTML=skillBar()+V[S.step]()+`<div class="nav">${S.step?`<button class="opt" data-go="${S.step-1}">이전</button>`:'<span></span>'}<span class="todo" id="todo"></span>${S.step<10?`<button class="big" data-go="${S.step+1}">다음: ${STEPS[S.step+1]}</button>`:''}</div>`;
- if(S.step===0)drawKong();drawSide();drawSheet();drawMk();drawLay();drawVer();drawMeet();drawAsk();if(S.step===8&&S.wk==='look')loadFonts();if((S.step===7&&meetTab()==='ai'||S.step===8)&&t(S.code))runNow();drawCut();drawNav();
+ if(S.step===0)drawKong();drawSide();drawSheet();drawMk();drawLay();drawVer();drawMeet();drawAsk();if(S.step===10)setApp(wn());if(S.step===8&&S.wk==='look')loadFonts();if((S.step===7&&meetTab()==='ai'||S.step===8)&&t(S.code))runNow();drawCut();drawNav();
  if(top){scrollTo(0,0);const n=$('#steps'),b=$('[aria-current]',n);n.scrollLeft=b.offsetLeft-n.offsetLeft-20}}
 /* 버튼이 없는 화면에서도 지금 코드를 실행한다 */
 function runNow(){const x=$('#run');if(x)return x.click();const b=document.createElement('button');b.id='run';b.hidden=true;$('#main').append(b);b.click();b.remove()}
@@ -794,6 +797,7 @@ async function openWork(f){if(!f)return;let r=null;if(f.size<2e7)try{r=readWork(
  if(!r)return wkMsg('이 파일은 작업 파일이 아니에요. "작업 저장하기"로 만든, 이름이 "작업.json"으로 끝나는 파일을 골라 주세요. AI가 준 index.html은 5단계나 7단계에서 불러와요.',1);
  pend=r;if(!begun())return putWork();
  wkMsg(`<b>${esc(t(r.work.name)||'이름 없는 비서')}</b> 작업을 불러올까요?${r.at?' ('+r.at+'에 저장)':''} 지금 화면에 있는 작업은 지워져요.<div class="btns"><button class="big" id="wkyes">불러오기</button><button class="opt" id="wkno">그만두기</button></div>`)}
+document.addEventListener('change',e=>{if(e.target.id==='i-wname')setApp(wn())});
 document.addEventListener('change',e=>{if(e.target.id==='wkf'){openWork(e.target.files[0]);e.target.value=''}});
 async function loadFile(f){if(!f||!$('#runbox'))return;const m=$('#cmsg');m.className='warn';if($('#tofix'))$('#tofix').hidden=true;
  if(!/\.(html?|txt)$/i.test(f.name)){m.textContent='index.html처럼 이름이 .html로 끝나는 파일을 골라 주세요. 압축 파일(zip)이면 먼저 압축을 풀어요.';return}
@@ -807,20 +811,30 @@ document.addEventListener('drop',e=>{if($('#runbox')&&e.dataTransfer?.files.leng
 const STAY=new URLSearchParams(location.search).has('stay'),SK='vibe-assistant-stay',PW=390;
 const rec=()=>{try{return JSON.parse(localStorage.getItem(SK))||{}}catch{return{}}},setRec=o=>{try{localStorage.setItem(SK,JSON.stringify({...rec(),...o}));return true}catch{return false}};
 const spot=side=>({left:Math.round((screen.availLeft||0)+(side==='left'?0:screen.availWidth-PW-16)),top:screen.availTop||0,h:Math.min(720,screen.availHeight-80)});
-const keepMine=side=>setRec({code:pure(S.code),name:nm(),...(side?{side}:{})});
+/* 창 이름: 앱으로 설치한 창에는 주소 대신 이 이름만 나온다. 보통 창의 주소는 브라우저가 지우지 못하게 한다 */
+const wn=()=>t(S.wname)||nm();
+let ask2=null,appN='';
+addEventListener('beforeinstallprompt',e=>{e.preventDefault();ask2=e});
+addEventListener('appinstalled',()=>{ask2=null;const m=$('#smsg');S.on=1;save();drawNav();if(m){m.className='';m.textContent='앱으로 만들었어요! 바탕 화면이나 시작 메뉴의 "'+appN+'" 아이콘을 누르면 언제든 켜져요.'}});
+function setApp(n){if(n===appN)return;appN=n;ask2=null;const u=x=>new URL(x,location.href.split(/[?#]/)[0]).href,go='./?stay=1&n='+encodeURIComponent(n);
+ const m={name:n,short_name:n,lang:'ko',id:u(go),start_url:u(go),scope:u('./'),display:'standalone',background_color:'#e6f6ec',theme_color:'#e6f6ec',icons:[192,512].map(z=>({src:u(`icon-${z}.png`),sizes:`${z}x${z}`,type:'image/png'}))};
+ $('link[rel=manifest]').href='data:application/manifest+json,'+encodeURIComponent(JSON.stringify(m));$('meta[name=apple-mobile-web-app-title]').content=n}
+async function openApp(){const m=$('#smsg');if(!codeCheck())return;m.className='warn';if(!keepMine()){m.textContent='이 브라우저에 저장하지 못했어요. 시크릿 창이 아닌지 확인해 주세요.';return}
+ if(!ask2){m.innerHTML=`설치 창을 바로 열지 못했어요. 이렇게 해 보세요.<br>1. 이미 만들었다면 바탕 화면이나 시작 메뉴에서 <b>${esc(wn())}</b> 아이콘을 눌러요.<br>2. 처음이라면 주소창 오른쪽의 <b>설치 아이콘</b>을 누르거나, 크롬 메뉴(점 세 개)의 <b>전송, 저장, 공유</b>에서 <b>페이지를 앱으로 설치</b>를 골라요.<br>3. 크롬이나 엣지가 아니거나 설치가 막힌 컴퓨터라면 아래의 왼쪽 위나 오른쪽 위에 켜기를 써요.`;return}
+ const e=ask2;ask2=null;e.prompt();const c=await e.userChoice;if(c.outcome!=='accepted'){m.textContent='설치를 그만뒀어요. 다시 하려면 이 페이지를 새로 고침해 주세요.'}}
+const keepMine=side=>setRec({code:pure(S.code),name:wn(),...(side?{side}:{})});
 function openStay(side){const m=$('#smsg');if(!codeCheck())return;m.className='warn';if(!keepMine(side)){m.textContent='이 브라우저에 저장하지 못했어요. 시크릿 창이 아닌지 확인해 주세요.';return}
  const a=spot(side),w=open('?stay=1','vibe-assistant-stay',`popup,width=${PW},height=${a.h},left=${a.left},top=${a.top}`);
  if(!w){m.textContent='창이 막혔어요. 주소창 오른쪽의 팝업 차단 표시를 눌러 허용한 다음 다시 눌러 주세요.';return}
  try{w.moveTo(a.left,a.top);w.focus()}catch{}S.on=1;save();drawNav();m.className='';m.textContent='비서를 켰어요! 창 위쪽을 잡고 끌면 자리를 옮길 수 있어요.'}
 async function openTop(){const m=$('#smsg');if(!codeCheck())return;keepMine();
- try{const w=await documentPictureInPicture.requestWindow({width:PW,height:Math.min(720,screen.availHeight-80)}),f=w.document.createElement('iframe');w.document.title=nm();w.document.body.style.margin=0;f.src=new URL('?stay=top',location.href).href;f.style.cssText='border:0;width:100vw;height:100vh;display:block';w.document.body.append(f);S.on=1;save();drawNav();m.className='';m.textContent='비서가 다른 창보다 위에 떠 있어요. 원하는 구석으로 끌어 놓으세요. 이 사이트를 닫으면 함께 닫혀요.'}
+ try{const w=await documentPictureInPicture.requestWindow({width:PW,height:Math.min(720,screen.availHeight-80)}),f=w.document.createElement('iframe');w.document.title=wn();w.document.body.style.margin=0;f.src=new URL('?stay=top',location.href).href;f.style.cssText='border:0;width:100vw;height:100vh;display:block';w.document.body.append(f);S.on=1;save();drawNav();m.className='';m.textContent='비서가 다른 창보다 위에 떠 있어요. 원하는 구석으로 끌어 놓으세요. 이 사이트를 닫으면 함께 닫혀요.'}
  catch{m.className='warn';m.textContent='이 브라우저에서는 열지 못했어요. 왼쪽 위나 오른쪽 위에 켜기를 써 주세요.'}}
 let lock;async function wake(){try{if(document.visibilityState==='visible'&&(!lock||lock.released))lock=await navigator.wakeLock.request('screen')}catch{}}
-function stayPage(){const R=rec(),box=$('#stay')||document.body.appendChild(Object.assign(document.createElement('div'),{id:'stay'}));document.documentElement.classList.add('stay');document.title=R.name||'내 비서';
+function stayPage(){const R=rec(),box=$('#stay')||document.body.appendChild(Object.assign(document.createElement('div'),{id:'stay'}));document.documentElement.classList.add('stay');document.title=R.name||'내 비서';setApp(R.name||'내 비서');
  const top=new URLSearchParams(location.search).get('stay')==='top';
- box.innerHTML=`<div class="ph ${R.side==='left'?'left':'right'}">${R.code?'':`<div class="load"><h2>내 비서를 불러와요</h2><p>완성한 <b>index.html</b>을 한 번만 골라 주세요. 다음부터는 바로 나와요.</p><button class="big" id="spick">index.html 불러오기</button><p id="serr" class="warn" role="status"></p></div>`}
- <div class="bar"><span id="sbar">${esc(R.name||'내 비서')}</span>${top?'':'<button class="opt" data-side="left">왼쪽</button><button class="opt" data-side="right">오른쪽</button>'}${R.code?'<button class="opt" id="spick">바꾸기</button>':''}<input type="file" id="sf" accept=".html,.htm,.txt" hidden></div></div>`;
- if(R.code){const f=document.createElement('iframe');f.title=R.name||'내 비서';f.setAttribute('sandbox','allow-scripts allow-forms allow-modals allow-downloads');f.srcdoc=doc(R.code,R.data||{});$('.ph',box).prepend(f)}wake()}
+ box.innerHTML=`<div class="ph ${R.side==='left'?'left':'right'}"><div class="bar"><span id="sbar">${esc(R.name||'내 비서')}</span>${top?'':'<button class="opt" data-side="left">왼쪽</button><button class="opt" data-side="right">오른쪽</button>'}${R.code?'<button class="opt" id="spick">바꾸기</button>':''}<input type="file" id="sf" accept=".html,.htm,.txt" hidden></div>${R.code?'':`<div class="load"><h2>내 비서를 불러와요</h2><p>완성한 <b>index.html</b>을 한 번만 골라 주세요. 다음부터는 바로 나와요.</p><button class="big" id="spick">index.html 불러오기</button><p id="serr" class="warn" role="status"></p></div>`}</div>`;
+ if(R.code){const f=document.createElement('iframe');f.title=R.name||'내 비서';f.setAttribute('sandbox','allow-scripts allow-forms allow-modals allow-downloads');f.srcdoc=doc(R.code,R.data||{});$('.ph',box).append(f)}wake()}
 const own=()=>!!opener||matchMedia('(display-mode: standalone)').matches&&!matchMedia('(pointer: coarse)').matches;
 function moveSide(side){setRec({side});const p=$('#stay .ph');p.classList.toggle('left',side==='left');p.classList.toggle('right',side!=='left');if(own()){const a=spot(side);try{if(innerWidth>600)resizeTo(PW+16,a.h+40);moveTo(a.left,a.top)}catch{}}}
 if(STAY){addEventListener('message',e=>{const f=$('#stay iframe');if(!f||e.source!==f.contentWindow)return;const d=e.data;if(d?.vaLS&&typeof d.vaLS==='object'&&rec().code)setRec({data:d.vaLS});else if(typeof d?.vaErr==='string'){$('#sbar').textContent='오류: '+d.vaErr;$('#sbar').title=d.vaErr}});
@@ -828,7 +842,7 @@ if(STAY){addEventListener('message',e=>{const f=$('#stay iframe');if(!f||e.sourc
  document.addEventListener('visibilitychange',wake);document.addEventListener('pointerdown',wake);
  document.addEventListener('change',async e=>{if(e.target.id!=='sf')return;const f=e.target.files[0];if(!f)return;const c=/\.(html?|txt)$/i.test(f.name)&&f.size<3e6?pure(await f.text()):'';
   if(!/<[a-z!]/i.test(c)){const m=$('#serr')||$('#sbar');m.textContent='이름이 .html로 끝나는 비서 파일을 골라 주세요.';return}
-  const n=/<title[^>]*>([^<]{1,40})/i.exec(c);if(setRec({code:c,name:n?new DOMParser().parseFromString(n[1],'text/html').body.textContent.trim():'내 비서'}))stayPage()})}
+  const n=/<title[^>]*>([^<]{1,40})/i.exec(c);if(setRec({code:c,name:rec().name||(n?new DOMParser().parseFromString(n[1],'text/html').body.textContent.trim():'내 비서')}))stayPage()})}
 /* ── 누르기, 쓰기 ── */
 let sure=0;
 document.addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;const d=b.dataset;
@@ -898,6 +912,7 @@ document.addEventListener('click',e=>{const b=e.target.closest('button');if(!b)r
  case'popgo':pop();break;
  case'wno':S.redo=1;S.re=['',''];save();render();$('#re-0').scrollIntoView({block:'center'});$('#re-0').focus({preventScroll:true});break;
  case'wok':{const n=pure(S.code),v=S.vers.find(v=>v.c===n);if(v&&!t(v.m))v.m=S.wt.slice(0,60);S.redo=0;S.re=['',''];S.err='';S.fixs=[];S.adds=[];S.lk='';S.free='';S.wp='';S.wt='';S.wg='';save();render(true);pop();break}
+ case'sapp':openApp();break;
  case'fxok':if(addVer(pure(S.code),['글자와 모양 바꿈',S.fx.k!==1&&SIZES.find(x=>x[0]===S.fx.k)[1],S.fx.font&&FONTS[S.fx.font][0],S.fx.bg&&BGS[S.fx.bg][0]].filter(Boolean).join(', ')))S.wkn++;save();drawVer();drawNav();$('#fxmsg').textContent='버전 보관함에 넣어 뒀어요.';break;
  case'cpng':SavePage.run(b,()=>SavePage.png($('#cert'),'바이브코딩_인증서_'+nm(),{w:900}));break;
  case'png':SavePage.run(b,()=>SavePage.png($('#sheet'),'비서설계서_'+nm()));break}});
@@ -908,7 +923,7 @@ document.addEventListener('input',e=>{const x=e.target,d=x.dataset;
  else if(d.kx){K.hw[d.kx].x=x.checked?1:0;drawKong();return}
  for(const[k,a]of[['tone',TONES],['mood',MOODS]])if(d.k===k)$$(`[data-pick=${k}]`).forEach((y,i)=>y.setAttribute('aria-pressed',a[i]===S[k]));
  if(d.k==='mypart')drawLay();
- save();drawSide();drawSheet();drawNav();drawAsk();if($('#plp'))$('#plp').value=planPrompt()});
+ save();drawSide();drawSheet();drawNav();drawAsk();if($('#wpn'))$('#wpn').textContent=wn();if($('#plp'))$('#plp').value=planPrompt()});
 
 /* 부품 끌어 옮기기 (손가락도 됨) */
 let drag=null,dragged=false;
@@ -939,7 +954,7 @@ function checkAll(){const keep=JSON.stringify(S),bad=[],ok=(c,m)=>c||bad.push(m)
  {S=blank();S.name='콩';S.step=8;S.wa='가<b>';S.lay=DEF.map(o=>({...o}));S.f=['hw'];S.r={hw1:'나'};S.plans=readPlans(PLANEX);S.pk=[{...S.plans[0].f[0],src:S.plans[0].f[0].w+S.plans[0].f[0].h}];S.adds=[{id:100,w:'',h:'',m:''}];S.fixs=[{id:1,a:['가','','']}];addVer('<p>1</p>');S.code='<p>1</p>';const a=JSON.stringify(S),w=readWork(workOf());ok(w&&JSON.stringify(w.work)===a,'작업 파일 그대로');
  const X=JSON.parse(workOf());Object.assign(X.work,{step:99,shape:'<img>',color:-1,look:{eyes:'<img>',body:999},lay:[{id:'x'},{id:'face',x:9,y:0,w:1,h:1}],f:['<b>'],vers:[{n:'<img>',c:'a'}],adds:[{id:9999}],fixs:[{id:'constructor'}],wk:'zz',plans:7});const y=readWork(JSON.stringify(X)).work;ok(y.step===0&&y.shape===0&&y.color===0&&y.look.eyes===LOOK.eyes&&!y.lay.length&&!y.f.length&&!y.vers.length&&!y.adds.length&&!y.fixs.length&&y.wk==='fix'&&!y.plans.length,'이상한 작업 파일');ok(!readWork('{}')&&!readWork('zz')&&!readWork('null'),'작업 파일 아님')}
  said='';S=JSON.parse(keep);sel='';save();render();return bad.length?bad:'모두 통과'}
-if(STAY)stayPage();else render();
+if(STAY){stayPage();if(matchMedia('(display-mode: standalone)').matches&&own())moveSide(rec().side||'right')}else render();
 </script>
 </body>
 </html>
