@@ -5,6 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>AI와 바이브코딩: 나만의 비서 만들기</title>
 <meta name="description" content="내 불편함을 찾고 비서의 성격, 기능, 규칙을 직접 정해 프롬프트를 완성하는 중학생 바이브코딩 수업 도구">
+<link rel="manifest" href="app.webmanifest"><link rel="icon" href="icon-192.png"><link rel="apple-touch-icon" href="icon-192.png"><meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-title" content="내 비서"><meta name="theme-color" content="#e6f6ec">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Jua&family=Gowun+Dodum&display=swap" rel="stylesheet">
@@ -62,6 +63,13 @@ iframe.pv{width:100%;height:520px;border:2px solid var(--line);border-radius:14p
 .rule label.chk{display:flex;font:inherit}
 .no{display:flex;gap:10px;align-items:center;margin:26px 0 8px}.no i{font-style:normal;flex:none;width:34px;height:34px;border-radius:50%;background:var(--main);color:#fff;display:grid;place-items:center}
 .exs{display:grid;gap:8px;margin-top:8px}.exs button{text-align:left;border:2px solid #e3c763;border-radius:12px;background:#fff;color:var(--ink);font:16px/1.55 "Gowun Dodum","Malgun Gothic",sans-serif;padding:8px 12px;cursor:pointer}.exs button:hover{border-color:var(--main)}
+/* 비서 켜 두기: 휴대폰 크기 창 */
+html.stay :is(header,footer,main,#steps,#page-qr){display:none!important}
+#stay .ph{position:fixed;top:12px;width:390px;height:min(740px,calc(100dvh - 24px));background:#fff;border:3px solid var(--main);border-radius:24px;overflow:hidden;display:flex;flex-direction:column}
+#stay .right{right:12px}#stay .left{left:12px}
+#stay iframe{flex:1;border:0;width:100%;background:#fff}#stay .load{flex:1;padding:24px;overflow:auto}
+#stay .bar{display:flex;gap:6px;align-items:center;padding:4px 8px;background:var(--soft);border-top:1px solid var(--line);font-size:14px}#stay .bar span{flex:1;overflow:hidden;white-space:nowrap;text-overflow:ellipsis}#stay .bar button{min-height:34px;font-size:14px;padding:2px 10px;border-radius:9px;white-space:nowrap}
+@media(max-width:600px){#stay .ph{inset:0;width:auto;height:auto;border:0;border-radius:0}}
 /* 비서 미리 만나기 */
 .meet{border:7px solid var(--c);border-radius:30px;padding:12px;background:#fff;max-width:520px;margin:14px auto;display:grid;grid-template-columns:repeat(4,minmax(0,1fr));grid-auto-rows:minmax(64px,auto);gap:8px}
 .meet>div{border-radius:14px;padding:8px;background:var(--soft);display:flex;flex-direction:column;justify-content:center;font-size:16px}
@@ -167,7 +175,7 @@ const SavePage=(()=>{
 const $=(q,r=document)=>r.querySelector(q),$$=(q,r=document)=>[...r.querySelectorAll(q)];
 const esc=s=>String(s??'').replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
 const KEY='vibe-assistant-2';
-const STEPS=['비서 체험','비서 정하기','화면 구성','첫 화면 만들기','AI에게 질문','기능과 규칙','기능 만들기','비서 미리 만나기','고치기','설계서'];
+const STEPS=['비서 체험','비서 정하기','화면 구성','첫 화면 만들기','AI에게 질문','기능과 규칙','기능 만들기','비서 미리 만나기','고치기','설계서','비서 켜 두기'];
 const COLORS=[['초록','#17794f'],['파랑','#2468c9'],['주황','#c25a00'],['분홍','#c2387a'],['보라','#7a4cc4'],['청록','#0b7a86']];
 const SHAPES=['콩','로봇','고양이','구름'];
 const TONES=['친한 친구처럼 반말로','다정한 선배처럼','공손한 집사처럼 높임말로','열정 넘치는 코치처럼','엉뚱한 개그맨처럼'];
@@ -455,14 +463,20 @@ const V=[
 ()=>`<section class="card"><h2>비서 설계서를 완성해요</h2><div class="two"><div><label class="f" for="i-diff">가장 어려웠던 문제와 고친 방법</label>${inp('diff','무엇이 문제였고 어떻게 고쳤나요?',150)}</div><div><label class="f" for="i-proud">내 비서의 가장 자랑스러운 점</label>${inp('proud','다른 비서와 무엇이 다른가요?',150)}</div></div>
  <label class="f" for="mk">만든 사람 별명 (안 써도 돼요, 저장되지 않아요)</label><input type="text" id="mk" maxlength="12"><div class="btns"><button class="big" id="png">그림으로 저장하기</button></div></section>
  <section class="card"><div class="sheet" id="sheet"></div></section>
- <section class="card"><h3>발표는 이 순서로</h3><p>1. 나는 이런 점이 불편했어요. 2. 그래서 이런 비서를 만들었어요. 3. (직접 보여 주며) 이 상황에서는 이렇게 말해요. 4. 이 규칙은 이런 이유로 정했어요. 5. 이런 문제를 이렇게 고쳤어요.</p></section>`];
+ <section class="card"><h3>발표는 이 순서로</h3><p>1. 나는 이런 점이 불편했어요. 2. 그래서 이런 비서를 만들었어요. 3. (직접 보여 주며) 이 상황에서는 이렇게 말해요. 4. 이 규칙은 이런 이유로 정했어요. 5. 이런 문제를 이렇게 고쳤어요.</p></section>`,
+()=>`<section class="card" id="runbox"><h2>완성한 ${esc(nm())}, 화면에 켜 둬요</h2><p>휴대폰만 한 비서 창을 화면 구석에 켜 두고, 다른 일을 하면서 함께 써요.</p>
+ ${t(S.code)?'':'<div class="note">먼저 AI가 만든 비서 파일을 불러와 주세요.</div>'}<div class="btns"><button class="${t(S.code)?'opt':'big'}" id="pickf">${t(S.code)?'다른 index.html 불러오기':'index.html 불러오기'}</button><input type="file" id="hf" accept=".html,.htm,.txt" hidden></div><p id="cmsg" role="status"></p>
+ ${t(S.code)?`<h3>어디에 켤까요?</h3><div class="btns"><button class="big" data-stay="left">왼쪽 위에 켜기</button><button class="big" data-stay="right">오른쪽 위에 켜기</button>${window.documentPictureInPicture?'<button class="big y" id="staytop">다른 창보다 항상 위에 켜기</button>':''}</div><p id="smsg" role="status"></p>`:''}
+ <p class="mut">비서에 적은 내용은 이 기기에만 남아요. 함께 쓰는 컴퓨터라면 끝날 때 맨 아래 "처음부터 다시 하기"를 눌러 지워 주세요.</p></section>
+ <section class="card"><h2>태블릿에서 켜 두기</h2><p>1. 태블릿으로 이 사이트를 열고, 이 단계에서 index.html을 불러와요.<br>2. "왼쪽 위에 켜기"나 "오른쪽 위에 켜기"를 누르면 새 화면의 그쪽에 휴대폰 크기로 나와요.<br>3. 그 화면에서 브라우저 메뉴의 <b>홈 화면에 추가</b>를 누르면 다음부터 아이콘으로 열 수 있어요. 처음 열 때 파일을 한 번 더 고를 수도 있어요.<br>4. 다른 앱과 함께 보려면 태블릿의 <b>화면 나누기</b>를 써요.</p></section>
+ <section class="card"><h2>컴퓨터에서 앱처럼 쓰기</h2><p>크롬이나 엣지 메뉴에서 이 사이트를 <b>앱으로 설치</b>하면 바탕 화면 아이콘으로 비서만 열 수 있어요. 비서 창이 켜져 있는 동안에는 화면이 저절로 꺼지지 않게 해요. 창을 닫으면 비서도 쉬어요.</p></section>`];
 function drawSheet(){const e=$('#sheet');if(!e)return;e.style.setProperty('--c',col());
  const mk=t($('#mk')?.value),R=rules().filter(o=>t(S.r[o.r[0]])).map(o=>`${o.r[3]}: ${t(S.r[o.r[0]])}`).join('\n');
  const row=[['내 불편함',t(S.p[0])],['성격과 말투',[t(S.char),t(S.tone)].filter(Boolean).join(' / ')],['기능',feats().map(fname).join(', ')],['내가 정한 규칙',R],['내가 AI에게 한 질문',Object.values(S.q).filter(q=>t(q.q)).slice(0,3).map(q=>t(q.q)+(t(q.a)?'\n→ 고른 것: '+t(q.a):'')).join('\n')],['특별한 규칙',t(S.cif)&&t(S.cthen)?`만약 ${t(S.cif)}\n그러면 ${t(S.cthen)}`:''],['써 보고 느낀 점',t(S.fix)],['고친 문제',t(S.diff)],['자랑스러운 점',t(S.proud)]];
  e.innerHTML=`<div class="top"><div class="face">${face(S.shape,col())}</div><div><h2>${esc(nm())}</h2><div>${esc(t(S.hello))}</div>${mk?`<div class="mut">만든 사람: ${esc(mk)}</div>`:''}</div></div><dl>${row.map(([a,b])=>`<dt>${a}</dt><dd>${b?esc(b):'<span class="mut">아직 쓰지 않았어요</span>'}</dd>`).join('')}<dt>화면 구성</dt><dd>${S.lay.length?`<div class="board mini">${board(1)}</div>${t(S.why)?esc(t(S.why)):''}`:'<span class="mut">아직 쓰지 않았어요</span>'}</dd></dl>`}
 function render(top){
  $('#steps').innerHTML=STEPS.map((s,i)=>`<button data-go="${i}" ${i===S.step?'aria-current="step"':''}><small>${i+1}단계</small>${s}</button>`).join('');
- $('#main').innerHTML=V[S.step]()+`<div class="nav">${S.step?`<button class="opt" data-go="${S.step-1}">이전</button>`:'<span></span>'}${S.step<9?`<button class="big" data-go="${S.step+1}">다음: ${STEPS[S.step+1]}</button>`:''}</div>`;
+ $('#main').innerHTML=V[S.step]()+`<div class="nav">${S.step?`<button class="opt" data-go="${S.step-1}">이전</button>`:'<span></span>'}${S.step<10?`<button class="big" data-go="${S.step+1}">다음: ${STEPS[S.step+1]}</button>`:''}</div>`;
  if(S.step===0)drawKong();drawSide();drawSheet();drawLay();askTip();drawMeet();if(S.step===7&&meetTab()==='ai'&&t(S.code))$('#run').click();
  if(top){scrollTo(0,0);const n=$('#steps'),b=$('[aria-current]',n);n.scrollLeft=b.offsetLeft-n.offsetLeft-20}}
 const go=n=>{S.step=n;save();render(true)};
@@ -471,29 +485,57 @@ async function copy(s,btn){let ok=true;try{await navigator.clipboard.writeText(s
 /* ── 코드 실행 ── */
 const pure=s=>{const m=/```(?:html)?\s*\n([\s\S]*?)(?:```|$)/i.exec(s);return(m?m[1]:s).trim()};
 /* 미리보기는 이 사이트와 떨어진 상자(sandbox)라 localStorage를 못 쓰므로 임시 저장소를 넣는다 */
-const SHIM='<script>(()=>{const mk=()=>{const m=new Map;return{getItem:k=>m.has(k+"")?m.get(k+""):null,setItem:(k,v)=>{m.set(k+"",v+"")},removeItem:k=>{m.delete(k+"")},clear:()=>m.clear(),key:i=>[...m.keys()][i]??null,get length(){return m.size}}};for(const n of["localStorage","sessionStorage"])Object.defineProperty(window,n,{value:mk()});const s=t=>parent.postMessage({vaErr:String(t).slice(0,300)},"*");addEventListener("error",e=>s(e.message+(e.lineno?" ("+e.lineno+"번째 줄)":"")));addEventListener("unhandledrejection",e=>s(e.reason))})()<\/script>';
-const doc=c=>{const m=/^\s*<!doctype[^>]*>/i.exec(c);return m?m[0]+SHIM+c.slice(m[0].length):'<!DOCTYPE html>'+SHIM+c};
+const shim=init=>'<script>(()=>{const I='+(init?JSON.stringify(init).replace(/</g,'\\u003c'):'null')+',mk=n=>{const m=new Map(n==="localStorage"&&I?Object.entries(I):[]),up=()=>{if(I&&n==="localStorage")parent.postMessage({vaLS:Object.fromEntries(m)},"*")};return{getItem:k=>m.has(k+"")?m.get(k+""):null,setItem:(k,v)=>{m.set(k+"",v+"");up()},removeItem:k=>{m.delete(k+"");up()},clear:()=>{m.clear();up()},key:i=>[...m.keys()][i]??null,get length(){return m.size}}};for(const n of["localStorage","sessionStorage"])Object.defineProperty(window,n,{value:mk(n)});const s=t=>parent.postMessage({vaErr:String(t).slice(0,300)},"*");addEventListener("error",e=>s(e.message+(e.lineno?" ("+e.lineno+"번째 줄)":"")));addEventListener("unhandledrejection",e=>s(e.reason))})()<\/script>';
+const doc=(c,init)=>{const m=/^\s*<!doctype[^>]*>/i.exec(c),h=shim(init);return m?m[0]+h+c.slice(m[0].length):'<!DOCTYPE html>'+h+c};
 let lastErr='';
-function codeCheck(){const c=pure(S.code),m=$('#cmsg');m.className='warn';$('#tofix').hidden=true;
+function codeCheck(){const c=pure(S.code),m=$('#cmsg');m.className='warn';if($('#tofix'))$('#tofix').hidden=true;
  if(!c){m.textContent='먼저 코드를 붙여 넣어 주세요.';return''}
  if(!/<[a-z!]/i.test(c)){m.textContent='HTML 코드가 아닌 것 같아요. AI의 코드 상자에 있는 복사 버튼을 써 보세요.';return''}
  m.textContent=/<html/i.test(c)&&!/<\/html>/i.test(c)?'코드가 중간에 끊긴 것 같아요. 맨 끝에 </html>이 있는지 확인해 보세요.':'';return c}
 addEventListener('message',e=>{const f=$('#pv iframe');if(!f||e.source!==f.contentWindow||typeof e.data?.vaErr!=='string')return;lastErr=e.data.vaErr;const m=$('#cmsg');m.className='warn';m.textContent='오류가 났어요: '+lastErr;$('#tofix').hidden=false});
 /* 받은 파일 불러오기: 고르거나 끌어다 놓기 */
-async function loadFile(f){if(!f||!$('#runbox'))return;const m=$('#cmsg');m.className='warn';$('#tofix').hidden=true;
+async function loadFile(f){if(!f||!$('#runbox'))return;const m=$('#cmsg');m.className='warn';if($('#tofix'))$('#tofix').hidden=true;
  if(!/\.(html?|txt)$/i.test(f.name)){m.textContent='index.html처럼 이름이 .html로 끝나는 파일을 골라 주세요. 압축 파일(zip)이면 먼저 압축을 풀어요.';return}
  if(f.size>3e6){m.textContent='파일이 너무 커요. AI가 만든 index.html이 맞는지 확인해 주세요.';return}
  try{S.code=await f.text()}catch{m.textContent='파일을 읽지 못했어요. 다시 골라 주세요.';return}
- save();if($('#code')){$('#code').value=S.code;$('#run').click()}else{render();}const m2=$('#cmsg');if(!m2.textContent){m2.className='';m2.textContent=f.name+' 파일을 불러왔어요. 아래에서 써 보세요.'}}
+ save();if($('#code')){$('#code').value=S.code;$('#run').click()}else{render();}const m2=$('#cmsg');if(!m2.textContent){m2.className='';m2.textContent=f.name+(S.step===10?' 파일을 불러왔어요. 어디에 켤지 골라 주세요.':' 파일을 불러왔어요. 아래에서 써 보세요.')}}
 document.addEventListener('change',e=>{if(e.target.id==='hf'){loadFile(e.target.files[0]);e.target.value=''}});
 document.addEventListener('dragover',e=>{if($('#runbox')&&e.dataTransfer?.types.includes('Files'))e.preventDefault()});
 document.addEventListener('drop',e=>{if($('#runbox')&&e.dataTransfer?.files.length){e.preventDefault();loadFile(e.dataTransfer.files[0])}});
+/* ── 비서 켜 두기 ── 이 페이지를 ?stay로 열면 비서만 휴대폰 크기로 보인다. 비서와 기록은 이 기기의 브라우저에만 남는다 */
+const STAY=new URLSearchParams(location.search).has('stay'),SK='vibe-assistant-stay',PW=390;
+const rec=()=>{try{return JSON.parse(localStorage.getItem(SK))||{}}catch{return{}}},setRec=o=>{try{localStorage.setItem(SK,JSON.stringify({...rec(),...o}));return true}catch{return false}};
+const spot=side=>({left:Math.round((screen.availLeft||0)+(side==='left'?0:screen.availWidth-PW-16)),top:screen.availTop||0,h:Math.min(720,screen.availHeight-80)});
+const keepMine=side=>setRec({code:pure(S.code),name:nm(),...(side?{side}:{})});
+function openStay(side){const m=$('#smsg');if(!codeCheck())return;m.className='warn';if(!keepMine(side)){m.textContent='이 브라우저에 저장하지 못했어요. 시크릿 창이 아닌지 확인해 주세요.';return}
+ const a=spot(side),w=open('?stay=1','vibe-assistant-stay',`popup,width=${PW},height=${a.h},left=${a.left},top=${a.top}`);
+ if(!w){m.textContent='창이 막혔어요. 주소창 오른쪽의 팝업 차단 표시를 눌러 허용한 다음 다시 눌러 주세요.';return}
+ try{w.moveTo(a.left,a.top);w.focus()}catch{}m.className='';m.textContent='비서를 켰어요! 창 위쪽을 잡고 끌면 자리를 옮길 수 있어요.'}
+async function openTop(){const m=$('#smsg');if(!codeCheck())return;keepMine();
+ try{const w=await documentPictureInPicture.requestWindow({width:PW,height:Math.min(720,screen.availHeight-80)}),f=w.document.createElement('iframe');w.document.title=nm();w.document.body.style.margin=0;f.src=new URL('?stay=top',location.href).href;f.style.cssText='border:0;width:100vw;height:100vh;display:block';w.document.body.append(f);m.className='';m.textContent='비서가 다른 창보다 위에 떠 있어요. 원하는 구석으로 끌어 놓으세요. 이 사이트를 닫으면 함께 닫혀요.'}
+ catch{m.className='warn';m.textContent='이 브라우저에서는 열지 못했어요. 왼쪽 위나 오른쪽 위에 켜기를 써 주세요.'}}
+let lock;async function wake(){try{if(document.visibilityState==='visible'&&(!lock||lock.released))lock=await navigator.wakeLock.request('screen')}catch{}}
+function stayPage(){const R=rec(),box=$('#stay')||document.body.appendChild(Object.assign(document.createElement('div'),{id:'stay'}));document.documentElement.classList.add('stay');document.title=R.name||'내 비서';
+ const top=new URLSearchParams(location.search).get('stay')==='top';
+ box.innerHTML=`<div class="ph ${R.side==='left'?'left':'right'}">${R.code?'':`<div class="load"><h2>내 비서를 불러와요</h2><p>완성한 <b>index.html</b>을 한 번만 골라 주세요. 다음부터는 바로 나와요.</p><button class="big" id="spick">index.html 불러오기</button><p id="serr" class="warn" role="status"></p></div>`}
+ <div class="bar"><span id="sbar">${esc(R.name||'내 비서')}</span>${top?'':'<button class="opt" data-side="left">왼쪽</button><button class="opt" data-side="right">오른쪽</button>'}${R.code?'<button class="opt" id="spick">바꾸기</button>':''}<input type="file" id="sf" accept=".html,.htm,.txt" hidden></div></div>`;
+ if(R.code){const f=document.createElement('iframe');f.title=R.name||'내 비서';f.setAttribute('sandbox','allow-scripts allow-forms allow-modals allow-downloads');f.srcdoc=doc(R.code,R.data||{});$('.ph',box).prepend(f)}wake()}
+const own=()=>!!opener||matchMedia('(display-mode: standalone)').matches&&!matchMedia('(pointer: coarse)').matches;
+function moveSide(side){setRec({side});const p=$('#stay .ph');p.classList.toggle('left',side==='left');p.classList.toggle('right',side!=='left');if(own()){const a=spot(side);try{if(innerWidth>600)resizeTo(PW+16,a.h+40);moveTo(a.left,a.top)}catch{}}}
+if(STAY){addEventListener('message',e=>{const f=$('#stay iframe');if(!f||e.source!==f.contentWindow)return;const d=e.data;if(d?.vaLS&&typeof d.vaLS==='object'&&rec().code)setRec({data:d.vaLS});else if(typeof d?.vaErr==='string'){$('#sbar').textContent='오류: '+d.vaErr;$('#sbar').title=d.vaErr}});
+ addEventListener('storage',e=>{if(e.key===null||e.key===SK&&!e.newValue)stayPage()});
+ document.addEventListener('visibilitychange',wake);document.addEventListener('pointerdown',wake);
+ document.addEventListener('change',async e=>{if(e.target.id!=='sf')return;const f=e.target.files[0];if(!f)return;const c=/\.(html?|txt)$/i.test(f.name)&&f.size<3e6?pure(await f.text()):'';
+  if(!/<[a-z!]/i.test(c)){const m=$('#serr')||$('#sbar');m.textContent='이름이 .html로 끝나는 비서 파일을 골라 주세요.';return}
+  const n=/<title[^>]*>([^<]{1,40})/i.exec(c);if(setRec({code:c,name:n?new DOMParser().parseFromString(n[1],'text/html').body.textContent.trim():'내 비서'}))stayPage()})}
 /* ── 누르기, 쓰기 ── */
 let sure=0,oldq='';
 document.addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;const d=b.dataset;
- if(b.id==='reset'){if(!sure){sure=1;b.textContent='정말 모두 지울까요? 한 번 더 누르기';setTimeout(()=>{sure=0;b.textContent='처음부터 다시 하기'},4000);return}sure=0;b.textContent='처음부터 다시 하기';S=blank();sit='';sel='';said='';T={on:false,left:0,rest:false,fast:false};kReset();save();render(true);return}
+ if(b.id==='reset'){if(!sure){sure=1;b.textContent='켜 둔 비서까지 모두 지울까요? 한 번 더 누르기';setTimeout(()=>{sure=0;b.textContent='처음부터 다시 하기'},4000);return}sure=0;b.textContent='처음부터 다시 하기';try{localStorage.removeItem(SK)}catch{}S=blank();sit='';sel='';said='';T={on:false,left:0,rest:false,fast:false};kReset();save();render(true);return}
  if(d.go!=null)return go(+d.go);
  if(d.m)return act(d.m,d.v);
+ if(d.side)return moveSide(d.side);
+ if(d.stay)return openStay(d.stay);
  if(d.tab){S.tab=d.tab;save();render();$(`[data-tab=${d.tab}]`).focus();return}
  if(d.pick){const v=+d.v,k=d.pick;S[k]=k==='tone'?TONES[v]:k==='mood'?MOODS[v]:v;if(k==='tone'||k==='mood')$('#i-'+k).value=S[k];if(k==='bug'){save();render();return}$$(`[data-pick=${k}]`).forEach(x=>x.setAttribute('aria-pressed',x===b));save();drawSide();return}
  if(d.feat){const i=S.f.indexOf(d.feat);if(i<0&&S.f.length>=2){$('#fmsg').textContent='2개까지 고를 수 있어요. 하나를 빼고 다시 골라 주세요. 어떤 기능이 내 불편함과 더 가까운가요?';return}i<0?S.f.push(d.feat):S.f.splice(i,1);save();render();$(`[data-feat=${d.feat}]`).focus();return}
@@ -511,6 +553,7 @@ document.addEventListener('click',e=>{const b=e.target.closest('button');if(!b)r
  if(d.learn)return copy(LEARN[d.learn],b);
  switch(b.id){
  case'fixc':if(!t(S.fix)){$('#fmsg2').textContent='바꾸고 싶은 점을 먼저 써 주세요.';$('#i-fix').focus();break}copy(fixPrompt(),b);$('#fmsg2').textContent='AI 창에 붙여넣기(Ctrl+V)를 해서 보내고, 새로 받은 파일을 다시 불러와 만나 보세요.';break;
+ case'staytop':openTop();break;case'spick':$('#sf').click();break;
  case'pickf':$('#hf').click();break;
  case'lclr':S.lay=[];sel='';save();drawLay();break;
  case'askc':{const v=t($('#aq').value),m=$('#acmsg'),bad=!v||v===t(ASK[S.qi][2])||/\(\s+\)/.test(v);m.className=bad?'warn':'';
@@ -541,7 +584,7 @@ document.addEventListener('pointerup',e=>{const g=drag;drag=null;if(!g||!dragged
 document.addEventListener('keydown',e=>{if(e.key==='Enter'&&e.target.closest?.('.mf')&&!e.isComposing){e.preventDefault();e.target.closest('.mf').querySelector('button')?.click();return}if(e.key==='Enter'&&e.target.id==='kt'&&!e.isComposing)$('#kadd').click()});
 /* 점검: 콘솔에서 checkAll() */
 function checkAll(){const keep=JSON.stringify(S),bad=[],ok=(c,m)=>c||bad.push(m);
- S=blank();for(let i=0;i<10;i++){S.step=i;render();ok($('#main h2'),'빈 상태 '+i)}
+ S=blank();for(let i=0;i<11;i++){S.step=i;render();ok($('#main h2'),'빈 상태 '+i)}
  for(const f of F){S=blank();S.f=[f.id];S.own='내 기능';rules().forEach(o=>S.r[o.r[0]]='규칙-'+o.r[0]);ok(rules().every(o=>prompt(1).includes('규칙-'+o.r[0])),'규칙 빠짐 '+f.id)}
  S.lay=[];for(const x of PARTS){const c=[];for(let y=0;y<6;y++)for(let a=0;a<4;a++)c.push([a,y]);c.some(z=>put(x[0],...z))}ok(S.lay.every(o=>fits(o)),'부품 겹침');ok(S.lay.every(o=>prompt(0).includes(pn(o.id)+': '+where(o))),'화면 구성 빠짐');
  for(let i=0;i<2;i++)ok(!/undefined|null|false/.test(prompt(i)),'프롬프트 '+i);
@@ -552,7 +595,7 @@ function checkAll(){const keep=JSON.stringify(S),bad=[],ok=(c,m)=>c||bad.push(m)
  for(const f of F){S=blank();S.f=[f.id];rules().forEach(o=>S.r[o.r[0]]='이렇게 말해: "대사 '+o.r[0]+'"');S.step=7;S.tab='my';render();const w=(i,v)=>$('#m-'+i).value=v,sy=x=>ok($('#msay').textContent===x,'만나기 '+f.id+': '+$('#msay').textContent);
   ({hw(){w('hw','가');act('hw');sy('대사 hw1');act('day');act('day');sy('대사 hw2');act('hwx',0);sy('대사 hw3')},exam(){w('ex','가');act('ex');sy('대사 ex1')},quiz(){w('qq','1');w('qa','2');act('qadd');w('qt','3');act('qchk');sy('대사 qz1');w('qt','2');act('qchk');ok(!M().qz.length,'퀴즈 끝')},timer(){act('tgo');ok(T.on&&T.left===1500,'타이머');act('tre')},money(){w('mv','5000');act('mp');w('mv','4500');act('mm');sy('대사 mn1')},habit(){w('hb','가');act('hba');act('day');sy('대사 hb1')},bag(){w('bg','가');act('bga');act('bgc');sy('대사 bg1')},menu(){for(const x of'가나'){w('mn',x);act('mna')}act('mnp');sy('대사 me1')},mood(){act('md','2');sy('대사 md1')},own(){act('own');sy('대사 ow1')}})[f.id]()}
  said='';S=JSON.parse(keep);sel='';save();render();return bad.length?bad:'모두 통과'}
-render();
+if(STAY)stayPage();else render();
 </script>
 </body>
 </html>
