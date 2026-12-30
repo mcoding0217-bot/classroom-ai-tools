@@ -4,7 +4,7 @@
 <meta charset="utf-8"><!--guard--><meta name="robots" content="noarchive,noimageindex,noai,noimageai"><meta name="tdm-reservation" content="1"><style>html{-webkit-user-select:none;user-select:none;-webkit-touch-callout:none}input,textarea,[contenteditable],[data-copy],[data-copy] *{-webkit-user-select:text;user-select:text}img{-webkit-user-drag:none}@media print{html{-webkit-user-select:auto;user-select:auto}}</style><script>(()=>{const el=t=>t&&t.nodeType===3?t.parentElement:t,free=t=>{t=el(t);return!!(t&&t.closest&&t.closest('input,textarea,select,[contenteditable]:not([contenteditable="false"]),[data-copy]'))},made=t=>t&&t.closest&&(t.closest('video,audio,canvas')||t.tagName==='IMG'&&/^blob:/.test(t.src));const cb=navigator.clipboard;if(cb&&cb.writeText){const w=cb.writeText.bind(cb);cb.writeText=t=>w(t).catch(e=>{document.documentElement.dataset.copy='';throw e})}addEventListener('contextmenu',e=>{if(!free(e.target)&&!made(e.target))e.preventDefault()});for(const n of['copy','cut'])addEventListener(n,e=>{if(!free(e.target)&&!free(document.activeElement))e.preventDefault()});addEventListener('dragstart',e=>{const t=el(e.target);if(t&&/^(IMG|A)$/.test(t.tagName)&&!t.closest('[draggable="true"]'))e.preventDefault()});addEventListener('keydown',e=>{if(!(e.ctrlKey||e.metaKey)||e.altKey)return;const c=e.code;if(c==='KeyU'||c==='KeyS'||c==='KeyP'||c==='KeyA'&&!free(e.target))e.preventDefault()})})()</script><!--/guard-->
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>내 글씨 폰트로 한 장 작품 만들기</title>
-<meta name="claude:search" content="종이에 쓴 한글 70글자를 사진으로 올리면 자음과 모음을 나누어 모든 한글을 쓸 수 있는 손글씨 폰트(ttf)를 만들고, 편지·동시·짧은 이야기·초대장 가운데 하나를 골라 AI 초안 3개로 글을 짓고, 그림 AI로 만든 배경까지 깔아 한 장으로 완성하는 수업용 도구예요. 연습지 저장, 글자 고쳐 그리기, 글씨가 타자처럼 찍히거나 위에서 아래로 나타나고 편지지와 배경이 움직이는 애니메이션, 동영상과 PNG 저장을 할 수 있어요.">
+<meta name="claude:search" content="한글 70글자를 종이에 써서 사진으로 올리거나 태블릿 화면에 펜으로 직접 쓰면 자음과 모음을 나누어 모든 한글을 쓸 수 있는 손글씨 폰트(ttf)를 만들고, 편지·동시·짧은 이야기·초대장 가운데 하나를 골라 AI 초안 3개로 글을 짓고, 그림 AI로 만든 배경까지 깔아 한 장으로 완성하는 수업용 도구예요. 연습지 저장, 글자 고쳐 그리기, 글씨가 타자처럼 찍히거나 위에서 아래로 나타나고 편지지와 배경이 움직이는 애니메이션, 동영상과 PNG 저장을 할 수 있어요.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Jua&family=Gowun+Dodum&family=Nanum+Pen+Script&display=swap" rel="stylesheet">
@@ -56,6 +56,10 @@ dialog{border:0;border-radius:20px;background:var(--card);color:var(--ink);paddi
 :is(.kinds,.drafts) button{display:flex;flex-direction:column;align-items:flex-start;gap:6px;text-align:left;padding:14px 16px;border:3px solid var(--line);border-radius:16px;background:#fff;color:var(--ink);font:16px/1.5 "Gowun Dodum",sans-serif;cursor:pointer}
 :is(.kinds,.drafts) button[aria-pressed=true]{border-color:var(--red);background:var(--soft)}.kinds b{font:23px/1.2 Jua,sans-serif}
 .drafts button{font-family:inherit}.drafts span{white-space:pre-line;font-size:23px;line-height:1.45}.drafts b{font-size:28px;line-height:1.2}.drafts small{font:15px/1.4 "Gowun Dodum",sans-serif;color:var(--mut)}
+.ways{grid-template-columns:repeat(2,minmax(0,1fr))}
+#grid{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:10px;-webkit-user-select:none;user-select:none;-webkit-touch-callout:none}#grid b{display:block;text-align:center;font:20px/1.4 Jua,sans-serif}
+#grid canvas{width:100%;height:auto;background:#fff;border:3px solid var(--line);border-radius:12px;touch-action:none;cursor:crosshair}#grid.wipe canvas{border-color:var(--red);cursor:pointer}
+@media(max-width:900px){#grid{grid-template-columns:repeat(4,minmax(0,1fr))}}
 [hidden]{display:none!important}
 @page{size:A4 portrait;margin:0}
 </style>
@@ -63,11 +67,18 @@ dialog{border:0;border-radius:20px;background:var(--card);color:var(--ink);paddi
 <body><!--page-qr--><script src="../qr-page.js?v=9d775f0c"></script><!--/page-qr-->
 <div class="air"></div>
 <div class="wrap">
-<header><h1>내 글씨 폰트로 한 장 작품 만들기</h1><p>종이에 쓴 70글자로 나만의 폰트를 만들어요. 편지나 동시처럼 한 장에 담기는 글을 골라 AI와 함께 짓고, 배경 그림과 움직이는 글씨로 완성해요.</p></header>
+<header><h1>내 글씨 폰트로 한 장 작품 만들기</h1><p>내가 쓴 70글자로 나만의 폰트를 만들어요. 편지나 동시처럼 한 장에 담기는 글을 골라 AI와 함께 짓고, 배경 그림과 움직이는 글씨로 완성해요.</p></header>
 <nav id="nav"></nav>
 <main class="panel">
-<section id="s0" class="two">
- <div><h2>종이에 70글자를 써요</h2>
+<section id="s0">
+ <h2>내 글씨를 어떻게 넣을까요?</h2>
+ <div class="kinds ways" id="ways"></div>
+ <div id="byPen" hidden><h3>화면에 70글자를 써요</h3>
+ <p>한 쪽에 14글자씩, 다섯 쪽을 써요. 칸 가운데에 크게 쓰고, 자음과 모음 사이를 살짝 띄우면 다른 글자를 만들 때 더 예쁘게 나와요.</p>
+ <p>쓰던 글씨는 이 기기에 남아서 이어서 쓸 수 있어요.</p>
+ <div class="row"><button class="btn p" data-go="1">쓰기 시작하기</button></div></div>
+ <div class="two" id="byPhoto">
+ <div><h3>종이에 70글자를 써요</h3>
  <p>연습지를 저장해 종이로 받은 다음, 칸마다 한 글자씩 크게 써요. 종이로 받기 어려우면 흰 종이에 써도 돼요. 진한 사인펜이나 네임펜이 가장 잘 돼요.</p>
  <div class="row"><button class="btn p" id="saveSheet">연습지 저장하기</button></div>
  <h3>잘 쓰는 법</h3>
@@ -76,7 +87,17 @@ dialog{border:0;border-radius:20px;background:var(--card);color:var(--ink);paddi
  <p>흰 종이에 아래처럼 한 줄에 14글자씩 5줄을 써도 돼요. 글자 사이는 넉넉히 띄워요.</p>
  <p class="note" id="order"></p>
  <div class="row"><button class="btn" data-go="1">다 썼어요, 사진 올리기</button><button class="btn" id="demo">예시 글씨로 먼저 해보기</button></div></div>
- <div class="sheet" id="sheetBox"></div>
+ <div class="sheet" id="sheetBox"></div></div>
+</section>
+<section id="sp" hidden>
+ <h2>칸 안에 한 글자씩 써요</h2>
+ <div class="row" id="pages"></div>
+ <div id="grid"></div>
+ <div class="note" id="penMsg" role="status"></div>
+ <button class="btn" id="penForce" hidden>빈 글자는 두고 만들기</button>
+ <div class="row"><button class="btn" id="penPrev">이전 14글자</button><button class="btn" id="penNext">다음 14글자</button><button class="chip" id="undo">한 획 되돌리기</button><button class="chip" id="wipe" aria-pressed="false">글자 지우기</button></div>
+ <label class="l" for="penW">펜 굵기</label><input type="range" id="penW" min="5" max="15" style="max-width:360px">
+ <div class="row"><button class="btn p" id="penMake">이 글씨로 폰트 만들기</button></div>
 </section>
 <section id="s1" class="two" hidden>
  <div><h2>사진을 올려요</h2>
@@ -97,7 +118,7 @@ dialog{border:0;border-radius:20px;background:var(--card);color:var(--ink);paddi
  <div class="two"><div><label class="l" for="try">아무 말이나 써 보세요</label><textarea id="try">안녕! 받침 있는 글자도 내 글씨로 쓸 수 있어. 2026</textarea></div>
  <div><label class="l" for="fname">폰트 이름</label><input type="text" id="fname" maxlength="20" value="나의손글씨">
  <div class="row"><button class="btn" id="ttf">폰트 파일(.ttf) 저장</button><button class="btn p" data-go="3">이 폰트로 글 짓기</button></div>
- <div class="note" id="ttfMsg" role="status"></div><button class="btn" id="toPhoto" data-go="1" hidden>내 글씨 사진 올리기</button>
+ <div class="note" id="ttfMsg" role="status"></div><button class="btn" id="toPhoto" data-go="0" hidden>내 글씨 넣으러 가기</button>
  <p class="mut">저장한 파일을 두 번 눌러 설치하면 한글이나 파워포인트에서도 쓸 수 있어요. 숫자와 문장부호는 프로그램이 내 글씨 굵기에 맞춰 넣었고, 영어는 기본 글씨로 나와요.</p></div></div>
 </section>
 <section id="s3" hidden>
@@ -552,7 +573,7 @@ const HF = (() => {
 <script>
 {
 const $ = s => document.querySelector(s), $$ = s => [...document.querySelectorAll(s)], N = HF.N, KEY = 'my-font-letter-v1';
-const S = {mode: 'print', masks: null, demo: false, step: 0, to: '사랑하는 할머니께', body: '할머니, 안녕하세요?\n제 글씨로 만든 폰트로 편지를 써요.\n\n지난번에 끓여 주신 떡국이 정말 맛있었어요. 방학하면 또 놀러 갈게요.\n추운 겨울 건강하게 보내세요. 사랑해요!', from: '손주 올림', size: 66, gap: 150, color: '#1d2b53', bg: 'snow', veil: 84, stk: [], fname: '나의손글씨', fx: 'type', speed: 5, pm: 'flutter', bm: 'snow', hold: 4, pick: {}, extra: '', kind: 'letter', keep: {}, ans: ['', '', ''], mood: '따뜻한', drafts: [], cur: -1, align: 'left'};
+const S = {mode: 'print', masks: null, demo: false, step: 0, to: '사랑하는 할머니께', body: '할머니, 안녕하세요?\n제 글씨로 만든 폰트로 편지를 써요.\n\n지난번에 끓여 주신 떡국이 정말 맛있었어요. 방학하면 또 놀러 갈게요.\n추운 겨울 건강하게 보내세요. 사랑해요!', from: '손주 올림', size: 66, gap: 150, color: '#1d2b53', bg: 'snow', veil: 84, stk: [], fname: '나의손글씨', fx: 'type', speed: 5, pm: 'flutter', bm: 'snow', hold: 4, pick: {}, extra: '', kind: 'letter', keep: {}, ans: ['', '', ''], mood: '따뜻한', drafts: [], cur: -1, align: 'left', way: matchMedia('(pointer: coarse)').matches && Math.min(innerWidth, innerHeight) >= 600 ? 'pen' : 'photo', pen: Array.from({length: 70}, () => []), page: 0, pw: 9, dirty: [], src: ''};
 let photo = null, gray = null, pts = null, fam = '', face = null, ttf = null, bgImg = null, seq = 0;
 
 /* 저장 */
@@ -566,9 +587,9 @@ const dl = (blob, name) => { const a = document.createElement('a'); a.href = URL
 const loadImg = src => new Promise((r, j) => { const i = new Image(); i.onload = () => r(i); i.onerror = j; i.src = src; });
 
 /* 단계 */
-const STEPS = ['종이에 쓰기', '사진 올리기', '폰트 확인', '글 짓기', '꾸미기'];
-$('#nav').innerHTML = STEPS.map((t, i) => `<button data-go="${i}">${i + 1}. ${t}</button>`).join('');
-function go(i) { if ((i === 2 || i === 4) && !S.masks) i = 1; if (i === 4 && !fam) i = 2; S.step = i; STEPS.forEach((_, k) => { $('#s' + k).hidden = k !== i; }); nav(); stop(); if (i === 3) { showDrafts(); showEdit(); } if (i === 4) { ask(); draw(); } save(); }
+const STEPS = ['글씨 넣는 방법', '', '폰트 확인', '글 짓기', '꾸미기'];
+const steps = () => { STEPS[0] = S.way === 'pen' ? '방법 고르기' : '종이에 쓰기'; STEPS[1] = S.way === 'pen' ? '화면에 쓰기' : '사진 올리기'; $('#nav').innerHTML = STEPS.map((t, i) => `<button data-go="${i}">${i + 1}. ${t}</button>`).join(''); nav(); };
+function go(i) { if ((i === 2 || i === 4) && !S.masks) i = 1; if (i === 4 && !fam) i = 2; S.step = i; STEPS.forEach((_, k) => { $('#s' + k).hidden = k !== i || k === 1 && S.way === 'pen'; }); $('#sp').hidden = i !== 1 || S.way !== 'pen'; if (!$('#sp').hidden) showGrid(); nav(); stop(); if (i === 3) { showDrafts(); showEdit(); } if (i === 4) { ask(); draw(); } save(); }
 function nav() { $$('#nav button').forEach((b, k) => { b.toggleAttribute('aria-current', k === S.step); if (k === S.step) b.setAttribute('aria-current', 'step'); b.disabled = k === 2 && !S.masks || k === 4 && !fam; }); }
 document.addEventListener('click', e => { const b = e.target.closest('[data-go]'); if (b) { go(+b.dataset.go); scrollTo({top: 0}); } });
 $$('label.btn').forEach(l => l.onkeydown = e => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); l.click(); } });
@@ -591,7 +612,7 @@ $('#demo').onclick = async () => {
   const sh = drawSheet(7, (g, ch, x, y, i) => { g.save(); g.translate(x, y); g.rotate(Math.sin(i * 7) * .05); g.fillStyle = '#22252e'; g.font = '25px "Nanum Pen Script","Malgun Gothic"'; g.fillText(ch, 0, 0); g.restore(); });
   const c = mk(1700, 2300), g = c.getContext('2d'); g.fillStyle = '#8a6b4d'; g.fillRect(0, 0, 1700, 2300); g.translate(850, 1150); g.rotate(.025); g.drawImage(sh, -735, -1040); g.setTransform(1, 0, 0, 1, 0, 0);
   const s = g.createLinearGradient(0, 0, 1700, 2300); s.addColorStop(0, 'rgba(0,0,0,0)'); s.addColorStop(1, 'rgba(30,20,10,.35)'); g.fillStyle = s; g.fillRect(0, 0, 1700, 2300);
-  setMode('print'); usePhoto(c, true); go(1);
+  S.way = 'photo'; showWay(); setMode('print'); usePhoto(c, true); go(1);
 };
 
 /* 사진 */
@@ -617,7 +638,7 @@ async function fromFile(f, use) { const u = URL.createObjectURL(f); try { await 
 $('#file').onchange = async e => { const f = e.target.files[0]; e.target.value = ''; if (f && !await fromFile(f, i => usePhoto(i))) $('#photoMsg').textContent = '이 파일은 열 수 없어요. JPG나 PNG 사진으로 올려 주세요. (아이폰 HEIC 사진은 JPG로 바꿔 주세요.)'; };
 $('#turn').onclick = () => { const c = mk(photo.height, photo.width), g = c.getContext('2d'); g.translate(c.width, 0); g.rotate(Math.PI / 2); g.drawImage(photo, 0, 0); usePhoto(c, photo.demo); };
 $('#make').onclick = () => { $('#photoMsg').textContent = '폰트를 만들고 있어요…'; setTimeout(async () => {
-  S.masks = HF.extract(gray, pts, S.mode, $('#thr').value / 100); S.demo = photo.demo; S.atlas = null; corners0(); await rebuild(); go(2); scrollTo({top: 0}); }, 30); };
+  S.masks = HF.extract(gray, pts, S.mode, $('#thr').value / 100); S.src = 'photo'; S.demo = photo.demo; S.atlas = null; corners0(); await rebuild(); go(2); scrollTo({top: 0}); }, 30); };
 const corners0 = () => { $('#photoMsg').textContent = '폰트를 만들었어요. 모서리나 진하기를 바꿔 다시 만들 수도 있어요.'; };
 
 /* 폰트 */
@@ -628,7 +649,7 @@ async function rebuild() {
   const name = 'MyHand' + Date.now(), f = new FontFace(name, r.buffer.slice(0));
   try { await f.load(); } catch (e) { fam = ''; $('#fontMsg').textContent = '폰트를 만들다가 문제가 생겼어요. 진하기를 바꿔 다시 만들어 주세요.'; console.error(e); nav(); return; }
   if (my !== seq) return; if (face) document.fonts.delete(face); document.fonts.add(f); face = f; fam = name; ttf = r.buffer;
-  $('#fontMsg').textContent = '폰트가 완성됐어요! 70글자의 자음과 모음을 조합해 한글 11,172자를 모두 쓸 수 있어요.' + (blank.length ? ` 비어 있는 글자(${blank.join(' ')})는 다른 글자에서 가져와 채웠어요.` : '') + (S.demo ? ' 지금은 예시 글씨예요. 내 글씨 사진을 올리면 폰트 파일로 저장할 수 있어요.' : '');
+  $('#fontMsg').textContent = '폰트가 완성됐어요! 70글자의 자음과 모음을 조합해 한글 11,172자를 모두 쓸 수 있어요.' + (blank.length ? ` 비어 있는 글자(${blank.join(' ')})는 다른 글자에서 가져와 채웠어요.` : '') + (S.demo ? ' 지금은 예시 글씨예요. 내 글씨를 넣으면 폰트 파일로 저장할 수 있어요.' : '');
   ttfSay(''); $('#try').style.fontFamily = `${name},"Gowun Dodum",sans-serif`; nav(); draw(); save();
 }
 function cells() { $('#cells').replaceChildren(...S.masks.map((m, i) => { const b = document.createElement('button'); b.className = full(m) ? '' : 'no'; b.setAttribute('aria-label', HF.CHARS[i] + ' 고치기'); b.append(maskCanvas(m), HF.CHARS[i]); b.onclick = () => edit(i); return b; })); }
@@ -636,10 +657,10 @@ let nt; $('#fname').oninput = e => { S.fname = e.target.value; clearTimeout(nt);
 const ttfSay = (t, photo) => { $('#ttfMsg').textContent = t; $('#toPhoto').hidden = !photo; };
 $('#ttf').onclick = () => {
   clearTimeout(nt); if (!S.masks) return;
-  if (S.demo) { ttfSay('지금은 연습용 예시 글씨라서 파일로 저장할 수 없어요. 내가 쓴 연습지 사진을 올리면 내 글씨 폰트를 저장할 수 있어요.', true); return; }
+  if (S.demo) { ttfSay('지금은 연습용 예시 글씨라서 파일로 저장할 수 없어요. 사진을 올리거나 화면에 직접 써서 내 글씨를 넣으면 폰트를 저장할 수 있어요.', true); return; }
   const r = HF.build(S.masks, S.fname.trim()), name = (S.fname.trim().replace(/[\\/:*?"<>|]/g, '') || '나의손글씨') + '.ttf';
   if (!r.buffer) { ttfSay('아직 모양을 찾지 못한 글자가 있어요. 위의 빨간 칸을 눌러 다시 그린 다음 저장해 주세요.'); return; }
-  dl(new Blob([r.buffer], {type: 'font/ttf'}), name); ttfSay(`‘${name}’ 파일을 저장했어요. 컴퓨터의 다운로드 폴더에서 찾을 수 있어요.`);
+  dl(new Blob([r.buffer], {type: 'font/ttf'}), name); ttfSay(`‘${name}’ 파일을 저장했어요. 이 기기의 다운로드 폴더에서 찾을 수 있어요.`);
 };
 
 /* 고쳐 그리기 */
@@ -648,7 +669,8 @@ function edit(i) { cur = i; $('#dlgT').textContent = `‘${HF.CHARS[i]}’ 고�
 const tool = v => { erase = v; $('#pen').setAttribute('aria-pressed', !v); $('#era').setAttribute('aria-pressed', v); };
 $('#pen').onclick = () => tool(false); $('#era').onclick = () => tool(true); $('#clr').onclick = () => { pg.fillStyle = '#fff'; pg.fillRect(0, 0, 512, 512); tool(false); };
 const ink = p => { pg.strokeStyle = erase ? '#fff' : '#000'; pg.lineWidth = $('#pw').value * 4 * (erase ? 1.6 : 1); pg.lineCap = pg.lineJoin = 'round'; pg.beginPath(); pg.moveTo(...last); pg.lineTo(p[0] + .01, p[1]); pg.stroke(); last = p; };
-pad.onpointerdown = e => { pad.setPointerCapture(e.pointerId); last = posOn(pad, e); ink(last); }; pad.onpointermove = e => { if (last) ink(posOn(pad, e)); }; pad.onpointerup = pad.onpointercancel = () => { last = null; };
+let padId = null;
+pad.onpointerdown = e => { if (byFinger(e) || padId !== null && e.pointerType !== 'pen') return; padId = e.pointerId; pad.setPointerCapture(padId); last = posOn(pad, e); ink(last); }; pad.onpointermove = e => { if (last && e.pointerId === padId) ink(posOn(pad, e)); }; pad.onpointerup = pad.onpointercancel = e => { if (e.pointerId === padId) last = padId = null; };
 $('#ok').onclick = async () => { S.masks[cur] = readMask(pad); S.atlas = null; $('#dlg').close(); await rebuild(); }; $('#no').onclick = () => $('#dlg').close();
 
 /* 배경 */
@@ -669,7 +691,7 @@ $('#bgs').innerHTML = Object.entries(BG).map(([k, v]) => `<button data-b="${k}">
 $$('#bgs button').forEach(b => { b.querySelector('canvas').getContext('2d').drawImage(cache[b.dataset.b] = paintBg(b.dataset.b), 0, 0, 155, 219); b.onclick = () => { S.bg = b.dataset.b; if (!S.bmPicked) { S.bm = MATCH[S.bg]; showFx(); } draw(); save(); }; });
 async function useBg(f) { const ok = await fromFile(f, i => { const k = Math.min(1, 1800 / Math.max(i.width, i.height)), c = mk(Math.round(i.width * k), Math.round(i.height * k)); c.getContext('2d').drawImage(i, 0, 0, c.width, c.height); bgImg = c; }); if (ok) { S.bg = 'mine'; draw(); save(); } $('#letMsg').textContent = ok ? '올린 그림을 배경으로 깔았어요.' : '이 그림은 열 수 없어요. PNG나 JPG로 올려 주세요.'; }
 $('#bgfile').onchange = e => { const f = e.target.files[0]; e.target.value = ''; if (f) useBg(f); };
-document.addEventListener('paste', e => { const f = [...e.clipboardData.files].find(f => f.type.startsWith('image/')); if (!f) return; if (S.step === 4) { e.preventDefault(); useBg(f); } else if (S.step === 1) { e.preventDefault(); fromFile(f, i => usePhoto(i)); } });
+document.addEventListener('paste', e => { const f = [...e.clipboardData.files].find(f => f.type.startsWith('image/')); if (!f) return; if (S.step === 4) { e.preventDefault(); useBg(f); } else if (S.step === 1 && S.way === 'photo') { e.preventDefault(); fromFile(f, i => usePhoto(i)); } });
 
 /* AI 부탁말 */
 const PICK = {계절: ['겨울', '봄', '여름', '가을'], 장소: ['눈 덮인 마을', '꽃밭', '바닷가', '밤하늘', '우리 동네', '숲속'], 느낌: ['따뜻한', '신나는', '차분한', '신비로운'], 그림: ['수채화', '색연필 그림', '동화책 그림', '종이 오리기']};
@@ -720,6 +742,76 @@ let hold = null; L.onpointerdown = e => { const p = posOn(L, e); hold = [...S.st
 L.addEventListener('touchstart', e => { const p = posOn(L, e.touches[0]); if (S.stk.some(s => Math.hypot(s.x - p[0], s.y - p[1]) < 85)) e.preventDefault(); }, {passive: false});
 L.onpointermove = e => { if (hold) { [hold.x, hold.y] = posOn(L, e); draw(); } }; L.onpointerup = L.onpointercancel = () => { if (hold) save(); hold = null; };
 $('#png').onclick = () => { still(); L.toBlob(b => dl(b, `내글씨_${K().name}.png`)); };
+/* 화면에 직접 쓰기: 한 쪽에 14칸. 획은 S.pen[글자] = [[x, y, x, y, …], …] (칸 크기 = 1000) 으로 남겨 되돌리기와 굵기 바꾸기를 함 */
+const PER = 14, PX = 260; let act = null, wipe = false, penAt = -1e9, hist = [];
+const byFinger = e => { if (e.pointerType === 'pen') penAt = performance.now(); return e.pointerType === 'touch' && performance.now() - penAt < 30000; };   // 펜을 쓰는 동안 손바닥은 무시
+function strokes(g, list, k, dx, dy, w) {          // 점 사이를 부드럽게 이어 그림
+  g.strokeStyle = '#000'; g.lineWidth = w; g.lineCap = g.lineJoin = 'round';
+  for (const s of list) {
+    const p = i => [s[i] * k + dx, s[i + 1] * k + dy]; g.beginPath(); g.moveTo(...p(0));
+    if (s.length < 4) g.lineTo(p(0)[0] + .01, p(0)[1]);
+    for (let i = 2; i < s.length - 2; i += 2) { const [a, b] = p(i), [c, d] = p(i + 2); g.quadraticCurveTo(a, b, (a + c) / 2, (b + d) / 2); }
+    if (s.length >= 4) g.lineTo(...p(s.length - 2)); g.stroke();
+  }
+}
+const penW = () => +S.pw / N, done = i => S.pen[i].length > 0, left = () => S.pen.filter(s => !s.length).length;
+function paint(i) { const c = $(`#grid canvas[data-i="${i}"]`); if (!c) return; const g = c.getContext('2d'); g.clearRect(0, 0, PX, PX); strokes(g, S.pen[i], PX / 1000, 0, 0, penW() * PX); }
+function showPen() {
+  $('#pages').innerHTML = [0, 1, 2, 3, 4].map(p => { const n = S.pen.slice(p * PER, p * PER + PER).filter(s => s.length).length; return `<button class="chip" data-p="${p}" aria-pressed="${p === S.page}">${HF.CHARS[p * PER]}~${HF.CHARS[p * PER + 13]} ${n === PER ? '✓' : n + '/14'}</button>`; }).join('');
+  $('#penPrev').disabled = !S.page; $('#penNext').disabled = S.page === 4; $('#undo').disabled = !hist.length; $('#wipe').setAttribute('aria-pressed', wipe); $('#grid').classList.toggle('wipe', wipe);
+}
+function showGrid() {
+  $('#grid').innerHTML = HF.CHARS.slice(S.page * PER, S.page * PER + PER).map((ch, k) => `<div><b>${ch}</b><canvas data-i="${S.page * PER + k}" width="${PX}" height="${PX}" aria-label="${ch} 쓰는 칸"></canvas></div>`).join('');
+  for (let k = 0; k < PER; k++) paint(S.page * PER + k); showPen();
+}
+const penSay = (t, force) => { $('#penMsg').textContent = t; $('#penForce').hidden = !force; };
+function touched(i) { if (!S.dirty.includes(i)) S.dirty.push(i); paint(i); showPen(); save(); }
+const flip = p => { S.page = Math.max(0, Math.min(4, p)); act = null; penSay(''); showGrid(); save(); };
+const spot = (c, e) => { const r = c.getBoundingClientRect(), f = v => Math.round(Math.max(0, Math.min(1, v)) * 1000); return [f((e.clientX - r.left) / r.width), f((e.clientY - r.top) / r.height)]; };
+$('#grid').onpointerdown = e => {
+  const c = e.target.closest('canvas'); if (!c || byFinger(e) || e.button > 0) return; e.preventDefault(); const i = +c.dataset.i;
+  if (act) { if (e.pointerType !== 'pen' || act.type === 'pen') return; S.pen[act.i].pop(); hist.pop(); paint(act.i); act = null; }   // 손바닥이 먼저 닿아 생긴 획은 지움
+  if (wipe) { if (done(i)) { hist.push({i, old: S.pen[i]}); S.pen[i] = []; wipe = false; touched(i); } return; }
+  try { c.setPointerCapture(e.pointerId); } catch (x) {}
+  act = {i, id: e.pointerId, type: e.pointerType, c, s: spot(c, e)}; S.pen[i].push(act.s); hist.push({i}); paint(i);
+};
+$('#grid').onpointermove = e => {
+  if (!act || e.pointerId !== act.id) return; byFinger(e); const all = e.getCoalescedEvents?.() || [];
+  for (const q of all.length ? all : [e]) { const [x, y] = spot(act.c, q), s = act.s; if (Math.hypot(x - s[s.length - 2], y - s[s.length - 1]) >= 8) s.push(x, y); } paint(act.i);
+};
+const lift = e => {
+  if (!act || e.pointerId !== act.id) return; const i = act.i; act = null; touched(i);
+  const p = S.pen.slice(S.page * PER, S.page * PER + PER); penSay(!left() ? '70글자를 모두 썼어요! 아래의 ‘이 글씨로 폰트 만들기’를 눌러요.' : p.every(s => s.length) ? '이 쪽을 다 썼어요. ‘다음 14글자’를 눌러요.' : '');
+};
+$('#grid').onpointerup = $('#grid').onpointercancel = lift;
+$('#grid').addEventListener('touchstart', e => { if (e.target.closest('canvas')) e.preventDefault(); }, {passive: false});   // 아이패드: 쓰는 동안 화면이 움직이거나 커지지 않게
+$('#grid').oncontextmenu = e => e.preventDefault();
+$('#undo').onclick = () => { const h = hist.pop(); if (!h) return; if (h.old) S.pen[h.i] = h.old; else S.pen[h.i].pop(); if ((h.i / PER | 0) !== S.page) flip(h.i / PER | 0); touched(h.i); };
+$('#wipe').onclick = () => { wipe = !wipe; showPen(); penSay(wipe ? '지울 글자의 칸을 눌러요.' : ''); };
+$('#pages').onclick = e => { const b = e.target.closest('button'); if (b) flip(+b.dataset.p); };
+$('#penPrev').onclick = () => flip(S.page - 1); $('#penNext').onclick = () => flip(S.page + 1);
+$('#penW').oninput = e => { S.pw = e.target.value; S.dirty = HF.CHARS.map((_, i) => i); for (let k = 0; k < PER; k++) paint(S.page * PER + k); save(); };
+const box = list => { let a = 1e9, b = 1e9, c = -1e9, d = -1e9; for (const s of list) for (let i = 0; i < s.length; i += 2) { a = Math.min(a, s[i]); c = Math.max(c, s[i]); b = Math.min(b, s[i + 1]); d = Math.max(d, s[i + 1]); } return [a, b, c, d]; };
+async function makePen(force) {                    // 사진과 똑같이 크기를 고르게 맞추고 칸 가운데로. 3단계에서 고쳐 그린 글자는 다시 쓰지 않았으면 그대로 둠
+  const n = left(); if (n === 70) { penSay('아직 쓴 글자가 없어요. 칸 안에 글자를 써 주세요.'); return; }
+  if (n && !force) { const i = S.pen.findIndex(s => !s.length); if ((i / PER | 0) !== S.page) flip(i / PER | 0); penSay(`아직 ${n}글자가 비어 있어요. 모두 쓰면 폰트가 더 예뻐져요.`, true); return; }
+  const size = S.pen.map(l => { const [a, b, c, d] = box(l); return Math.max(c - a, d - b); }), all = size.filter((_, i) => done(i)).sort((a, b) => a - b), typ = all[Math.floor(all.length * .6)] || 1000, keep = S.src === 'pen' && S.masks;
+  S.masks = S.pen.map((l, i) => {
+    if (keep && !S.dirty.includes(i)) return S.masks[i]; const c = mk(N, N), g = c.getContext('2d'); g.fillStyle = '#fff'; g.fillRect(0, 0, N, N);
+    if (l.length) { const [x, y, u, v] = box(l), big = Math.max(size[i], 60), k = (N * .84 * Math.min(1.1, Math.max(.86, big / typ)) - S.pw) / big; strokes(g, l, k, N / 2 - (x + u) / 2 * k, N / 2 - (y + v) / 2 * k, +S.pw); }
+    return readMask(c);
+  });
+  S.src = 'pen'; S.dirty = []; S.demo = false; S.atlas = null; penSay(''); await rebuild(); go(2); scrollTo({top: 0});
+}
+$('#penMake').onclick = () => makePen(false); $('#penForce').onclick = () => makePen(true);
+
+const WAY = {photo: ['📷', '사진 올리기', '종이에 쓴 다음 사진을 찍어 올려요'], pen: ['✏️', '화면에 직접 쓰기', '태블릿에서 펜이나 손가락으로 써요']};
+function showWay() {
+  $('#ways').innerHTML = Object.entries(WAY).map(([k, [m, t, d]]) => `<button data-w="${k}" aria-pressed="${k === S.way}"><b>${m} ${t}</b><span>${d}</span></button>`).join('');
+  $('#byPhoto').hidden = S.way === 'pen'; $('#byPen').hidden = S.way !== 'pen'; steps();
+}
+$('#ways').onclick = e => { const b = e.target.closest('button'); if (b) { S.way = b.dataset.w; showWay(); save(); } };
+
 /* 글 짓기: 한 장에 담기는 글 고르기 → AI 초안 3개 → 하나 골라 내 말로 고치기 */
 const KIND = {
   letter: {name: '편지', mark: '💌', hint: '고마운 마음, 미안한 마음을 전해요', paper: '편지지', align: 'left', to: '받는 사람', body: '하고 싶은 말', from: '보내는 사람', send: false,
@@ -948,9 +1040,9 @@ $('#video').onclick = () => {
 /* 시작 */
 (async () => {
   let old = null; try { old = JSON.parse(localStorage.getItem(KEY)); } catch (e) {}
-  if (old) { Object.assign(S, old, {masks: null}); if (!old.kind && S.step === 3) S.step = 4; if (S.bg === 'mine') S.bg = 'snow'; }
+  if (old) { Object.assign(S, old, {masks: null}); if (!old.kind && S.step === 3) S.step = 4; if (!old.way) S.way = 'photo'; if (S.bg === 'mine') S.bg = 'snow'; }
   for (const id of ['size', 'gap', 'color', 'veil', 'speed', 'hold', 'fname', 'extra']) $('#' + id).value = S[id];
-  setMode(S.mode); showKind(); picks(); showFx(); ask(); nav(); const sheet = () => $('#sheetBox').replaceChildren(drawSheet(5)); sheet(); document.fonts.load('20px Jua', '나').then(() => document.fonts.load('20px "Gowun Dodum"', HF.CHARS.join(''))).then(sheet).catch(() => {});
+  $('#penW').value = S.pw; showWay(); setMode(S.mode); showKind(); picks(); showFx(); ask(); nav(); const sheet = () => $('#sheetBox').replaceChildren(drawSheet(5)); sheet(); document.fonts.load('20px Jua', '나').then(() => document.fonts.load('20px "Gowun Dodum"', HF.CHARS.join(''))).then(sheet).catch(() => {});
   if (S.atlas) try { const im = await loadImg(S.atlas); S.masks = HF.CHARS.map((_, i) => { const c = mk(N, N); c.getContext('2d').drawImage(im, -(i % 14) * N, -(i / 14 | 0) * N); return readMask(c); }); const s = S.step; await rebuild(); go(s); } catch (e) { S.masks = null; go(0); } else go(S.step === 2 || S.step === 4 ? 0 : S.step);
 })();
 }
