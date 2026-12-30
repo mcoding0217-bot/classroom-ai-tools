@@ -70,6 +70,7 @@ iframe.pv{width:100%;height:520px;border:2px solid var(--line);border-radius:14p
 @media(max-width:700px){.mk{grid-template-columns:minmax(0,1fr)}.mkv{top:0;padding:6px 0}.stage{padding:4px}.stage svg{max-width:130px}.mkv .btns{margin-top:6px}}
 .wk{display:grid;grid-template-columns:minmax(0,1fr) 390px;gap:18px;align-items:start}.wk .wview{margin-top:0;position:sticky;top:10px;padding:18px}.wview h3{margin-top:0}.phone:empty{height:200px;border:3px dashed var(--line);border-radius:22px}.phone iframe.pv{height:600px;border:6px solid var(--main);border-radius:26px}
 .wtabs{display:grid;grid-template-columns:repeat(2,1fr);gap:8px;margin:8px 0 16px}.wtabs button{font:20px Jua,sans-serif;min-height:58px;border:2px solid var(--line);border-radius:16px;background:#fff;color:var(--ink);cursor:pointer;padding:8px}.wtabs button[aria-pressed=true]{background:#ffd34d;border-color:var(--main)}
+.wtabs small{display:block;font:14px 'Gowun Dodum',sans-serif;color:var(--main)}.wtabs button[aria-pressed=true] small{color:var(--ink)}.wtabs small:empty{display:none}.wlist{list-style:none;margin:8px 0;padding:0}.wlist li{display:flex;gap:10px;align-items:center;border:2px solid var(--line);border-radius:14px;padding:8px 12px;margin-top:8px;background:#fffdf3}.wlist b{flex:none;font:16px Jua,sans-serif;color:var(--main)}.wlist span{flex:1;min-width:0;overflow-wrap:anywhere}.wlist .opt{flex:none}#wsend{scroll-margin-top:12px}
 .fxb[aria-pressed=true]{background:var(--main)!important;color:#fff!important}
 @media(max-width:900px){.wk{grid-template-columns:minmax(0,1fr)}.wk .wview{position:static}}
 .plans{display:grid;grid-template-columns:repeat(auto-fit,minmax(250px,1fr));gap:14px;margin-top:14px}.plan{border:2px solid var(--line);border-radius:18px;padding:14px;background:#fffdf3}.pbar{position:sticky;top:0;z-index:5;background:#fff8dc;border:2px solid var(--yel);border-radius:16px;padding:10px 14px;margin-top:12px;display:flex;flex-wrap:wrap;gap:8px;align-items:center}.pbar b{font:20px Jua,sans-serif}.pbar p{margin:0;width:100%}.pbar p:empty{display:none}.plan h3{margin-top:0}.dir{display:inline-block;background:#ffe38a;border-radius:99px;padding:2px 12px;margin-bottom:8px;font-size:14px}
@@ -224,8 +225,8 @@ const F=[HW,
  {id:'menu',n:'메뉴 뽑기',d:'고민될 때 하나를 골라 줘요.',s:'고를 것을 여러 개 적어 두면 그중 하나를 무작위로 뽑아 주기',r:[['me1','방금 나온 것이 또 나와도 될까? 뽑고 나서 뭐라고 할까?','무작위로 뽑으면 같은 것이 연달아 나올 수도 있어요.','하나를 뽑음','뽑기 규칙은']]},
  {id:'mood',n:'기분 응원',d:'오늘 기분에 맞춰 말해 줘요.',s:'오늘 기분을 고르면 기분에 맞는 말을 해 주고 날짜별로 기록하기',r:[['md1','속상하다고 하면 비서가 뭐라고 할까?','힘내라는 말이 늘 도움이 될까요? 내가 듣고 싶은 말을 써요.','속상한 날','속상한 기분을 고르면']]},
  {id:'own',n:'내가 생각한 기능',d:'목록에 없는 기능을 직접 정해요.',s:'',r:[['ow1','이 기능은 언제, 어떻게 움직여야 할까?','무엇을 누르면 무엇이 나오는지 차례대로 써요.','내 기능을 씀','이 기능의 규칙은']]}];
-const blank=()=>({step:0,p:[''],main:0,wish:'',name:'',shape:0,color:0,tone:'',char:'',hello:'',voice:false,f:[],own:'',r:{},cif:'',cthen:'',edit:{},chk:{},lay:[],mypart:'',first:'',why:'',mood:'',m:null,tab:'',fix:'',mode:{},more:{},pt:0,vers:[],vn:0,played:0,met:0,chg:0,on:0,got:0,look:{...LOOK},pl2:1,wa:'',wn:'',wd:'',wx:'',plan:'',plans:[],pk:[],pkw:'',give:'file',wk:'fix',ad:{id:-1,w:'',h:'',m:''},free:'',loc:0,redo:0,re:['',''],wkn:0,fx:{k:1,font:0,bg:0},log:[],fixN:0,learn:'',cmp:-1,bug:-1,b:['','',''],err:'',code:'',diff:'',proud:''});
-let S=blank();try{const o=JSON.parse(localStorage.getItem(KEY));if(o&&!o.pl2&&o.step>0)o.step++;if(o)S={...S,...o,pl2:1,look:{...LOOK,...o.look}}}catch{}
+const blank=()=>({step:0,p:[''],main:0,wish:'',name:'',shape:0,color:0,tone:'',char:'',hello:'',voice:false,f:[],own:'',r:{},cif:'',cthen:'',edit:{},chk:{},lay:[],mypart:'',first:'',why:'',mood:'',m:null,tab:'',fix:'',mode:{},more:{},pt:0,vers:[],vn:0,played:0,met:0,chg:0,on:0,got:0,look:{...LOOK},pl2:1,wa:'',wn:'',wd:'',wx:'',plan:'',plans:[],pk:[],pkw:'',give:'file',wk:'fix',adds:[],fixs:[],lk:'',wp:'',wt:'',wg:'',wf:0,free:'',loc:0,redo:0,re:['',''],wkn:0,fx:{k:1,font:0,bg:0},log:[],fixN:0,learn:'',cmp:-1,err:'',code:'',diff:'',proud:''});
+let S=blank();try{const o=JSON.parse(localStorage.getItem(KEY));if(o&&!o.pl2&&o.step>0)o.step++;if(o){S={...S,...o,pl2:1,look:{...LOOK,...o.look}};if(o.ad?.id>=0&&!o.adds)S.adds=[o.ad];if(o.bug>=0&&!o.fixs)S.fixs=[{id:o.bug,a:o.b||['','','']}];delete S.ad;delete S.bug;delete S.b}}catch{}
 if(!(S.step>=0&&S.step<STEPS.length))S.step=STEPS.length-1;
 /* 자리가 모자라면 오래된 버전부터 지우고 다시 저장한다 */
 const save=()=>{for(;;){try{localStorage.setItem(KEY,JSON.stringify(S));return}catch{if(S.vers.length<2)return;S.vers.shift()}}};
@@ -401,13 +402,6 @@ const BUGS=[
  ['오류 메시지가 나와요',['오류가 나오기 직전에 무엇을 했나요?','오류 메시지를 한 글자도 빼지 말고 복사해요.'],'이 오류가 왜 생겼는지 코드에서 찾아 줘.'],
  ['내 규칙대로 말하지 않아요',['규칙을 숫자와 함께 썼나요? "조금"보다 "2일"이 정확해요.'],'내 규칙과 코드의 조건문을 하나씩 비교해 줘.'],
  ['모양이 깨져요',['컴퓨터에서만, 휴대폰에서만, 둘 다 중 언제인가요?'],'화면 너비가 좁을 때도 겹치거나 잘리지 않게 해 줘.']];
-function bugPrompt(){const b=BUGS[S.bug];if(!b)return'';return`내 비서 웹페이지에 문제가 있어: ${b[0]}
-
-${li([t(S.b[0])&&'내가 한 일: '+t(S.b[0]),t(S.b[1])&&'원래 되어야 하는 것: '+t(S.b[1]),t(S.b[2])&&'실제로 일어난 일: '+t(S.b[2]),t(S.err)&&'오류 메시지: '+t(S.err)])}
-
-${b[2]}
-먼저 원인을 쉬운 말로 한 문장으로 알려 줘. 그다음 다른 기능은 그대로 두고 고쳐 줘.
-${OUT()}`.replace(/\n{3,}/g,'\n\n')}
 const LEARN=['내 코드에서 비서가 할 말을 정하는 부분을 찾아서, 한 줄씩 쉬운 말로 설명해 줘. 코드는 바꾸지 마.','내가 직접 바꿔 볼 만한 곳 3군데를 알려 줘. 어느 줄을 어떻게 바꾸면 무엇이 달라지는지만 말하고, 고치는 건 내가 할게.','내 코드를 이해했는지 확인하는 문제를 3개 내 줘. 내가 답하기 전에는 정답을 말하지 마.'];
 /* ── AI에게 기획안 받기 ── */
 const planPrompt=()=>`나는 중학생이고, 나만의 개인 비서 웹페이지를 만들려고 해. 만들기 전에 서로 다른 비서 기획안 3개를 제안해 줘.
@@ -473,15 +467,32 @@ const ADD=[['신나게',[['폭죽 터지기','할 일을 모두 끝냈을 때','
  ['편하게',[['글자 크기 조절 버튼','크게, 작게 버튼을 누를 때','글자가 조금씩 커지거나 작아지고 다음에 켜도 그대로이기'],['글꼴 고르기 버튼','글꼴 이름을 누를 때','화면의 모든 글꼴이 바뀌고 다음에 켜도 그대로이기'],['배경색 고르기 버튼','색 동그라미를 누를 때','배경이 밝은 색 5가지 중 고른 색으로 바뀌기'],['소리로 읽어 주기','듣기 버튼을 누를 때','비서의 말을 브라우저 음성 기능으로 읽어 주기'],['되돌리기 버튼','실수로 지웠을 때','방금 지운 것을 5초 안에 되살리기'],['오늘 기록 모아 보기','하루를 마칠 때','오늘 한 일의 수와 비서의 칭찬을 한눈에 보여 주기']]]];
 const ADDS=ADD.flatMap(g=>g[1]);
 const addOf=i=>i>=100?(f=>f&&[f.n,f.w||'내가 버튼을 누를 때',f.h||f.n])(S.plans.flatMap(p=>p.f)[i-100]):ADDS[i];
-const wkTitle=()=>S.wk==='fix'?(BUGS[S.bug]?.[0]||''):S.wk==='add'?(addOf(S.ad.id)?.[0]||''):S.wk==='free'?t(S.free):'';
+/* 네 칸에 적은 것을 모두 모은다: [칸, 번호, 제목, 자세한 말] */
+const asks=()=>[...S.fixs.map((x,i)=>['fix',i,BUGS[x.id][0],[...['내가 한 일','원래 되어야 하는 것','실제로 일어난 일'].map((q,j)=>t(x.a[j])&&q+': '+t(x.a[j])),BUGS[x.id][2]]]),
+ ...(t(S.err)?[['err',0,'오류 메시지 고치기',['오류 메시지: '+t(S.err)]]]:[]),
+ ...S.adds.map((x,i)=>{const a=addOf(x.id);return a&&['add',i,a[0],['언제: '+(t(x.w)||a[1]),'어떻게: '+(t(x.h)||a[2]),t(x.m)&&'더 바라는 것: '+t(x.m)]]}).filter(Boolean),
+ ...(t(S.lk)?[['lk',0,t(S.lk),[]]]:[]),...(t(S.free)?[['free',0,t(S.free),[]]]:[])];
+const AK={fix:'고치기',err:'고치기',add:'새 기능',lk:'글자와 모양',free:'직접 쓴 것'};
+const askSum=()=>asks().map(x=>x[2]).join(', ').slice(0,300);
 const KEEP='지금 있는 다른 기능, 화면 구성, 비서 그림, 저장된 기록은 그대로 두기';
 /* 사이트에서 직접 바꾼 코드는 AI가 모르므로 함께 보낸다 */
 const nowCode=()=>S.loc&&t(S.code)?'\n\n[지금 내 코드] 내가 직접 바꾼 곳이 있어. 앞의 코드 말고 이 코드를 고쳐 줘.\n'+pure(S.code):'';
-function wkPrompt(){const x=wkTitle();if(!x)return'';
- if(S.redo)return`방금 준 코드로 해 봤는데 아직 내가 바라는 대로 되지 않아.\n\n${li(['부탁한 것: '+x,t(S.re[0])&&'지금은 이렇게 돼: '+t(S.re[0]),t(S.re[1])&&'이렇게 되면 좋겠어: '+t(S.re[1]),t(S.err)&&'오류 메시지: '+t(S.err),KEEP])}\n\n같은 방법을 되풀이하지 말고 다른 원인을 찾아 줘. 먼저 왜 안 됐는지 쉬운 말로 한 문장으로 알려 주고 고쳐 줘.\n${OUT()}${nowCode()}`;
- if(S.wk==='fix')return bugPrompt()+nowCode();
- if(S.wk==='free')return`내 비서를 이렇게 바꾸고 싶어.\n\n- ${x}\n\n[지킬 것]\n${li([KEEP,...COMMON])}\n\n${OUT()}${nowCode()}`;
- const a=addOf(S.ad.id);return`내 비서에 새 기능을 하나 더해 줘: ${a[0]}\n\n${li(['언제: '+(t(S.ad.w)||a[1]),'어떻게: '+(t(S.ad.h)||a[2]),t(S.ad.m)&&'더 바라는 것: '+t(S.ad.m)])}\n\n[지킬 것]\n${li([KEEP,...COMMON,'이 기능에 필요한 것이 내 비서에 없으면 함께 만들기'])}\n\n${OUT()}${nowCode()}`}
+function wkPrompt(){const A=asks();if(!A.length)return'';
+ return`내 비서 웹페이지를 이렇게 바꿔 줘. 아래 부탁 ${A.length}가지를 빠짐없이 모두 해 줘.
+
+${A.map((x,i)=>`[부탁 ${i+1}] ${AK[x[0]]}: ${x[2]}\n${li(x[3])}`.trim()).join('\n\n')}
+
+[지킬 것]
+${li([KEEP,...COMMON,'부탁한 기능에 필요한 것이 내 비서에 없으면 함께 만들기',A.length>1&&'하나를 바꾸다가 다른 것이 망가지지 않았는지 확인하기'])}
+
+부탁마다 무엇을 어떻게 바꿨는지 쉬운 말로 한 문장씩 알려 줘.
+${OUT()}`}
+const redoPrompt=()=>`방금 준 코드로 해 봤는데 아직 내가 바라는 대로 되지 않아.
+
+${li(['부탁한 것: '+S.wt,t(S.re[0])&&'지금은 이렇게 돼: '+t(S.re[0]),t(S.re[1])&&'이렇게 되면 좋겠어: '+t(S.re[1]),KEEP])}
+
+같은 방법을 되풀이하지 말고 다른 원인을 찾아 줘. 먼저 왜 안 됐는지 쉬운 말로 한 문장으로 알려 주고 고쳐 줘.
+${OUT()}`;
 /* 글자 크기, 글꼴, 배경색은 AI 없이 코드에 바로 넣는다 */
 const FONTS=[['처음 글꼴',''],['둥근 주아','Jua'],['손글씨 개구','Gaegu'],['펜글씨','Nanum Pen Script'],['또렷한 도현','Do Hyeon'],['굵은 검은고딕','Black Han Sans'],['단정한 돋움','Gowun Dodum'],['책 같은 바탕','Gowun Batang']];
 const SIZES=[[.85,'작게'],[1,'처음 크기'],[1.2,'크게'],[1.4,'더 크게'],[1.7,'아주 크게']],BGS=[['처음 배경',''],['하늘색','#e3f4ff'],['연분홍','#ffeaf1'],['연노랑','#fff8d9'],['연두','#e9f8e2'],['연보라','#f1ebff'],['하양','#ffffff']];
@@ -500,14 +511,21 @@ function pop(){document.getElementById('pop')?.remove();const c=document.createE
  let last=t0;(function f(n){const e=n-t0,u=Math.min(3,(n-last)/16.7||1);last=n;if(e>3000||!c.isConnected)return c.remove();g.clearRect(0,0,c.width,c.height);g.globalAlpha=Math.min(1,(3000-e)/600);for(const q of P){q.x+=q.a*u;q.y+=q.b*u;q.b+=.32*u;q.a*=.99;q.r+=.15*u;g.save();g.translate(q.x,q.y);g.rotate(q.r);g.fillStyle=q.h;g.fillRect(-6,-4,12,8);g.restore()}requestAnimationFrame(f)})(t0)}
 const ask3=(k,q,ph,v,max=200)=>`<label class="f" for="${k}">${q}</label><input type="text" id="${k}" data-w="${k}" maxlength="${max}" placeholder="${esc(ph)}" value="${esc(v)}">`;
 /* 무엇을 할지 고른 뒤 쓰는 칸 */
-function wkForm(){const b=BUGS[S.bug],a=addOf(S.ad.id);
- return S.wk==='fix'?`<p>"안 돼요"보다 <b>무엇을 했더니 어떻게 됐는지</b> 말하면 AI가 훨씬 잘 고쳐요.</p>${pills('bug',BUGS.map(x=>esc(x[0])),S.bug)}${b?`<div class="note"><b>먼저 내가 확인해요</b><br>${b[1].map(esc).join('<br>')}</div>${['내가 한 일','원래 되어야 하는 것','실제로 일어난 일'].map((q,i)=>`<label class="f" for="b${i}">${q}</label><input type="text" id="b${i}" data-b="${i}" maxlength="150" placeholder="${['예: 숙제를 두 개 넣고 새로 고침했다','예: 숙제 두 개가 그대로 보인다','예: 목록이 비어 있다'][i]}" value="${esc(S.b[i])}">`).join('')}<label class="f" for="i-err">오류 메시지 (있을 때만)</label>${inp('err','빨간 글씨를 그대로 복사해요',400)}`:''}`
- :S.wk==='add'?`<p>한 번에 <b>하나씩</b> 더하면 잘못돼도 찾기 쉬워요. 끝나면 또 다른 기능을 더해요.</p>${leftPlans().length?`<div class="f">기획안에서 아직 넣지 않은 기능</div><div class="opts">${S.plans.flatMap(p=>p.f).map((f,n)=>picked(f)?'':`<button class="opt" data-ad="${n+100}" aria-pressed="${S.ad.id===n+100}">${esc(f.n)}</button>`).join('')}</div>`:''}${ADD.map((g,j)=>`<div class="f">${g[0]}</div><div class="opts">${g[1].map((x,i)=>{const n=ADD.slice(0,j).reduce((z,y)=>z+y[1].length,0)+i;return`<button class="opt" data-ad="${n}" aria-pressed="${S.ad.id===n}">${x[0]}</button>`}).join('')}</div>`).join('')}${a?`${S.ad.id===0?'<p style="margin-top:14px"><button class="opt" id="popgo">폭죽이 어떤 모습인지 보기</button></p>':''}<div class="note">비워 두면 흐린 글씨의 예시가 그대로 들어가요. <b>내 생각으로 바꿔 쓰면</b> 나만의 기능이 돼요.</div>${ask3('ad-w','언제 일어나면 좋을까?',a[1],S.ad.w)}${ask3('ad-h','어떤 모습이면 좋을까?',a[2],S.ad.h)}${ask3('ad-m','더 바라는 것',"예: 폭죽 색은 내가 좋아하는 파랑과 하양으로",S.ad.m)}`:''}`
- :S.wk==='free'?`<p>목록에 없어도 괜찮아요. 하고 싶은 것을 마음껏 써요.</p><label class="f" for="wfree">내 비서를 이렇게 바꾸고 싶어요</label><textarea id="wfree" data-k="free" rows="4" maxlength="800" placeholder="예: 숙제를 사흘 넘게 미루면 비서가 점점 작아지다가, 숙제를 끝내면 다시 커지게 해 줘">${esc(S.free)}</textarea><p class="mut">무엇을, 언제, 어떻게 바꿀지 쓰고 숫자나 실제 대사를 넣으면 더 정확해요.</p>`
- :t(S.code)?`<p>누르면 <b>AI에게 묻지 않아도</b> 내 비서가 바로 바뀌어요. 오른쪽이나 아래의 내 비서를 보며 골라요.</p>${lookBtns()}<div class="btns"><button class="big" id="fxok">이 모양으로 정하기</button></div><p class="mut">글꼴은 인터넷에 연결되어 있을 때 보여요. 비서 안에 글자 크기 버튼을 만들고 싶다면 "새 기능 더하기"의 "편하게"에서 골라요.</p>`:'<div class="note">먼저 AI가 만든 비서를 아래에서 불러와 주세요.</div>'}
-const wkAsk=()=>{const x=wkTitle();return S.wk==='look'?'':`<h3 class="no"><i>2</i>${S.redo?'다시 부탁해요':'AI에게 보내요'}</h3>${x?`${S.redo?`<div class="note">한 번에 안 되는 건 자연스러운 일이에요. <b>지금 어떻게 되는지</b> 알려 주면 AI가 다른 방법을 찾아요.</div>${ask3('re-0','지금은 어떻게 되나요?','예: 폭죽이 터지지만 너무 빨리 사라진다',S.re[0])}${ask3('re-1','어떻게 되면 좋겠나요?','예: 3초 동안 천천히 떨어지면 좋겠다',S.re[1])}`:''}
- ${t(S.code)?`<label class="chk"><input type="checkbox" id="wloc" ${S.loc?'checked':''}><span>지금 내 코드도 함께 보내기 <span class="mut">(새 대화창이거나 내가 직접 바꾼 곳이 있을 때)</span></span></label>`:''}
- <label class="f" for="bugp">AI에게 보낼 프롬프트</label><textarea id="bugp" rows="9" readonly>${esc(wkPrompt())}</textarea><div class="btns"><button class="big" id="bugc">프롬프트 복사하기</button></div><p id="wmsg" role="status">비서를 만든 AI 대화창에 붙여넣기(Ctrl+V)를 하고 보내요.</p>`:'<p class="mut">위에서 하고 싶은 것을 고르거나 쓰면 AI에게 보낼 프롬프트가 나와요.</p>'}`};
+function wkForm(){
+ return S.wk==='fix'?`<p>"안 돼요"보다 <b>무엇을 했더니 어떻게 됐는지</b> 말하면 AI가 훨씬 잘 고쳐요. 여러 개를 골라도 돼요.</p><div class="opts">${BUGS.map((x,i)=>`<button class="opt" data-bug="${i}" aria-pressed="${S.fixs.some(y=>y.id===i)}">${esc(x[0])}</button>`).join('')}</div>${S.fixs.map((x,n)=>{const b=BUGS[x.id];return`<div class="rule"><h3>${esc(b[0])}</h3><p class="hint"><b>먼저 내가 확인해요</b><br>${b[1].map(esc).join('<br>')}</p>${ask3(`fx-${n}-0`,'내가 한 일','예: 숙제를 두 개 넣고 새로 고침했다',x.a[0])}${ask3(`fx-${n}-1`,'원래 되어야 하는 것','예: 숙제 두 개가 그대로 보인다',x.a[1])}${ask3(`fx-${n}-2`,'실제로 일어난 일','예: 목록이 비어 있다',x.a[2])}</div>`}).join('')}<label class="f" for="i-err">오류 메시지 (있을 때만)</label>${inp('err','빨간 글씨를 그대로 복사해요',400)}`
+ :S.wk==='add'?`<p>더하고 싶은 기능을 골라요. 여러 개도 되지만 <b>한 번에 3개까지</b>가 좋아요. 너무 많으면 AI가 준 코드가 잘릴 수 있어요.</p>${leftPlans().length?`<div class="f">기획안에서 아직 넣지 않은 기능</div><div class="opts">${S.plans.flatMap(p=>p.f).map((f,n)=>picked(f)?'':adBtn(n+100,f.n)).join('')}</div>`:''}${ADD.map((g,j)=>`<div class="f">${g[0]}</div><div class="opts">${g[1].map((x,i)=>adBtn(ADD.slice(0,j).reduce((z,y)=>z+y[1].length,0)+i,x[0])).join('')}</div>`).join('')}${S.adds.length?`<div class="note">비워 두면 흐린 글씨의 예시가 그대로 들어가요. <b>내 생각으로 바꿔 쓰면</b> 나만의 기능이 돼요.</div>`:''}${S.adds.map((x,n)=>{const a=addOf(x.id);return a?`<div class="rule"><h3>${esc(a[0])}</h3>${x.id===0?'<p><button class="opt" id="popgo">폭죽이 어떤 모습인지 보기</button></p>':''}${ask3(`ad-${n}-w`,'언제 일어나면 좋을까?',a[1],x.w)}${ask3(`ad-${n}-h`,'어떤 모습이면 좋을까?',a[2],x.h)}${ask3(`ad-${n}-m`,'더 바라는 것','예: 색은 내가 좋아하는 파랑과 하양으로',x.m)}</div>`:''}).join('')}`
+ :S.wk==='free'?`<p>목록에 없어도 괜찮아요. 하고 싶은 것을 마음껏 써요.</p><label class="f" for="wfree">내 비서를 이렇게 바꾸고 싶어요</label><textarea id="wfree" data-k="free" rows="5" maxlength="1500" placeholder="예: 숙제를 사흘 넘게 미루면 비서가 점점 작아지다가, 숙제를 끝내면 다시 커지게 해 줘">${esc(S.free)}</textarea><p class="mut">무엇을, 언제, 어떻게 바꿀지 쓰고 숫자나 실제 대사를 넣으면 더 정확해요.</p>`
+ :`${t(S.code)?`<p>누르면 <b>AI에게 묻지 않아도</b> 내 비서가 바로 바뀌어요.</p>${lookBtns()}<div class="btns"><button class="opt" id="fxok">이 모양을 버전 보관함에 넣기</button></div><p id="fxmsg" role="status"></p>`:'<div class="note">AI가 만든 비서를 4번에서 불러오면 글자 크기, 글꼴, 배경색을 눌러서 바로 바꿀 수 있어요.</div>'}<label class="f" for="wlk">AI에게 부탁할 모양</label><textarea id="wlk" data-k="lk" rows="3" maxlength="600" placeholder="예: 버튼을 더 둥글고 크게 하고, 말풍선 글자를 굵게 해 줘">${esc(S.lk)}</textarea>`}
+const adBtn=(n,x)=>`<button class="opt" data-ad="${n}" aria-pressed="${S.adds.some(y=>y.id===n)}">${esc(x)}</button>`;
+const sendTxt=()=>S.wp+nowCode();
+/* 적을 때마다 목록과 안내만 새로 그린다. 화면 전체를 다시 그리면 누르던 단추가 사라진다 */
+function drawAsk(){if(!$('#wlist'))return;const A=asks(),n={fix:0,add:0,look:0,free:0};A.forEach(x=>n[x[0]==='err'?'fix':x[0]==='lk'?'look':x[0]]++);
+ $$('[data-wk] small').forEach(x=>x.textContent=n[x.parentNode.dataset.wk]?`${n[x.parentNode.dataset.wk]}개 적었어요`:'');
+ $('#wlist').innerHTML=A.length?A.map(x=>`<li><b>${AK[x[0]]}</b><span>${esc(x[2])}</span><button class="opt" data-askx="${x[0]}-${x[1]}" aria-label="${esc(x[2].slice(0,30))} 빼기">빼기</button></li>`).join(''):'<li><span class="mut">아직 적은 것이 없어요. 위에서 고르거나 써 보세요.</span></li>';
+ if($('#bugp'))$('#bugp').value=sendTxt();const o=$('#wold');if(o)o.hidden=!A.length||S.wg===JSON.stringify(A)}
+const wkAsk=()=>`<h3 class="no"><i>2</i>다 적었으면 프롬프트를 저장해요</h3><p>네 칸에 적은 것이 모두 여기에 모여요.</p><ul class="wlist" id="wlist"></ul><div class="btns"><button class="big" id="wsave">프롬프트 저장하기</button></div><p id="wsmsg" class="warn" role="status"></p>
+ <h3 class="no" id="wsend"><i>3</i>AI에게 물어봐요</h3>${S.wp?`<p class="note" id="wold" hidden>저장한 다음에 적은 내용이 바뀌었어요. 바뀐 내용도 보내려면 2번에서 다시 저장해요.</p><label class="f" for="bugp">저장한 프롬프트</label><textarea id="bugp" rows="9" readonly>${esc(sendTxt())}</textarea>
+ ${t(S.code)?`<label class="chk"><input type="checkbox" id="wloc" ${S.loc?'checked':''}><span>지금 내 코드도 함께 보내기 <span class="mut">(새 대화창이거나 내가 직접 바꾼 곳이 있을 때)</span></span></label>`:''}<div class="btns"><button class="big" id="bugc">AI에게 물어보기 (복사하기)</button><button class="opt" id="wtxt">글 파일로 저장하기</button></div><p id="wmsg" role="status">누르면 프롬프트가 복사돼요. 비서를 만든 AI 창에 붙여넣기(Ctrl+V)를 하고 보내요.</p>`:'<p class="mut">2번에서 프롬프트를 저장하면 여기에서 AI에게 물어볼 수 있어요.</p>'}`;
 /* ── 비서 미리 만나기 ── 학생이 정한 화면, 말, 규칙으로 움직인다. AI 코드가 없어도 된다 */
 const DAY='일월화수목금토';
 const M=()=>S.m||={day:0,hw:[],exam:null,qz:[],qi:0,qa:false,money:[],hb:{n:0,t:'',last:-1},bag:{},pack:{},menu:[],last:'',pick:'',mood:[]};
@@ -685,10 +703,10 @@ button { background: gold; border-radius: 14px; }</pre><p class="mut">CSS를 더
  :`<p class="mut">3, 4, 6단계에서 정한 모습, 화면, 규칙으로 움직이는 맛보기예요. AI가 만든 비서는 모양이 조금 다를 수 있어요.</p>${feats().length?'':'<div class="note">아직 고른 기능이 없어요. <button class="opt" data-go="5">기능 고르러 가기</button></div>'}
  <div id="meet"></div><div class="btns" style="justify-content:center"><button class="big" data-m="day">하루 보내기</button><span class="d" id="mday"></span><button class="opt" data-m="clear">기록 모두 지우기</button></div>`}</section>
  <section class="card"><h2>써 보니 어때요?</h2><label class="f" for="i-fix">바꾸고 싶은 점</label>${inp('fix','예: 숙제가 많아지면 버튼이 아래로 밀려서 누르기 불편하다',200)}<div class="btns"><button class="big" id="fixc">AI에게 보낼 말 복사하기</button></div><p id="fmsg2" role="status" class="mut">옆 친구와 자리를 바꿔 서로의 비서를 써 보고, 친구가 헷갈린 곳도 적어 보세요.</p></section>`},
-()=>`<div class="wk" id="runbox"><div><section class="card"><h2>고치고, 더하고, 마음껏 바꿔요</h2><p>고르기 → AI에게 부탁하기 → 받은 코드 넣기 → 써 보기. 마음에 들 때까지 몇 번이든 되풀이해요.</p>
- <h3 class="no"><i>1</i>무엇을 해 볼까요?</h3><div class="wtabs">${WK.map(x=>`<button data-wk="${x[0]}" aria-pressed="${S.wk===x[0]}">${x[1]}</button>`).join('')}</div>${wkForm()}${wkAsk()}
- ${S.wk==='look'&&t(S.code)?'<p id="cmsg" role="status"></p><button class="opt" id="tofix" hidden>이 오류 고치기</button><div id="cut"></div>':`<h3 class="no"><i>${S.wk==='look'?2:3}</i>AI가 준 비서를 넣어요</h3>${loader()}<p id="cmsg" role="status"></p><button class="opt" id="tofix" hidden>이 오류 고치기</button><div id="cut"></div>
- ${wkTitle()&&t(S.code)?`<h3 class="no"><i>4</i>써 보니 어때요?</h3><p>"${esc(wkTitle().slice(0,40))}"을 직접 시험해 봐요.</p><div class="btns"><button class="big" id="wok">잘돼요! 또 다른 것 하기</button><button class="opt" id="wno">아직 이상해요, 다시 질문하기</button></div>`:''}`}</section>
+()=>`<div class="wk" id="runbox"><div><section class="card"><h2>고치고, 더하고, 마음껏 바꿔요</h2><p>모두 적기 → 프롬프트 저장하기 → AI에게 물어보기 → 받은 코드 넣기 → 써 보기. 마음에 들 때까지 몇 번이든 되풀이해요.</p>
+ <h3 class="no"><i>1</i>하고 싶은 것을 모두 적어요</h3><p>네 칸을 오가며 적어요. 다른 칸으로 옮겨도 <b>적은 것은 그대로 남아요.</b></p><div class="wtabs">${WK.map(x=>`<button data-wk="${x[0]}" aria-pressed="${S.wk===x[0]}">${x[1]}<small></small></button>`).join('')}</div>${wkForm()}${wkAsk()}
+ <h3 class="no"><i>4</i>AI가 준 비서를 넣어요</h3>${loader()}<p id="cmsg" role="status"></p><button class="opt" id="tofix" hidden>이 오류 고치기</button><div id="cut"></div>
+ ${S.wt&&t(S.code)?`<h3 class="no"><i>5</i>써 보니 어때요?</h3><p>부탁한 것: ${esc(S.wt)}</p><p>새 비서를 넣고 하나씩 직접 시험해 봐요.</p>${S.redo?`<div class="note">한 번에 안 되는 건 자연스러운 일이에요. <b>지금 어떻게 되는지</b> 알려 주면 AI가 다른 방법을 찾아요.</div>${ask3('re-0','지금은 어떻게 되나요?','예: 폭죽이 터지지만 너무 빨리 사라진다',S.re[0])}${ask3('re-1','어떻게 되면 좋겠나요?','예: 3초 동안 천천히 떨어지면 좋겠다',S.re[1])}<div class="btns"><button class="big" id="wresave">다시 질문할 프롬프트 저장하기</button><button class="opt" id="wok">이제 잘돼요!</button></div><p id="wrmsg" class="warn" role="status"></p>`:`<div class="btns"><button class="big" id="wok">모두 잘돼요! 또 다른 것 하기</button><button class="opt" id="wno">아직 이상해요, 다시 질문하기</button></div>`}`:''}</section>
  <section class="card"><h2>내 손으로 코드 바꾸기</h2>${t(S.code)?`<p>AI가 쓴 코드도 내가 고칠 수 있어요. 비서의 말이나 색을 골라 바꿔 보세요.</p><div class="opts">${words().map(w=>`<button class="opt" data-word="${esc(w)}">${esc(w)}</button>`).join('')}</div>
  <div class="two"><div><label class="f" for="cf">코드에서 찾을 말</label><input type="text" id="cf" maxlength="80" placeholder="위에서 고르거나 직접 써요"></div><div><label class="f" for="ct">바꿀 말</label><input type="text" id="ct" maxlength="80" placeholder="새 대사나 색 번호"></div></div><div class="btns"><button class="big" id="cgo">바꾸고 써 보기</button></div><p id="chmsg" role="status"></p>`:'<p>5단계에서 AI가 만든 파일을 불러오면 여기에서 바꿔 볼 수 있어요.</p><button class="opt" data-go="4">5단계로 가기</button>'}</section>
  <section class="card"><h2>내 코드와 친해지기</h2><p>잘 움직이면 코드를 들여다볼 차례예요. 하나를 골라 AI에게 물어보고, 대사나 색 한 군데는 <b>내 손으로</b> 바꿔 보세요.</p>${LEARN.map((x,i)=>`<div class="rule"><p>${x}</p><button class="opt" data-learn="${i}">복사하기</button></div>`).join('')}</section></div>
@@ -712,7 +730,7 @@ function drawSheet(){const e=$('#sheet');if(!e)return;e.style.setProperty('--c',
 function render(top){
  $('#steps').innerHTML=STEPS.map((s,i)=>`<button data-go="${i}" ${i===S.step?'aria-current="step"':''}><small>${i+1}단계</small>${s}</button>`).join('');
  $('#main').innerHTML=skillBar()+V[S.step]()+`<div class="nav">${S.step?`<button class="opt" data-go="${S.step-1}">이전</button>`:'<span></span>'}<span class="todo" id="todo"></span>${S.step<10?`<button class="big" data-go="${S.step+1}">다음: ${STEPS[S.step+1]}</button>`:''}</div>`;
- if(S.step===0)drawKong();drawSide();drawSheet();drawMk();drawLay();drawVer();drawMeet();if(S.step===8&&S.wk==='look')loadFonts();if((S.step===7&&meetTab()==='ai'||S.step===8)&&t(S.code))runNow();drawCut();drawNav();
+ if(S.step===0)drawKong();drawSide();drawSheet();drawMk();drawLay();drawVer();drawMeet();drawAsk();if(S.step===8&&S.wk==='look')loadFonts();if((S.step===7&&meetTab()==='ai'||S.step===8)&&t(S.code))runNow();drawCut();drawNav();
  if(top){scrollTo(0,0);const n=$('#steps'),b=$('[aria-current]',n);n.scrollLeft=b.offsetLeft-n.offsetLeft-20}}
 /* 버튼이 없는 화면에서도 지금 코드를 실행한다 */
 function runNow(){const x=$('#run');if(x)return x.click();const b=document.createElement('button');b.id='run';b.hidden=true;$('#main').append(b);b.click();b.remove()}
@@ -792,7 +810,7 @@ document.addEventListener('click',e=>{const b=e.target.closest('button');if(!b)r
  if(d.side)return moveSide(d.side);
  if(d.stay)return openStay(d.stay);
  if(d.tab){S.tab=d.tab;save();render();$(`[data-tab=${d.tab}]`).focus();return}
- if(d.pick){const v=+d.v,k=d.pick;S[k]=k==='tone'?TONES[v]:k==='mood'?MOODS[v]:v;if(k==='tone'||k==='mood')$('#i-'+k).value=S[k];if(k==='bug'){S.redo=0;save();render();return}$$(`[data-pick=${k}]`).forEach(x=>x.setAttribute('aria-pressed',x===b));save();drawSide();return}
+ if(d.pick){const v=+d.v,k=d.pick;S[k]=k==='tone'?TONES[v]:k==='mood'?MOODS[v]:v;if(k==='tone'||k==='mood')$('#i-'+k).value=S[k];$$(`[data-pick=${k}]`).forEach(x=>x.setAttribute('aria-pressed',x===b));save();drawSide();return}
  if(d.feat){const i=S.f.indexOf(d.feat);if(i<0&&S.f.length>=2){$('#fmsg').textContent='2개까지 고를 수 있어요. 하나를 빼고 다시 골라 주세요. 어떤 기능이 내 불편함과 더 가까운가요?';return}i<0?S.f.push(d.feat):S.f.splice(i,1);save();render();$(`[data-feat=${d.feat}]`).focus();return}
  if(d.sit){sit=d.sit;$$('[data-sit]').forEach(x=>x.setAttribute('aria-pressed',x===b));drawSide();return}
  if(d.copyP){const i=+d.copyP,v=ptext(i),m=$('#pmsg'),x=mode(i)==='auto'?missing(i).map(a=>a[0]):[];if(!v){m.className='warn';m.textContent='1번에서 프롬프트를 먼저 써 주세요.';$(`[data-e="${i}"]`).focus();return}
@@ -807,8 +825,10 @@ document.addEventListener('click',e=>{const b=e.target.closest('button');if(!b)r
  if(d.feel)return setLook(FEEL[d.feel][1]);
  if(d.pf){const[i,j]=d.pf.split('-'),f=S.plans[i].f[j],m=$('#pfmsg');if(picked(f))S.pk=S.pk.filter(x=>!(x.n===f.n&&x.src===f.w+f.h));else if(S.pk.length>=3){m.textContent='벌써 3개를 골랐어요. 위의 기능 이름을 눌러 하나를 빼고 골라 주세요.';return}else S.pk.push({...f,src:f.w+f.h});save();render();$(`[data-pf="${d.pf}"]`).focus({preventScroll:true});return}
  if(d.pkx){S.pk.splice(+d.pkx,1);save();render();return}
- if(d.wk){S.wk=d.wk;S.redo=0;save();render();$(`[data-wk=${d.wk}]`).focus({preventScroll:true});return}
- if(d.ad){S.ad={id:+d.ad,w:'',h:'',m:''};S.redo=0;save();render();$(`[data-ad="${d.ad}"]`).focus({preventScroll:true});return}
+ if(d.wk){S.wk=d.wk;save();render();$(`[data-wk=${d.wk}]`).focus({preventScroll:true});return}
+ if(d.ad){const i=S.adds.findIndex(x=>x.id===+d.ad);i<0?S.adds.push({id:+d.ad,w:'',h:'',m:''}):S.adds.splice(i,1);save();render();$(`[data-ad="${d.ad}"]`).focus({preventScroll:true});return}
+ if(d.bug){const i=S.fixs.findIndex(x=>x.id===+d.bug);i<0?S.fixs.push({id:+d.bug,a:['','','']}):S.fixs.splice(i,1);save();render();$(`[data-bug="${d.bug}"]`).focus({preventScroll:true});return}
+ if(d.askx){const[a,i]=d.askx.split('-');a==='fix'?S.fixs.splice(+i,1):a==='add'?S.adds.splice(+i,1):S[a]='';save();render();return}
  if(d.fx){S.fx={...S.fx,[d.fx]:+d.v};S.code=applyLook(pure(S.code),S.fx);S.loc=1;quiet=true;runNow();quiet=false;$$(`[data-fx=${d.fx}]`).forEach(y=>y.setAttribute('aria-pressed',y===b));return}
  if(d.give){S.give=d.give;save();render();$(`[data-give=${d.give}]`).focus({preventScroll:true});return}
  if(d.ai){S.tab='ai';return go(7)}
@@ -836,27 +856,29 @@ document.addEventListener('click',e=>{const b=e.target.closest('button');if(!b)r
  case'cutc':copy(moreAsk(pure(S.code)),b);break;case'fullc':copy(FULL(),b);break;
  case'cutj':{const v=$('#cutt').value;if(!t(v)){$('#cutt').focus();break}const x=boxes(v);S.code=(x.length?x:[v]).reduce((a,y)=>join(a,y),pure(S.code));save();if($('#code'))$('#code').value=S.code;$('#run').click();break}
  case'dl':{const c=codeCheck();drawCut();if(!c||isCut(c))break;const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([c],{type:'text/html;charset=utf-8'}));a.download='index.html';a.click();setTimeout(()=>URL.revokeObjectURL(a.href),20000);if(!$('#cmsg').textContent){$('#cmsg').className='';$('#cmsg').textContent='index.html을 다운로드했어요! 다운로드 폴더에서 두 번 눌러 열어 보세요. 여러 번 받았다면 가장 최근 파일이 새것이에요.'}break}
- case'tofix':S.err=lastErr;S.bug=BUGS.findIndex(b=>b[0].startsWith('오류'));S.wk='fix';S.redo=0;go(8);break;
- case'bugc':S.wkn++;sent(wkPrompt(),S.wk==='fix'||S.redo);copy(wkPrompt(),b);$('#wmsg').textContent='이제 AI 대화창에 붙여넣기(Ctrl+V)를 하고 보내요. 코드를 받으면 3번에 넣어요.';break;
+ case'tofix':S.err=lastErr;{const n=BUGS.findIndex(b=>b[0].startsWith('오류'));if(!S.fixs.some(x=>x.id===n))S.fixs.push({id:n,a:['','','']})}S.wk='fix';go(8);break;
+ case'wsave':{const A=asks();if(!A.length){$('#wsmsg').textContent='먼저 1번에서 하고 싶은 것을 하나 넘게 적어 주세요.';break}S.wp=wkPrompt();S.wt=askSum();S.wg=JSON.stringify(A);S.wf=A.some(x=>AK[x[0]]==='고치기')?1:0;S.redo=0;S.re=['',''];S.wkn++;save();render();$('#wmsg').textContent='프롬프트를 저장했어요! 이제 위의 "AI에게 물어보기"를 눌러요.';$('#wsend').scrollIntoView({block:'start'});break}
+ case'wresave':if(!t(S.re[0])){$('#wrmsg').textContent='지금은 어떻게 되는지 먼저 적어 주세요.';$('#re-0').focus();break}S.wp=redoPrompt();S.wf=1;S.wkn++;save();render();$('#wmsg').textContent='다시 질문할 프롬프트를 저장했어요! 위의 "AI에게 물어보기"를 눌러요.';$('#wsend').scrollIntoView({block:'start'});break;
+ case'wtxt':{const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([sendTxt().replace(/\n/g,'\r\n')],{type:'text/plain;charset=utf-8'}));a.download='비서 프롬프트.txt';a.click();setTimeout(()=>URL.revokeObjectURL(a.href),20000);$('#wmsg').textContent='"비서 프롬프트.txt" 파일로 저장했어요. 다운로드 폴더에 있어요.';break}
+ case'bugc':sent(S.wp,S.wf);copy(sendTxt(),b);$('#wmsg').textContent='복사했어요! AI 창에 붙여넣기(Ctrl+V)를 하고 보내요. 코드를 받으면 4번에 넣어요.';break;
  case'plc':if(!t(S.wa)||!t(S.wd)){const m=$('#plmsg0');m.textContent='1번과 3번 질문에 먼저 답해 주세요. 그래야 AI가 나에게 맞는 비서를 생각해요.';$(t(S.wa)?'#i-wd':'#i-wa').focus();break}$('#plmsg0').textContent='';sent(planPrompt());copy(planPrompt(),b);$('#plmsg').className='';$('#plmsg').textContent='AI 창에 붙여 넣어 보내고, 답이 나오면 전체를 복사해 3번에 넣어요.';break;
  case'plex':S.plan=PLANEX;$('#pltx').value=PLANEX;
  case'plgo':{const P=readPlans(S.plan),m=$('#plmsg');m.className='warn';if(!t(S.plan)){m.textContent='AI가 준 답을 먼저 붙여 넣어 주세요.';$('#pltx').focus();break}if(!P.length){m.textContent='기획안을 찾지 못했어요. 2번의 말을 다시 복사해 보내고, "기획안 1:"부터 끝까지 복사해 주세요.';break}S.plans=P;keepPk();save();render();$('#plcard').scrollIntoView();break}
  case'popgo':pop();break;
  case'wno':S.redo=1;S.re=['',''];save();render();$('#re-0').scrollIntoView({block:'center'});$('#re-0').focus({preventScroll:true});break;
- case'wok':{const n=pure(S.code),v=S.vers.find(v=>v.c===n);if(v&&!t(v.m))v.m=((S.wk==='add'?'새 기능: ':S.wk==='fix'?'고침: ':'')+wkTitle()).slice(0,60);S.redo=0;S.re=['',''];S.b=['','',''];S.err='';S.bug=-1;S.ad={id:-1,w:'',h:'',m:''};S.free='';save();render(true);pop();break}
- case'fxok':if(addVer(pure(S.code),['글자와 모양 바꿈',S.fx.k!==1&&SIZES.find(x=>x[0]===S.fx.k)[1],S.fx.font&&FONTS[S.fx.font][0],S.fx.bg&&BGS[S.fx.bg][0]].filter(Boolean).join(', ')))S.wkn++;save();drawVer();drawNav();$('#cmsg').className='';$('#cmsg').textContent='정했어요! 버전 보관함에도 넣어 뒀어요.';break;
+ case'wok':{const n=pure(S.code),v=S.vers.find(v=>v.c===n);if(v&&!t(v.m))v.m=S.wt.slice(0,60);S.redo=0;S.re=['',''];S.err='';S.fixs=[];S.adds=[];S.lk='';S.free='';S.wp='';S.wt='';S.wg='';save();render(true);pop();break}
+ case'fxok':if(addVer(pure(S.code),['글자와 모양 바꿈',S.fx.k!==1&&SIZES.find(x=>x[0]===S.fx.k)[1],S.fx.font&&FONTS[S.fx.font][0],S.fx.bg&&BGS[S.fx.bg][0]].filter(Boolean).join(', ')))S.wkn++;save();drawVer();drawNav();$('#fxmsg').textContent='버전 보관함에 넣어 뒀어요.';break;
  case'cpng':SavePage.run(b,()=>SavePage.png($('#cert'),'바이브코딩_인증서_'+nm(),{w:900}));break;
  case'png':SavePage.run(b,()=>SavePage.png($('#sheet'),'비서설계서_'+nm()));break}});
 document.addEventListener('input',e=>{const x=e.target,d=x.dataset;
- if(d.k)S[d.k]=x.value;else if(d.pk){const[i,q]=d.pk.split('-');S.pk[i][q]=x.value}else if(d.w){const[a,n]=d.w.split('-');if(a==='ad')S.ad[n]=x.value;else S.re[n]=x.value}else if(d.p)S.p[d.p]=x.value;else if(d.r){S.r[d.r]=x.value;if(sit!==d.r){sit=d.r;$$('[data-sit]').forEach(y=>y.setAttribute('aria-pressed',y.dataset.sit===sit))}}
- else if(d.b)S.b[d.b]=x.value;else if(d.e)S.edit[d.e]=x.value;else if(d.more){S.more[d.more]=x.value;$('#pv'+d.more).value=prompt(+d.more)}else if(d.vm)S.vers[d.vm].m=x.value;else if(d.c)S.chk[d.c]=x.checked;
+ if(d.k)S[d.k]=x.value;else if(d.pk){const[i,q]=d.pk.split('-');S.pk[i][q]=x.value}else if(d.w){const[a,n,q]=d.w.split('-');if(a==='ad')S.adds[n][q]=x.value;else if(a==='fx')S.fixs[n].a[q]=x.value;else S.re[n]=x.value}else if(d.p)S.p[d.p]=x.value;else if(d.r){S.r[d.r]=x.value;if(sit!==d.r){sit=d.r;$$('[data-sit]').forEach(y=>y.setAttribute('aria-pressed',y.dataset.sit===sit))}}
+ else if(d.e)S.edit[d.e]=x.value;else if(d.more){S.more[d.more]=x.value;$('#pv'+d.more).value=prompt(+d.more)}else if(d.vm)S.vers[d.vm].m=x.value;else if(d.c)S.chk[d.c]=x.checked;
  else if(x.id==='voice')S.voice=x.checked;else if(x.id==='wloc')S.loc=x.checked?1:0;else if(x.id==='lblink')setLook({blink:x.checked},S.shape,'#lblink');else if(x.id==='lblush')setLook({blush:x.checked},S.shape,'#lblush');else if(x.id==='code'){S.code=x.value;S.loc=0;drawCut()}
  else if(d.kx){K.hw[d.kx].x=x.checked?1:0;drawKong();return}
  for(const[k,a]of[['tone',TONES],['mood',MOODS]])if(d.k===k)$$(`[data-pick=${k}]`).forEach((y,i)=>y.setAttribute('aria-pressed',a[i]===S[k]));
  if(d.k==='mypart')drawLay();
- save();drawSide();drawSheet();drawNav();if($('#bugp'))$('#bugp').value=wkPrompt();if($('#plp'))$('#plp').value=planPrompt()});
-/* 직접 쓰기는 첫 글을 쓰고 나면 프롬프트 칸이 나온다 */
-document.addEventListener('change',e=>{if(e.target.id==='wfree'&&!$('#bugp')===!!t(S.free)){render()}});
+ save();drawSide();drawSheet();drawNav();drawAsk();if($('#plp'))$('#plp').value=planPrompt()});
+
 /* 부품 끌어 옮기기 (손가락도 됨) */
 let drag=null,dragged=false;
 document.addEventListener('pointerdown',e=>{const b=e.target.closest('[data-part]');dragged=false;if(b)drag={id:b.dataset.part,x:e.clientX,y:e.clientY,b}});
@@ -872,13 +894,13 @@ function checkAll(){const keep=JSON.stringify(S),bad=[],ok=(c,m)=>c||bad.push(m)
  for(const f of F){S=blank();S.f=[f.id];S.own='내 기능';rules().forEach(o=>S.r[o.r[0]]='규칙-'+o.r[0]);ok(rules().every(o=>prompt(1).includes('규칙-'+o.r[0])),'규칙 빠짐 '+f.id)}
  S.lay=[];for(const x of PARTS){const c=[];for(let y=0;y<6;y++)for(let a=0;a<4;a++)c.push([a,y]);c.some(z=>put(x[0],...z))}ok(S.lay.every(o=>fits(o)),'부품 겹침');ok(S.lay.every(o=>prompt(0).includes(pn(o.id)+': '+where(o))),'화면 구성 빠짐');
  for(let i=0;i<2;i++)ok(!/undefined|null|false/.test(prompt(i)),'프롬프트 '+i);
- for(let i=0;i<BUGS.length;i++){S.bug=i;ok(bugPrompt().includes(BUGS[i][0]),'버그 '+i)}
- {S=blank();const E=readPlans(PLANEX);ok(E.length===3&&E.every(x=>x.f.length===3&&x.i&&x.f.every(y=>y.w&&y.h)),'기획안 읽기');const M2=readPlans('물론이죠!\n### **기획안 1: 고양이 비서**\n**소개:** 귀여워요\n- **기능 1:** 간식 창고 | 배고플 때 | 간식 보여 주기\n* 기능: 울음소리 | 누를 때 | "야옹"\n## 기획안 2 - 축구 비서\n1. 골 세기: 버튼을 누르면 점수 올리기');ok(M2.length===2&&M2[0].n==='고양이 비서'&&M2[0].f.length===2&&M2[0].f[0].n==='간식 창고'&&M2[1].f[0].n==='골 세기','다른 모양 기획안');ok(!readPlans('미안해요').length,'기획안 아님');{const O=readPlans(PLANEX.replace(/\n/g,' '));ok(O.length===3&&O.every(x=>x.f.length===3),'한 줄로 붙은 기획안');const L=readPlans('기획안 1: 가\n기능 1: 알림\n- 언제: 켤 때\n- 어떻게: 말하기\n기능\t노래\t누를 때\t틀기');ok(L[0].f[0].w==='켤 때'&&L[0].f[0].h==='말하기','줄 나눈 기획안');S.plans=E;S.pk=[{n:'옛 기능',src:''}];keepPk();ok(!S.pk.length,'옛 선택 비우기')}S.plans=E;S.pk=[{...E[0].f[0],src:''}];ok(prompt(1).includes(E[0].f[0].n)&&!missing(1).length&&planPrompt().includes('기획안 3개'),'기획안 기능 넣기');S.wa='가';S.wn='나';S.wd='다';S.wx='라';ok(['비서: 가','때: 나','일: 다','싫어: 라'].every(x=>planPrompt().includes(x))&&prompt(0).includes('싫어: 라'),'원하는 비서 질문');S.wk='add';S.ad={id:104,w:'',h:'',m:''};ok(wkPrompt().includes(E[1].f[1].n),'남은 기획안 기능')}
- {S=blank();S.wk='add';ok(!wkPrompt(),'빈 프롬프트');ADDS.forEach((a,i)=>{S.ad={id:i,w:'',h:'',m:''};ok(wkPrompt().includes(a[1])&&wkPrompt().includes(a[2])&&wkPrompt().includes(OUT()),'새 기능 '+a[0])});S.ad.h='파란 폭죽';ok(wkPrompt().includes('파란 폭죽'),'내 생각으로 바꾸기');S.redo=1;S.re[0]='안 보여';ok(wkPrompt().includes('지금은 이렇게 돼: 안 보여'),'다시 질문');S.code='<p>코드</p>';S.loc=1;ok(wkPrompt().includes('<p>코드</p>'),'내 코드 함께');
+ for(let i=0;i<BUGS.length;i++){S=blank();S.fixs=[{id:i,a:['가','','']}];ok(wkPrompt().includes(BUGS[i][0])&&wkPrompt().includes(BUGS[i][2]),'버그 '+i)}
+ {S=blank();const E=readPlans(PLANEX);ok(E.length===3&&E.every(x=>x.f.length===3&&x.i&&x.f.every(y=>y.w&&y.h)),'기획안 읽기');const M2=readPlans('물론이죠!\n### **기획안 1: 고양이 비서**\n**소개:** 귀여워요\n- **기능 1:** 간식 창고 | 배고플 때 | 간식 보여 주기\n* 기능: 울음소리 | 누를 때 | "야옹"\n## 기획안 2 - 축구 비서\n1. 골 세기: 버튼을 누르면 점수 올리기');ok(M2.length===2&&M2[0].n==='고양이 비서'&&M2[0].f.length===2&&M2[0].f[0].n==='간식 창고'&&M2[1].f[0].n==='골 세기','다른 모양 기획안');ok(!readPlans('미안해요').length,'기획안 아님');{const O=readPlans(PLANEX.replace(/\n/g,' '));ok(O.length===3&&O.every(x=>x.f.length===3),'한 줄로 붙은 기획안');const L=readPlans('기획안 1: 가\n기능 1: 알림\n- 언제: 켤 때\n- 어떻게: 말하기\n기능\t노래\t누를 때\t틀기');ok(L[0].f[0].w==='켤 때'&&L[0].f[0].h==='말하기','줄 나눈 기획안');S.plans=E;S.pk=[{n:'옛 기능',src:''}];keepPk();ok(!S.pk.length,'옛 선택 비우기')}S.plans=E;S.pk=[{...E[0].f[0],src:''}];ok(prompt(1).includes(E[0].f[0].n)&&!missing(1).length&&planPrompt().includes('기획안 3개'),'기획안 기능 넣기');S.wa='가';S.wn='나';S.wd='다';S.wx='라';ok(['비서: 가','때: 나','일: 다','싫어: 라'].every(x=>planPrompt().includes(x))&&prompt(0).includes('싫어: 라'),'원하는 비서 질문');S.adds=[{id:104,w:'',h:'',m:''}];ok(wkPrompt().includes(E[1].f[1].n),'남은 기획안 기능')}
+ {S=blank();ok(!wkPrompt(),'빈 프롬프트');ADDS.forEach((a,i)=>{S.adds=[{id:i,w:'',h:'',m:''}];ok(wkPrompt().includes(a[1])&&wkPrompt().includes(a[2])&&wkPrompt().includes(OUT()),'새 기능 '+a[0])});S.adds[0].h='파란 폭죽';ok(wkPrompt().includes('파란 폭죽'),'내 생각으로 바꾸기');S.fixs=[{id:1,a:['','','']}];S.lk='둥글게';S.free='춤추기';ok(asks().length===4&&['[부탁 4]','둥글게','춤추기',BUGS[1][0]].every(x=>wkPrompt().includes(x)),'네 칸 모으기');S.re[0]='안 보여';ok(redoPrompt().includes('지금은 이렇게 돼: 안 보여'),'다시 질문');S.code='<p>코드</p>';S.loc=1;ok(sendTxt().includes('<p>코드</p>'),'내 코드 함께');
  const H='<!DOCTYPE html>\n<html><head>\n<title>a</title><style>h1{font-size:20px}p{font:bold 10px/1.5 serif}</style></head><body></body></html>',A=applyLook(H,{k:1.2,font:1,bg:1});ok(A.includes('font-size:24px')&&A.includes('bold 12px')&&A.includes('Jua')&&A.includes('#e3f4ff')&&!isCut(A),'글자와 모양');ok(applyLook(applyLook(A,{k:1.7,font:2,bg:0}),{k:1,font:0,bg:0})===H,'처음 모양으로');S=blank()}
  const k=(day,x=0)=>kong({day,exam:9,hw:[{t:'가',d:1,x}]})[1];
  ok(/하루/.test(k(0)),'하루 전');ok(/오늘/.test(k(1)),'오늘');ok(/지난/.test(k(2)),'지남');ok(/연결/.test(k(3,1)),'연결');ok(/응원/.test(k(9,1)),'시험날');ok(/칭찬/.test(k(10,1)),'칭찬');
- {S=blank();S.code='<p>안녕 친구</p><b style="color:#112233">x</b>';ok(words().join()==='안녕 친구,#112233','바꿀 말 찾기');ok(swap('div','가')&&swap('안녕 친구','"')&&swap('없는 말','가'),'바꾸기 막기');ok(!swap('안녕 친구','반가워')&&S.code.includes('<p>반가워</p>')&&S.vers.length===2,'바꾸기');S.more[0]='눈 깜빡이기';ok(prompt(0).includes('- 눈 깜빡이기'),'더 부탁할 말');for(let i=0;i<9;i++)addVer('<i>'+i);ok(S.vers.length===6&&S.vn===11,'보관함');S=blank();ok(!prompt(0).includes('지어내지')&&put('lunch',0,0)&&prompt(0).includes('오늘 급식 메뉴: 이 칸은'),'내 하루 부품');S=blank();ok(!SKILLS.some(k=>k[3]()),'처음에는 해낸 기술 없음');sent('가'.repeat(300));sent('가'.repeat(300));ok(S.log.length===1&&S.fixN===0,'프롬프트 세기');S=blank();S.bug=0}ok([prompt(0),prompt(1),bugPrompt()].every(x=>x.includes(OUT())),'파일로 받기 부탁 빠짐');{const H='<!DOCTYPE html>\n<html>\n<script>\nlet a=1;\nlet bb=2;\n<\/script>\n</html>',cut=H.slice(0,H.indexOf('bb')+1),rest='let bb=2;\n<\/script>\n</html>';ok(isCut(cut)&&!isCut(H)&&!isCut('<p>1</p>'),'끊김 찾기');ok(join(cut,rest)===H&&join(cut,'b=2;\n<\/script>\n</html>')===H&&join(cut,H)===H,'이어 붙이기');ok(pure('1부\n```html\n'+cut+'\n```\n2부\n```html\n'+rest+'\n```\n끝')===H,'나뉜 상자');ok(pure('html\n'+H+'\n미안해요. 파일로 만들 수 없어요.')===H,'앞뒤 설명 빼기');S=blank();const fo=OUT();S.give='code';ok(OUT()!==fo&&prompt(1).includes(OUT())&&FULL().includes(OUT()),'코드로 받기');S=blank();S.bug=0;ok(skipped('// 기존 코드는 그대로 유지')&&!skipped('// 남은 숙제는 그대로 둔다'),'생략 찾기')}
+ {S=blank();S.code='<p>안녕 친구</p><b style="color:#112233">x</b>';ok(words().join()==='안녕 친구,#112233','바꿀 말 찾기');ok(swap('div','가')&&swap('안녕 친구','"')&&swap('없는 말','가'),'바꾸기 막기');ok(!swap('안녕 친구','반가워')&&S.code.includes('<p>반가워</p>')&&S.vers.length===2,'바꾸기');S.more[0]='눈 깜빡이기';ok(prompt(0).includes('- 눈 깜빡이기'),'더 부탁할 말');for(let i=0;i<9;i++)addVer('<i>'+i);ok(S.vers.length===6&&S.vn===11,'보관함');S=blank();ok(!prompt(0).includes('지어내지')&&put('lunch',0,0)&&prompt(0).includes('오늘 급식 메뉴: 이 칸은'),'내 하루 부품');S=blank();ok(!SKILLS.some(k=>k[3]()),'처음에는 해낸 기술 없음');sent('가'.repeat(300));sent('가'.repeat(300));ok(S.log.length===1&&S.fixN===0,'프롬프트 세기');S=blank();S.free='가'}ok([prompt(0),prompt(1),wkPrompt()].every(x=>x.includes(OUT())),'파일로 받기 부탁 빠짐');{const H='<!DOCTYPE html>\n<html>\n<script>\nlet a=1;\nlet bb=2;\n<\/script>\n</html>',cut=H.slice(0,H.indexOf('bb')+1),rest='let bb=2;\n<\/script>\n</html>';ok(isCut(cut)&&!isCut(H)&&!isCut('<p>1</p>'),'끊김 찾기');ok(join(cut,rest)===H&&join(cut,'b=2;\n<\/script>\n</html>')===H&&join(cut,H)===H,'이어 붙이기');ok(pure('1부\n```html\n'+cut+'\n```\n2부\n```html\n'+rest+'\n```\n끝')===H,'나뉜 상자');ok(pure('html\n'+H+'\n미안해요. 파일로 만들 수 없어요.')===H,'앞뒤 설명 빼기');S=blank();const fo=OUT();S.give='code';ok(OUT()!==fo&&prompt(1).includes(OUT())&&FULL().includes(OUT()),'코드로 받기');S=blank();ok(skipped('// 기존 코드는 그대로 유지')&&!skipped('// 남은 숙제는 그대로 둔다'),'생략 찾기')}
  {S=blank();let bad=[];for(const k in LK)LK[k][1].forEach((x,i)=>{const h=draw(k==='shape'?x[0]:0,k==='shape'?LOOK:{...LOOK,[k]:k==='body'?i:x[0]});if(/undefined|NaN/.test(h)||new DOMParser().parseFromString(h.replace('<svg','<svg xmlns="http://www.w3.org/2000/svg"'),'image/svg+xml').querySelector('parsererror'))bad.push(k+x[0])});ok(!bad.length,'비서 그림: '+bad);ok(prompt(0).includes(me())&&me().includes('@keyframes va-bounce')&&!me(false).includes('animation'),'비서 그림 프롬프트');S.mode[0]='me';S.edit[0]='직접';ok(ptext(0).includes(me())&&ptext(0).includes(OUT()),'직접 쓰기에 그림')}
  ok(pure('설명\n```html\n<p>1</p>\n```\n끝')==='<p>1</p>','코드 꺼내기');
  for(const f of F){S=blank();S.f=[f.id];rules().forEach(o=>S.r[o.r[0]]='이렇게 말해: "대사 '+o.r[0]+'"');S.step=7;S.tab='my';render();const w=(i,v)=>$('#m-'+i).value=v,sy=x=>ok($('#msay').textContent===x,'만나기 '+f.id+': '+$('#msay').textContent);
