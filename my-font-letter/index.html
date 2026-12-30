@@ -43,7 +43,7 @@ canvas{max-width:100%;display:block}
 #cells{display:grid;grid-template-columns:repeat(14,minmax(0,1fr));gap:5px}
 @media(max-width:700px){#cells{grid-template-columns:repeat(7,minmax(0,1fr))}}
 #cells button{border:2px solid var(--line);border-radius:9px;background:#fff;color:#525c7c;padding:0;cursor:pointer;font:13px/1.5 "Gowun Dodum",sans-serif}
-#cells button.no{border-color:#d32f2b;background:#ffe5e2}#cells canvas{width:100%;height:auto}
+#cells button.no{border-style:dashed;border-color:var(--blue,#2458b8);background:#eef4ff}#cells canvas{width:100%;height:auto}
 #try{font-size:34px;line-height:1.45;min-height:130px;background:#fff;color:#1d2b53;word-break:break-word}
 dialog{border:0;border-radius:20px;background:var(--card);color:var(--ink);padding:20px;width:min(420px,94vw)}dialog::backdrop{background:rgba(15,20,45,.6)}
 #pad{width:100%;height:auto;background:#fff;border-radius:12px;touch-action:none;cursor:crosshair}
@@ -75,6 +75,7 @@ dialog{border:0;border-radius:20px;background:var(--card);color:var(--ink);paddi
  <div class="kinds ways" id="ways"></div>
  <div id="byPen" hidden><h3>화면에 70글자를 써요</h3>
  <p>한 쪽에 14글자씩, 다섯 쪽을 써요. 칸 가운데에 크게 쓰고, 자음과 모음 사이를 살짝 띄우면 다른 글자를 만들 때 더 예쁘게 나와요.</p>
+ <p><b>시간이 모자라면 쓴 데까지만 해도 돼요.</b> 남은 칸은 내 글씨와 비슷하게 채워 줘요. 첫 쪽 ‘가~하’는 꼭 써 보세요.</p>
  <p>쓰던 글씨는 이 기기에 남아서 이어서 쓸 수 있어요.</p>
  <div class="row"><button class="btn p" data-go="1">쓰기 시작하기</button></div></div>
  <div class="two" id="byPhoto">
@@ -83,8 +84,9 @@ dialog{border:0;border-radius:20px;background:var(--card);color:var(--ink);paddi
  <div class="row"><button class="btn p" id="saveSheet">연습지 저장하기</button></div>
  <h3>잘 쓰는 법</h3>
  <p>칸 가운데에 크게 쓰고 선에 닿지 않게 해요. 자음과 모음 사이를 살짝 띄우면 다른 글자를 만들 때 더 예쁘게 나와요.</p>
+ <p><b>시간이 모자라면 쓴 데까지만 해도 돼요.</b> 남은 칸은 내 글씨와 비슷하게 채워 줘요. 첫 두 줄 ‘가~하’는 꼭 써 보세요.</p>
  <h3>연습지가 없다면</h3>
- <p>흰 종이에 아래처럼 한 줄에 14글자씩 5줄을 써도 돼요. 글자 사이는 넉넉히 띄워요.</p>
+ <p>흰 종이에 아래처럼 한 줄에 14글자씩 5줄을 써도 돼요. 다 못 썼으면 사진을 올릴 때 마지막으로 쓴 글자를 골라요. 글자 사이는 넉넉히 띄워요.</p>
  <p class="note" id="order"></p>
  <div class="row"><button class="btn" data-go="1">다 썼어요, 사진 올리기</button><button class="btn" id="demo">예시 글씨로 먼저 해보기</button></div></div>
  <div class="sheet" id="sheetBox"></div></div>
@@ -94,7 +96,6 @@ dialog{border:0;border-radius:20px;background:var(--card);color:var(--ink);paddi
  <div class="row" id="pages"></div>
  <div id="grid"></div>
  <div class="note" id="penMsg" role="status"></div>
- <button class="btn" id="penForce" hidden>빈 글자는 두고 만들기</button>
  <div class="row"><button class="btn" id="penPrev">이전 14글자</button><button class="btn" id="penNext">다음 14글자</button><button class="chip" id="undo">한 획 되돌리기</button><button class="chip" id="wipe" aria-pressed="false">글자 지우기</button></div>
  <label class="l" for="penW">펜 굵기</label><input type="range" id="penW" min="5" max="15" style="max-width:360px">
  <div class="row"><button class="btn p" id="penMake">이 글씨로 폰트 만들기</button></div>
@@ -102,7 +103,8 @@ dialog{border:0;border-radius:20px;background:var(--card);color:var(--ink);paddi
 <section id="s1" class="two" hidden>
  <div><h2>사진을 올려요</h2>
  <p>종이를 위에서 똑바로 찍어요. 네 모서리가 다 보이고 그림자가 적을수록 좋아요. 사진은 이 컴퓨터 안에서만 처리돼요.</p>
- <label class="l">어떤 종이에 썼나요?</label><div class="row" id="modes"><button class="chip" data-m="print">연습지</button><button class="chip" data-m="free">흰 종이 (14글자 5줄)</button></div>
+ <label class="l">어떤 종이에 썼나요?</label><div class="row" id="modes"><button class="chip" data-m="print">연습지</button><button class="chip" data-m="free">흰 종이 (한 줄에 14글자)</button></div>
+ <div id="lastBox" hidden><label class="l" for="last">마지막으로 쓴 글자</label><select id="last"></select><p class="mut">다 못 썼으면 어디까지 썼는지 골라요. 나머지는 비슷하게 채워 줘요.</p></div>
  <div class="row"><label class="btn p" for="file" tabindex="0">사진 고르기</label><input id="file" type="file" accept="image/*" hidden><button class="btn" id="turn" disabled>사진 돌리기</button></div>
  <div class="note" id="photoMsg" role="status">아직 올린 사진이 없어요.</div>
  <label class="l" for="thr">글씨 진하기</label><input type="range" id="thr" min="50" max="88" value="72">
@@ -113,7 +115,7 @@ dialog{border:0;border-radius:20px;background:var(--card);color:var(--ink);paddi
 <section id="s2" hidden>
  <h2>내 폰트를 확인해요</h2>
  <div class="note" id="fontMsg" role="status"></div>
- <p>이상한 글자를 누르면 직접 고쳐 그릴 수 있어요.</p>
+ <p>이상한 글자를 누르면 직접 고쳐 그릴 수 있어요. 모두 지우고 바꾸면 내 글씨와 비슷하게 채워 줘요.</p>
  <div id="cells"></div>
  <div class="two"><div><label class="l" for="try">아무 말이나 써 보세요</label><textarea id="try">안녕! 받침 있는 글자도 내 글씨로 쓸 수 있어. 2026</textarea></div>
  <div><label class="l" for="fname">폰트 이름</label><input type="text" id="fname" maxlength="20" value="나의손글씨">
@@ -261,7 +263,7 @@ const HF = (() => {
       return {found: false, pts: [[.1, .13], [.9, .13], [.9, .95], [.1, .95]].map(([a, b]) => [a * w, b * h])};
     }
     const big = list.filter(c => c.n > w * h * 2e-5 && c.x0 > 2 && c.y0 > 2 && c.x1 < w - 3 && c.y1 < h - 3 && c.x1 - c.x0 < w * .3 && c.y1 - c.y0 < h * .4);
-    if (big.length < 20) return {found: false, pts: [[.05, .1], [.95, .1], [.95, .9], [.05, .9]].map(([a, b]) => [a * w, b * h])};
+    if (big.length < 2) return {found: false, pts: [[.05, .1], [.95, .1], [.95, .9], [.05, .9]].map(([a, b]) => [a * w, b * h])};
     const x0 = Math.min(...big.map(c => c.x0)), x1 = Math.max(...big.map(c => c.x1)), y0 = Math.min(...big.map(c => c.y0)), y1 = Math.max(...big.map(c => c.y1));
     const px = (x1 - x0) * .012, py = (y1 - y0) * .025;
     return {found: true, pts: [[x0 - px, y0 - py], [x1 + px, y0 - py], [x1 + px, y1 + py], [x0 - px, y1 + py]]};
@@ -271,10 +273,10 @@ const HF = (() => {
     for (let y = 0; y < h; y++) for (let x = 0; x < w; x++) if (f[y * w + x] > t) { if (x < x0) x0 = x; if (x > x1) x1 = x; if (y < y0) y0 = y; if (y > y1) y1 = y; }
     return x1 < 0 ? null : {x0, y0, x1: x1 + 1, y1: y1 + 1};
   };
-  function extract(gray, pts, mode, thr) {         // → 글자 70개의 칸(Float32 N×N) 배열
-    const cols = mode === 'print' ? 7 : 14, rows = 70 / cols, d = (a, b) => Math.hypot(a[0] - b[0], a[1] - b[1]);
+  function extract(gray, pts, mode, thr, last = 70) {   // last: 흰 종이에 마지막으로 쓴 글자가 몇 번째인지         // → 글자 70개의 칸(Float32 N×N) 배열
+    const cols = mode === 'print' ? 7 : Math.min(14, last), rows = mode === 'print' ? 10 : Math.ceil(last / 14), d = (a, b) => Math.hypot(a[0] - b[0], a[1] - b[1]);
     const W = cols * N, qw = (d(pts[0], pts[1]) + d(pts[3], pts[2])) / 2, qh = (d(pts[0], pts[3]) + d(pts[1], pts[2])) / 2;
-    const H = mode === 'print' ? rows * N : Math.round(Math.min(W * 1.5, Math.max(W * .15, W * qh / qw)));
+    const H = mode === 'print' ? rows * N : Math.round(Math.min(W * 1.5, Math.max(W * .04, W * qh / qw)));
     const f = homography([[0, 0], [W, 0], [W, H], [0, H]], pts), flat = new Float32Array(W * H), {w, h, g} = gray;
     for (let y = 0; y < H; y++) for (let x = 0; x < W; x++) {
       const [u, v] = f(x + .5, y + .5), X = Math.min(w - 2, Math.max(0, u - .5)), Y = Math.min(h - 2, Math.max(0, v - .5));
@@ -314,9 +316,10 @@ const HF = (() => {
     }
     const dims = cells.filter(c => c.b).map(c => Math.max(c.b.x1 - c.b.x0, c.b.y1 - c.b.y0)).sort((a, b) => a - b);
     const typ = dims[Math.floor(dims.length * .6)] || N;
-    return cells.map(({m, w, h, b}) => {           // 크기를 고르게 맞추고 칸 가운데로
-      const o = new Float32Array(N * N); if (!b) return o;
-      const big = Math.max(b.x1 - b.x0, b.y1 - b.y0), rel = Math.min(1.1, Math.max(.86, big / typ)), s = N * .84 * rel / big;
+    while (cells.length < 70) cells.push({});
+    return cells.map(({m, w, h, b}, i) => {        // 크기를 고르게 맞추고 칸 가운데로
+      const o = new Float32Array(N * N), big = b ? Math.max(b.x1 - b.x0, b.y1 - b.y0) : 0; if (big < typ * .5 || mode !== 'print' && i >= last) return o;   // 얼룩이나 쓰다 만 획은 안 쓴 칸으로
+      const rel = Math.min(1.1, Math.max(.86, big / typ)), s = N * .84 * rel / big;
       const cx = (b.x0 + b.x1) / 2, cy = (b.y0 + b.y1) / 2;
       for (let y = 0; y < N; y++) for (let x = 0; x < N; x++) {
         const X = (x + .5 - N / 2) / s + cx - .5, Y = (y + .5 - N / 2) / s + cy - .5, i = Math.floor(X), j = Math.floor(Y), a = X - i, e = Y - j;
@@ -381,14 +384,14 @@ const HF = (() => {
       if (inward) { let a = cut; while (a > stop && c[a - 1] <= mn * 1.45 + 1) a--; cut = a; }
     }
     const {lab, list} = components(m.map(v => v > .5 ? 1 : 0), N, N), side = {};
-    for (const k of list) side[k.id] = [0, 0];
-    for (let y = 0; y < N; y++) for (let x = 0; x < N; x++) { const l = lab[y * N + x]; if (l) side[l][(axis === 'x' ? x : y) > cut ? 1 : 0]++; }
+    for (const k of list) side[k.id] = [0, 0, 0];
+    for (let y = 0; y < N; y++) for (let x = 0; x < N; x++) { const l = lab[y * N + x]; if (l) { side[l][(axis === 'x' ? x : y) > cut ? 1 : 0]++; if ((axis === 'x' ? x : y) === peak) side[l][2]++; } }
     const A = new Float32Array(N * N), B = new Float32Array(N * N);
     for (let y = 0; y < N; y++) for (let x = 0; x < N; x++) {
       const i = y * N + x; if (!m[i]) continue;
       let l = lab[i]; for (let r = -1; !l && r <= 1; r++) for (let q = -1; q <= 1; q++) l = l || (x + q >= 0 && x + q < N && y + r >= 0 && y + r < N ? lab[i + r * N + q] : 0);
       let s = (axis === 'x' ? x : y) > cut;
-      if (l) { const [u, v] = side[l]; if (u > (u + v) * .85) s = false; else if (v > (u + v) * .85) s = true; }
+      if (l) { const [u, v, k] = side[l]; if (u > (u + v) * .85) s = false; else if (v > (u + v) * (k > c[peak] * .6 ? .66 : .85)) s = true; }
       (s ? B : A)[i] = m[i];
     }
     return bboxOf(A, N, N) && bboxOf(B, N, N) ? {cons: A, vow: B} : null;
@@ -443,27 +446,66 @@ const HF = (() => {
     return Float32Array.from({length: N * N}, ((a) => (_, i) => a[i * 4 + 3] / 255)(g.getImageData(0, 0, N, N).data));
   }
 
+  /* ---------- 안 쓴 자음·모음: 쓴 획을 돌리고 뒤집고 이어서 비슷하게 만듦. 쓸 획이 없을 때만 아래 모양을 내 굵기와 기울기로 그림 ---------- */
+  const SHAPE = {ㄱ:'M18 22C40 22 62 20 76 18C74 45 58 72 26 88',ㄴ:'M22 16C21 40 20 60 22 78C42 80 64 78 84 72',ㄷ:'M20 22C42 22 60 21 78 19M21 22C20 44 20 62 22 80C44 82 64 80 84 76',ㄹ:'M18 18C40 18 60 17 78 16C78 28 77 38 75 48C56 49 38 49 20 50C19 62 19 72 21 84C44 86 64 84 84 80',ㅁ:'M20 20C20 42 21 62 23 82M20 20C42 20 62 19 80 18C80 42 79 62 77 82M23 82C42 82 60 81 77 80',ㅂ:'M22 14C22 40 22 62 24 84M78 12C78 40 77 62 76 84M23 48C42 48 60 47 77 46M24 84C42 84 60 83 76 82',ㅅ:'M52 14C46 44 34 66 16 86M46 44C56 60 68 74 86 84',ㅇ:'M50 16C26 16 16 34 16 52S30 86 50 86S84 70 84 50S72 16 50 16Z',ㅈ:'M18 20C42 20 62 19 82 18C72 48 48 70 16 86M50 54C60 66 72 76 86 84',ㅍ:'M16 20C42 20 62 19 84 18M36 20C37 40 38 60 40 80M66 19C66 40 64 60 62 80M12 82C40 82 64 80 88 78'};
+  const KIN = {ㄷ:'ㄴ',ㅌ:'ㄷ',ㅋ:'ㄱ',ㅈ:'ㅅ',ㅊ:'ㅈ',ㅎ:'ㅇ'};
+  const lineOf = (T, ...p) => part(signMask([0, `M${p[0] / N * 100} ${p[1] / N * 100}L${p[2] / N * 100} ${p[3] / N * 100}`], T));
+  const turn = (p, f, flip) => ({cs: p.cs.map(c => { const q = c.map(([x, y]) => f(x, y)); return flip ? q.reverse() : q; }), sw: p.sw});
+  const lean = p => { const b = bounds(p.cs), a = p.cs.flat(), m = t => { const q = a.filter(v => t(v[1])); return q.reduce((s, v) => s + v[0], 0) / (q.length || 1); }, k = (m(y => y > b.y1 - b.h * .3) - m(y => y < b.y0 + b.h * .3)) / Math.max(b.h * .7, 1); return Math.max(-.25, Math.min(.25, k || 0)); };
+  function guessCons(set, T, k, top) {                  // set에 없는 자음을 채움
+    const make = c => {
+      if (set[c]) return set[c]; let r;
+      if (KIN[c]) {
+        const p = make(KIN[c]), b = bounds(p.cs), h = T / 2, my = (b.y0 + b.y1) / 2, y = b.y0 + h, right = () => { const v = p.cs.flat().filter(q => Math.abs(q[1] - my) < b.h * .12).map(q => q[0]); return (v.length ? Math.max(...v) : b.x1) - h; };
+        if (c === 'ㅋ') r = join(p, lineOf(T, b.x0 + h, my + 2, right(), my - 1));
+        else if (c === 'ㅌ') r = join(p, lineOf(T, b.x0 + h, my + 1, b.x0 + b.w * .86, my - 1));
+        else if (c === 'ㄷ') r = join(p, lineOf(T, b.x0 + h, y + 1, b.x0 + b.w * .9, y - 1));
+        else if (c === 'ㅈ') r = join(p, lineOf(T, b.x0 + b.w * .08, y + 1, b.x1 - b.w * .08, y - 1));
+        else { const w = b.w / b.h > 1 ? .4 : .36, low = place(p, [.5 - w, c === 'ㅊ' ? .27 : .42, .5 + w, .9], 'c', T), q = bounds(low.cs), cx = (q.x0 + q.x1) / 2; r = join(low, lineOf(T, cx - 8, q.y0 - T * (c === 'ㅊ' ? 1.1 : 2.9), cx + 8, q.y0 - T * (c === 'ㅊ' ? 1 : 2.7)), ...(c === 'ㅎ' ? [lineOf(T, cx - q.w * .62, q.y0 - T * 1.05, cx + q.w * .62, q.y0 - T * 1.2)] : [])); }
+      } else r = turn(part(signMask([0, top && c === 'ㄱ' ? 'M14 26C40 26 64 25 84 23C85 45 83 62 79 80' : SHAPE[c]], T)), (x, y) => [x + k * (y - N / 2), y]);
+      r.made = true; return r;
+    };
+    const o = {}; for (const c of CONS) o[c] = make(c); Object.assign(set, o);
+  }
+  function guessVow(V, base, tick, T) {            // 없는 모음: 반대쪽 모음을 뒤집거나, 세로 모음과 가로 모음을 서로 돌려서
+    const got = v => V[v] && !V[v].made, put = (v, b, t) => { base[v] = b; tick[v] = t; V[v] = t ? join(b, t) : b; V[v].made = true; }, all = (v, w, f, flip) => put(v, turn(base[w], f, flip), turn(tick[w], f, flip));
+    const mid = p => { const b = bounds(p.cs); return [(b.x0 + b.x1) / 2, (b.y0 + b.y1) / 2]; }, up = ['ㅏ', 'ㅓ'].find(got), flat = ['ㅗ', 'ㅜ'].find(got);
+    const k = up ? lean(base[up]) : got('ㅣ') ? lean(V.ㅣ) : 0;
+    const spin = (v, w, right) => { const [cx, cy] = mid(base[w]), c = N / 2, s = v === 'ㅏ' || v === 'ㅓ', j = s ? 0 : lean(base[w]); all(v, w, (x, y) => { let X = x - cx - j * (y - cy), Y = y - cy;[X, Y] = right ? [-Y, X] : [Y, -X]; return [c + X + (s ? k * Y : 0), c + Y]; }); };
+    const mirror = (v, w) => { const [cx, cy] = mid(base[w]), s = v === 'ㅏ' || v === 'ㅓ'; all(v, w, (x, y) => s ? [2 * (cx + k * (y - cy)) - x, y] : [x, 2 * cy - y], true); };
+    if (!up && !flat) { const b = got('ㅣ') ? V.ㅣ : lineOf(T, 64, 14, 64, 114), q = bounds(b.cs), [cx, cy] = mid(b); put('ㅏ', b, lineOf(T, cx, cy - q.h * .03, cx + Math.max(18, q.h * .22), cy - q.h * .04)); }
+    if (!V.ㅏ) up ? mirror('ㅏ', 'ㅓ') : flat === 'ㅗ' ? spin('ㅏ', 'ㅗ', true) : spin('ㅏ', 'ㅜ', false);
+    if (!V.ㅓ) mirror('ㅓ', 'ㅏ');
+    if (!V.ㅗ) flat ? mirror('ㅗ', 'ㅜ') : spin('ㅗ', 'ㅏ', false);
+    if (!V.ㅜ) flat ? mirror('ㅜ', 'ㅗ') : spin('ㅜ', 'ㅏ', true);
+    if (!V.ㅣ) { V.ㅣ = {cs: base.ㅏ.cs, sw: base.ㅏ.sw, made: true}; }
+    return k;
+  }
+
   /* ---------- 폰트 만들기 ---------- */
   function build(masks, name) {
-    const has = masks.map(m => !!bboxOf(m, N, N)), whole = masks.map((m, i) => has[i] ? part(m) : null);
+    const has = masks.map(m => { let n = 0; for (const v of m) if (v > .5) n++; return n >= 60 && !!bboxOf(m, N, N); }), whole = masks.map((m, i) => has[i] ? part(m) : null);
     const T = Math.max(3, Math.min(16, med(whole.filter(Boolean).map(p => p.sw)))), idx = (c, v) => VOW.indexOf(v) * 14 + CONS.indexOf(c);
     const memo = {}, sp = (c, v) => memo[c + v] ??= (has[idx(c, v)] && split(masks[idx(c, v)], 'ㅗㅜ'.includes(v) ? 'y' : 'x', 'ㅓㅗ'.includes(v))) || {};
-    const side = {}, top = {}, miss = [];
+    if (!has.some(Boolean)) return {empty: true};
+    const side = {}, top = {};
     for (const c of CONS) {
       const get = vs => { for (const v of vs) { const p = part(sp(c, v).cons); if (p) return p; } };
-      side[c] = get('ㅣㅏㅓㅜㅗ'); top[c] = get('ㅜㅗㅣㅏㅓ'); if (!side[c]) miss.push(c);
+      side[c] = get('ㅣㅏㅓㅜㅗ'); top[c] = get('ㄱㅋ'.includes(c) ? 'ㅜㅗ' : 'ㅜㅗㅣㅏㅓ');   // ‘가’의 비스듬한 ㄱ은 받침에 쓰면 ㅅ처럼 보임
     }
     const V = {}, base = {}, tick = {};
     for (const [v, dir] of [['ㅏ', 'r'], ['ㅓ', 'l'], ['ㅗ', 'u'], ['ㅜ', 'd'], ['ㅣ', '']]) {
+      const any = []; let good = false;
       for (const c of ['ㅇ', ...CONS]) {
         const m = sp(c, v).vow; if (!m) continue; const p = part(m); if (!p) continue;
-        if (!dir) { V[v] = p; break; }
-        const t = tickSplit(m, dir), tp = part(t.tick), bp = part(t.base); if (!tp || !bp) continue;
-        V[v] = p; base[v] = bp; tick[v] = tp; break;
+        const t = dir ? tickSplit(m, dir) : null, tp = t && part(t.tick), bp = t ? part(t.base) : p; if (dir && !tp || !bp) continue;
+        const b = bounds(bp.cs), a = 'ㅗㅜ'.includes(v) ? b.w / b.h : b.h / b.w, long = Math.max(b.w, b.h) > N * .4;
+        any.push([p, bp, tp]); if (a > 1.8 && long) { any.unshift(any.pop()); good = true; break; }          // 긴 획이 제대로 있는 것을 고름
       }
-      if (!V[v]) miss.push(v);
+      if (good || any.length > 4) { [V[v]] = any[0]; if (dir) [, base[v], tick[v]] = any[0]; }
     }
-    if (miss.length) return {missing: miss};
+    const slant = guessVow(V, base, tick, T), made = [...CONS.filter(c => !side[c]), ...VOW.filter(v => V[v].made)];
+    for (const s of [side, top]) { for (const c of CONS) if (!s[c]) delete s[c]; guessCons(s, T, slant, s === top); }
     const twin = (v, vert) => { const b = bounds(base[v].cs), t = bounds(tick[v].cs), L = vert ? b.h : b.w, c0 = vert ? (t.y0 + t.y1) / 2 - b.y0 : (t.x0 + t.x1) / 2 - b.x0, sh = f => vert ? move(tick[v], 0, L * f - c0) : move(tick[v], L * f - c0, 0); return {cs: [...base[v].cs, ...sh(vert ? .33 : .32), ...sh(vert ? .6 : .68)], sw: V[v].sw}; };
     V.ㅑ = twin('ㅏ', true); V.ㅕ = twin('ㅓ', true); V.ㅛ = twin('ㅗ', false); V.ㅠ = twin('ㅜ', false); V.ㅡ = base.ㅜ;
     V.ㅐ = beside(V.ㅏ, V.ㅣ, -T * .35); V.ㅒ = beside(V.ㅑ, V.ㅣ, -T * .35); V.ㅔ = beside(V.ㅓ, V.ㅣ, T * .9); V.ㅖ = beside(V.ㅕ, V.ㅣ, T * .9);
@@ -483,6 +525,7 @@ const HF = (() => {
       const [h, s] = MIX[v], y = h === 'ㅡ' ? (f ? [.42, .5] : [.62, .72]) : h === 'ㅗ' ? (f ? [.36, .55] : [.5, .78]) : (f ? [.39, .59] : [.54, .86]), wide = 'ㅐㅔ'.includes(s);
       return join(place(V[h], [.04, y[0], wide ? .56 : .62, y[1]], 'h', t * .95), place(V[s], [s === 'ㅣ' ? .74 : wide ? .58 : .64, f ? .03 : .05, s === 'ㅣ' ? .86 : .98, f ? .59 : .95], 'v', t * .95));
     };
+    const fill = CHARS.map((_, i) => { if (whole[i]) return null; const c = CONS[i % 14], v = VOW[i / 14 | 0], K = kind(v); return [...cons(K === 'B' ? top : side, c, choBox[K][0]).cs, ...jungOf(v, false).cs]; });   // 안 쓴 칸에 보여 줄 모양
     /* 글리프 목록 */
     const G = [], map = [], add = (o, code) => { if (code != null) map.push([code, G.length]); G.push(o); return G.length - 1; }, ADV = 940;
     const u = (cs, dx = -30) => cs.map(c => c.map(([x, y]) => [x / N * 1000 + dx, 880 - y / N * 1000]));
@@ -503,7 +546,7 @@ const HF = (() => {
       add({parts, adv: ADV}, code);
     })));
     G.push(...comp);
-    return {buffer: writeTTF(G, map, name || '나의손글씨'), glyphs: total + Object.keys(SIGN).length + 51, stroke: T};
+    return {buffer: writeTTF(G, map, name || '나의손글씨'), glyphs: total + Object.keys(SIGN).length + 51, stroke: T, fill, made};
   }
 
   /* ---------- 트루타입 파일 쓰기 ---------- */
@@ -616,7 +659,8 @@ $('#demo').onclick = async () => {
 };
 
 /* 사진 */
-function setMode(m) { S.mode = m; $$('#modes button').forEach(b => b.setAttribute('aria-pressed', b.dataset.m === m)); if (gray) corners(); }
+function setMode(m) { S.mode = m; $$('#modes button').forEach(b => b.setAttribute('aria-pressed', b.dataset.m === m)); $('#lastBox').hidden = m === 'print'; if (gray) corners(); }
+$('#last').innerHTML = HF.CHARS.map((c, i) => `<option value="${i + 1}">${i === 69 ? c + ' (모두 썼어요)' : c}</option>`).reverse().join('');
 $('#modes').onclick = e => { const b = e.target.closest('button'); if (b) setMode(b.dataset.m); };
 function usePhoto(src, demo) {
   const w = src.naturalWidth || src.width, h = src.naturalHeight || src.height, k = Math.min(1, 2200 / Math.max(w, h)); photo = mk(Math.round(w * k), Math.round(h * k)); photo.demo = !!demo;
@@ -638,34 +682,39 @@ async function fromFile(f, use) { const u = URL.createObjectURL(f); try { await 
 $('#file').onchange = async e => { const f = e.target.files[0]; e.target.value = ''; if (f && !await fromFile(f, i => usePhoto(i))) $('#photoMsg').textContent = '이 파일은 열 수 없어요. JPG나 PNG 사진으로 올려 주세요. (아이폰 HEIC 사진은 JPG로 바꿔 주세요.)'; };
 $('#turn').onclick = () => { const c = mk(photo.height, photo.width), g = c.getContext('2d'); g.translate(c.width, 0); g.rotate(Math.PI / 2); g.drawImage(photo, 0, 0); usePhoto(c, photo.demo); };
 $('#make').onclick = () => { $('#photoMsg').textContent = '폰트를 만들고 있어요…'; setTimeout(async () => {
-  S.masks = HF.extract(gray, pts, S.mode, $('#thr').value / 100); S.src = 'photo'; S.demo = photo.demo; S.atlas = null; corners0(); await rebuild(); go(2); scrollTo({top: 0}); }, 30); };
+  S.masks = HF.extract(gray, pts, S.mode, $('#thr').value / 100, +$('#last').value); S.src = 'photo'; S.demo = photo.demo; S.atlas = null; corners0(); await rebuild(); go(2); scrollTo({top: 0}); }, 30); };
 const corners0 = () => { $('#photoMsg').textContent = '폰트를 만들었어요. 모서리나 진하기를 바꿔 다시 만들 수도 있어요.'; };
 
 /* 폰트 */
 const full = m => { let n = 0; for (const v of m) if (v > .5) n++; return n > 60; };
+let fills = [];                                  // 안 쓴 칸에 채운 모양(외곽선)
+function cellCanvas(i, white) {
+  if (full(S.masks[i]) || !fills[i]) return maskCanvas(S.masks[i], white); const c = mk(N, N), g = c.getContext('2d'), p = new Path2D(); if (white) { g.fillStyle = '#fff'; g.fillRect(0, 0, N, N); }
+  for (const q of fills[i]) { q.forEach(([x, y], k) => k ? p.lineTo(x + .5, y + .5) : p.moveTo(x + .5, y + .5)); p.closePath(); } g.fillStyle = white ? '#000' : '#1d2b53'; g.fill(p); return c;
+}
 async function rebuild() {
-  cells(); const my = ++seq, r = HF.build(S.masks, S.fname.trim()), blank = HF.CHARS.filter((_, i) => !full(S.masks[i]));
-  if (r.missing) { fam = ''; ttf = null; $('#fontMsg').textContent = `${r.missing.join(', ')} 모양을 찾지 못했어요. 이 자음이나 모음이 들어간 글자를 눌러 다시 그려 주세요.`; ttfSay(''); nav(); return; }
+  const my = ++seq, r = HF.build(S.masks, S.fname.trim()), wrote = S.masks.filter(full).length; fills = r.fill || []; cells();
+  if (r.empty) { fam = ''; ttf = null; $('#fontMsg').textContent = '글씨를 찾지 못했어요. 앞 단계로 돌아가 한 글자라도 넣어 주세요.'; ttfSay(''); nav(); return; }
   const name = 'MyHand' + Date.now(), f = new FontFace(name, r.buffer.slice(0));
   try { await f.load(); } catch (e) { fam = ''; $('#fontMsg').textContent = '폰트를 만들다가 문제가 생겼어요. 진하기를 바꿔 다시 만들어 주세요.'; console.error(e); nav(); return; }
   if (my !== seq) return; if (face) document.fonts.delete(face); document.fonts.add(f); face = f; fam = name; ttf = r.buffer;
-  $('#fontMsg').textContent = '폰트가 완성됐어요! 70글자의 자음과 모음을 조합해 한글 11,172자를 모두 쓸 수 있어요.' + (blank.length ? ` 비어 있는 글자(${blank.join(' ')})는 다른 글자에서 가져와 채웠어요.` : '') + (S.demo ? ' 지금은 예시 글씨예요. 내 글씨를 넣으면 폰트 파일로 저장할 수 있어요.' : '');
+  $('#fontMsg').textContent = (wrote < 70 ? `폰트가 완성됐어요! 직접 쓴 글자는 ${wrote}개이고, 점선 칸 ${70 - wrote}개는 내 글씨와 비슷하게 채웠어요. 한글 11,172자를 모두 쓸 수 있어요. 시간이 나면 점선 칸을 눌러 직접 써 보세요.` : '폰트가 완성됐어요! 70글자의 자음과 모음을 조합해 한글 11,172자를 모두 쓸 수 있어요.') + (S.demo ? ' 지금은 예시 글씨예요. 내 글씨를 넣으면 폰트 파일로 저장할 수 있어요.' : '');
   ttfSay(''); $('#try').style.fontFamily = `${name},"Gowun Dodum",sans-serif`; nav(); draw(); save();
 }
-function cells() { $('#cells').replaceChildren(...S.masks.map((m, i) => { const b = document.createElement('button'); b.className = full(m) ? '' : 'no'; b.setAttribute('aria-label', HF.CHARS[i] + ' 고치기'); b.append(maskCanvas(m), HF.CHARS[i]); b.onclick = () => edit(i); return b; })); }
+function cells() { $('#cells').replaceChildren(...S.masks.map((m, i) => { const b = document.createElement('button'); b.className = full(m) ? '' : 'no'; b.setAttribute('aria-label', HF.CHARS[i] + ' 고치기'); b.append(cellCanvas(i), HF.CHARS[i]); b.onclick = () => edit(i); return b; })); }
 let nt; $('#fname').oninput = e => { S.fname = e.target.value; clearTimeout(nt); nt = setTimeout(rebuild, 600); };
 const ttfSay = (t, photo) => { $('#ttfMsg').textContent = t; $('#toPhoto').hidden = !photo; };
 $('#ttf').onclick = () => {
   clearTimeout(nt); if (!S.masks) return;
   if (S.demo) { ttfSay('지금은 연습용 예시 글씨라서 파일로 저장할 수 없어요. 사진을 올리거나 화면에 직접 써서 내 글씨를 넣으면 폰트를 저장할 수 있어요.', true); return; }
   const r = HF.build(S.masks, S.fname.trim()), name = (S.fname.trim().replace(/[\\/:*?"<>|]/g, '') || '나의손글씨') + '.ttf';
-  if (!r.buffer) { ttfSay('아직 모양을 찾지 못한 글자가 있어요. 위의 빨간 칸을 눌러 다시 그린 다음 저장해 주세요.'); return; }
+  if (!r.buffer) { ttfSay('아직 넣은 글씨가 없어요. 앞 단계에서 한 글자라도 넣은 다음 저장해 주세요.'); return; }
   dl(new Blob([r.buffer], {type: 'font/ttf'}), name); ttfSay(`‘${name}’ 파일을 저장했어요. 이 기기의 다운로드 폴더에서 찾을 수 있어요.`);
 };
 
 /* 고쳐 그리기 */
 let cur = 0, erase = false, last = null; const pad = $('#pad'), pg = pad.getContext('2d');
-function edit(i) { cur = i; $('#dlgT').textContent = `‘${HF.CHARS[i]}’ 고쳐 그리기`; pg.fillStyle = '#fff'; pg.fillRect(0, 0, 512, 512); pg.drawImage(maskCanvas(S.masks[i], true), 0, 0, 512, 512); $('#dlg').showModal(); }
+function edit(i) { cur = i; $('#dlgT').textContent = `‘${HF.CHARS[i]}’ 고쳐 그리기`; pg.fillStyle = '#fff'; pg.fillRect(0, 0, 512, 512); pg.drawImage(cellCanvas(i, true), 0, 0, 512, 512); $('#dlg').showModal(); }
 const tool = v => { erase = v; $('#pen').setAttribute('aria-pressed', !v); $('#era').setAttribute('aria-pressed', v); };
 $('#pen').onclick = () => tool(false); $('#era').onclick = () => tool(true); $('#clr').onclick = () => { pg.fillStyle = '#fff'; pg.fillRect(0, 0, 512, 512); tool(false); };
 const ink = p => { pg.strokeStyle = erase ? '#fff' : '#000'; pg.lineWidth = $('#pw').value * 4 * (erase ? 1.6 : 1); pg.lineCap = pg.lineJoin = 'round'; pg.beginPath(); pg.moveTo(...last); pg.lineTo(p[0] + .01, p[1]); pg.stroke(); last = p; };
@@ -754,17 +803,18 @@ function strokes(g, list, k, dx, dy, w) {          // 점 사이를 부드럽게
     if (s.length >= 4) g.lineTo(...p(s.length - 2)); g.stroke();
   }
 }
-const penW = () => +S.pw / N, done = i => S.pen[i].length > 0, left = () => S.pen.filter(s => !s.length).length;
+const penW = () => +S.pw / N, done = i => S.pen[i].length > 0, wrote = l => { if (!l.length) return false; const [a, b, c, d] = box(l); return Math.max(c - a, d - b) >= 150; }, left = () => S.pen.filter(l => !wrote(l)).length;   // 점만 찍힌 칸은 안 쓴 것으로 봄
 function paint(i) { const c = $(`#grid canvas[data-i="${i}"]`); if (!c) return; const g = c.getContext('2d'); g.clearRect(0, 0, PX, PX); strokes(g, S.pen[i], PX / 1000, 0, 0, penW() * PX); }
 function showPen() {
-  $('#pages').innerHTML = [0, 1, 2, 3, 4].map(p => { const n = S.pen.slice(p * PER, p * PER + PER).filter(s => s.length).length; return `<button class="chip" data-p="${p}" aria-pressed="${p === S.page}">${HF.CHARS[p * PER]}~${HF.CHARS[p * PER + 13]} ${n === PER ? '✓' : n + '/14'}</button>`; }).join('');
+  $('#pages').innerHTML = [0, 1, 2, 3, 4].map(p => { const n = S.pen.slice(p * PER, p * PER + PER).filter(wrote).length; return `<button class="chip" data-p="${p}" aria-pressed="${p === S.page}">${HF.CHARS[p * PER]}~${HF.CHARS[p * PER + 13]} ${n === PER ? '✓' : n + '/14'}</button>`; }).join('');
   $('#penPrev').disabled = !S.page; $('#penNext').disabled = S.page === 4; $('#undo').disabled = !hist.length; $('#wipe').setAttribute('aria-pressed', wipe); $('#grid').classList.toggle('wipe', wipe);
+  const n = left(); $('#penMake').textContent = n && n < 70 ? `남은 ${n}글자는 비슷하게 채우고 넘어가기` : '이 글씨로 폰트 만들기';
 }
 function showGrid() {
   $('#grid').innerHTML = HF.CHARS.slice(S.page * PER, S.page * PER + PER).map((ch, k) => `<div><b>${ch}</b><canvas data-i="${S.page * PER + k}" width="${PX}" height="${PX}" aria-label="${ch} 쓰는 칸"></canvas></div>`).join('');
   for (let k = 0; k < PER; k++) paint(S.page * PER + k); showPen();
 }
-const penSay = (t, force) => { $('#penMsg').textContent = t; $('#penForce').hidden = !force; };
+const penSay = t => { $('#penMsg').textContent = t; };
 function touched(i) { if (!S.dirty.includes(i)) S.dirty.push(i); paint(i); showPen(); save(); }
 const flip = p => { S.page = Math.max(0, Math.min(4, p)); act = null; penSay(''); showGrid(); save(); };
 const spot = (c, e) => { const r = c.getBoundingClientRect(), f = v => Math.round(Math.max(0, Math.min(1, v)) * 1000); return [f((e.clientX - r.left) / r.width), f((e.clientY - r.top) / r.height)]; };
@@ -781,7 +831,7 @@ $('#grid').onpointermove = e => {
 };
 const lift = e => {
   if (!act || e.pointerId !== act.id) return; const i = act.i; act = null; touched(i);
-  const p = S.pen.slice(S.page * PER, S.page * PER + PER); penSay(!left() ? '70글자를 모두 썼어요! 아래의 ‘이 글씨로 폰트 만들기’를 눌러요.' : p.every(s => s.length) ? '이 쪽을 다 썼어요. ‘다음 14글자’를 눌러요.' : '');
+  const p = S.pen.slice(S.page * PER, S.page * PER + PER); penSay(!left() ? '70글자를 모두 썼어요! 아래의 ‘이 글씨로 폰트 만들기’를 눌러요.' : p.every(wrote) ? '이 쪽을 다 썼어요. ‘다음 14글자’를 눌러요.' : '');
 };
 $('#grid').onpointerup = $('#grid').onpointercancel = lift;
 $('#grid').addEventListener('touchstart', e => { if (e.target.closest('canvas')) e.preventDefault(); }, {passive: false});   // 아이패드: 쓰는 동안 화면이 움직이거나 커지지 않게
@@ -792,18 +842,17 @@ $('#pages').onclick = e => { const b = e.target.closest('button'); if (b) flip(+
 $('#penPrev').onclick = () => flip(S.page - 1); $('#penNext').onclick = () => flip(S.page + 1);
 $('#penW').oninput = e => { S.pw = e.target.value; S.dirty = HF.CHARS.map((_, i) => i); for (let k = 0; k < PER; k++) paint(S.page * PER + k); save(); };
 const box = list => { let a = 1e9, b = 1e9, c = -1e9, d = -1e9; for (const s of list) for (let i = 0; i < s.length; i += 2) { a = Math.min(a, s[i]); c = Math.max(c, s[i]); b = Math.min(b, s[i + 1]); d = Math.max(d, s[i + 1]); } return [a, b, c, d]; };
-async function makePen(force) {                    // 사진과 똑같이 크기를 고르게 맞추고 칸 가운데로. 3단계에서 고쳐 그린 글자는 다시 쓰지 않았으면 그대로 둠
+async function makePen() {                    // 사진과 똑같이 크기를 고르게 맞추고 칸 가운데로. 3단계에서 고쳐 그린 글자는 다시 쓰지 않았으면 그대로 둠
   const n = left(); if (n === 70) { penSay('아직 쓴 글자가 없어요. 칸 안에 글자를 써 주세요.'); return; }
-  if (n && !force) { const i = S.pen.findIndex(s => !s.length); if ((i / PER | 0) !== S.page) flip(i / PER | 0); penSay(`아직 ${n}글자가 비어 있어요. 모두 쓰면 폰트가 더 예뻐져요.`, true); return; }
-  const size = S.pen.map(l => { const [a, b, c, d] = box(l); return Math.max(c - a, d - b); }), all = size.filter((_, i) => done(i)).sort((a, b) => a - b), typ = all[Math.floor(all.length * .6)] || 1000, keep = S.src === 'pen' && S.masks;
+  const size = S.pen.map(l => { const [a, b, c, d] = box(l); return Math.max(c - a, d - b); }), all = size.filter((_, i) => wrote(S.pen[i])).sort((a, b) => a - b), typ = all[Math.floor(all.length * .6)] || 1000, keep = S.src === 'pen' && S.masks;
   S.masks = S.pen.map((l, i) => {
     if (keep && !S.dirty.includes(i)) return S.masks[i]; const c = mk(N, N), g = c.getContext('2d'); g.fillStyle = '#fff'; g.fillRect(0, 0, N, N);
-    if (l.length) { const [x, y, u, v] = box(l), big = Math.max(size[i], 60), k = (N * .84 * Math.min(1.1, Math.max(.86, big / typ)) - S.pw) / big; strokes(g, l, k, N / 2 - (x + u) / 2 * k, N / 2 - (y + v) / 2 * k, +S.pw); }
+    if (wrote(l)) { const [x, y, u, v] = box(l), big = Math.max(size[i], 60), k = (N * .84 * Math.min(1.1, Math.max(.86, big / typ)) - S.pw) / big; strokes(g, l, k, N / 2 - (x + u) / 2 * k, N / 2 - (y + v) / 2 * k, +S.pw); }
     return readMask(c);
   });
   S.src = 'pen'; S.dirty = []; S.demo = false; S.atlas = null; penSay(''); await rebuild(); go(2); scrollTo({top: 0});
 }
-$('#penMake').onclick = () => makePen(false); $('#penForce').onclick = () => makePen(true);
+$('#penMake').onclick = makePen;
 
 const WAY = {photo: ['📷', '사진 올리기', '종이에 쓴 다음 사진을 찍어 올려요'], pen: ['✏️', '화면에 직접 쓰기', '태블릿에서 펜이나 손가락으로 써요']};
 function showWay() {
