@@ -179,10 +179,10 @@ const need={0:()=>!val('who')?'누구에게 들려줄지 골라요.':!val('topic
  3:()=>D.cover?'':'표지 그림을 넣어요. 그림이 없어도 색 표지로 완성할 수 있어요.',4:()=>''};
 /* ---------- AI에게 보낼 글 ---------- */
 const lyricAsk=()=>['나는 노래 가사를 쓰는 학생이에요. 내가 정한 재료로 한국어 노래 가사를 써 주세요.','',
- `- 들려줄 사람: ${val('who')}`,`- 노래 주제: ${val('topic')}`,`- 꼭 전할 말: ${val('msg')}`,val('scene')&&`- 떠오르는 장면: ${val('scene')}`,
- (D.genre||D.mood)&&`- 음악 느낌: ${[D.mood,D.genre,D.tempo].filter(Boolean).join(', ')}`,val('hook')&&`- 후렴에 꼭 넣을 내 문장: "${val('hook')}"`,'',
+ `- 들려줄 사람: ${val('who')}`,`- 노래 주제: ${val('topic')}`,`- 꼭 전할 말: ${val('msg')}`,!val('scene')?null:`- 떠오르는 장면: ${val('scene')}`,
+ !(D.genre||D.mood)?null:`- 음악 느낌: ${[D.mood,D.genre,D.tempo].filter(Boolean).join(', ')}`,!val('hook')?null:`- 후렴에 꼭 넣을 내 문장: "${val('hook')}"`,'',
  '이렇게 써 주세요.','- 쉬운 낱말을 쓰고, 한 줄은 15자 안쪽으로 짧게 써요.','- 1절, 후렴, 2절은 4줄씩, 마무리는 2줄이에요.','- 후렴은 따라 부르기 쉽게 써요.','- 이미 있는 노래의 가사나 가수 이름은 쓰지 않아요.','- 사람 이름, 학교 이름은 넣지 않아요.','',
- '설명은 빼고, 아래와 똑같은 모양(제목: 부터 마무리: 까지)으로만 답해 주세요.','제목: ','1절:','후렴:','2절:','마무리:'].filter(x=>x!==false&&x!=='' || x==='').join('\n');
+ '설명은 빼고, 아래와 똑같은 모양(제목: 부터 마무리: 까지)으로만 답해 주세요.','제목: ','1절:','후렴:','2절:','마무리:'].filter(x=>x!==null).join('\n');
 const fixAsk=t=>`방금 쓴 가사를 고쳐 주세요. ${t} 나머지는 그대로 두고, 앞의 답과 똑같은 모양(제목: 부터 마무리: 까지)으로만 답해 주세요.`;
 const FIX=[['더 쉬운 말로','어려운 낱말을 초등학생도 아는 쉬운 말로 바꿔 주세요.'],['더 짧게','한 줄을 10자 안쪽으로 줄여 주세요.'],['후렴을 신나게','후렴을 더 신나고 따라 부르기 쉽게 바꿔 주세요.'],['장면이 보이게','1절에 눈에 보이는 장면을 더 넣어 주세요.']];
 const coverAsk=()=>['음악 앨범 표지에 쓸 그림을 한 장 그려 주세요. 정사각형 1:1 비율이에요.','',
@@ -193,7 +193,7 @@ const lyricTag=()=>{const b=k=>lines(D[k]).join('\n'),p=[];const add=(t,k)=>b(k)
 const order=()=>[`[노래 신청서]`,`만든 사람(별명): ${val('artist')||'안 씀'}`,'','Title',val('title'),'','Style',styleEn(),'','Lyrics',lyricTag()].join('\n');
 /* ---------- AI 답을 칸에 나눠 넣기 ---------- */
 function parse(t){const out={},K={'제목':'title','1절':'v1','후렴':'ch','2절':'v2','마무리':'end'};let now='';
- for(let l of t.replace(/\r/g,'').split('\n')){l=l.replace(/[*#`]/g,'').trim();const m=l.match(/^[\[(]?\s*(제목|1절|후렴|2절|마무리)\s*[\])]?\s*(?:[:：]\s*(.*))?$/);
+ for(let l of t.replace(/\r/g,'').split('\n')){l=l.replace(/[*#`]/g,'').trim().replace(/^(?:[-•·]|\d{1,2}[.)])\s+/,'');const m=l.match(/^[\[(<]?\s*(제목|1절|후렴|2절|마무리)(?:\s*(?:반복|가사|\([^)]*\)))*\s*[\])>]?\s*(?:\([^)]*\))?\s*(?:[:：]\s*(.*))?$/);
   if(m){now=K[m[1]];if(out[now]){now='';continue}out[now]=m[2]?[m[2]]:[];continue}
   if(now&&l){if(now==='title'&&out.title.length)continue;out[now].push(l)}}
  if(!out.v1?.length||!out.ch?.length)return null;
@@ -201,13 +201,13 @@ function parse(t){const out={},K={'제목':'title','1절':'v1','후렴':'ch','2�
 const mine=()=>{if(!D.ai)return 0;const a=new Set(PART.flatMap(([k])=>lines(D.ai[k])));return PART.flatMap(([k])=>lines(D[k])).filter(l=>!a.has(l)).length};
 const priv=()=>/01\d[- ]?\d{3,4}[- ]?\d{4}|[가-힣]{2,}(초등|중|고등)학교|\d\s?학년\s?\d{1,2}\s?반/.test([D.title,D.v1,D.ch,D.v2,D.end,D.msg,D.scene,D.main,D.hook,D.artist].join('\n'));
 /* ---------- 앨범 그림 (1400×1400) ---------- */
-const N=1400;let pic=null,picSrc='',seq=0;
+const N=1400;let pic=Promise.resolve(null),picSrc='',seq=0;
 const wrap2=(g,t,max)=>{if(g.measureText(t).width<=max)return[t];const w=t.split(' ');let best=null;for(let i=1;i<w.length;i++){const a=w.slice(0,i).join(' '),b=w.slice(i).join(' '),m=Math.max(g.measureText(a).width,g.measureText(b).width);if(!best||m<best[0])best=[m,[a,b]]}return best?best[1]:[t]};
 const mk=()=>{const c=document.createElement('canvas');c.width=c.height=N;return[c,c.getContext('2d')]};
 async function front(){const t=val('title')||'노래 제목',who=val('artist');await needFonts(t+who+'AI와 함께 만든 앨범');
- if(D.cover!==picSrc){picSrc=D.cover;pic=picSrc?await imgOf(picSrc).catch(()=>null):null}
- const[c,g]=mk();
- if(pic){const s=Math.min(pic.width,pic.height);g.drawImage(pic,(pic.width-s)/2,(pic.height-s)/2,s,s,0,0,N,N)}
+ if(D.cover!==picSrc){picSrc=D.cover;pic=picSrc?imgOf(picSrc).catch(()=>null):Promise.resolve(null)}
+ const im=await pic,[c,g]=mk();
+ if(im){const s=Math.min(im.width,im.height);g.drawImage(im,(im.width-s)/2,(im.height-s)/2,s,s,0,0,N,N)}
  else{const P={'노을빛 주황과 분홍':['#ffb27a','#ff8fae'],'맑은 하늘색과 흰색':['#8fd3ff','#e8f7ff'],'싱그러운 초록과 노랑':['#9be08a','#ffe88a'],'포근한 연보라':['#cdb4ff','#f3e4ff'],'무지개처럼 알록달록':['#ffd166','#7ad7f0']}[D.color]||['#ffc49b','#ffe3a8'],q=g.createLinearGradient(0,0,N,N);q.addColorStop(0,P[0]);q.addColorStop(1,P[1]);g.fillStyle=q;g.fillRect(0,0,N,N);
   g.fillStyle='rgba(255,255,255,.4)';[[300,330,190],[1080,420,260],[640,900,330]].forEach(([x,y,r])=>{g.beginPath();g.arc(x,y,r,0,7);g.fill()});put1(g,'🎵',N/2,D.pos==='mid'?330:D.pos==='top'?900:520,300,600)}
  let z=150;g.font=`${z}px ${JUA}`;let L=wrap2(g,t,N-180);while(z>54&&L.some(x=>g.measureText(x).width>N-180)){z-=4;g.font=`${z}px ${JUA}`;L=wrap2(g,t,N-180)}
@@ -245,7 +245,6 @@ const V=[
  +sec('2. AI에게 그림을 부탁해요',`<p>복사해서 AI 창작 스튜디오의 <b>그림만 만들기</b>에 붙여 넣어요.</p>${copyBox('ask','그림 부탁말',coverAsk())}`)
  +sec('3. 받은 그림을 넣어요',`<div class="row"><label class="btn go file">🖼️ 그림 고르기<input type="file" accept="image/*" data-file="cover"></label><button class="btn" data-act="nopic" ${D.cover?'':'hidden'}>그림 빼기</button></div><p id="pm" aria-live="polite"></p><h3>누가 그렸나요?</h3>${pickV('by')}<h3>제목 색깔</h3>${pickV('tc')}`,'그림이 없으면 고른 색으로 표지를 만들어요.'),
 ()=>{const miss=[0,1,2].filter(i=>need[i]());return (miss.length?`<div class="say no">아직 덜 정한 곳이 있어요. ${miss.map(i=>`<button class="btn" data-go="${i}">${i+1}. ${STEP[i]}</button>`).join(' ')}</div>`:'')
- +(priv()?'<p class="say no">학교 이름이나 전화번호, 학년과 반이 들어 있는 것 같아요. 지우고 별명으로 바꿔요.</p>':'')
  +sec('1. 노래 신청서를 내요',`<p>노래는 선생님이 AI로 만들어 줘요. 신청서를 복사해서 선생님이 알려 준 곳에 올려요.</p>${copyBox('ord','노래 신청서',order(),12)}
  <details><summary>선생님용: Suno 칸마다 복사하기</summary><div class="stack"><div class="copy"><textarea id="s1" rows="1" readonly aria-label="Title">${esc(val('title'))}</textarea><button class="btn" data-copy="s1">Title 복사</button></div><div class="copy"><textarea id="s2" rows="3" readonly aria-label="Style">${esc(styleEn())}</textarea><button class="btn" data-copy="s2">Style 복사</button></div><div class="copy"><textarea id="s3" rows="7" readonly aria-label="Lyrics">${esc(lyricTag())}</textarea><button class="btn" data-copy="s3">Lyrics 복사</button></div></div></details>`)
  +sec('2. 앨범을 저장해요',line('artist','가수 이름 (별명으로 써요)','예: 노을소년단',14)+`<img id="pb" class="back" alt="앨범 뒷면 미리보기: 가사와 만든 사람"><div class="row"><button class="btn go big" data-act="save1">💾 앞면 저장하기</button><button class="btn go big" data-act="save2">💾 뒷면(가사) 저장하기</button></div><p id="pm" aria-live="polite"></p>`)
@@ -261,10 +260,10 @@ const GUIDE=()=>`<div class="stack guide"><div><h1>선생님 안내</h1><p class
 let guide=false;
 function show(top){guide=false;bar();app.innerHTML=`${D.step?'':'<div class="hero"><h1>내 이야기로 노래와 앨범을 만들어요</h1><p class="lead">노래 재료를 정하고, AI와 가사를 쓰고, 표지를 꾸며서 나만의 앨범을 완성해요.</p></div>'}
 <nav class="steps" aria-label="단계">${STEP.map((t,i)=>`<button data-go="${i}" ${i===D.step?'aria-current="step"':''}><i>${i<4&&!need[i]()?'✔':i+1}</i>${t}</button>`).join('')}</nav>
-<div class="lay"><div class="stack main">${V[D.step]()}<div class="row end">${D.step?`<button class="btn" data-go="${D.step-1}">← 이전</button>`:''}${D.step<4?`<button class="btn go big" data-act="next">다음 →</button>`:'<button class="btn" data-act="reset">처음부터 새로 만들기</button>'}</div><p id="nm" class="say no" aria-live="polite" hidden></p></div>
+<div class="lay"><div class="stack main">${V[D.step]()}<p id="priv" class="say no" role="status" hidden>학교 이름이나 전화번호, 학년과 반이 들어 있는 것 같아요. 지우고 별명으로 바꿔요.</p><div class="row end">${D.step?`<button class="btn" data-go="${D.step-1}">← 이전</button>`:''}${D.step<4?`<button class="btn go big" data-act="next">다음 →</button>`:'<button class="btn" data-act="reset">처음부터 새로 만들기</button>'}</div><p id="nm" class="say no" aria-live="polite" hidden></p></div>
 <aside><img id="pv" alt=""><p class="mut" id="tag"></p></aside></div>`;tag();paint();if(top)scrollTo(0,0)}
 const bar=()=>{el('#bar').innerHTML=guide?'':'<button class="btn" data-act="guide">선생님 안내</button>'};
-const tag=()=>{const t=el('#tag');if(t)t.textContent=[D.mood,D.genre,D.tempo,D.voice,...D.inst].filter(Boolean).join(' · ')||'고르는 대로 앨범이 바뀌어요';const m=el('#mine');if(m){const n=mine();m.hidden=!D.ai;m.className='say '+(n?'ok':'no');m.textContent=n?`내가 고친 줄: ${n}줄. 이제 내 가사예요!`:'아직 AI가 쓴 그대로예요. 한 줄이라도 내 말로 바꿔 봐요.'}};
+const tag=()=>{const t=el('#tag');if(t)t.textContent=[D.mood,D.genre,D.tempo,D.voice,...D.inst].filter(Boolean).join(' · ')||'고르는 대로 앨범이 바뀌어요';const w=el('#priv');if(w)w.hidden=!priv();const m=el('#mine');if(m){const n=mine();m.hidden=!D.ai;m.className='say '+(n?'ok':'no');m.textContent=n?`내가 고친 줄: ${n}줄. 이제 내 가사예요!`:'아직 AI가 쓴 그대로예요. 한 줄이라도 내 말로 바꿔 봐요.'}};
 function sync(){keep();const a=el('#ask');if(a)a.value=D.step===2?lyricAsk():coverAsk();const set=(i,v)=>{const x=el(i);if(x)x.value=v};set('#ord',order());set('#s1',val('title'));tag();paint();const n=el('#nm');if(n)n.hidden=true}
 const msg=(t,ok)=>{const p=el('#pm');if(p){p.className='say '+(ok?'ok':'no');p.textContent=t}};
 on('click','go',v=>{D.step=+v;keep();show(true)});
@@ -278,6 +277,7 @@ on('change','file',async(k,t)=>{const f=t.files[0];if(!f)return;t.value='';
  if(k==='song'){if(song)URL.revokeObjectURL(song);song=URL.createObjectURL(f);show();el('audio').scrollIntoView({block:'center'});return}
  const u=URL.createObjectURL(f);try{const i=await imgOf(u),s=Math.min(i.width,i.height),c=document.createElement('canvas');c.width=c.height=Math.min(1200,s);c.getContext('2d').drawImage(i,(i.width-s)/2,(i.height-s)/2,s,s,0,0,c.width,c.height);D.cover=c.toDataURL('image/jpeg',.88);sync();el('[data-act=nopic]').hidden=false;msg('표지에 넣었어요. 제목이 잘 보이는지 확인해요.',true)}
  catch(e){msg('이 그림은 열 수 없어요. PNG나 JPG 그림을 골라요.')}finally{URL.revokeObjectURL(u)}});
+const canSave=()=>{const w=priv()?'학교 이름이나 전화번호를 지운 다음 저장해요.':!val('title')?'노래 제목을 먼저 써요. 3번 가사에서 쓸 수 있어요.':'';if(w)msg(w);return !w};
 let armed=0;
 const ACT={
  next(){const w=need[D.step]();if(w&&D.step!==3){const n=el('#nm');n.hidden=false;n.textContent=w;return}D.step++;keep();show(true)},
@@ -286,8 +286,8 @@ const ACT={
   armed=0;Object.assign(D,p);D.ai=p;keep();show();msg('나눠 넣었어요. 이제 내 말로 고쳐요.',true)},
  beat(){const b=+(en('tempo',D.tempo).match(/(\d+) BPM/)||[])[1];if(!b){el('#im').textContent='';const n=el('#nm');n.hidden=false;n.textContent='빠르기를 먼저 골라요.';return}for(let i=0;i<8;i++)tone(i%4?330:523,.12,i*60/b)},
  nopic(){D.cover='';sync();show()},
- async save1(){await saveCanvas(await front(),cleanName(`${val('title')||'나의 앨범'} 앞면`));msg(SAVED,true);cheer();confetti()},
- async save2(){await saveCanvas(await back(),cleanName(`${val('title')||'나의 앨범'} 뒷면`));msg(SAVED,true);cheer()},
+ async save1(){if(!canSave())return;await saveCanvas(await front(),cleanName(`${val('title')||'나의 앨범'} 앞면`));msg(SAVED,true);cheer();confetti()},
+ async save2(){if(!canSave())return;await saveCanvas(await back(),cleanName(`${val('title')||'나의 앨범'} 뒷면`));msg(SAVED,true);cheer()},
  reset(b){if(!b.dataset.a){b.dataset.a=1;b.textContent='모두 지워져요. 한 번 더 눌러요';setTimeout(()=>{if(b.isConnected){delete b.dataset.a;b.textContent='처음부터 새로 만들기'}},4000);return}localStorage.removeItem(SKEY);location.reload()}};
 on('click','act',(a,b)=>ACT[a](b));
 window.goHome=()=>{D.step=0;keep();show(true)};
@@ -295,6 +295,8 @@ show();
 function checkAll(){const bad=[],old=JSON.stringify(D);
  for(const k of ['genre','mood','tempo','voice','inst'])for(const[a,b]of O[k])if(!/^[\w ,-]+$/.test(b))bad.push('영어 없음 '+a);
  const p=parse('**제목:** "같은 하늘"\n1절:\n가\n나\n\n[후렴]\n다\n라\n2절: 마\n바\n후렴:\n다\n마무리:\n사');if(!p||p.title!=='같은 하늘'||p.v1!=='가\n나'||p.ch!=='다\n라'||p.v2!=='마\n바'||p.end!=='사')bad.push('가사 나누기 '+JSON.stringify(p));
+ const p2=parse('### 제목: 하늘\n1절 (잔잔하게):\n1. 가\n**[후렴]**\n- 나\n**후렴 반복:**\n나\n마무리:\n다');if(!p2||p2.v1!=='가'||p2.ch!=='나'||p2.end!=='다')bad.push('다른 모양 가사 '+JSON.stringify(p2));
+ Object.assign(D,{scene:'',hook:'',genre:'',mood:''});if(/\n\n\n/.test(lyricAsk()))bad.push('부탁말 빈 줄');
  if(parse('안녕하세요'))bad.push('가사 아닌 글');
  Object.assign(D,p,{genre:'K-pop',mood:'신나는',tempo:'빠르게',voice:'둘이 함께',inst:['피아노'],ai:p});if(mine())bad.push('고친 줄');D.v1='가\n새 줄';if(mine()!==1)bad.push('고친 줄 1');
  if((lyricTag().match(/\[Chorus\]/g)||[]).length!==2)bad.push('후렴 두 번');if(!/130 BPM/.test(styleEn()))bad.push('스타일');
