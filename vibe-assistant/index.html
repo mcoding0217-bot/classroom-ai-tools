@@ -218,7 +218,9 @@ function face(shape,c){
   `<g fill="${c}"><circle cx="34" cy="72" r="26"/><circle cx="86" cy="72" r="26"/><circle cx="60" cy="50" r="34"/><rect x="34" y="60" width="52" height="38"/></g>`][shape];
  return`<svg viewBox="0 0 120 120" role="img" aria-label="${SHAPES[shape]} 모양 비서">${b}<ellipse cx="60" cy="68" rx="30" ry="22" fill="#fff"/>${eyes}</svg>`}
 /* ── 화면 구성 ── 가로 4칸, 세로 6칸 */
-const PARTS=[['face','비서 얼굴',2,2],['talk','말풍선',4,1],['name','비서 이름',2,1],['clock','시계와 날짜',2,1],['f1','기능 자리 1',4,2],['f2','기능 자리 2',4,1],['input','글 쓰는 칸',3,1],['btn','큰 버튼',1,1],['cheer','오늘의 한마디',4,1],['pic','꾸미는 그림',1,1],['mine','내가 만든 부품',2,1]];
+const PARTS=[['face','비서 얼굴',2,2],['talk','말풍선',4,1],['name','비서 이름',2,1],['clock','시계와 날짜',2,1],['f1','기능 자리 1',4,2],['f2','기능 자리 2',4,1],['input','글 쓰는 칸',3,1],['btn','큰 버튼',1,1],['cheer','오늘의 한마디',4,1],['pic','꾸미는 그림',1,1],['mine','내가 만든 부품',2,1],['lunch','오늘 급식 메뉴',2,2],['snack','오늘의 간식',2,1],['table','오늘 시간표',2,2],['must','오늘 꼭 할 일',2,1],['song','오늘의 노래',2,1]];
+/* 내 하루 부품: 내가 적어 두면 보여 주는 칸 [예시, 설명] */
+const LIFE={lunch:['예: 비빔밥, 미역국','오늘 급식 메뉴를 적어 두고 보는 칸이에요. AI는 우리 학교 급식을 모르니 내가 직접 적어요.'],snack:['예: 떡볶이','오늘 먹을 간식이나 먹고 싶은 간식을 적는 칸이에요.'],table:['예: 1교시 국어','오늘 시간표를 적어 두고 보는 칸이에요.'],must:['예: 체육복 빨기','오늘 꼭 할 일 하나만 적는 칸이에요.'],song:['예: 등굣길에 들을 노래','오늘 듣고 싶은 노래 제목을 적는 칸이에요.']};
 const MOODS=['깔끔하고 여백이 많은','동글동글 귀여운','게임 화면 같은','공책에 손으로 쓴 듯한','파스텔색 구름 같은'];
 const pn=id=>id==='mine'&&t(S.mypart)?t(S.mypart):PARTS.find(x=>x[0]===id)[1];
 let sel='';
@@ -234,7 +236,7 @@ const board=mini=>{const c=[];for(let y=0;y<6;y++)for(let x=0;x<4;x++)c.push(min
 const sortLay=()=>[...S.lay].sort((a,b)=>a.y-b.y||a.x-b.x);
 const where=o=>`${o.h>1?`${o.y+1}~${o.y+o.h}`:o.y+1}째 줄, ${o.w===4?'가로 전체':`왼쪽에서 ${o.w>1?`${o.x+1}~${o.x+o.w}`:o.x+1}째 칸`}`;
 function drawLay(msg){const b=$('#board');if(!b)return;b.style.setProperty('--c',col());b.innerHTML=board();$('#lmsg').textContent=msg||'';$('#lctl').hidden=!S.lay.some(o=>o.id===sel);
- $('#lsel').textContent=sel?PD[sel]+' '+(S.lay.some(o=>o.id===sel)?`"${pn(sel)}"을 골랐어요. 빈칸을 누르거나 끌어서 옮길 수 있어요.`:`"${pn(sel)}"을 어디에 놓을까요? 화면의 빈칸을 눌러요.`):'부품을 하나 누르고, 화면의 빈칸을 눌러요. 비서 얼굴, 말풍선, 기능 자리 1부터 놓아 보세요.';
+ $('#lsel').textContent=sel?(LIFE[sel]?.[1]||PD[sel])+' '+(S.lay.some(o=>o.id===sel)?`"${pn(sel)}" 부품을 골랐어요. 빈칸을 누르거나 끌어서 옮길 수 있어요.`:`"${pn(sel)}" 부품을 어디에 놓을까요? 화면의 빈칸을 눌러요.`):'부품을 하나 누르고, 화면의 빈칸을 눌러요. 비서 얼굴, 말풍선, 기능 자리 1부터 놓아 보세요.';
  $$('[data-add]').forEach(x=>{x.setAttribute('aria-pressed',x.dataset.add===sel);x.textContent=pn(x.dataset.add)+(S.lay.some(o=>o.id===x.dataset.add)?' ✓':'')})}
 /* ── 프롬프트 ── */
 const li=a=>a.filter(Boolean).map(x=>'- '+x).join('\n');
@@ -252,7 +254,7 @@ ${li(['이름: '+nm(),'생김새: '+SHAPES[S.shape]+' 모양의 귀여운 얼굴
 
 [화면 구성] 화면을 가로 4칸, 세로 6줄로 나눴을 때의 자리야. 이 배치를 꼭 지켜 줘.
 ${li(sortLay().map(o=>pn(o.id)+': '+where(o)))||'(3단계에서 화면을 구성해 주세요)'}
-${li([t(S.mood)&&'분위기: '+t(S.mood),t(S.first)&&'가장 먼저 눈에 띄어야 하는 것: '+t(S.first)+(t(S.why)?' (이유: '+t(S.why)+')':''),S.lay.some(o=>/^f\d/.test(o.id))&&'기능 자리는 빈 상자로 남겨 두기'])}
+${li([t(S.mood)&&'분위기: '+t(S.mood),t(S.first)&&'가장 먼저 눈에 띄어야 하는 것: '+t(S.first)+(t(S.why)?' (이유: '+t(S.why)+')':''),S.lay.some(o=>/^f\d/.test(o.id))&&'기능 자리는 빈 상자로 남겨 두기',S.lay.some(o=>LIFE[o.id])&&sortLay().filter(o=>LIFE[o.id]).map(o=>pn(o.id)).join(', ')+': 이 칸은 지금 만들어 줘. 내용은 지어내지 말고, 내가 직접 적으면 크게 보여 주고 고치거나 지울 수 있게 하기. 날짜와 함께 localStorage에 저장하고, 날이 바뀌면 새로 적게 하기'])}
 
 [조건]
 ${li([...COMMON,'밝은 색을 쓰고, 휴대폰과 컴퓨터에서 모두 보기 좋게 하기','중요한 부분에는 쉬운 한국어 설명을 주석으로 달기','화면 맨 아래에 작은 글씨로 "바이브코딩으로 내가 만든 비서"라고 쓰기'])}${extra(0)}
@@ -376,8 +378,9 @@ function drawMeet(){const e=$('#meet');if(!e)return;const m=M(),f=feats(),L=S.la
  const talk=`${esc(said||status())}`,fw=x=>`<h3>${esc(fname(x))}</h3>${FW[x.id](m)}`,used=new Set;
  const P={face:()=>`<div class="face">${face(S.shape,col())}</div>`,talk:()=>`<span id="msay" aria-live="polite">${talk}</span>${S.voice?`<span class="mf">${b('voice','듣기')}</span>`:''}`,name:()=>`<h3 style="margin:0">${esc(nm())}</h3>`,clock:()=>'<b id="mclock"></b>',
   input:()=>`<div class="mf">${mi('in','비서에게 쓰기')}${b('in','보내기')}</div>`,btn:()=>b('btn','눌러요','','big y'),cheer:()=>esc(CHEER[m.day%5]),pic:()=>`<svg viewBox="0 0 24 24" width="48" role="img" aria-label="별"><path fill="${col()}" d="M12 2l3 7 7 .6-5.300 4.700 1.600 7.200L12 17.700 5.700 21.500l1.600-7.200L2 9.600 9 9z"/></svg>`,mine:()=>b('mine',esc(pn('mine')))};
+ for(const k in LIFE)P[k]=()=>{const v=m.life?.[k];return`<b>${pn(k)}</b>`+(v?`<span>${esc(v)}</span><span class="mf">${b('lifex','지우기',k)}</span>`:`<div class="mf">${mi('l-'+k,LIFE[k][0])}${b('life','적기',k)}</div>`)};
  const cell=o=>{const g=`style="grid-area:${o.y+1}/${o.x+1}/span ${o.h}/span ${o.w}"`,k=/^f(\d)/.exec(o.id);if(k){const x=f[k[1]-1];used.add(+k[1]-1);return`<div ${g}>${x?fw(x):'<span class="mut">빈 기능 자리</span>'}</div>`}
-  return`<div class="${o.id==='talk'?'bubble':/input|cheer/.test(o.id)?'':'bare'}" ${g}>${P[o.id]()}</div>`};
+  return`<div class="${o.id==='talk'?'bubble':/input|cheer/.test(o.id)||LIFE[o.id]?'':'bare'}" ${g}>${P[o.id]()}</div>`};
  const body=[...L].sort((a,c)=>a.y-c.y||a.x-c.x).map(cell).join(''),noTalk=!L.some(o=>o.id==='talk');
  e.innerHTML=(noTalk?`<div class="bubble" style="--c:${col()};max-width:520px;margin:14px auto 0">${P.talk()}</div>`:'')+`<div class="meet" style="--c:${col()}">${body}${f.map((x,i)=>used.has(i)?'':`<div style="grid-column:1/-1">${fw(x)}</div>`).join('')}</div>`;
  keep.forEach(([i,v])=>{const x=document.getElementById(i);if(x&&i!=='m-bw')x.value=v});$('#mday').textContent=m.day?m.day+'일 지난 날':'첫째 날';tick0()}
@@ -385,7 +388,7 @@ function tick0(){const c=$('#mclock');if(c){const d=new Date;d.setDate(d.getDate
 setInterval(()=>{tick0();if(!T.on)return;T.left=Math.max(0,T.left-(T.fast?60:1));if(!T.left){said=T.rest?'쉬는 시간 끝! 다시 시작해 볼까?':line('tm1');T.rest=!T.rest;T.left=(T.rest?restMin():focusMin())*60;T.on=false;drawMeet()}else if($('#mtime'))$('#mtime').textContent=clock(T.left)},1000);
 function act(k,v){const m=M(),g=i=>t($('#m-'+i)?.value),clr=(...a)=>a.forEach(i=>$('#m-'+i).value=''),need=i=>{$('#m-'+i).focus();$('#msay').textContent='빈칸을 먼저 채워 주세요.'};said='';
  switch(k){
- case'day':if(has('habit')&&m.hb.t&&m.hb.last!==m.day){const x=t(S.r.hb1);if(/0으로|처음부터|초기화/.test(x)&&!/않|안 |말고|말자/.test(x))m.hb.n=0;said=line('hb1')}m.day++;m.pack={};if(has('hw')&&m.hw.some(h=>!h.x&&h.d-m.day<2))said='';break;
+ case'day':if(has('habit')&&m.hb.t&&m.hb.last!==m.day){const x=t(S.r.hb1);if(/0으로|처음부터|초기화/.test(x)&&!/않|안 |말고|말자/.test(x))m.hb.n=0;said=line('hb1')}m.day++;m.pack={};m.life={};if(has('hw')&&m.hw.some(h=>!h.x&&h.d-m.day<2))said='';break;
  case'clear':S.m=null;T={on:false,left:0,rest:false,fast:false};break;
  case'hw':if(!g('hw'))return need('hw');m.hw.push({t:g('hw'),d:m.day+ +g('hwd'),x:0});clr('hw');break;
  case'hwx':m.hw[v].x=m.hw[v].x?0:1;break;case'hwd':m.hw.splice(v,1);break;
@@ -402,6 +405,7 @@ function act(k,v){const m=M(),g=i=>t($('#m-'+i)?.value),clr=(...a)=>a.forEach(i=
  case'md':m.mood.push({d:m.day,t:['좋아요','그저 그래요','속상해요'][v]});said=+v===2?line('md1'):+v?'그런 날도 있지. 기록해 둘게.':'좋은 하루였구나! 기록해 둘게.';break;
  case'own':said=line('ow1');break;
  case'in':if(!g('in'))return need('in');said=`"${g('in')}"라고 썼구나. 이 말에 어떻게 대답하면 좋을까?`;clr('in');break;
+ case'life':if(!g('l-'+v))return need('l-'+v);(m.life||={})[v]=g('l-'+v);clr('l-'+v);said=pn(v)+', 잘 적어 뒀어.';break;case'lifex':delete m.life[v];break;
  case'mine':said=`"${pn('mine')}" 부품을 누르면 무엇이 나오면 좋을까?`;break;
  case'voice':said=$('#msay').textContent;if(window.speechSynthesis){speechSynthesis.cancel();const u=new SpeechSynthesisUtterance(said);u.lang='ko-KR';speechSynthesis.speak(u)}break}
  if(k!=='clear')M().used=S.met=1;save();drawMeet();drawNav()}
@@ -458,8 +462,9 @@ const V=[
  <label class="f" for="i-hello">첫인사</label>${inp('hello','정한 성격과 말투로 직접 써 보세요',100)}
  <label class="chk" style="margin-top:18px"><input type="checkbox" id="voice" ${S.voice?'checked':''}><span>소리 내어 읽어 주는 "듣기" 버튼도 넣기</span></label></section>${side()}</div>`,
 ()=>`<section class="card"><h2>내 비서의 화면을 직접 구성해요</h2><p>정답은 없어요. <b>가장 자주 볼 것, 가장 자주 누를 것</b>이 어디에 있으면 편할지 생각하며 놓아 보세요.</p>
- <div class="lay"><div><h3>부품</h3><div class="opts">${PARTS.map(x=>`<button class="opt" data-add="${x[0]}"></button>`).join('')}</div>
- <label class="f" for="i-mypart">내가 만든 부품 이름</label>${inp('mypart','예: 간식 창고',12)}
+ <div class="lay"><div><h3>기본 부품</h3><div class="opts">${PARTS.filter(x=>!LIFE[x[0]]).map(x=>`<button class="opt" data-add="${x[0]}"></button>`).join('')}</div>
+ <h3 style="margin-top:16px">내 하루 부품</h3><div class="opts">${PARTS.filter(x=>LIFE[x[0]]).map(x=>`<button class="opt" data-add="${x[0]}"></button>`).join('')}</div>
+ <label class="f" for="i-mypart">내가 만든 부품 이름</label>${inp('mypart','예: 고양이 밥 준 시간',12)}
  <p id="lsel" role="status" class="note"></p><div id="lctl" class="opts" hidden>${[['L','왼쪽'],['R','오른쪽'],['U','위'],['D','아래'],['W','넓게'],['N','좁게'],['T','높게'],['S','낮게'],['X','빼기']].map(x=>`<button class="opt" data-mv="${x[0]}">${x[1]}</button>`).join('')}</div><p id="lmsg" class="warn" role="status"></p></div>
  <div><div class="board" id="board" aria-label="비서 화면"></div><div class="btns" style="justify-content:center"><button class="opt" id="lclr">모두 치우기</button></div></div></div>
  <label class="f" for="i-first">가장 먼저 눈에 띄어야 하는 것은?</label>${inp('first','부품 하나만 골라 써요',30)}<label class="f" for="i-why">왜 그렇게 정했나요?</label>${inp('why','내가 비서를 쓰는 순간을 떠올려 봐요',100)}
@@ -627,7 +632,7 @@ function checkAll(){const keep=JSON.stringify(S),bad=[],ok=(c,m)=>c||bad.push(m)
  for(let i=0;i<BUGS.length;i++){S.bug=i;ok(bugPrompt().includes(BUGS[i][0]),'버그 '+i)}
  const k=(day,x=0)=>kong({day,exam:9,hw:[{t:'가',d:1,x}]})[1];
  ok(/하루/.test(k(0)),'하루 전');ok(/오늘/.test(k(1)),'오늘');ok(/지난/.test(k(2)),'지남');ok(/연결/.test(k(3,1)),'연결');ok(/응원/.test(k(9,1)),'시험날');ok(/칭찬/.test(k(10,1)),'칭찬');
- {S=blank();S.code='<p>안녕 친구</p><b style="color:#112233">x</b>';ok(words().join()==='안녕 친구,#112233','바꿀 말 찾기');ok(swap('div','가')&&swap('안녕 친구','"')&&swap('없는 말','가'),'바꾸기 막기');ok(!swap('안녕 친구','반가워')&&S.code.includes('<p>반가워</p>')&&S.vers.length===2,'바꾸기');S.more[0]='눈 깜빡이기';ok(prompt(0).includes('- 눈 깜빡이기'),'더 부탁할 말');for(let i=0;i<9;i++)addVer('<i>'+i);ok(S.vers.length===6&&S.vn===11,'보관함');S=blank();ok(!SKILLS.some(k=>k[3]()),'처음에는 해낸 기술 없음');sent('가'.repeat(300));sent('가'.repeat(300));ok(S.log.length===1&&S.fixN===0,'프롬프트 세기');S=blank();S.bug=0}ok([prompt(0),prompt(1),bugPrompt()].every(x=>x.includes(OUT)),'파일로 받기 부탁 빠짐');ok(pure('설명\n```html\n<p>1</p>\n```\n끝')==='<p>1</p>','코드 꺼내기');
+ {S=blank();S.code='<p>안녕 친구</p><b style="color:#112233">x</b>';ok(words().join()==='안녕 친구,#112233','바꿀 말 찾기');ok(swap('div','가')&&swap('안녕 친구','"')&&swap('없는 말','가'),'바꾸기 막기');ok(!swap('안녕 친구','반가워')&&S.code.includes('<p>반가워</p>')&&S.vers.length===2,'바꾸기');S.more[0]='눈 깜빡이기';ok(prompt(0).includes('- 눈 깜빡이기'),'더 부탁할 말');for(let i=0;i<9;i++)addVer('<i>'+i);ok(S.vers.length===6&&S.vn===11,'보관함');S=blank();ok(!prompt(0).includes('지어내지')&&put('lunch',0,0)&&prompt(0).includes('오늘 급식 메뉴: 이 칸은'),'내 하루 부품');S=blank();ok(!SKILLS.some(k=>k[3]()),'처음에는 해낸 기술 없음');sent('가'.repeat(300));sent('가'.repeat(300));ok(S.log.length===1&&S.fixN===0,'프롬프트 세기');S=blank();S.bug=0}ok([prompt(0),prompt(1),bugPrompt()].every(x=>x.includes(OUT)),'파일로 받기 부탁 빠짐');ok(pure('설명\n```html\n<p>1</p>\n```\n끝')==='<p>1</p>','코드 꺼내기');
  for(const f of F){S=blank();S.f=[f.id];rules().forEach(o=>S.r[o.r[0]]='이렇게 말해: "대사 '+o.r[0]+'"');S.step=6;S.tab='my';render();const w=(i,v)=>$('#m-'+i).value=v,sy=x=>ok($('#msay').textContent===x,'만나기 '+f.id+': '+$('#msay').textContent);
   ({hw(){w('hw','가');act('hw');sy('대사 hw1');act('day');act('day');sy('대사 hw2');act('hwx',0);sy('대사 hw3')},exam(){w('ex','가');act('ex');sy('대사 ex1')},quiz(){w('qq','1');w('qa','2');act('qadd');w('qt','3');act('qchk');sy('대사 qz1');w('qt','2');act('qchk');ok(!M().qz.length,'퀴즈 끝')},timer(){act('tgo');ok(T.on&&T.left===1500,'타이머');act('tre')},money(){w('mv','5000');act('mp');w('mv','4500');act('mm');sy('대사 mn1')},habit(){w('hb','가');act('hba');act('day');sy('대사 hb1')},bag(){w('bg','가');act('bga');act('bgc');sy('대사 bg1')},menu(){for(const x of'가나'){w('mn',x);act('mna')}act('mnp');sy('대사 me1')},mood(){act('md','2');sy('대사 md1')},own(){act('own');sy('대사 ow1')}})[f.id]()}
  said='';S=JSON.parse(keep);sel='';save();render();return bad.length?bad:'모두 통과'}
