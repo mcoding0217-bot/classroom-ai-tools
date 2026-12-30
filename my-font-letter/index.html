@@ -626,6 +626,7 @@ let st; const save = () => { clearTimeout(st); st = setTimeout(() => { try {
 const mk = (w, h) => Object.assign(document.createElement('canvas'), {width: w, height: h});
 function maskCanvas(m, white) { const c = mk(N, N), g = c.getContext('2d'), d = g.createImageData(N, N); for (let i = 0; i < m.length; i++) { const v = 255 - m[i] * 255; d.data.set(white ? [v, v, v, 255] : [29, 43, 83, m[i] * 255], i * 4); } g.putImageData(d, 0, 0); return c; }
 const readMask = c => { const t = mk(N, N), g = t.getContext('2d', {willReadFrequently: true}); g.fillStyle = '#fff'; g.fillRect(0, 0, N, N); g.drawImage(c, 0, 0, N, N); const d = g.getImageData(0, 0, N, N).data; return Float32Array.from({length: N * N}, (_, i) => 1 - d[i * 4] / 255); };
+const workName = plain => S.from.replace(/[\\/:*?"<>|\n\r\t]/g, ' ').replace(/\s+/g, ' ').trim().replace(/^(지은이|글쓴이|이름)\s+/, '').replace(/\s+(올림|드림|씀|지음|보냄)[.!]?$/, '').replace(/^\.+|[. ]+$/g, '') || `${plain}_${K().name}`;   // 저장 이름 = 지은이(“김하늘 올림” → 김하늘). 비었으면 글 종류
 const dl = (blob, name) => { const a = document.createElement('a'); a.href = URL.createObjectURL(blob); a.download = name; a.click(); setTimeout(() => URL.revokeObjectURL(a.href), 9000); };
 const loadImg = src => new Promise((r, j) => { const i = new Image(); i.onload = () => r(i); i.onerror = j; i.src = src; });
 
@@ -790,7 +791,7 @@ $('#unstk').onclick = () => { S.stk.pop(); draw(); save(); };
 let hold = null; L.onpointerdown = e => { const p = posOn(L, e); hold = [...S.stk].reverse().find(s => Math.hypot(s.x - p[0], s.y - p[1]) < 85) || null; if (hold) { L.setPointerCapture(e.pointerId); e.preventDefault(); } };
 L.addEventListener('touchstart', e => { const p = posOn(L, e.touches[0]); if (S.stk.some(s => Math.hypot(s.x - p[0], s.y - p[1]) < 85)) e.preventDefault(); }, {passive: false});
 L.onpointermove = e => { if (hold) { [hold.x, hold.y] = posOn(L, e); draw(); } }; L.onpointerup = L.onpointercancel = () => { if (hold) save(); hold = null; };
-$('#png').onclick = () => { still(); L.toBlob(b => dl(b, `내글씨_${K().name}.png`)); };
+$('#png').onclick = () => { still(); L.toBlob(b => dl(b, workName('내글씨') + '.png')); };
 /* 화면에 직접 쓰기: 한 쪽에 14칸. 획은 S.pen[글자] = [[x, y, x, y, …], …] (칸 크기 = 1000) 으로 남겨 되돌리기와 굵기 바꾸기를 함 */
 const PER = 14, PX = 260; let act = null, wipe = false, penAt = -1e9, hist = [];
 const byFinger = e => { if (e.pointerType === 'pen') penAt = performance.now(); return e.pointerType === 'touch' && performance.now() - penAt < 30000; };   // 펜을 쓰는 동안 손바닥은 무시
@@ -1081,7 +1082,7 @@ $('#video').onclick = () => {
   r.onerror = fail;
   r.onstop = () => {
     stream.getTracks().forEach(t => t.stop()); if (r.cancelled) return;
-    dl(new Blob(data, {type: type.split(';')[0]}), `움직이는_${K().name}.` + (type.includes('mp4') ? 'mp4' : 'webm')); say('동영상을 저장했어요.');
+    dl(new Blob(data, {type: type.split(';')[0]}), workName('움직이는') + '.' + (type.includes('mp4') ? 'mp4' : 'webm')); say('동영상을 저장했어요.');
   };
   rec = r;
   try { r.start(); } catch (e) { fail(); return; }
