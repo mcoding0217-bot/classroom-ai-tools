@@ -28,7 +28,7 @@
 | C++ 코딩 연습 | `cpp-ai-buddy/` | C++ AI 짝꿍 연습장 |
 | C++ 코딩 연습 | `cpp-editor/` | C++ 에디터 |
 | 이야기·편지 만들기 | `storybook-maker/` | AI 동화책 만들기 |
-| 이야기·편지 만들기 | `my-font-letter/` | 내 글씨 폰트로 편지 쓰기 |
+| 이야기·편지 만들기 | `my-font-letter/` | 내 글씨 폰트로 한 장 작품 만들기 |
 | 음악 | `music-lab/` | 뮤직랩 작곡 교실 |
 | 음악 | `music-art/` | 소리 미술관 |
 | 음악 | `music-bach/` | 바흐와 AI 음악실 |
