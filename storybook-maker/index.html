@@ -203,11 +203,11 @@ footer p{margin:4px 0}
   <div class="wrap">
     <a href="#">← AI 동화책 만들기로 돌아가기</a>
     <h2 class="gt">선생님용 안내</h2>
-    <p class="lead">학생이 이야기 재료를 고르고, AI가 쓴 그림책 초안을 쪽마다 내 말로 다듬은 뒤, 같은 주인공이 계속 나오는 그림을 넣어 넘겨 보는 동화책을 완성하는 도구예요. 프롬프트는 <b>AI 이미지 스튜디오</b>에 붙여 넣어요. 학생은 가입하지 않고 수업 코드와 번호로 들어가요. 주인공 그림과 표지까지 3쪽 책은 <b>한 사람에 그림 5장</b>, 4쪽 책은 <b>6장</b>이 필요해요.</p>
+    <p class="lead">학생이 이야기 재료를 고르고, AI가 쓴 그림책 초안을 쪽마다 내 말로 다듬은 뒤, 같은 주인공이 계속 나오는 그림을 넣어 넘겨 보는 동화책을 완성하는 도구예요. 프롬프트는 <b>AI 창작 스튜디오</b>에 붙여 넣어요. 학생은 가입하지 않고 수업 코드와 번호로 들어가요. 주인공 그림과 표지까지 3쪽 책은 <b>한 사람에 그림 5장</b>, 4쪽 책은 <b>6장</b>이 필요해요.</p>
     <div class="gcards">
       <div class="gcard"><h3>수업 순서 (2~3차시 예시)</h3><ol>
         <li><b>이야기 씨앗 고르기</b>①번에서 주인공·장소·사건·주제를 정해요. 모둠이 함께 정해도 좋아요.</li>
-        <li><b>AI 초안 받기</b>②번 프롬프트를 AI 이미지 스튜디오의 <b>답변만 받기</b>에 보내고 답을 붙여 넣어요. AI 없이 직접 써도 돼요.</li>
+        <li><b>AI 초안 받기</b>②번 프롬프트를 AI 창작 스튜디오의 <b>답변만 받기</b>에 보내고 답을 붙여 넣어요. AI 없이 직접 써도 돼요.</li>
         <li><b>내 말로 다듬기</b>③번에서 쪽마다 적어도 한 문장은 내 말로 바꿔요. 고친 쪽은 "🤖 AI 글 그대로"가 "✏️ 내 말로 고침"으로 바뀌어서 한눈에 보여요. 이게 이 수업의 핵심이에요.</li>
         <li><b>그림 만들기</b>④번 프롬프트로 한 대화창에서 표지부터 차례로 그려요. "다음"을 보낼 때마다 한 장씩 나와요.</li>
         <li><b>책 완성·발표</b>⑤번에서 그림을 넣고 ⑥번에서 크게 보기와 읽어 주기로 친구들에게 발표해요.</li>
@@ -235,7 +235,7 @@ footer p{margin:4px 0}
 <footer class="band">
   <p><a href="#teacher">선생님용 안내 보기</a></p>
   <p>만든 사람: <b>유지영 선생님</b> · 다른 선생님도 수업에 자유롭게 쓰셔도 돼요.</p>
-  <p>AI 이미지 스튜디오는 가입하지 않고 선생님이 알려 준 수업 코드와 번호로 들어가요. ChatGPT 같은 다른 AI에는 혼자 가입하지 않아요.</p>
+  <p>AI 창작 스튜디오는 가입하지 않고 선생님이 알려 준 수업 코드와 번호로 들어가요. ChatGPT 같은 다른 AI에는 혼자 가입하지 않아요.</p>
   <p>쓴 글과 넣은 그림은 이 컴퓨터에만 저장되고 어디에도 보내지 않아요.</p>
 </footer>
 
@@ -364,8 +364,8 @@ function renderStep(){
     <div class="tip">💡 <b>좋은 그림책의 비밀:</b> 주인공이 <b>바라는 것</b>이 있고, 그걸 <b>방해하는 일</b>이 생겨야 이야기가 재미있어져요.</div>
     <div class="nav"><span></span><button class="btn p" data-go="1">AI에게 초안 받으러 가기 →</button></div>`;
   }else if(s===1){
-    h=`<h2>AI에게 이야기 초안을 받아요</h2><p class="help">프롬프트를 복사해 AI 이미지 스튜디오의 <b>답변만 받기</b>에 보내고, 답을 통째로 붙여 넣으면 쪽마다 나눠져요.</p>
-    ${pbox('pStory','<span class="num">1</span>이 프롬프트를 복사해 AI 이미지 스튜디오에 보내요',storyPrompt(),10)}
+    h=`<h2>AI에게 이야기 초안을 받아요</h2><p class="help">프롬프트를 복사해 AI 창작 스튜디오의 <b>답변만 받기</b>에 보내고, 답을 통째로 붙여 넣으면 쪽마다 나눠져요.</p>
+    ${pbox('pStory','<span class="num">1</span>이 프롬프트를 복사해 AI 창작 스튜디오에 보내요',storyPrompt(),10)}
     <div class="pbox"><h3><span class="num">2</span>AI의 답을 통째로 붙여 넣어요</h3>
       <textarea id="paste" rows="7" aria-label="AI 답 붙여 넣기" placeholder="제목: …&#10;1쪽 글: …&#10;1쪽 그림: …">${esc(S.paste)}</textarea>
       <div class="row"><button class="btn r" data-act="split">📖 책에 넣기</button><span class="toast" id="mpaste" aria-live="polite"></span></div></div>
@@ -373,7 +373,7 @@ function renderStep(){
       <div class="chips">${FIXES.map((f,i)=>`<button class="chip ${S.fix===i?'on':''}" data-fix="${i}">${f[0]}</button>`).join('')}</div>
       <textarea readonly id="pFix" rows="3" aria-label="고쳐 달라는 프롬프트">${esc(fixPrompt())}</textarea>
       <div class="row"><button class="btn sm" data-copy="pFix">📋 복사</button><span class="toast" data-msg="pFix"></span></div>
-      <p class="toast">AI 이미지 스튜디오의 <b>답변만 받기</b>에 이어서 보내고, 새 답을 ②번 칸에 다시 붙여 넣어요.</p></div>
+      <p class="toast">AI 창작 스튜디오의 <b>답변만 받기</b>에 이어서 보내고, 새 답을 ②번 칸에 다시 붙여 넣어요.</p></div>
     <div class="tip">✍️ AI 없이 내가 다 쓰고 싶다면? <button class="btn sm" data-act="selfwrite" style="margin-left:6px">빈 책으로 직접 쓰기</button></div>
     <div class="nav"><button class="btn" data-go="0">← 이전</button><button class="btn p" data-go="2">글 다듬으러 가기 →</button></div>`;
   }else if(s===2){
@@ -391,7 +391,7 @@ function renderStep(){
     <div class="tip">✅ <b>다듬기 체크리스트</b><ul><li>처음 → 문제 → 해결 → 마무리 흐름이 보이나요?</li><li>주인공의 마음(기쁨, 걱정, 용기)이 드러나는 문장이 있나요?</li><li>소리 내어 읽었을 때 어색한 곳은 없나요? 🔊 버튼으로 들어 봐요.</li></ul></div>
     <div class="nav"><button class="btn" data-go="1">← 이전</button><button class="btn p" data-go="3">그림 프롬프트 만들기 →</button></div>`;
   }else if(s===3){
-    h=`<h2>그림 프롬프트를 복사해요</h2><p class="help">그림 스타일을 고르고, AI 이미지 스튜디오의 <b>그림만 만들기</b>에 붙여 넣어요. 주인공 그림을 먼저 만들면 모든 쪽에 같은 주인공이 나와요.</p>
+    h=`<h2>그림 프롬프트를 복사해요</h2><p class="help">그림 스타일을 고르고, AI 창작 스튜디오의 <b>그림만 만들기</b>에 붙여 넣어요. 주인공 그림을 먼저 만들면 모든 쪽에 같은 주인공이 나와요.</p>
     <div class="l">그림 스타일</div>
     ${S.pages.length?'':NOPAGES}
     <div class="chips">${STYLES.map((t,i)=>`<button class="chip ${S.style===i?'on':''}" data-style="${i}">${t[0]}</button>`).join('')}</div>
@@ -403,7 +403,7 @@ function renderStep(){
     <div class="nav"><button class="btn" data-go="2">← 이전</button><button class="btn p" data-go="4">그림 넣으러 가기 →</button></div>`;
   }else if(s===4){
     const slots=[['c','표지',S.title||'표지 그림'],...S.pages.map((p,i)=>['p'+i,`${i+1}쪽`,p.s||p.t])];
-    h=`<h2>그림을 넣어요</h2><p class="help">칸을 눌러 그림을 고르거나 끌어다 놓아요. AI 이미지 스튜디오에서 <b>모두 저장</b>했거나 <b>그린 순서대로(표지 → 1쪽 → …) 저장했다면</b> 여러 장을 한꺼번에 골라도 알아서 차례로 들어가요. 복사한 그림은 <b>Ctrl+V</b>로 빈 칸에 붙여 넣을 수 있어요.</p>
+    h=`<h2>그림을 넣어요</h2><p class="help">칸을 눌러 그림을 고르거나 끌어다 놓아요. AI 창작 스튜디오에서 <b>모두 저장</b>했거나 <b>그린 순서대로(표지 → 1쪽 → …) 저장했다면</b> 여러 장을 한꺼번에 골라도 알아서 차례로 들어가요. 복사한 그림은 <b>Ctrl+V</b>로 빈 칸에 붙여 넣을 수 있어요.</p>
     ${S.pages.length?'':NOPAGES}
     <div class="row" style="margin-top:0"><label class="btn sm" style="display:inline-flex;align-items:center">📁 여러 장 한꺼번에 넣기<input type="file" accept="image/*" multiple hidden data-multi="1"></label></div>
     <div class="slots">${slots.map(([k,lb,cap])=>`<div class="slotwrap"><label class="slot ${IMG[k]?'has':''}" data-slot="${k}"><span class="lb">${lb}</span>
@@ -489,7 +489,7 @@ async function placeMany(list){const fs=[...list].filter(isImg).sort((a,b)=>a.na
 /* ---------- 이벤트 ---------- */
 function go(s){stopRead();S.step=s;save();renderStep();window.scrollTo({top:$('main').offsetTop-8,behavior:'smooth'})}
 function copy(id,btn){const ta=document.getElementById(id),msg=document.querySelector(`[data-msg="${id}"]`);
-  const ok=r=>{if(msg)msg.innerHTML=r?'<b>복사했어요!</b> AI 이미지 스튜디오에 붙여 넣으세요.':'글이 선택됐어요. Ctrl+C를 눌러 복사하세요.'};
+  const ok=r=>{if(msg)msg.innerHTML=r?'<b>복사했어요!</b> AI 창작 스튜디오에 붙여 넣으세요.':'글이 선택됐어요. Ctrl+C를 눌러 복사하세요.'};
   if(navigator.clipboard&&navigator.clipboard.writeText)navigator.clipboard.writeText(ta.value).then(()=>ok(true),()=>{ta.select();ok(false)});else{ta.select();ok(false)}}
 function applyPaste(){
   const txt=$('#paste').value;S.paste=txt;save();const r=parseStory(txt),m=$('#mpaste');

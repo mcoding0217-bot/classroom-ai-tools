@@ -893,7 +893,7 @@ function placeFiles(list){
 
 function copyText(id,b){
   const ta=$('#p'+id),msg=$('#m'+id);
-  const where=id==='story'?'AI 이미지 스튜디오의 "답변만 받기"에':'Flow에';
+  const where=id==='story'?'AI 창작 스튜디오의 "답변만 받기"에':'Flow에';
   const done=ok=>{
     b.textContent=ok?'복사됨!':'Ctrl+C';
     if(msg)msg.textContent=ok?`복사했어요! ${where} 붙여 넣으세요.`:'글이 선택됐어요. 키보드에서 Ctrl+C를 눌러 복사하세요.';

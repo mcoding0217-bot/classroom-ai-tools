@@ -140,13 +140,13 @@ dialog::backdrop{background:#0009}
     <div class="two">
       <div>
         <h2><label for="prompt">완성된 프롬프트</label></h2>
-        <p class="note">위에서 고르면 바로 바뀌어요. 복사해서 AI 이미지 스튜디오의 <b>그림만 만들기</b>에 붙여 넣으세요.</p>
+        <p class="note">위에서 고르면 바로 바뀌어요. 복사해서 AI 창작 스튜디오의 <b>그림만 만들기</b>에 붙여 넣으세요.</p>
         <textarea id="prompt" readonly></textarea>
         <div class="row"><button class="b hot" id="copy">프롬프트 복사하기</button><button class="b" id="save">내 게임 목록에 담기</button></div>
       </div>
       <div>
         <h3>그림을 받은 다음에 이어서 보내요</h3>
-        <p class="note">AI 이미지 스튜디오의 <b>이 그림 고치기</b>에 붙여 넣으면 그림을 고쳐 줘요. 누르면 복사돼요.</p>
+        <p class="note">AI 창작 스튜디오의 <b>이 그림 고치기</b>에 붙여 넣으면 그림을 고쳐 줘요. 누르면 복사돼요.</p>
         <div class="fix" id="fix"></div>
       </div>
     </div>
@@ -215,7 +215,7 @@ dialog::backdrop{background:#0009}
 </main>
 <footer class="wrap">
   <p>만든 사람: 유지영 선생님</p>
-  <p>AI 이미지 스튜디오는 가입하지 않고 선생님이 알려 준 수업 코드와 번호로 들어가요. ChatGPT는 만 13세 이상만 가입할 수 있어요. 혼자 가입하지 말고 선생님과 함께 사용해요.</p>
+  <p>AI 창작 스튜디오는 가입하지 않고 선생님이 알려 준 수업 코드와 번호로 들어가요. ChatGPT는 만 13세 이상만 가입할 수 있어요. 혼자 가입하지 말고 선생님과 함께 사용해요.</p>
   <p>고른 내용은 이 컴퓨터에만 저장돼요. 이름이나 얼굴 사진은 넣지 않아요.</p>
 </footer>
 <dialog id="dlg" aria-labelledby="gt">
@@ -459,7 +459,7 @@ for(const k of['w','h']){
 $('file').addEventListener('input',e=>{const s=e.target.value.toLowerCase().replace(/[^a-z0-9_]/g,'');if(s!==e.target.value)e.target.value=s;if(s){D().file=s;outputs()}});
 $('file').addEventListener('change',e=>{e.target.value=D().file});
 $('ckBtn').onclick=()=>{S.ck=!S.ck;stage();store()};
-$('copy').onclick=()=>copy($('prompt').value,'프롬프트를 복사했어요. AI 이미지 스튜디오에 붙여 넣어 보세요.');
+$('copy').onclick=()=>copy($('prompt').value,'프롬프트를 복사했어요. AI 창작 스튜디오에 붙여 넣어 보세요.');
 $('save').onclick=()=>{const d=JSON.parse(JSON.stringify(D())),i=S.list.findIndex(q=>q.file===d.file);
   if(i>=0){S.list[i]=d;toast(`${d.file}.png를 새 내용으로 바꿨어요. 따로 담으려면 파일 이름을 바꿔 주세요.`)}
   else if(S.list.length>=20)return toast('20개까지 담을 수 있어요.');

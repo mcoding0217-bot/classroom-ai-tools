@@ -294,10 +294,10 @@ const OUT=()=>byCode()?'파일은 만들지 않아도 돼. 완성된 전체 소�
 const giveBtns=()=>`<div class="opts" role="group" aria-label="AI에게 받은 것"><button class="opt" data-give="file" aria-pressed="${!byCode()}">index.html 파일을 받았어요</button><button class="opt" data-give="code" aria-pressed="${byCode()}">코드만 받았어요 (다운로드가 안 돼요)</button></div>`;
 /* 불러오는 칸: 파일 고르기 또는 코드 붙여 넣기 → 사이트가 index.html로 저장 */
 const loader=()=>giveBtns()+(byCode()?`<div class="note">파일을 못 만드는 AI도 괜찮아요. 코드만 있으면 <b>이 사이트가 index.html 파일로 만들어 줘요.</b></div>
- <p><b>1.</b> AI 창의 코드 상자에서 <b>복사</b> 버튼을 눌러요.<br><b>2.</b> 아래 칸을 누르고 붙여넣기(Ctrl+V)를 해요. 전에 넣은 코드가 있으면 먼저 비워요.</p>
+ <p><b>1.</b> <b>AI 창작 스튜디오</b>에서 <b>답 복사</b>를 눌러요.<br><b>2.</b> 아래 칸을 누르고 붙여넣기(Ctrl+V)를 해요. 전에 넣은 코드가 있으면 먼저 비워요.</p>
  <label class="f" for="code">AI가 준 코드</label><textarea class="code" id="code" rows="10" spellcheck="false" placeholder="여기에 붙여 넣어요">${esc(S.code)}</textarea>
  <div class="btns"><button class="big" id="run">비서 열기</button><button class="big y" id="dl">index.html 파일로 저장하기</button><button class="opt" id="cclr">칸 비우기</button></div>`
- :`<p>AI 창에서 <b>index.html 파일</b>을 다운로드한 다음, 아래 버튼을 눌러 그 파일을 골라요. 보통 <b>다운로드</b> 폴더에 있어요. 여러 개면 가장 최근 파일이에요.</p><p class="mut">AI가 "파일을 만들 수 없어요"라고 하면 위에서 <b>코드만 받았어요</b>를 눌러요.</p>
+ :`<p><b>AI 창작 스튜디오</b>에서 <b>index.html로 저장하기</b>를 누른 다음, 아래 버튼을 눌러 그 파일을 골라요. 보통 <b>다운로드</b> 폴더에 있어요. 여러 개면 가장 최근 파일이에요.</p><p class="mut">저장하기 단추가 없으면 위에서 <b>코드만 받았어요</b>를 눌러요.</p>
  <div class="btns"><button class="big" id="pickf">index.html 불러오기</button><input type="file" id="hf" accept=".html,.htm,.txt" hidden>${t(S.code)?'<button class="opt" id="run">처음부터 다시 켜기</button><button class="opt" id="dl">index.html 파일로 저장하기</button>':''}</div>`);
 const extra=i=>t(S.more[i])?'\n\n[내가 더 부탁할 말]\n'+li(t(S.more[i]).split('\n')):'';
 function prompt(i){
@@ -354,7 +354,7 @@ const pbox=i=>{const m=missing(i),me=mode(i)==='me';return`<h3 class="no"><i>1</
  <label class="f" for="more${i}">내가 더 부탁할 말</label><textarea id="more${i}" data-more="${i}" rows="2" maxlength="400" placeholder="${i?'예: 숙제를 끝내면 색종이가 날리게 해 줘':'예: 비서를 누르면 눈을 깜빡이게 해 줘'}">${esc(S.more[i])}</textarea>
  <label class="f" for="pv${i}">AI가 받을 프롬프트 (앞 단계의 내 답이 저절로 들어가요)</label><textarea id="pv${i}" rows="10" readonly>${esc(prompt(i))}</textarea>
  <details><summary>어려운 말 풀이</summary>${TERMS.map(x=>`<p><b>${x[0]}</b> ${x[1]}</p>`).join('')}</details>`}
- <h3 class="no"><i>2</i>복사해서 AI에게 보내요</h3><button class="big" data-copy-p="${i}">프롬프트 복사하기</button><p id="pmsg" role="status">AI 창의 글 쓰는 칸에 붙여넣기(Ctrl+V)를 하고 보내요.${i?' 첫 화면을 만든 대화창에 이어서 보내요. 새 대화창이라면 지금 index.html 파일도 함께 올려요.':''}</p>`};
+ <h3 class="no"><i>2</i>복사해서 AI에게 보내요</h3><button class="big" data-copy-p="${i}">프롬프트 복사하기</button><p id="pmsg" role="status"><b>AI 창작 스튜디오</b>의 <b>답변만 받기</b>에 붙여넣기(Ctrl+V)를 하고 <b>답 받기</b>를 눌러요.${i?' 첫 화면에 이어서 만들어 줘요. <b>다시 처음부터</b>는 누르지 말아요.':''}</p>`};
 /* CSS 예시: 보여 주는 소스를 그대로 써서 모양을 그린다 [이름, 선택자, 보이는 글, [[속성, 값, 설명]], 부탁하는 말, 누를 때] */
 const CSSX=[
  ['색깔 버튼','button','숙제 추가',[['background','royalblue','배경은 파랑'],['color','white','글자는 하양'],['border','none','테두리 없음'],['padding','10px 20px','안쪽 여백']],'버튼을 파란색으로, 글자는 흰색으로 해 줘.'],
@@ -529,7 +529,7 @@ function drawAsk(){if(!$('#wlist'))return;const A=asks(),n={fix:0,add:0,look:0,f
  if($('#bugp'))$('#bugp').value=sendTxt();const o=$('#wold');if(o)o.hidden=!A.length||S.wg===JSON.stringify(A)}
 const wkAsk=()=>`<h3 class="no"><i>2</i>다 적었으면 프롬프트를 저장해요</h3><p>네 칸에 적은 것이 모두 여기에 모여요.</p><ul class="wlist" id="wlist"></ul><div class="btns"><button class="big" id="wsave">프롬프트 저장하기</button></div><p id="wsmsg" class="warn" role="status"></p>
  <h3 class="no" id="wsend"><i>3</i>AI에게 물어봐요</h3>${S.wp?`<p class="note" id="wold" hidden>저장한 다음에 적은 내용이 바뀌었어요. 바뀐 내용도 보내려면 2번에서 다시 저장해요.</p><label class="f" for="bugp">저장한 프롬프트</label><textarea id="bugp" rows="9" readonly>${esc(sendTxt())}</textarea>
- ${t(S.code)?`<label class="chk"><input type="checkbox" id="wloc" ${S.loc?'checked':''}><span>지금 내 코드도 함께 보내기 <span class="mut">(새 대화창이거나 내가 직접 바꾼 곳이 있을 때)</span></span></label>`:''}<div class="btns"><button class="big" id="bugc">AI에게 물어보기 (복사하기)</button><button class="opt" id="wtxt">글 파일로 저장하기</button></div><p id="wmsg" role="status">누르면 프롬프트가 복사돼요. 비서를 만든 AI 창에 붙여넣기(Ctrl+V)를 하고 보내요.</p>`:'<p class="mut">2번에서 프롬프트를 저장하면 여기에서 AI에게 물어볼 수 있어요.</p>'}`;
+ ${t(S.code)?`<label class="chk"><input type="checkbox" id="wloc" ${S.loc?'checked':''}><span>지금 내 코드도 함께 보내기 <span class="mut">(스튜디오에서 다시 처음부터를 눌렀거나 내가 직접 바꾼 곳이 있을 때)</span></span></label>`:''}<div class="btns"><button class="big" id="bugc">AI에게 물어보기 (복사하기)</button><button class="opt" id="wtxt">글 파일로 저장하기</button></div><p id="wmsg" role="status">누르면 프롬프트가 복사돼요. <b>AI 창작 스튜디오</b>에 붙여넣기(Ctrl+V)를 하고 <b>답 받기</b>를 눌러요.</p>`:'<p class="mut">2번에서 프롬프트를 저장하면 여기에서 AI에게 물어볼 수 있어요.</p>'}`;
 /* ── 비서 미리 만나기 ── 학생이 정한 화면, 말, 규칙으로 움직인다. AI 코드가 없어도 된다 */
 const DAY='일월화수목금토';
 const M=()=>S.m||={day:0,hw:[],exam:null,qz:[],qi:0,qa:false,money:[],hb:{n:0,t:'',last:-1},bag:{},pack:{},menu:[],last:'',pick:'',mood:[]};
@@ -635,7 +635,7 @@ function drawSide(){if(!$('#sface'))return;$('.side').style.setProperty('--c',co
  if(S.step===5&&x){$('#sbub').textContent=t(S.r[sit])||'아직 규칙이 없어서 뭐라고 할지 모르겠어요.';$('#stxt').textContent='지금 상황: '+x.r[3]}
  else{$('#sbub').textContent=t(S.hello)||'첫인사를 정해 주세요.';$('#stxt').textContent=[t(S.char),t(S.tone)].filter(Boolean).join(' / ')||'성격과 말투를 정하면 여기에 보여요.'}}
 const V=[
-()=>`<section class="card"><h2>바이브코딩은 이렇게 해요</h2><p>코드를 외워 쓰는 대신, 원하는 것을 말로 자세히 설명해서 AI와 함께 만들어요.</p><ol class="flow"><li><b>1. 생각하기</b>무엇이 불편한지, 비서가 어떻게 해야 하는지 내가 정해요.</li><li><b>2. 부탁하기</b>프롬프트를 복사해 AI 창에 보내요.</li><li><b>3. 써 보기</b>AI가 준 파일을 이 사이트에서 열어요.</li><li><b>4. 고치기</b>다른 점을 찾아 다시 부탁해요.</li></ol><div class="note">이 사이트가 대답하거나 코드를 만들지는 않아요. 2단계부터 <b>AI 창을 하나 더 열어</b> 함께 써요.</div></section>
+()=>`<section class="card"><h2>바이브코딩은 이렇게 해요</h2><p>코드를 외워 쓰는 대신, 원하는 것을 말로 자세히 설명해서 AI와 함께 만들어요.</p><ol class="flow"><li><b>1. 생각하기</b>무엇이 불편한지, 비서가 어떻게 해야 하는지 내가 정해요.</li><li><b>2. 부탁하기</b>프롬프트를 복사해 AI 창작 스튜디오에 붙여 넣어요.</li><li><b>3. 써 보기</b>AI가 준 파일을 이 사이트에서 열어요.</li><li><b>4. 고치기</b>다른 점을 찾아 다시 부탁해요.</li></ol><div class="note">이 사이트가 대답하거나 코드를 만들지는 않아요. 2단계부터 <b>AI 창작 스튜디오를 새 탭에 열어</b> 함께 써요. 주소와 수업 코드는 선생님이 알려 줘요.</div></section>
  <section class="card"><h2>완성된 비서 '콩이'를 먼저 써 봐요</h2><p>날짜를 하루씩 넘기고 숙제를 체크하면서 콩이의 말이 <b>언제, 왜</b> 바뀌는지 찾아보세요.</p>
  <div class="kong"><div class="face">${draw(0,{...LOOK,body:3,anim:'float'})}</div><div><div class="bubble" id="kmsg" aria-live="polite"></div><p class="mut">지금 쓰인 규칙: <b id="krule"></b></p></div></div>
  <div class="btns"><button class="big" id="knext">하루 보내기</button><button class="opt" id="ksay">콩이 말 듣기</button><button class="opt" id="kre">처음으로</button><span class="d" id="kday"></span><span class="d" id="kexam"></span></div>
@@ -659,7 +659,7 @@ button { background: gold; border-radius: 14px; }</pre><p class="mut">CSS를 더
  <label class="f" for="i-wd">3. 비서가 꼭 해 줬으면 하는 일은 무엇인가요?</label>${inp('wd','예: 오늘 할 일을 급한 순서로 알려 주기',150)}
  <label class="f" for="i-tone">4. 비서가 나를 어떻게 대하면 좋을까요?</label>${inp('tone','직접 쓰거나 아래에서 골라 고쳐 쓰세요')}${pills('tone',TONES,TONES.indexOf(S.tone))}
  <label class="f" for="i-wx">5. 이런 비서는 싫어요</label>${inp('wx','예: 잔소리를 길게 하는 비서',120)}
- <h3 class="no"><i>2</i>AI에게 물어봐요</h3><p>복사한 다음 AI 창의 글 쓰는 칸에 붙여넣기(Ctrl+V)를 하고 보내요. 이 사이트가 아니라 <b>AI 창에서</b> 답이 나와요.</p>
+ <h3 class="no"><i>2</i>AI에게 물어봐요</h3><p>복사한 다음 <b>AI 창작 스튜디오</b>의 <b>답변만 받기</b>에 붙여넣기(Ctrl+V)를 하고 <b>답 받기</b>를 눌러요. 답은 이 사이트가 아니라 AI 창작 스튜디오에 나와요.</p>
  <button class="big" id="plc">기획안 부탁하는 말 복사하기</button><p id="plmsg0" class="warn" role="status"></p>
  <details style="margin-top:12px"><summary>보낼 말 미리 보기</summary><textarea id="plp" rows="9" readonly aria-label="기획안 부탁하는 말">${esc(planPrompt())}</textarea></details>
  <h3 class="no"><i>3</i>AI의 답을 여기에 붙여 넣어요</h3><label class="f" for="pltx">AI가 준 기획안 전체를 복사해 넣어요</label><textarea id="pltx" data-k="plan" rows="6" maxlength="20000" placeholder="기획안 1: ...">${esc(S.plan)}</textarea>
@@ -768,7 +768,7 @@ const doc=(c,init)=>{const m=/^\s*<!doctype[^>]*>/i.exec(c),h=shim(init);return 
 let lastErr='';
 function codeCheck(){const c=pure(S.code),m=$('#cmsg');m.className='warn';if($('#tofix'))$('#tofix').hidden=true;
  if(!c){m.textContent=byCode()?'먼저 AI가 준 코드를 붙여 넣어 주세요.':'먼저 index.html 파일을 불러와 주세요.';return''}
- if(!/<[a-z!]/i.test(c)){m.textContent='코드가 아니라 설명 글인 것 같아요. AI 창의 코드 상자에 있는 복사 버튼을 눌러 다시 복사해 주세요.';return''}
+ if(!/<[a-z!]/i.test(c)){m.textContent='코드가 아니라 설명 글인 것 같아요. AI 창작 스튜디오에서 답 복사를 눌러 다시 복사해 주세요.';return''}
  m.textContent=isCut(c)?'코드가 중간에 끊겼어요. 아래에서 다시 받는 방법을 봐요.':'';return c}
 addEventListener('message',e=>{const f=$('#pv iframe');if(!f||e.source!==f.contentWindow||typeof e.data?.vaErr!=='string')return;lastErr=e.data.vaErr;const m=$('#cmsg');m.className='warn';m.textContent='오류가 났어요: '+lastErr;$('#tofix').hidden=false});
 /* 받은 파일 불러오기: 고르거나 끌어다 놓기 */
@@ -861,7 +861,7 @@ document.addEventListener('click',e=>{const b=e.target.closest('button');if(!b)r
  if(d.sit){sit=d.sit;$$('[data-sit]').forEach(x=>x.setAttribute('aria-pressed',x===b));drawSide();return}
  if(d.copyP){const i=+d.copyP,v=ptext(i),m=$('#pmsg'),x=mode(i)==='auto'?missing(i).map(a=>a[0]):[];if(!v){m.className='warn';m.textContent='1번에서 프롬프트를 먼저 써 주세요.';$(`[data-e="${i}"]`).focus();return}
   if(x.length&&!b.dataset.ok){b.dataset.ok=1;m.className='warn';m.textContent=`아직 비어 있는 것이 있어요: ${x.join(', ')}. 채우면 더 잘 만들어 줘요. 이대로 보내려면 한 번 더 눌러요.`;return}
-  m.className='';m.textContent='이제 AI 창의 글 쓰는 칸에 붙여넣기(Ctrl+V)를 하고 보내요. AI가 파일이나 코드를 주면 3번으로 가요.';sent(v);return copy(v,b)}
+  m.className='';m.textContent='이제 AI 창작 스튜디오에 붙여넣기(Ctrl+V)를 하고 답 받기를 눌러요. 코드를 끝까지 받으면 3번으로 가요.';sent(v);return copy(v,b)}
  if(d.mode){S.mode[d.i]=d.mode;save();render();$(`[data-mode="${d.mode}"]`).focus();return}
  if(d.cmp){S.cmp=+d.cmp;save();render();$(`[data-cmp="${d.cmp}"]`).focus({preventScroll:true});return}
  if(d.lt){ltab=d.lt;drawMk();$(`[data-lt=${ltab}]`).focus({preventScroll:true});return}
@@ -905,8 +905,8 @@ document.addEventListener('click',e=>{const b=e.target.closest('button');if(!b)r
  case'wsave':{const A=asks();if(!A.length){$('#wsmsg').textContent='먼저 1번에서 하고 싶은 것을 하나 넘게 적어 주세요.';break}S.wp=wkPrompt();S.wt=askSum();S.wg=JSON.stringify(A);S.wf=A.some(x=>AK[x[0]]==='고치기')?1:0;S.redo=0;S.re=['',''];S.wkn++;save();render();$('#wmsg').textContent='프롬프트를 저장했어요! 이제 위의 "AI에게 물어보기"를 눌러요.';$('#wsend').scrollIntoView({block:'start'});break}
  case'wresave':if(!t(S.re[0])){$('#wrmsg').textContent='지금은 어떻게 되는지 먼저 적어 주세요.';$('#re-0').focus();break}S.wp=redoPrompt();S.wf=1;S.wkn++;save();render();$('#wmsg').textContent='다시 질문할 프롬프트를 저장했어요! 위의 "AI에게 물어보기"를 눌러요.';$('#wsend').scrollIntoView({block:'start'});break;
  case'wtxt':{const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([sendTxt().replace(/\n/g,'\r\n')],{type:'text/plain;charset=utf-8'}));a.download='비서 프롬프트.txt';a.click();setTimeout(()=>URL.revokeObjectURL(a.href),20000);$('#wmsg').textContent='"비서 프롬프트.txt" 파일로 저장했어요. 다운로드 폴더에 있어요.';break}
- case'bugc':sent(S.wp,S.wf);copy(sendTxt(),b);$('#wmsg').textContent='복사했어요! AI 창에 붙여넣기(Ctrl+V)를 하고 보내요. 코드를 받으면 4번에 넣어요.';break;
- case'plc':if(!t(S.wa)||!t(S.wd)){const m=$('#plmsg0');m.textContent='1번과 3번 질문에 먼저 답해 주세요. 그래야 AI가 나에게 맞는 비서를 생각해요.';$(t(S.wa)?'#i-wd':'#i-wa').focus();break}$('#plmsg0').textContent='';sent(planPrompt());copy(planPrompt(),b);$('#plmsg').className='';$('#plmsg').textContent='AI 창에 붙여 넣어 보내고, 답이 나오면 전체를 복사해 3번에 넣어요.';break;
+ case'bugc':sent(S.wp,S.wf);copy(sendTxt(),b);$('#wmsg').textContent='복사했어요! AI 창작 스튜디오에 붙여넣기(Ctrl+V)를 하고 답 받기를 눌러요. 코드를 받으면 4번에 넣어요.';break;
+ case'plc':if(!t(S.wa)||!t(S.wd)){const m=$('#plmsg0');m.textContent='1번과 3번 질문에 먼저 답해 주세요. 그래야 AI가 나에게 맞는 비서를 생각해요.';$(t(S.wa)?'#i-wd':'#i-wa').focus();break}$('#plmsg0').textContent='';sent(planPrompt());copy(planPrompt(),b);$('#plmsg').className='';$('#plmsg').textContent='AI 창작 스튜디오에 붙여넣기(Ctrl+V)를 하고 답 받기를 눌러요. 답이 나오면 전체를 복사해 3번에 넣어요.';break;
  case'plex':S.plan=PLANEX;$('#pltx').value=PLANEX;
  case'plgo':{const P=readPlans(S.plan),m=$('#plmsg');m.className='warn';if(!t(S.plan)){m.textContent='AI가 준 답을 먼저 붙여 넣어 주세요.';$('#pltx').focus();break}if(!P.length){m.textContent='기획안을 찾지 못했어요. 2번의 말을 다시 복사해 보내고, "기획안 1:"부터 끝까지 복사해 주세요.';break}S.plans=P;keepPk();save();render();$('#plcard').scrollIntoView();break}
  case'popgo':pop();break;
