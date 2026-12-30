@@ -1,0 +1,389 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8"><!--guard--><meta name="robots" content="noarchive,noimageindex,noai,noimageai"><meta name="tdm-reservation" content="1"><style>html{-webkit-user-select:none;user-select:none;-webkit-touch-callout:none}input,textarea,[contenteditable],[data-copy],[data-copy] *{-webkit-user-select:text;user-select:text}img{-webkit-user-drag:none}@media print{html{-webkit-user-select:auto;user-select:auto}}</style><script>(()=>{const el=t=>t&&t.nodeType===3?t.parentElement:t,free=t=>{t=el(t);return!!(t&&t.closest&&t.closest('input,textarea,select,[contenteditable]:not([contenteditable="false"]),[data-copy]'))},made=t=>t&&t.closest&&(t.closest('video,audio,canvas')||t.tagName==='IMG'&&/^blob:/.test(t.src));const cb=navigator.clipboard;if(cb&&cb.writeText){const w=cb.writeText.bind(cb);cb.writeText=t=>w(t).catch(e=>{document.documentElement.dataset.copy='';throw e})}addEventListener('contextmenu',e=>{if(!free(e.target)&&!made(e.target))e.preventDefault()});for(const n of['copy','cut'])addEventListener(n,e=>{if(!free(e.target)&&!free(document.activeElement))e.preventDefault()});addEventListener('dragstart',e=>{const t=el(e.target);if(t&&/^(IMG|A)$/.test(t.tagName)&&!t.closest('[draggable="true"]'))e.preventDefault()});addEventListener('keydown',e=>{if(!(e.ctrlKey||e.metaKey)||e.altKey)return;const c=e.code;if(c==='KeyU'||c==='KeyS'||c==='KeyP'||c==='KeyA'&&!free(e.target))e.preventDefault()})})()</script><!--/guard-->
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>AI와 바이브코딩: 나만의 비서 만들기</title>
+<meta name="description" content="내 불편함을 찾고 비서의 성격, 기능, 규칙을 직접 정해 프롬프트를 완성하는 중학생 바이브코딩 수업 도구">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Jua&family=Gowun+Dodum&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light;--bg:#e6f6ec;--ink:#17332a;--card:#fff;--soft:#f0f9f3;--line:#b5dac4;--main:#17794f;--mut:#4b665b;--yel:#ffd34d;--bad:#b83227}
+*{box-sizing:border-box;min-width:0}
+[hidden]{display:none!important}
+body{margin:0;background:var(--bg);color:var(--ink);font:17px/1.65 "Gowun Dodum","Malgun Gothic",sans-serif;word-break:keep-all;overflow-wrap:anywhere}
+h1,h2,h3{font-family:Jua,"Malgun Gothic",sans-serif;font-weight:400;line-height:1.3;margin:0}
+h1{font-size:clamp(27px,4vw,42px)}h2{font-size:clamp(23px,2.6vw,30px)}h3{font-size:20px;margin:0 0 6px}
+p{margin:6px 0 12px}
+.wrap{max-width:1240px;margin:0 auto;padding:0 16px}
+header{padding:24px 0 14px}header p{margin:4px 0 0;color:var(--mut)}
+.steps{display:flex;gap:8px;overflow-x:auto;padding:4px 2px 12px}
+.steps button{flex:1 0 104px;min-height:58px;border:2px solid var(--line);background:#fff;border-radius:16px;padding:6px 10px;text-align:left;cursor:pointer;color:var(--ink);font:16px/1.3 Jua,sans-serif}
+.steps small{display:block;color:var(--mut);font-size:14px}
+.steps [aria-current]{background:var(--yel);border-color:var(--main)}.steps [aria-current] small{color:var(--ink)}
+.cols{display:grid;grid-template-columns:minmax(0,1fr) 340px;gap:18px;align-items:start}
+.card{background:var(--card);border-radius:22px;padding:clamp(16px,2.2vw,26px);border:2px solid var(--line)}
+.card+.card{margin-top:18px}.cols>.card+.card{margin-top:0}
+.side{position:sticky;top:12px;text-align:center}
+@media(max-width:900px){.cols{grid-template-columns:minmax(0,1fr)}.side{position:static}}
+.mut{color:var(--mut);font-size:15px}
+label.f,.f{display:block;font:18px/1.4 Jua,sans-serif;margin:18px 0 4px}
+input[type=text],textarea,select{width:100%;border:2px solid var(--line);border-radius:12px;background:#fff;color:var(--ink);font:17px/1.5 "Gowun Dodum","Malgun Gothic",sans-serif;padding:9px 12px;min-height:46px}
+textarea{resize:vertical;display:block}
+::placeholder{color:#6b8278;opacity:1}
+button{font-family:inherit}
+:focus-visible{outline:3px solid #e07a00;outline-offset:2px}
+.opts{display:flex;flex-wrap:wrap;gap:8px;margin:6px 0}
+.opt{min-height:44px;padding:6px 14px;border-radius:12px;border:2px solid var(--line);background:#fff;color:var(--ink);font-size:16px;cursor:pointer}
+.opt[aria-pressed=true]{background:var(--main);border-color:var(--main);color:#fff}
+.opt:hover{border-color:var(--main)}
+.sw{display:inline-block;width:18px;height:18px;border-radius:50%;margin-right:7px;vertical-align:-3px;border:2px solid #fff}
+.feats{display:grid;grid-template-columns:repeat(auto-fill,minmax(230px,1fr));gap:10px}
+.feat{text-align:left;border:2px solid var(--line);border-radius:16px;background:#fff;padding:12px 14px;cursor:pointer;color:var(--ink);font-size:15px;line-height:1.5}
+.feat b{display:block;font:19px Jua,sans-serif}
+.feat[aria-pressed=true]{border-color:var(--main);background:#dff3e6}.feat[aria-pressed=true] b::after{content:" ✓"}
+.big{min-height:50px;padding:8px 20px;border-radius:14px;border:0;font:19px Jua,sans-serif;cursor:pointer;background:var(--main);color:#fff}
+.big.y{background:var(--yel);color:var(--ink)}.big:disabled{opacity:.5;cursor:default}
+.btns{display:flex;flex-wrap:wrap;gap:10px;margin-top:14px;align-items:center}
+.nav{display:flex;justify-content:space-between;gap:10px;margin:18px 0 30px}
+.bubble{background:#fff;border:3px solid var(--c,#17794f);border-radius:18px;padding:12px 14px;margin:10px 0;text-align:left;min-height:56px;white-space:pre-wrap}
+.face{width:130px;height:130px;display:inline-block}.face svg{width:100%;height:100%;display:block}
+.rule{background:var(--soft);border-radius:16px;padding:12px 16px 16px;margin:12px 0}
+.rule label{font:18px/1.4 Jua,sans-serif;display:block}
+.rule .hint{color:var(--mut);font-size:15px;margin:2px 0 6px}
+.note{background:#fff5d2;border-radius:14px;padding:10px 14px;margin:14px 0}
+.warn{color:var(--bad)}
+.prow{display:grid;grid-template-columns:auto 1fr;gap:8px 10px;align-items:center;margin:8px 0}
+.prow input[type=radio],.chk input{width:22px;height:22px;accent-color:var(--main);margin:0;flex:none}
+.chk{display:flex;gap:10px;align-items:flex-start;margin:8px 0;cursor:pointer}.chk input{margin-top:3px}
+textarea.code{font:14px/1.5 Consolas,"D2Coding",monospace}
+iframe.pv{width:100%;height:520px;border:2px solid var(--line);border-radius:14px;background:#fff;margin-top:12px}
+/* 콩이 */
+.kong{display:grid;grid-template-columns:150px minmax(0,1fr);gap:16px;align-items:center}
+@media(max-width:560px){.kong{grid-template-columns:1fr;text-align:center}}
+.hw{list-style:none;margin:8px 0;padding:0}
+.hw li{display:flex;gap:10px;align-items:center;padding:8px 0;border-bottom:1px solid var(--line)}
+.hw label{display:flex;gap:10px;align-items:center;flex:1;cursor:pointer}.hw input{width:22px;height:22px;accent-color:var(--main);flex:none}
+.hw .dn{text-decoration:line-through;color:var(--mut)}
+.d{font:16px Jua,sans-serif;background:var(--soft);border-radius:10px;padding:2px 10px;white-space:nowrap}.d.hot{background:#ffe0d9;color:#8f2015}
+.add{display:grid;grid-template-columns:1fr 130px auto;gap:8px}@media(max-width:560px){.add{grid-template-columns:1fr}}
+.two{display:grid;grid-template-columns:1fr 1fr;gap:18px}@media(max-width:800px){.two{grid-template-columns:1fr}}
+/* 설계서 */
+.sheet{background:#fff;border:4px solid var(--c);border-radius:20px;padding:24px}
+.sheet .top{display:flex;gap:18px;align-items:center;margin-bottom:12px}.sheet .face{width:110px;height:110px;flex:none}
+.sheet dl{display:grid;grid-template-columns:130px minmax(0,1fr);gap:8px 14px;margin:0}
+.sheet dt{font:17px/1.65 Jua,sans-serif}.sheet dd{margin:0;white-space:pre-wrap}
+@media(max-width:560px){.sheet dl{grid-template-columns:1fr;gap:2px}.sheet dd{margin-bottom:10px}}
+@media print{body{background:#fff}.wrap{padding:0;max-width:none}.card{border:0;padding:16px}.sheet dl{grid-template-columns:130px 1fr!important;gap:8px 14px!important}}
+footer{color:var(--mut);font-size:15px;padding:0 0 30px}
+</style>
+</head>
+<body><!--page-qr--><script src="../qr-page.js?v=9d775f0c"></script><!--/page-qr-->
+<header><div class="wrap"><h1>AI와 바이브코딩: 나만의 비서 만들기</h1><p>비서를 설계하는 사람은 나, 코드를 쓰는 건 AI. 내 생각이 자세할수록 내게 꼭 맞는 비서가 돼요.</p></div></header>
+<div class="wrap"><nav class="steps" id="steps" aria-label="단계"></nav></div>
+<main class="wrap" id="main"></main>
+<footer><div class="wrap">답은 이 컴퓨터의 브라우저에만 저장돼요. 이름, 학교, 전화번호, 비밀번호는 쓰지 마세요. <button class="opt" id="reset">처음부터 다시 하기</button></div></footer>
+<script>
+/*<SAVE-PAGE>*/
+/* 화면을 그림(PNG)이나 PDF 파일로 바로 저장하는 공용 도구. 원본: save-page/save-page.js, 고친 뒤 save-page/apply.py 실행
+   인쇄용 모양(@media print)을 그대로 그림에 씁니다. */
+const SavePage=(()=>{
+ const memo={},b64=b=>new Promise((y,n)=>{const f=new FileReader();f.onload=()=>y(f.result);f.onerror=n;f.readAsDataURL(b)});
+ const get=u=>memo[u]??=fetch(u).then(r=>{if(!r.ok)throw 0;return r.blob()}).then(b64).catch(()=>{delete memo[u];return''});
+ /* 글자에 필요한 글꼴 조각만 담기 */
+ async function fonts(text){const cs=[...new Set(text)].map(c=>c.codePointAt(0));let out='';
+  const hit=r=>{const[a,b=a]=r.trim().replace(/^U\+/i,'').split('-').map(x=>parseInt(x,16));return cs.some(c=>c>=a&&c<=b)};
+  for(const l of document.querySelectorAll('link[href*="fonts.googleapis.com/css"]')){
+   const css=await(memo[l.href]??=fetch(l.href).then(r=>r.text()).catch(()=>{delete memo[l.href];return''}));
+   out+=(await Promise.all((css.match(/@font-face\s*{[^}]*}/g)||[]).map(async f=>{const r=/unicode-range:([^;}]+)/.exec(f),u=/url\(([^)]+)\)/.exec(f);
+    if(!u||r&&!r[1].split(',').some(hit))return'';const d=await get(u[1]);return d?f.replace(u[1],d):''}))).join('\n')}
+  return out}
+ async function copy(node){const c=node.cloneNode(true),Q='input,textarea,select,canvas,img,image',A=[...node.querySelectorAll(Q)],B=[...c.querySelectorAll(Q)];
+  await Promise.all(A.map(async(o,i)=>{const n=B[i],t=o.localName;
+   if(t==='input'){if(/checkbox|radio/.test(o.type))n.toggleAttribute('checked',o.checked);else n.setAttribute('value',o.value)}
+   else if(t==='textarea')n.textContent=o.value;
+   else if(t==='select')[...n.options].forEach((x,j)=>x.toggleAttribute('selected',j===o.selectedIndex));
+   else if(t==='canvas'){const m=document.createElement('img');m.className=o.className;m.style.cssText=o.style.cssText;m.src=o.toDataURL();n.replaceWith(m)}
+   else{const u=t==='img'?o.currentSrc||o.src:o.href.baseVal;if(u&&!u.startsWith('data:'))n.setAttribute(t==='img'?'src':'href',await get(new URL(u,location.href).href))}}));
+  c.querySelectorAll('script').forEach(s=>s.remove());let top=c;
+  if(node.isConnected)for(let p=node.parentElement;p&&p!==document.documentElement;p=p.parentElement){const s=p.cloneNode(false);s.append(top);top=s}
+  else{top=document.createElement('body');top.append(c)}
+  if(top.localName==='body')top.removeAttribute('style');return top}
+ async function canvas(node,{w=794,h=0,css='',scale=2}={}){
+  const body=await copy(node),mine=[...document.querySelectorAll('style')].map(s=>s.textContent).join('\n').replace(/@media\s+print/g,'@media all').replace(/\(\s*prefers-color-scheme\s*:\s*dark\s*\)/g,'(max-width:1px)');
+  const st=await fonts(body.textContent+[...body.querySelectorAll('[value]')].map(x=>x.getAttribute('value')).join('')+'0123456789')+mine+'\n:root{color-scheme:light!important}*,*::before,*::after{animation:none!important;transition:none!important}html,body{overflow:visible!important}'+css;
+  const f=document.createElement('iframe');f.setAttribute('aria-hidden','true');f.tabIndex=-1;f.style.cssText=`position:fixed;left:-20000px;top:0;border:0;width:${w}px;height:${h||10}px`;document.body.append(f);
+  try{const d=f.contentDocument;d.open();d.write('<!DOCTYPE html><html lang="ko"><head><meta charset="utf-8"></head><body></body></html>');d.close();
+   const s=d.createElement('style');s.textContent=st;d.head.append(s);d.body.replaceWith(d.adoptNode(body));
+   await Promise.all([...d.images].map(i=>i.decode().catch(()=>{})));d.body.offsetHeight;if(d.fonts)await d.fonts.ready;
+   const H=h||Math.ceil(Math.max(d.documentElement.scrollHeight,d.body.scrollHeight)),k=Math.min(scale,Math.sqrt(16e6/(w*H)),16000/H);
+   const svg=`<svg xmlns="http://www.w3.org/2000/svg" width="${w}" height="${H}"><foreignObject x="0" y="0" width="${w}" height="${H}">${new XMLSerializer().serializeToString(d.documentElement)}</foreignObject></svg>`.replace(/[\x00-\x08\x0b\x0c\x0e-\x1f]/g,'');
+   const im=new Image();im.src='data:image/svg+xml;charset=utf-8,'+encodeURIComponent(svg);await im.decode();
+   const c=document.createElement('canvas');c.width=Math.round(w*k);c.height=Math.round(H*k);const g=c.getContext('2d');
+   /* 사파리는 첫 번에 그림과 글꼴이 빠질 수 있어 한 번 더 그린다 */
+   for(let i=0;i<(/^((?!chrome|android).)*safari/i.test(navigator.userAgent)?3:1);i++){if(i)await new Promise(r=>setTimeout(r,250));g.fillStyle='#fff';g.fillRect(0,0,c.width,c.height);g.drawImage(im,0,0,c.width,c.height)}
+   return c}finally{f.remove()}}
+ const blob=(c,t,q)=>new Promise((y,n)=>c.toBlob(b=>b?y(b):n(Error('그림 만들기')),t,q));
+ const clean=s=>s.replace(/[\\/:*?"<>|.\s]+/g,' ').trim().replace(/ /g,'_');
+ function down(b,file){const a=document.createElement('a');a.href=URL.createObjectURL(b);a.download=file;document.body.append(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(a.href),20000)}
+ async function png(node,file,o){down(await blob(await canvas(node,o),'image/png'),clean(file)+'.png')}
+ /* 여러 장을 PDF 한 파일로. make(i)가 i번째 장의 요소를 준다. 단위는 화면 px(96dpi) */
+ async function pdf(n,make,file,{w,h,step=()=>{},...o}){const E=new TextEncoder(),P=[],off=[];let len=0;const put=x=>{x=typeof x==='string'?E.encode(x):x;P.push(x);len+=x.length},obj=(i,...x)=>{off[i]=len;put(i+' 0 obj\n');x.forEach(put);put('\nendobj\n')};
+  const W=+(w*.75).toFixed(2),H=+(h*.75).toFixed(2);put('%PDF-1.4\n');obj(1,'<</Type/Catalog/Pages 2 0 R>>');obj(2,`<</Type/Pages/Count ${n}/Kids[${Array.from({length:n},(_,i)=>3+i*3+' 0 R').join(' ')}]>>`);
+  for(let i=0;i<n;i++){step(i+1,n);const c=await canvas(make(i),{w,h,...o}),j=new Uint8Array(await(await blob(c,'image/jpeg',.92)).arrayBuffer()),a=3+i*3,s=`q ${W} 0 0 ${H} 0 0 cm /I Do Q`;
+   obj(a,`<</Type/Page/Parent 2 0 R/MediaBox[0 0 ${W} ${H}]/Resources<</XObject<</I ${a+1} 0 R>>>>/Contents ${a+2} 0 R>>`);
+   obj(a+1,`<</Type/XObject/Subtype/Image/Width ${c.width}/Height ${c.height}/ColorSpace/DeviceRGB/BitsPerComponent 8/Filter/DCTDecode/Length ${j.length}>>stream\n`,j,'\nendstream');obj(a+2,`<</Length ${s.length}>>stream\n${s}\nendstream`)}
+  const x=len;put(`xref\n0 ${off.length}\n0000000000 65535 f \n${off.slice(1).map(v=>String(v).padStart(10,'0')+' 00000 n \n').join('')}trailer<</Size ${off.length}/Root 1 0 R>>\nstartxref\n${x}\n%%EOF`);
+  down(new Blob(P,{type:'application/pdf'}),clean(file)+'.pdf')}
+ let box;function say(t){if(!box){box=document.createElement('div');box.setAttribute('role','status');box.style.cssText='position:fixed;left:50%;bottom:24px;transform:translateX(-50%);z-index:99;background:#fff;color:#17713a;border:3px solid #17713a;border-radius:16px;padding:12px 20px;font:18px/1.5 Jua,"Malgun Gothic",sans-serif;width:max-content;max-width:88vw;text-align:center;word-break:keep-all'}
+  if(!box.isConnected)document.body.append(box);box.textContent=t;clearTimeout(say.t);if(!t.endsWith('…'))say.t=setTimeout(()=>box.remove(),7000)}
+ /* 단추를 누르면: 만드는 중 → 저장 → 안내 */
+ async function run(btn,job){if(btn?.disabled)return;if(btn)btn.disabled=true;say('만드는 중이에요…');
+  try{await job();say('저장했어요! 다운로드 폴더에서 찾을 수 있어요.')}catch(e){console.error(e);say('저장하지 못했어요. 잠시 뒤 다시 눌러 주세요.')}finally{if(btn)btn.disabled=false}}
+ const today=()=>{const d=new Date();return`${d.getFullYear()}년 ${d.getMonth()+1}월 ${d.getDate()}일`};
+ return{canvas,png,pdf,run,say,today}})();
+/*</SAVE-PAGE>*/
+const $=(q,r=document)=>r.querySelector(q),$$=(q,r=document)=>[...r.querySelectorAll(q)];
+const esc=s=>String(s??'').replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+const KEY='vibe-assistant-1';
+const STEPS=['비서 체험','불편함 찾기','비서 정하기','기능 고르기','규칙 생각','프롬프트','고치기','설계서'];
+const COLORS=[['초록','#17794f'],['파랑','#2468c9'],['주황','#c25a00'],['분홍','#c2387a'],['보라','#7a4cc4'],['청록','#0b7a86']];
+const SHAPES=['콩','로봇','고양이','구름'];
+const TONES=['친한 친구처럼 반말로','다정한 선배처럼','공손한 집사처럼 높임말로','열정 넘치는 코치처럼','엉뚱한 개그맨처럼'];
+/* r: [열쇠, 질문, 생각 힌트, 시험해 볼 상황 이름, 프롬프트에 들어갈 말] */
+const HW={id:'hw',n:'숙제 관리',s:'숙제 이름과 마감 날짜를 적으면 마감이 가까운 순서로 보여 주기. 끝낸 숙제는 체크하고, 지울 수도 있게 하기',r:[
+ ['hw1','마감이 하루 남으면 비서가 뭐라고 할까?','나는 어떤 말을 들으면 진짜로 움직일까? 재촉, 응원, 농담 중에서 생각해 봐요.','마감 하루 전','마감이 하루 남으면 비서가 하는 말'],
+ ['hw2','마감이 지난 숙제는 어떻게 할까?','지울까, 맨 위에 둘까, 색을 바꿀까? 혼내는 말이 도움이 될지도 생각해 봐요.','마감이 지남','마감이 지난 숙제는'],
+ ['hw3','숙제를 모두 끝내면 뭐라고 할까?','끝냈을 때 기분이 좋아야 내일도 비서를 켜요.','모두 끝냄','숙제를 모두 끝내면 비서가 하는 말']]};
+const F=[
+ {id:'exam',n:'시험 D-day',d:'시험까지 며칠 남았는지 세어 줘요.',s:'시험 이름과 날짜를 적으면 남은 날을 D-7처럼 보여 주기',r:[['ex1','시험이 며칠 남았을 때부터 공부하라고 할까? 그때 뭐라고 할까?','너무 일찍 시작하면 잔소리가 되고, 늦으면 소용이 없어요.','시험이 다가옴','시험이 다가오면']]},
+ {id:'quiz',n:'암기 퀴즈',d:'내가 적은 단어로 문제를 내요.',s:'문제와 답을 여러 개 적어 두면 섞어서 하나씩 물어보고 맞았는지 알려 주기',r:[['qz1','틀린 문제는 언제 다시 낼까? 틀렸을 때 뭐라고 할까?','바로 다시, 세 문제 뒤, 맨 마지막 중 언제가 잘 외워질까요?','퀴즈를 틀림','틀린 문제는']]},
+ {id:'timer',n:'집중 타이머',d:'집중 시간과 쉬는 시간을 재요.',s:'집중 시간과 쉬는 시간을 정하고 시작, 멈춤, 처음으로 버튼으로 조절하기',r:[['tm1','집중과 쉬는 시간은 몇 분? 끝나면 뭐라고 할까?','내가 실제로 버틸 수 있는 시간을 떠올려 봐요.','집중 시간이 끝남','집중과 쉬는 시간, 끝났을 때 규칙은']]},
+ {id:'money',n:'용돈 기록',d:'쓴 돈과 남은 돈을 보여 줘요.',s:'받은 돈과 쓴 돈을 적으면 남은 돈을 계산하고 기록 목록을 보여 주기',r:[['mn1','얼마가 남으면 알려 줄까? 그때 뭐라고 할까?','숫자로 정해야 AI가 정확히 만들 수 있어요.','용돈이 조금 남음','용돈이 적게 남으면']]},
+ {id:'habit',n:'습관 도장',d:'매일 지킨 습관에 도장을 찍어요.',s:'지키고 싶은 습관을 적고 하루에 한 번 도장을 찍으면 이어서 지킨 날 수를 보여 주기',r:[['hb1','하루 빠뜨리면 기록을 0으로 돌릴까? 뭐라고 할까?','0이 되면 포기하고 싶을까, 더 열심히 하고 싶을까?','하루 빠뜨림','습관을 하루 빠뜨리면']]},
+ {id:'bag',n:'준비물 알림',d:'요일마다 챙길 것을 알려 줘요.',s:'요일마다 준비물을 적어 두면 내일 챙길 것을 체크 목록으로 보여 주기',r:[['bg1','몇 시부터 내일 준비물을 보여 줄까? 덜 챙겼으면 뭐라고 할까?','내가 가방을 싸는 시간은 언제인가요?','준비물을 덜 챙김','준비물 알림 규칙은']]},
+ {id:'menu',n:'메뉴 뽑기',d:'고민될 때 하나를 골라 줘요.',s:'고를 것을 여러 개 적어 두면 그중 하나를 무작위로 뽑아 주기',r:[['me1','방금 나온 것이 또 나와도 될까? 뽑고 나서 뭐라고 할까?','무작위로 뽑으면 같은 것이 연달아 나올 수도 있어요.','하나를 뽑음','뽑기 규칙은']]},
+ {id:'mood',n:'기분 응원',d:'오늘 기분에 맞춰 말해 줘요.',s:'오늘 기분을 고르면 기분에 맞는 말을 해 주고 날짜별로 기록하기',r:[['md1','속상하다고 하면 비서가 뭐라고 할까?','힘내라는 말이 늘 도움이 될까요? 내가 듣고 싶은 말을 써요.','속상한 날','속상한 기분을 고르면']]},
+ {id:'own',n:'내가 생각한 기능',d:'목록에 없는 기능을 직접 정해요.',s:'',r:[['ow1','이 기능은 언제, 어떻게 움직여야 할까?','무엇을 누르면 무엇이 나오는지 차례대로 써요.','내 기능을 씀','이 기능의 규칙은']]}];
+const blank=()=>({step:0,p:['','',''],main:0,wish:'',name:'',shape:0,color:0,tone:'',char:'',hello:'',voice:false,f:[],own:'',r:{},cif:'',cthen:'',edit:{},chk:{},bug:-1,b:['','',''],err:'',code:'',diff:'',proud:''});
+let S=blank();try{const o=JSON.parse(localStorage.getItem(KEY));if(o)S={...S,...o}}catch{}
+const save=()=>{try{localStorage.setItem(KEY,JSON.stringify(S))}catch{}};
+const col=()=>COLORS[S.color][1],nm=()=>S.name.trim()||'내 비서',feats=()=>F.filter(f=>S.f.includes(f.id)),rules=()=>[HW,...feats()].flatMap(f=>f.r.map(r=>({f,r})));
+const fname=f=>f.id==='own'&&S.own.trim()?S.own.trim():f.n;
+const t=s=>(s||'').trim();
+function face(shape,c){
+ const eyes='<circle cx="45" cy="62" r="5" fill="#17332a"/><circle cx="75" cy="62" r="5" fill="#17332a"/><path d="M50 76q10 9 20 0" fill="none" stroke="#17332a" stroke-width="4" stroke-linecap="round"/>';
+ const b=[`<ellipse cx="60" cy="66" rx="42" ry="46" fill="${c}"/><path d="M60 21q2-15 17-15" stroke="${c}" stroke-width="6" fill="none" stroke-linecap="round"/>`,
+  `<path d="M60 26V10" stroke="${c}" stroke-width="6"/><circle cx="60" cy="10" r="7" fill="${c}"/><rect x="16" y="26" width="88" height="80" rx="18" fill="${c}"/>`,
+  `<path d="M22 50V12l28 18h20l28-18v38z" fill="${c}"/><ellipse cx="60" cy="66" rx="44" ry="42" fill="${c}"/>`,
+  `<g fill="${c}"><circle cx="34" cy="72" r="26"/><circle cx="86" cy="72" r="26"/><circle cx="60" cy="50" r="34"/><rect x="34" y="60" width="52" height="38"/></g>`][shape];
+ return`<svg viewBox="0 0 120 120" role="img" aria-label="${SHAPES[shape]} 모양 비서">${b}<ellipse cx="60" cy="68" rx="30" ry="22" fill="#fff"/>${eyes}</svg>`}
+/* ── 프롬프트 ── */
+const li=a=>a.filter(Boolean).map(x=>'- '+x).join('\n');
+const COMMON=['HTML 파일 하나에 CSS와 자바스크립트까지 모두 넣기','바깥 라이브러리나 API 키는 쓰지 않기'];
+function prompt(i){
+ if(i===0)return`중학생이 쓰는 개인 비서 웹페이지를 만들어 줘. 기능은 하나씩 추가할 거야.
+
+[누가, 왜 쓰나]
+${li(['쓰는 사람: 중학생인 나',t(S.p[S.main])&&'내 불편함: '+t(S.p[S.main]),t(S.wish)&&'바라는 모습: '+t(S.wish)])}
+
+[비서]
+${li(['이름: '+nm(),'생김새: '+SHAPES[S.shape]+' 모양의 귀여운 얼굴 (그림 파일 없이 SVG로 그리기)','대표 색: '+COLORS[S.color][0]+' ('+col()+')',t(S.char)&&'성격: '+t(S.char),t(S.tone)&&'말투: '+t(S.tone),t(S.hello)&&'첫인사: "'+t(S.hello)+'"'])}
+
+[이번에 만들 것]
+${li(['비서 얼굴, 이름, 말풍선이 있는 첫 화면','아침, 낮, 저녁에 따라 달라지는 인사',S.voice&&'말풍선 옆 "듣기" 버튼을 누르면 브라우저 음성 기능으로 읽어 주기','아래쪽에 나중에 기능을 넣을 자리'])}
+
+[조건]
+${li([...COMMON,'밝은 색을 쓰고, 휴대폰과 컴퓨터에서 모두 보기 좋게 하기','다른 기능은 아직 만들지 않기','중요한 부분에는 쉬운 한국어 설명을 주석으로 달기'])}`;
+ const keep=['지금 있는 화면과 기능은 그대로 두기',...COMMON,'바뀐 부분만 말고 전체 코드를 다시 보여 주기'];
+ const rl=f=>f.r.map(r=>t(S.r[r[0]])&&r[4]+': '+t(S.r[r[0]]));
+ if(i===1)return`지금 만든 비서에 숙제 관리 기능을 추가해 줘.
+
+[기능]
+${li([HW.s])}
+
+[내가 정한 규칙]
+${li([...rl(HW),t(S.tone)&&'비서가 하는 말은 모두 같은 말투로: '+t(S.tone)])}
+
+[조건]
+${li(['브라우저를 껐다 켜도 숙제가 남아 있게 localStorage에 저장하기','날짜는 한국 시간 기준으로 계산하기','숙제 이름이나 날짜가 비어 있으면 추가하지 않고 알려 주기',...keep])}
+
+코드를 다 쓴 다음, 마감 순서로 정렬하는 부분이 어디인지 중학생도 알 수 있게 설명해 줘.`;
+ const cx=t(S.cif)&&t(S.cthen);
+ return`지금 만든 비서에 기능을 더 추가해 줘.
+
+[추가할 기능]
+${feats().map(f=>`${f.id==='own'?fname(f):f.n+': '+f.s}\n${li(rl(f))}`).join('\n\n')||'(4단계에서 기능을 골라 주세요)'}
+${cx?`
+[기능 연결하기]
+- 만약: ${t(S.cif)}
+- 그러면: ${t(S.cthen)}
+`:''}
+[조건]
+${li(['새 기능의 기록도 껐다 켰을 때 남아 있게 하기',t(S.tone)&&'비서 말투는 그대로: '+t(S.tone),...keep])}
+
+코드를 다 쓴 다음, 내가 직접 시험해 볼 방법을 순서대로 알려 줘.`}
+const PT=['1차: 화면과 인사','2차: 숙제 관리와 저장','3차: 내가 고른 기능'];
+const CH=[['비서 얼굴과 이름이 보여요','말투가 내가 정한 것과 같아요','창을 좁게 줄여도 글자가 안 잘려요'],['숙제 3개를 뒤섞어 넣어도 마감 순서로 나와요','껐다 켜도 숙제가 남아 있어요','어제 날짜, 내일 날짜로 넣으면 내 규칙대로 말해요','빈칸으로 추가하면 막아 줘요'],['새 기능이 내 규칙대로 움직여요','숙제 관리도 여전히 잘 돼요','두 기능이 내가 정한 대로 연결돼요']];
+function missing(i){const m=[];
+ if(i===0){if(!t(S.p[S.main]))m.push(['내 불편함',1]);if(!t(S.name))m.push(['비서 이름',2]);if(!t(S.tone))m.push(['말투',2])}
+ else{if(i===2&&!S.f.length)m.push(['추가할 기능',3]);if(i===2&&S.f.includes('own')&&!t(S.own))m.push(['내 기능 설명',3]);
+  if((i===1?[HW]:feats()).some(f=>f.r.some(r=>!t(S.r[r[0]]))))m.push([i===1?'숙제 규칙':'기능 규칙',4]);if(i===2&&!(t(S.cif)&&t(S.cthen)))m.push(['기능 연결',4])}
+ return m}
+/* ── 고치기 ── */
+const BUGS=[
+ ['저장이 안 돼요',['이 사이트의 미리보기에서는 원래 저장되지 않아요. 파일로 저장해서 열어 봤나요?','시크릿 창은 닫으면 기록이 사라져요.','파일 이름이나 위치를 바꾸지 않았나요?'],'값을 저장하는 곳과 다시 불러오는 곳을 둘 다 확인해 줘.'],
+ ['버튼이 안 눌려요',['모든 버튼이 그런가요, 하나만 그런가요?','F12를 눌러 콘솔에 빨간 글씨가 있는지 봐요.'],'버튼의 id와 코드에서 찾는 이름이 같은지 확인해 줘.'],
+ ['화면이 하얗거나 비어 있어요',['코드를 처음부터 끝까지 복사했나요?','맨 끝에 </html>이 있나요?'],'화면이 나오지 않게 막는 오류를 찾아 줘.'],
+ ['코드가 중간에 끊겼어요',['맨 끝에 </html>이 없으면 끊긴 거예요.'],'코드가 중간에 끊겼어. 짧게 줄여서 전체 코드를 처음부터 끝까지 다시 보여 줘.'],
+ ['순서나 날짜가 이상해요',['몇 월 며칠을 넣었을 때 틀렸는지 적어 두세요.','하루씩 밀리나요, 아무렇게나 섞이나요?'],'날짜를 한국 시간의 자정 기준으로 비교하는지 확인해 줘.'],
+ ['고쳤더니 다른 기능이 사라졌어요',['바로 전에 저장한 파일이 있으면 그 코드로 돌아가요.'],'원래 있던 기능은 모두 살리고 고칠 부분만 바꿔 줘.'],
+ ['오류 메시지가 나와요',['오류가 나오기 직전에 무엇을 했나요?','오류 메시지를 한 글자도 빼지 말고 복사해요.'],'이 오류가 왜 생겼는지 코드에서 찾아 줘.'],
+ ['내 규칙대로 말하지 않아요',['규칙을 숫자와 함께 썼나요? "조금"보다 "2일"이 정확해요.'],'내 규칙과 코드의 조건문을 하나씩 비교해 줘.'],
+ ['모양이 깨져요',['컴퓨터에서만, 휴대폰에서만, 둘 다 중 언제인가요?'],'화면 너비가 좁을 때도 겹치거나 잘리지 않게 해 줘.']];
+function bugPrompt(){const b=BUGS[S.bug];if(!b)return'';return`내 비서 웹페이지에 문제가 있어: ${b[0]}
+
+${li([t(S.b[0])&&'내가 한 일: '+t(S.b[0]),t(S.b[1])&&'원래 되어야 하는 것: '+t(S.b[1]),t(S.b[2])&&'실제로 일어난 일: '+t(S.b[2]),t(S.err)&&'오류 메시지: '+t(S.err)])}
+
+${b[2]}
+먼저 원인을 쉬운 말로 한 문장으로 알려 줘. 그다음 다른 기능은 그대로 두고 고친 전체 코드를 보여 줘.`.replace(/\n{3,}/g,'\n\n')}
+const LEARN=['내 코드에서 비서가 할 말을 정하는 부분을 찾아서, 한 줄씩 쉬운 말로 설명해 줘. 코드는 바꾸지 마.','내가 직접 바꿔 볼 만한 곳 3군데를 알려 줘. 어느 줄을 어떻게 바꾸면 무엇이 달라지는지만 말하고, 고치는 건 내가 할게.','내 코드를 이해했는지 확인하는 문제를 3개 내 줘. 내가 답하기 전에는 정답을 말하지 마.'];
+/* ── 콩이(예시 비서) ── */
+let K;const kReset=()=>K={day:0,hw:[{t:'과학 보고서',d:5,x:0},{t:'수학 문제집 2쪽',d:1,x:0},{t:'영어 단어 외우기',d:3,x:0}],exam:9};kReset();
+function kong(k=K){const a=k.hw.filter(h=>!h.x).map(h=>({...h,l:h.d-k.day})).sort((p,q)=>p.l-q.l),e=k.exam-k.day,h=a[0];
+ if(h&&h.l<0)return[`"${h.t}" 마감이 지났어. 괜찮아, 10분만 시작해 보자!`,'마감이 지난 숙제가 있으면 가장 먼저 말한다'];
+ if(h&&h.l===0)return[`오늘까지 "${h.t}"! 이것부터 끝내고 놀자.`,'오늘이 마감이면 그 숙제 이름을 말한다'];
+ if(h&&h.l===1)return[`내일이 "${h.t}" 마감이야. 오늘 해 두면 내일이 편해!`,'마감이 하루 남으면 미리 알려 준다'];
+ if(e===0)return['오늘 시험이지? 아는 것부터 차근차근 풀자!','시험 날에는 응원한다'];
+ if(e>0&&e<=7)return[`시험까지 ${e}일! 오늘은 공부 계획부터 보자.`,'급한 숙제가 없고 시험이 7일 안이면 공부 계획을 말한다 (기능 연결)'];
+ if(!h)return['숙제 끝! 오늘 정말 멋졌어. 이제 푹 쉬자.','숙제를 모두 끝내면 칭찬한다'];
+ return[`안녕! 급한 숙제는 없어. "${h.t}" 조금만 해 둘까?`,'급한 일이 없으면 다음 숙제를 권한다']}
+const dtxt=l=>l<0?`${-l}일 지남`:l===0?'오늘':l+'일 남음';
+function drawKong(){const [m,r]=kong(),e=K.exam-K.day,L=K.hw.map((h,i)=>({...h,i,l:h.d-K.day})).sort((a,b)=>a.x-b.x||a.l-b.l);
+ $('#kday').textContent=K.day?K.day+'일 지난 날':'첫째 날';$('#kmsg').textContent=m;$('#krule').textContent=r;
+ $('#kexam').textContent='중간고사 '+(e>0?'D-'+e:e===0?'D-day':'끝!');
+ $('#kplan').hidden=!(e>0&&e<=7);
+ $('#khw').innerHTML=L.map(h=>`<li><label><input type="checkbox" data-kx="${h.i}" ${h.x?'checked':''}><span class="${h.x?'dn':''}">${esc(h.t)}</span></label>${h.x?'':`<span class="d ${h.l<2?'hot':''}">${dtxt(h.l)}</span>`}</li>`).join('')}
+/* ── 화면 ── */
+const inp=(k,ph,max=80)=>`<input type="text" id="i-${k}" data-k="${k}" maxlength="${max}" placeholder="${esc(ph)}" value="${esc(S[k])}">`;
+const pills=(k,a,cur)=>`<div class="opts">${a.map((x,i)=>`<button class="opt" data-pick="${k}" data-v="${i}" aria-pressed="${cur===i}">${x}</button>`).join('')}</div>`;
+let sit='';
+const side=()=>`<aside class="card side" style="--c:${col()}"><div class="face" id="sface"></div><h3 id="sname"></h3><div class="bubble" id="sbub"></div><p class="mut" id="stxt"></p></aside>`;
+function drawSide(){if(!$('#sface'))return;$('.side').style.setProperty('--c',col());$('#sface').innerHTML=face(S.shape,col());$('#sname').textContent=nm();
+ const x=rules().find(o=>o.r[0]===sit);
+ if(S.step===4&&x){$('#sbub').textContent=t(S.r[sit])||'아직 규칙이 없어서 뭐라고 할지 모르겠어요.';$('#stxt').textContent='지금 상황: '+x.r[3]}
+ else{$('#sbub').textContent=t(S.hello)||'첫인사를 정해 주세요.';$('#stxt').textContent=[t(S.char),t(S.tone)].filter(Boolean).join(' / ')||'성격과 말투를 정하면 여기에 보여요.'}}
+const V=[
+()=>`<section class="card"><h2>완성된 비서 '콩이'를 먼저 써 봐요</h2><p>날짜를 하루씩 넘기고 숙제를 체크하면서 콩이의 말이 <b>언제, 왜</b> 바뀌는지 찾아보세요.</p>
+ <div class="kong"><div class="face">${face(0,'#17794f')}</div><div><div class="bubble" id="kmsg" aria-live="polite"></div><p class="mut">지금 쓰인 규칙: <b id="krule"></b></p></div></div>
+ <div class="btns"><button class="big" id="knext">하루 보내기</button><button class="opt" id="ksay">콩이 말 듣기</button><button class="opt" id="kre">처음으로</button><span class="d" id="kday"></span><span class="d" id="kexam"></span></div>
+ <div class="note" id="kplan" hidden><b>오늘의 공부 계획</b><br>교과서 한 단원 읽기, 문제 10개 풀기, 틀린 것 다시 보기</div>
+ <ul class="hw" id="khw"></ul>
+ <div class="add"><input type="text" id="kt" maxlength="40" placeholder="새 숙제" aria-label="새 숙제"><select id="kd" aria-label="마감">${[0,1,2,3,5,7].map(n=>`<option value="${n}" ${n===2?'selected':''}>${n?n+'일 뒤':'오늘'}</option>`).join('')}</select><button class="opt" id="kadd">추가</button></div></section>
+ <section class="card"><h3>생각해 보기</h3><p>콩이는 진짜로 생각하는 게 아니라 <b>사람이 정한 규칙</b>대로 말해요. 급한 숙제와 시험이 겹치면 콩이는 무엇을 먼저 말했나요? 내가 만든다면 어떤 순서로 할까요?</p></section>`,
+()=>`<section class="card"><h2>내 하루에서 불편한 일을 찾아요</h2><p>세 가지를 적고, 비서가 가장 먼저 해결해 줄 것 하나를 골라요. "언제, 무엇 때문에"까지 쓰면 좋아요.</p>
+ ${[0,1,2].map(i=>`<div class="prow"><input type="radio" name="pm" value="${i}" aria-label="${i+1}번을 먼저 해결" ${S.main===i?'checked':''}><input type="text" data-p="${i}" maxlength="100" aria-label="불편함 ${i+1}" placeholder="${['예: 자려고 누우면 그제야 내일 숙제가 생각난다','아침, 학교, 집, 자기 전을 차례로 떠올려 보세요','자주 잊는 것, 미루는 것, 귀찮은 것은?'][i]}" value="${esc(S.p[i])}"></div>`).join('')}
+ <label class="f" for="i-wish">비서가 도와주면 내 하루가 어떻게 달라질까?</label>${inp('wish','예: 저녁 먹기 전에 할 일을 알고 끝낸다',100)}
+ <div class="note">옆 친구에게 내 불편함을 말해 보세요. 친구가 "그건 언제 그래?"라고 물을 만한 부분이 있으면 더 자세히 써요.</div></section>`,
+()=>`<div class="cols"><section class="card"><h2>내 비서를 정해요</h2>
+ <label class="f" for="i-name">이름</label>${inp('name','비서 이름',12)}
+ <div class="f">생김새</div>${pills('shape',SHAPES,S.shape)}
+ <div class="f">대표 색</div>${pills('color',COLORS.map(c=>`<span class="sw" style="background:${c[1]}"></span>${c[0]}`),S.color)}
+ <label class="f" for="i-char">성격</label>${inp('char','예: 걱정이 많지만 끝까지 챙겨 준다')}
+ <label class="f" for="i-tone">말투</label>${inp('tone','직접 쓰거나 아래에서 골라 고쳐 쓰세요')}${pills('tone',TONES,TONES.indexOf(S.tone))}
+ <label class="f" for="i-hello">첫인사</label>${inp('hello','정한 성격과 말투로 직접 써 보세요',100)}
+ <label class="chk" style="margin-top:18px"><input type="checkbox" id="voice" ${S.voice?'checked':''}><span>소리 내어 읽어 주는 "듣기" 버튼도 넣기</span></label></section>${side()}</div>`,
+()=>`<section class="card"><h2>어떤 일을 맡길까요?</h2><p><b>숙제 관리</b>는 모두 함께 만들어요. 여기에 내 불편함을 해결할 기능을 <b>최대 3개</b> 더 골라요. 시간이 적으면 1개만 골라도 좋아요.</p>
+ ${t(S.p[S.main])?`<div class="note">내 불편함: ${esc(t(S.p[S.main]))}</div>`:''}
+ <div class="feats">${F.map(f=>`<button class="feat" data-feat="${f.id}" aria-pressed="${S.f.includes(f.id)}"><b>${f.n}</b>${f.d}</button>`).join('')}</div><p id="fmsg" class="warn" role="status"></p>
+ ${S.f.includes('own')?`<label class="f" for="i-own">내가 생각한 기능</label>${inp('own','무엇을 하는 기능인지 한 문장으로',100)}`:''}</section>`,
+()=>`<div class="cols"><section class="card"><h2>비서의 규칙을 생각해요</h2><p>가장 중요한 단계예요. AI는 내가 말하지 않은 규칙을 마음대로 정해요. <b>숫자와 실제 대사</b>로 쓰면 정확해져요.</p>
+ ${[HW,...feats()].map(f=>`<h3 style="margin-top:22px">${esc(fname(f))}</h3>${f.r.map(r=>`<div class="rule"><label for="r-${r[0]}">${r[1]}</label><p class="hint">${r[2]}</p><textarea id="r-${r[0]}" data-r="${r[0]}" rows="2" maxlength="200">${esc(S.r[r[0]])}</textarea></div>`).join('')}`).join('')}
+ <h3 style="margin-top:22px">기능 연결하기</h3><div class="rule"><p class="hint">두 기능이 서로 돕게 만들어요. 내가 고른 기능: ${esc([HW,...feats()].map(fname).join(', '))}<br>콩이는 "시험이 7일 안이면" 공부 계획을 먼저 보여 줬어요.</p>
+ <label for="i-cif">만약</label>${inp('cif','어떤 일이 생기면',120)}<label for="i-cthen" style="margin-top:10px">그러면</label>${inp('cthen','다른 기능이 무엇을 한다',120)}</div></section>
+ <div class="side" style="text-align:left">${side().replace('card side','card')}<div class="card" style="text-align:left"><h3>상황을 눌러 시험하기</h3><div class="opts">${rules().map(o=>`<button class="opt" data-sit="${o.r[0]}" aria-pressed="${sit===o.r[0]}">${o.r[3]}</button>`).join('')}</div><p class="mut">내가 이 말을 들으면 진짜로 도움이 될까요?</p></div></div></div>`,
+()=>`<section class="card"><h2>프롬프트를 완성해서 AI에게 보내요</h2><p>한 번에 하나씩 보내고, <b>확인을 마친 다음</b> 같은 대화창에 다음 것을 보내세요.</p>
+ ${[0,1,2].map(i=>{const m=missing(i);return`<div class="rule"><h3>${PT[i]}</h3>${m.length?`<p>아직 비어 있어요: ${m.map(x=>`<button class="opt" data-go="${x[1]}">${x[0]}</button>`).join(' ')}</p>`:''}
+ <textarea data-e="${i}" rows="12" aria-label="${PT[i]} 프롬프트">${esc(S.edit[i]??prompt(i))}</textarea><p class="mut">어색한 곳이나 더 하고 싶은 말은 직접 고쳐 쓰세요.</p>
+ <div class="btns"><button class="big" data-copy-p="${i}">복사하기</button><button class="opt" data-re="${i}" ${S.edit[i]==null?'hidden':''}>고친 것을 지우고 내 답으로 다시 만들기</button></div>
+ <div class="f">결과 확인하기</div>${CH[i].map((c,j)=>`<label class="chk"><input type="checkbox" data-c="${i}-${j}" ${S.chk[i+'-'+j]?'checked':''}><span>${c}</span></label>`).join('')}</div>`}).join('')}</section>
+ <section class="card"><h2>AI가 준 코드 실행하기</h2><p>코드를 붙여 넣고 미리 본 다음, 파일로 저장해서 진짜로 써 보세요. 단계마다 저장해 두면 잘못됐을 때 되돌아갈 수 있어요.</p>
+ <textarea class="code" id="code" rows="8" spellcheck="false" aria-label="AI가 준 코드" placeholder="AI의 코드를 전부 복사해 여기에 붙여 넣으세요">${esc(S.code)}</textarea>
+ <div class="btns"><button class="big" id="run">미리보기</button><button class="big y" id="dl">비서 파일로 저장하기</button></div><p id="cmsg" role="status"></p><button class="opt" id="tofix" hidden>이 오류를 고치기 단계로 가져가기</button>
+ <div id="pv"></div><p class="mut">미리보기에서는 새로 열 때마다 기록이 지워져요. 껐다 켜기 시험은 저장한 파일을 두 번 눌러 열고 해 보세요.</p></section>`,
+()=>`<section class="card"><h2>어디가 이상한가요?</h2><p>버그는 누구에게나 생겨요. "안 돼요"보다 <b>무엇을 했더니 어떻게 됐는지</b> 말하면 AI가 훨씬 잘 고쳐요.</p>${pills('bug',BUGS.map(b=>esc(b[0])),S.bug)}
+ ${BUGS[S.bug]?`<div class="note"><b>먼저 내가 확인해요</b><br>${BUGS[S.bug][1].map(esc).join('<br>')}</div>
+ ${['내가 한 일','원래 되어야 하는 것','실제로 일어난 일'].map((q,i)=>`<label class="f" for="b${i}">${q}</label><input type="text" id="b${i}" data-b="${i}" maxlength="150" placeholder="${['예: 숙제를 두 개 넣고 새로 고침했다','예: 숙제 두 개가 그대로 보인다','예: 목록이 비어 있다'][i]}" value="${esc(S.b[i])}">`).join('')}
+ <label class="f" for="i-err">오류 메시지 (있을 때만)</label>${inp('err','빨간 글씨를 그대로 복사해요',400)}
+ <div class="f">AI에게 보낼 말</div><textarea id="bugp" rows="9" readonly aria-label="AI에게 보낼 말">${esc(bugPrompt())}</textarea><div class="btns"><button class="big" id="bugc">복사하기</button></div>`:''}</section>
+ <section class="card"><h2>내 코드와 친해지기</h2><p>잘 움직이면 코드를 들여다볼 차례예요. 하나를 골라 AI에게 물어보고, 대사나 색 한 군데는 <b>내 손으로</b> 바꿔 보세요.</p>${LEARN.map((x,i)=>`<div class="rule"><p>${x}</p><button class="opt" data-learn="${i}">복사하기</button></div>`).join('')}</section>`,
+()=>`<section class="card"><h2>비서 설계서를 완성해요</h2><div class="two"><div><label class="f" for="i-diff">가장 어려웠던 문제와 고친 방법</label>${inp('diff','무엇이 문제였고 어떻게 고쳤나요?',150)}</div><div><label class="f" for="i-proud">내 비서의 가장 자랑스러운 점</label>${inp('proud','다른 비서와 무엇이 다른가요?',150)}</div></div>
+ <label class="f" for="mk">만든 사람 별명 (안 써도 돼요, 저장되지 않아요)</label><input type="text" id="mk" maxlength="12"><div class="btns"><button class="big" id="png">그림으로 저장하기</button></div></section>
+ <section class="card"><div class="sheet" id="sheet"></div></section>
+ <section class="card"><h3>발표는 이 순서로</h3><p>1. 나는 이런 점이 불편했어요. 2. 그래서 이런 비서를 만들었어요. 3. (직접 보여 주며) 이 상황에서는 이렇게 말해요. 4. 이 규칙은 이런 이유로 정했어요. 5. 이런 문제를 이렇게 고쳤어요.</p></section>`];
+function drawSheet(){const e=$('#sheet');if(!e)return;e.style.setProperty('--c',col());
+ const mk=t($('#mk')?.value),R=rules().filter(o=>t(S.r[o.r[0]])).map(o=>`${o.r[3]}: ${t(S.r[o.r[0]])}`).join('\n');
+ const row=[['내 불편함',t(S.p[S.main])],['바라는 모습',t(S.wish)],['성격과 말투',[t(S.char),t(S.tone)].filter(Boolean).join(' / ')],['기능',[HW,...feats()].map(fname).join(', ')],['내가 정한 규칙',R],['기능 연결',t(S.cif)&&t(S.cthen)?`만약 ${t(S.cif)}\n그러면 ${t(S.cthen)}`:''],['고친 문제',t(S.diff)],['자랑스러운 점',t(S.proud)]];
+ e.innerHTML=`<div class="top"><div class="face">${face(S.shape,col())}</div><div><h2>${esc(nm())}</h2><div>${esc(t(S.hello))}</div>${mk?`<div class="mut">만든 사람: ${esc(mk)}</div>`:''}</div></div><dl>${row.map(([a,b])=>`<dt>${a}</dt><dd>${b?esc(b):'<span class="mut">아직 쓰지 않았어요</span>'}</dd>`).join('')}</dl>`}
+function render(top){
+ $('#steps').innerHTML=STEPS.map((s,i)=>`<button data-go="${i}" ${i===S.step?'aria-current="step"':''}><small>${i+1}단계</small>${s}</button>`).join('');
+ $('#main').innerHTML=V[S.step]()+`<div class="nav">${S.step?`<button class="opt" data-go="${S.step-1}">이전</button>`:'<span></span>'}${S.step<7?`<button class="big" data-go="${S.step+1}">다음: ${STEPS[S.step+1]}</button>`:''}</div>`;
+ if(S.step===0)drawKong();drawSide();drawSheet();
+ if(top){scrollTo(0,0);const n=$('#steps'),b=$('[aria-current]',n);n.scrollLeft=b.offsetLeft-n.offsetLeft-20}}
+const go=n=>{S.step=n;save();render(true)};
+async function copy(s,btn){let ok=true;try{await navigator.clipboard.writeText(s)}catch{const a=document.createElement('textarea');a.value=s;document.body.append(a);a.select();ok=document.execCommand('copy');a.remove()}
+ const o=btn.textContent;btn.textContent=ok?'복사했어요!':'직접 선택해 복사해 주세요';setTimeout(()=>btn.textContent=o,1800)}
+/* ── 코드 실행 ── */
+const pure=s=>{const m=/```(?:html)?\s*\n([\s\S]*?)(?:```|$)/i.exec(s);return(m?m[1]:s).trim()};
+/* 미리보기는 이 사이트와 떨어진 상자(sandbox)라 localStorage를 못 쓰므로 임시 저장소를 넣는다 */
+const SHIM='<script>(()=>{const mk=()=>{const m=new Map;return{getItem:k=>m.has(k+"")?m.get(k+""):null,setItem:(k,v)=>{m.set(k+"",v+"")},removeItem:k=>{m.delete(k+"")},clear:()=>m.clear(),key:i=>[...m.keys()][i]??null,get length(){return m.size}}};for(const n of["localStorage","sessionStorage"])Object.defineProperty(window,n,{value:mk()});const s=t=>parent.postMessage({vaErr:String(t).slice(0,300)},"*");addEventListener("error",e=>s(e.message+(e.lineno?" ("+e.lineno+"번째 줄)":"")));addEventListener("unhandledrejection",e=>s(e.reason))})()<\/script>';
+const doc=c=>{const m=/^\s*<!doctype[^>]*>/i.exec(c);return m?m[0]+SHIM+c.slice(m[0].length):'<!DOCTYPE html>'+SHIM+c};
+let lastErr='';
+function codeCheck(){const c=pure(S.code),m=$('#cmsg');m.className='warn';$('#tofix').hidden=true;
+ if(!c){m.textContent='먼저 코드를 붙여 넣어 주세요.';return''}
+ if(!/<[a-z!]/i.test(c)){m.textContent='HTML 코드가 아닌 것 같아요. AI의 코드 상자에 있는 복사 버튼을 써 보세요.';return''}
+ m.textContent=/<html/i.test(c)&&!/<\/html>/i.test(c)?'코드가 중간에 끊긴 것 같아요. 맨 끝에 </html>이 있는지 확인해 보세요.':'';return c}
+addEventListener('message',e=>{const f=$('#pv iframe');if(!f||e.source!==f.contentWindow||typeof e.data?.vaErr!=='string')return;lastErr=e.data.vaErr;const m=$('#cmsg');m.className='warn';m.textContent='오류가 났어요: '+lastErr;$('#tofix').hidden=false});
+/* ── 누르기, 쓰기 ── */
+let sure=0;
+document.addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;const d=b.dataset;
+ if(b.id==='reset'){if(!sure){sure=1;b.textContent='정말 모두 지울까요? 한 번 더 누르기';setTimeout(()=>{sure=0;b.textContent='처음부터 다시 하기'},4000);return}sure=0;b.textContent='처음부터 다시 하기';S=blank();sit='';kReset();save();render(true);return}
+ if(d.go!=null)return go(+d.go);
+ if(d.pick){const v=+d.v,k=d.pick;S[k]=k==='tone'?TONES[v]:v;if(k==='tone')$('#i-tone').value=S.tone;if(k==='bug'){save();render();return}$$(`[data-pick=${k}]`).forEach(x=>x.setAttribute('aria-pressed',x===b));save();drawSide();return}
+ if(d.feat){const i=S.f.indexOf(d.feat);if(i<0&&S.f.length>=3){$('#fmsg').textContent='3개까지 고를 수 있어요. 하나를 빼고 다시 골라 주세요. 어떤 기능이 내 불편함과 더 가까운가요?';return}i<0?S.f.push(d.feat):S.f.splice(i,1);save();render();$(`[data-feat=${d.feat}]`).focus();return}
+ if(d.sit){sit=d.sit;$$('[data-sit]').forEach(x=>x.setAttribute('aria-pressed',x===b));drawSide();return}
+ if(d.copyP)return copy($(`[data-e="${d.copyP}"]`).value,b);
+ if(d.re){delete S.edit[d.re];save();$(`[data-e="${d.re}"]`).value=prompt(+d.re);b.hidden=true;return}
+ if(d.learn)return copy(LEARN[d.learn],b);
+ switch(b.id){
+ case'knext':K.day++;drawKong();break;case'kre':kReset();drawKong();break;
+ case'kadd':{const v=t($('#kt').value);if(!v){$('#kt').focus();break}K.hw.push({t:v,d:K.day+ +$('#kd').value,x:0});$('#kt').value='';drawKong();break}
+ case'ksay':if(window.speechSynthesis){speechSynthesis.cancel();const u=new SpeechSynthesisUtterance(kong()[0]);u.lang='ko-KR';speechSynthesis.speak(u)}break;
+ case'run':{const c=codeCheck();if(!c)break;const f=document.createElement('iframe');f.className='pv';f.title='내 비서 미리보기';f.setAttribute('sandbox','allow-scripts allow-forms allow-modals');f.srcdoc=doc(c);$('#pv').replaceChildren(f);break}
+ case'dl':{const c=codeCheck();if(!c)break;const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([c],{type:'text/html;charset=utf-8'}));a.download=nm().replace(/[\\/:*?"<>|.\s]+/g,'_')+'.html';a.click();setTimeout(()=>URL.revokeObjectURL(a.href),20000);if(!$('#cmsg').textContent){$('#cmsg').className='';$('#cmsg').textContent='저장했어요! 다운로드 폴더에서 두 번 눌러 열어 보세요.'}break}
+ case'tofix':S.err=lastErr;S.bug=BUGS.findIndex(b=>b[0].startsWith('오류'));go(6);break;
+ case'bugc':copy(bugPrompt(),b);break;
+ case'png':SavePage.run(b,()=>SavePage.png($('#sheet'),'비서설계서_'+nm()));break}});
+document.addEventListener('input',e=>{const x=e.target,d=x.dataset;
+ if(d.k)S[d.k]=x.value;else if(d.p)S.p[d.p]=x.value;else if(d.r){S.r[d.r]=x.value;if(sit!==d.r){sit=d.r;$$('[data-sit]').forEach(y=>y.setAttribute('aria-pressed',y.dataset.sit===sit))}}
+ else if(d.b)S.b[d.b]=x.value;else if(d.e){S.edit[d.e]=x.value;$(`[data-re="${d.e}"]`).hidden=false}else if(d.c)S.chk[d.c]=x.checked;
+ else if(x.name==='pm')S.main=+x.value;else if(x.id==='voice')S.voice=x.checked;else if(x.id==='code')S.code=x.value;
+ else if(d.kx){K.hw[d.kx].x=x.checked?1:0;drawKong();return}
+ if(d.k==='tone')$$('[data-pick=tone]').forEach((y,i)=>y.setAttribute('aria-pressed',TONES[i]===S.tone));
+ save();drawSide();drawSheet();if($('#bugp'))$('#bugp').value=bugPrompt()});
+document.addEventListener('keydown',e=>{if(e.key==='Enter'&&e.target.id==='kt'&&!e.isComposing)$('#kadd').click()});
+/* 점검: 콘솔에서 checkAll() */
+function checkAll(){const keep=JSON.stringify(S),bad=[],ok=(c,m)=>c||bad.push(m);
+ S=blank();for(let i=0;i<8;i++){S.step=i;render();ok($('#main h2'),'빈 상태 '+i)}
+ for(const f of F){S=blank();S.f=[f.id];S.own='내 기능';rules().forEach(o=>S.r[o.r[0]]='규칙-'+o.r[0]);ok(rules().every(o=>(prompt(1)+prompt(2)).includes('규칙-'+o.r[0])),'규칙 빠짐 '+f.id)}
+ for(let i=0;i<3;i++)ok(!/undefined|null|false/.test(prompt(i)),'프롬프트 '+i);
+ for(let i=0;i<BUGS.length;i++){S.bug=i;ok(bugPrompt().includes(BUGS[i][0]),'버그 '+i)}
+ const k=(day,x=0)=>kong({day,exam:9,hw:[{t:'가',d:1,x}]})[1];
+ ok(/하루/.test(k(0)),'하루 전');ok(/오늘/.test(k(1)),'오늘');ok(/지난/.test(k(2)),'지남');ok(/연결/.test(k(3,1)),'연결');ok(/응원/.test(k(9,1)),'시험날');ok(/칭찬/.test(k(10,1)),'칭찬');
+ ok(pure('설명\n```html\n<p>1</p>\n```\n끝')==='<p>1</p>','코드 꺼내기');
+ S=JSON.parse(keep);save();render();return bad.length?bad:'모두 통과'}
+render();
+</script>
+</body>
+</html>

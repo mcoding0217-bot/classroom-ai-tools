@@ -18,6 +18,7 @@
 | AI 바이브코딩 | `vibe-bomb-game/` | 1탄: 우주선 폭탄 피하기 |
 | AI 바이브코딩 | `vibe-jump-game/` | 2탄: 점프점프 폭탄 넘기 |
 | AI 바이브코딩 | `vibe-mole-game/` | 3탄: 두더지를 잡아라 |
+| AI 바이브코딩 | `vibe-assistant/` | 나만의 비서 만들기 |
 | 숏츠 프롬프트 | `shorts-maker/` | 4컷 숏츠 만들기 v1 |
 | 숏츠 프롬프트 | `shorts-maker-v2/` | 4컷 숏츠 만들기 v2 |
 | 숏츠 프롬프트 | `ad-shorts-maker/` | 광고 쇼츠 만들기 |
