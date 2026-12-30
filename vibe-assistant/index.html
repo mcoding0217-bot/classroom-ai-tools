@@ -63,6 +63,7 @@ iframe.pv{width:100%;height:520px;border:2px solid var(--line);border-radius:14p
 .rule label.chk{display:flex;font:inherit}
 .no{display:flex;gap:10px;align-items:center;margin:24px 0 8px}.no i{font-style:normal;flex:none;width:34px;height:34px;border-radius:50%;background:var(--main);color:#fff;display:grid;place-items:center}
 .flow{display:grid;grid-template-columns:repeat(4,1fr);gap:10px;margin:12px 0 0;padding:0;list-style:none}.flow li{background:var(--soft);border-radius:14px;padding:10px 12px;font-size:15px}.flow b{display:block;font:18px Jua,sans-serif}@media(max-width:700px){.flow{grid-template-columns:1fr 1fr}}
+.lc{font:15px/1.6 Consolas,"D2Coding",monospace;background:#fff;border:2px solid var(--line);border-radius:12px;padding:10px 12px;margin:10px 0;white-space:pre-wrap;overflow-wrap:anywhere}.ld{background:#fff;border-radius:12px;padding:12px}
 .nav{align-items:center;flex-wrap:wrap}.todo{flex:1;text-align:center;color:var(--mut);font-size:15px}
 .vers{border-top:2px solid var(--line);margin-top:20px;padding-top:14px}.vr{display:grid;grid-template-columns:auto minmax(0,1fr) auto;gap:8px;align-items:center;margin:8px 0}@media(max-width:560px){.vr{grid-template-columns:auto minmax(0,1fr)}.vr>:last-child{grid-column:1/-1}}
 textarea[readonly]{background:var(--soft)}
@@ -444,6 +445,12 @@ function drawSide(){if(!$('#sface'))return;$('.side').style.setProperty('--c',co
  else{$('#sbub').textContent=t(S.hello)||'첫인사를 정해 주세요.';$('#stxt').textContent=[t(S.char),t(S.tone)].filter(Boolean).join(' / ')||'성격과 말투를 정하면 여기에 보여요.'}}
 const V=[
 ()=>`<section class="card"><h2>바이브코딩은 이렇게 해요</h2><p>코드를 외워 쓰는 대신, 원하는 것을 말로 자세히 설명해서 AI와 함께 만들어요.</p><ol class="flow"><li><b>1. 생각하기</b>무엇이 불편한지, 비서가 어떻게 해야 하는지 내가 정해요.</li><li><b>2. 부탁하기</b>프롬프트를 복사해 AI 창에 보내요.</li><li><b>3. 써 보기</b>AI가 준 파일을 이 사이트에서 열어요.</li><li><b>4. 고치기</b>다른 점을 찾아 다시 부탁해요.</li></ol><div class="note">이 사이트가 대답하거나 코드를 만들지는 않아요. 4단계부터는 <b>AI 창을 하나 더 열어</b> 함께 써요.</div></section>
+ <section class="card"><h2>비서는 HTML과 CSS로 만들어요</h2><p>웹페이지를 만들 때 쓰는 두 언어예요. 코드는 AI가 쓰지만, 무엇인지 알면 더 정확하게 부탁할 수 있어요.</p>
+ <div class="two"><div class="rule"><h3>HTML: 뼈대와 내용</h3><p>제목, 글, 버튼, 입력 칸처럼 화면에 <b>무엇이 있는지</b> 정해요.</p><pre class="lc">&lt;h1&gt;콩이&lt;/h1&gt;
+&lt;button&gt;숙제 추가&lt;/button&gt;</pre><p class="mut">HTML만 쓰면 이렇게 보여요</p><div class="ld"><div style="font:bold 24px serif;color:#000">콩이</div><span style="font:14px sans-serif;color:#000;background:#efefef;border:1px solid #767676;padding:2px 7px">숙제 추가</span></div></div>
+ <div class="rule"><h3>CSS: 모양과 꾸미기</h3><p>색, 크기, 자리, 둥근 모서리처럼 <b>어떻게 보이는지</b> 정해요.</p><pre class="lc">h1 { color: green; }
+button { background: gold; border-radius: 14px; }</pre><p class="mut">CSS를 더하면 이렇게 바뀌어요</p><div class="ld"><div style="font:bold 24px serif;color:green">콩이</div><span style="font:14px sans-serif;color:#000;background:gold;border:1px solid #767676;border-radius:14px;padding:2px 7px">숙제 추가</span></div></div></div>
+ <p>버튼을 눌렀을 때 <b>움직이게</b> 하는 일은 자바스크립트가 맡아요. 셋을 파일 하나에 담은 것이 <b>index.html</b>이에요.</p></section>
  <section class="card"><h2>완성된 비서 '콩이'를 먼저 써 봐요</h2><p>날짜를 하루씩 넘기고 숙제를 체크하면서 콩이의 말이 <b>언제, 왜</b> 바뀌는지 찾아보세요.</p>
  <div class="kong"><div class="face">${face(0,'#17794f')}</div><div><div class="bubble" id="kmsg" aria-live="polite"></div><p class="mut">지금 쓰인 규칙: <b id="krule"></b></p></div></div>
  <div class="btns"><button class="big" id="knext">하루 보내기</button><button class="opt" id="ksay">콩이 말 듣기</button><button class="opt" id="kre">처음으로</button><span class="d" id="kday"></span><span class="d" id="kexam"></span></div>
