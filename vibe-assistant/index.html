@@ -61,8 +61,6 @@ button{font-family:inherit}
 textarea.code{font:14px/1.5 Consolas,"D2Coding",monospace}
 iframe.pv{width:100%;height:520px;border:2px solid var(--line);border-radius:14px;background:#fff;margin-top:12px}
 .rule label.chk{display:flex;font:inherit}
-.no{display:flex;gap:10px;align-items:center;margin:26px 0 8px}.no i{font-style:normal;flex:none;width:34px;height:34px;border-radius:50%;background:var(--main);color:#fff;display:grid;place-items:center}
-.exs{display:grid;gap:8px;margin-top:8px}.exs button{text-align:left;border:2px solid #e3c763;border-radius:12px;background:#fff;color:var(--ink);font:16px/1.55 "Gowun Dodum","Malgun Gothic",sans-serif;padding:8px 12px;cursor:pointer}.exs button:hover{border-color:var(--main)}
 /* 비서 켜 두기: 휴대폰 크기 창 */
 html.stay :is(header,footer,main,#steps,#page-qr){display:none!important}
 #stay .ph{position:fixed;top:12px;width:390px;height:min(740px,calc(100dvh - 24px));background:#fff;border:3px solid var(--main);border-radius:24px;overflow:hidden;display:flex;flex-direction:column}
@@ -175,7 +173,7 @@ const SavePage=(()=>{
 const $=(q,r=document)=>r.querySelector(q),$$=(q,r=document)=>[...r.querySelectorAll(q)];
 const esc=s=>String(s??'').replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
 const KEY='vibe-assistant-2';
-const STEPS=['비서 체험','비서 정하기','화면 구성','첫 화면 만들기','AI에게 질문','기능과 규칙','기능 만들기','비서 미리 만나기','고치기','설계서','비서 켜 두기'];
+const STEPS=['비서 체험','비서 정하기','화면 구성','첫 화면 만들기','기능과 규칙','기능 만들기','비서 미리 만나기','고치기','설계서','비서 켜 두기'];
 const COLORS=[['초록','#17794f'],['파랑','#2468c9'],['주황','#c25a00'],['분홍','#c2387a'],['보라','#7a4cc4'],['청록','#0b7a86']];
 const SHAPES=['콩','로봇','고양이','구름'];
 const TONES=['친한 친구처럼 반말로','다정한 선배처럼','공손한 집사처럼 높임말로','열정 넘치는 코치처럼','엉뚱한 개그맨처럼'];
@@ -194,8 +192,9 @@ const F=[HW,
  {id:'menu',n:'메뉴 뽑기',d:'고민될 때 하나를 골라 줘요.',s:'고를 것을 여러 개 적어 두면 그중 하나를 무작위로 뽑아 주기',r:[['me1','방금 나온 것이 또 나와도 될까? 뽑고 나서 뭐라고 할까?','무작위로 뽑으면 같은 것이 연달아 나올 수도 있어요.','하나를 뽑음','뽑기 규칙은']]},
  {id:'mood',n:'기분 응원',d:'오늘 기분에 맞춰 말해 줘요.',s:'오늘 기분을 고르면 기분에 맞는 말을 해 주고 날짜별로 기록하기',r:[['md1','속상하다고 하면 비서가 뭐라고 할까?','힘내라는 말이 늘 도움이 될까요? 내가 듣고 싶은 말을 써요.','속상한 날','속상한 기분을 고르면']]},
  {id:'own',n:'내가 생각한 기능',d:'목록에 없는 기능을 직접 정해요.',s:'',r:[['ow1','이 기능은 언제, 어떻게 움직여야 할까?','무엇을 누르면 무엇이 나오는지 차례대로 써요.','내 기능을 씀','이 기능의 규칙은']]}];
-const blank=()=>({step:0,p:[''],main:0,wish:'',name:'',shape:0,color:0,tone:'',char:'',hello:'',voice:false,f:[],own:'',r:{},cif:'',cthen:'',edit:{},chk:{},lay:[],mypart:'',first:'',why:'',mood:'',qi:0,q:{},ctx:true,m:null,tab:'',fix:'',bug:-1,b:['','',''],err:'',code:'',diff:'',proud:''});
+const blank=()=>({step:0,p:[''],main:0,wish:'',name:'',shape:0,color:0,tone:'',char:'',hello:'',voice:false,f:[],own:'',r:{},cif:'',cthen:'',edit:{},chk:{},lay:[],mypart:'',first:'',why:'',mood:'',m:null,tab:'',fix:'',bug:-1,b:['','',''],err:'',code:'',diff:'',proud:''});
 let S=blank();try{const o=JSON.parse(localStorage.getItem(KEY));if(o)S={...S,...o}}catch{}
+if(!(S.step>=0&&S.step<STEPS.length))S.step=STEPS.length-1;
 const save=()=>{try{localStorage.setItem(KEY,JSON.stringify(S))}catch{}};
 const col=()=>COLORS[S.color][1],nm=()=>S.name.trim()||'내 비서',feats=()=>F.filter(f=>S.f.includes(f.id)),rules=()=>feats().flatMap(f=>f.r.map(r=>({f,r})));
 const fname=f=>f.id==='own'&&S.own.trim()?S.own.trim():f.n;
@@ -225,21 +224,6 @@ const where=o=>`${o.h>1?`${o.y+1}~${o.y+o.h}`:o.y+1}째 줄, ${o.w===4?'가로 �
 function drawLay(msg){const b=$('#board');if(!b)return;b.style.setProperty('--c',col());b.innerHTML=board();$('#lmsg').textContent=msg||'';$('#lctl').hidden=!S.lay.some(o=>o.id===sel);
  $('#lsel').textContent=sel?(S.lay.some(o=>o.id===sel)?`"${pn(sel)}"을 골랐어요. 빈칸을 누르거나 끌어서 옮길 수 있어요.`:`"${pn(sel)}"을 어디에 놓을까요? 화면의 빈칸을 눌러요.`):'부품을 고른 다음 화면의 빈칸을 눌러요.';
  $$('[data-add]').forEach(x=>{x.setAttribute('aria-pressed',x.dataset.add===sel);x.textContent=pn(x.dataset.add)+(S.lay.some(o=>o.id===x.dataset.add)?' ✓':'')})}
-/* ── AI에게 질문 ── [이름, 왜 쓰나, 문장 시작, 완성 예시들] */
-const ASK=[
- ['아이디어 얻기','혼자 생각하면 비슷한 것만 떠올라요. 개수와 조건을 정해 주면 좋은 답이 나와요.','내 불편함을 해결할 비서 기능을 5개 알려 줘. 단, ',["내 불편함을 해결할 비서 기능을 5개 알려 줘. 단, 자기 전 5분 안에 쓸 수 있어야 하고, 이유도 한 줄씩 써 줘.","아침마다 준비물을 빠뜨려. 이걸 막아 줄 비서 기능을 3개 알려 줘. 단, 버튼을 두 번만 눌러서 쓸 수 있어야 해.","시험 기간에 쓸 비서 기능을 5개 알려 줘. 단, 흔한 타이머는 빼고, 친구들이 신기해할 만한 것으로 골라 줘."]],
- ['거꾸로 질문받기','내가 무엇을 원하는지 아직 모를 때, AI가 나를 인터뷰하게 해요.','내 비서를 더 잘 설계하고 싶어. 나에게 질문을 한 번에 하나씩 해 줘. 특히 궁금한 건 ',["내 비서를 더 잘 설계하고 싶어. 나에게 질문을 한 번에 하나씩 해 줘. 특히 궁금한 건 내가 왜 자꾸 숙제를 미루는지야. 질문 5개가 끝나면 정리해 줘.","내 비서의 이름과 성격을 정하고 싶어. 나에게 질문을 한 번에 하나씩, 모두 4개 해 줘. 그다음 어울리는 이름을 3개 추천해 줘.","내가 하루 중 언제 비서가 필요한지 알고 싶어. 아침부터 밤까지 차례대로 하나씩 물어봐 줘. 끝나면 가장 필요한 순간을 알려 줘."]],
- ['둘을 비교하기','결정하기 어려울 때 써요. 무엇을 기준으로 비교할지 꼭 정해요.','(       )와 (       ) 중에 무엇이 나을까? 비교할 기준은 ',["집중 타이머와 습관 도장 중에 무엇이 나을까? 비교할 기준은 매일 쓰기 쉬운지, 만들기 쉬운지야. 표로 보여 줘.","비서가 다정하게 말하는 것과 단호하게 말하는 것 중에 무엇이 나을까? 비교할 기준은 내가 숙제를 바로 시작하게 되는지야. 예시 대사도 하나씩 써 줘.","할 일을 목록으로 보여 주는 것과 한 번에 하나만 보여 주는 것 중에 무엇이 나을까? 비교할 기준은 한눈에 보기 쉬운지, 부담이 적은지야. 짧게 알려 줘."]],
- ['역할 맡기기','AI에게 역할을 주면 보는 눈이 달라져요.','너는 (       )야. 내 비서를 보고 ',["너는 잔소리를 싫어하는 중학생이야. 내 비서를 보고 듣기 싫을 것 같은 말을 3가지 골라 줘.","너는 앱 디자이너야. 내 비서를 보고 처음 쓰는 사람이 헷갈릴 부분을 2가지 찾고, 고치는 방법도 알려 줘.","너는 내 비서야. 내가 숙제를 미루려고 하면 어떻게 말할지 나와 대화해 보자. 한 번에 한 문장씩만 말해 줘."]],
- ['화면 평가받기','칭찬만 하지 말라고 하면 쓸모 있는 답이 나와요.','내 화면 구성에서 불편할 것 같은 점을 말해 줘. 내가 걱정하는 건 ',["내 화면 구성에서 불편할 것 같은 점을 말해 줘. 내가 걱정하는 건 버튼이 너무 구석에 있는 거야. 칭찬은 빼고 고칠 점만 2가지 알려 줘.","내 화면 구성에서 불편할 것 같은 점을 말해 줘. 내가 걱정하는 건 휴대폰을 한 손으로 쓸 때야. 옮기면 좋을 부품을 하나만 골라 이유를 알려 줘.","내 화면을 처음 본 사람은 무엇부터 볼 것 같아? 순서대로 3개를 말하고, 말풍선이 가장 먼저 보이게 하려면 어떻게 할지 알려 줘."]],
- ['반대 의견 듣기','내 생각의 빈틈을 찾아요.','나는 (       )가 가장 좋다고 생각해. 이 생각의 문제점을 ',["나는 마감이 지난 숙제를 바로 지우는 것이 가장 좋다고 생각해. 이 생각의 문제점을 2가지 말하고, 다른 방법도 알려 줘.","나는 비서가 알림을 많이 할수록 좋다고 생각해. 이 생각의 문제점을 3가지 말해 줘. 하루에 몇 번이 알맞을지도 알려 줘.","나는 습관을 하루 빠뜨리면 기록을 0으로 돌리는 게 좋다고 생각해. 이 생각에 반대하는 친구처럼 말해 줘."]],
- ['비서 말투 실험','같은 상황을 여러 말투로 써 달라고 한 다음 골라요.','비서가 (       ) 상황에서 할 말을 3가지 말투로 써 줘. 말투는 ',["비서가 숙제 마감이 하루 남은 상황에서 할 말을 3가지 말투로 써 줘. 말투는 친구, 코치, 개그맨이야. 한 문장씩만 써 줘.","비서가 시험을 못 봐서 속상한 상황에서 할 말을 3가지 말투로 써 줘. 말투는 조용한 친구, 다정한 선배, 웃긴 로봇이야. 힘내라는 말은 쓰지 마.","비서가 할 일을 모두 끝낸 상황에서 할 말을 5가지 써 줘. 말투는 사극에 나오는 신하처럼, 20글자 안으로 써 줘."]],
- ['나만의 질문','위에 없는, 진짜 궁금한 것을 물어요.','',["비서가 매일 같은 말만 하면 질릴 것 같아. 매일 다르게 말하게 하려면 어떤 규칙을 만들면 될까? 중학생도 알 수 있게 짧게 설명해 줘.","내 비서에 숙제 관리와 시험 D-day가 있어. 두 기능이 서로 돕게 하려면 어떻게 연결하면 좋을까? '만약 ~이면 ~한다' 모양으로 3개 써 줘.","비서가 껐다 켜도 내 숙제를 기억하는 건 어떻게 하는 거야? 공책에 비유해서 세 문장으로 설명해 줘."]]];
-const myq=i=>S.q[i]||={q:'',a:'',n:''};
-const about=()=>li([t(S.name)&&'비서 이름: '+t(S.name),t(S.p[0])&&'내 불편함: '+t(S.p[0]),t(S.char)&&'성격: '+t(S.char),t(S.tone)&&'말투: '+t(S.tone),S.lay.length&&'화면 (가로 4칸, 세로 6줄): '+sortLay().map(o=>pn(o.id)+' '+where(o)).join(' / ')]);
-const askText=i=>t(myq(i).q)+(S.ctx&&about()?'\n\n[내 비서 소개]\n'+about():'');
-function askTip(){const e=$('#atip');if(!e)return;const q=t($('#aq').value);
- e.textContent=!q?'궁금한 것을 직접 써 보세요.':ASK[S.qi][3].includes(q)?'예시를 넣었어요. 내 상황, 개수, 조건 가운데 한 군데 이상을 내 이야기로 바꿔 보세요.':/\(\s+\)/.test(q)?'괄호 안을 내 생각으로 채워 주세요.':q===ASK[S.qi][2].trim()?'문장이 아직 끝나지 않았어요. 뒷부분을 이어서 써 주세요.':q.length<15?'조금 더 써 볼까요? 내 상황이나 원하는 조건을 넣어 보세요.':/\d|한 |두 |세 |가지|하나|짧게|표로|순서/.test(q)?'좋아요! 답의 개수나 모양까지 정했네요.':'좋아요! "3가지만", "표로", "짧게"처럼 답의 모양도 정해 보세요.'}
 /* ── 프롬프트 ── */
 const li=a=>a.filter(Boolean).map(x=>'- '+x).join('\n');
 const COMMON=['HTML 파일 하나에 CSS와 자바스크립트까지 모두 넣기','바깥 라이브러리나 API 키는 쓰지 않기'];
@@ -265,7 +249,7 @@ ${OUT}`;
  return`지금 만든 비서에 기능을 추가해 줘.
 
 [추가할 기능]
-${feats().map((f,k)=>`${f.id==='own'?fname(f):f.n+': '+f.s}\n${li([S.lay.some(o=>o.id==='f'+(k+1))&&'놓을 곳: 기능 자리 '+(k+1),...f.r.map(r=>t(S.r[r[0]])&&r[4]+': '+t(S.r[r[0]]))])}`).join('\n\n')||'(6단계에서 기능을 골라 주세요)'}
+${feats().map((f,k)=>`${f.id==='own'?fname(f):f.n+': '+f.s}\n${li([S.lay.some(o=>o.id==='f'+(k+1))&&'놓을 곳: 기능 자리 '+(k+1),...f.r.map(r=>t(S.r[r[0]])&&r[4]+': '+t(S.r[r[0]]))])}`).join('\n\n')||'(5단계에서 기능을 골라 주세요)'}
 ${cx?`
 [특별한 규칙]
 - 만약: ${t(S.cif)}
@@ -282,7 +266,7 @@ const PT=['1차 프롬프트: 첫 화면','2차 프롬프트: 기능 넣기','3�
 const CH=[['내가 정한 자리에 부품이 있어요','말투가 내가 정한 것과 같아요','창을 좁게 줄여도 글자가 안 잘려요'],['기능이 내 규칙대로 움직여요','파일로 저장해 껐다 켜도 기록이 남아 있어요','빈칸이나 이상한 값을 넣어도 괜찮아요'],['바라던 대로 바뀌었어요','원래 되던 기능도 그대로 돼요']];
 function missing(i){const m=[];
  if(i===0){if(!t(S.p[0]))m.push(['내 불편함',1]);if(!t(S.name))m.push(['비서 이름',1]);if(!t(S.tone))m.push(['말투',1]);if(S.lay.length<3)m.push(['화면 구성',2])}
- if(i===1){if(!S.f.length)m.push(['추가할 기능',5]);if(S.f.includes('own')&&!t(S.own))m.push(['내 기능 설명',5]);if(rules().some(o=>!t(S.r[o.r[0]])))m.push(['기능 규칙',5])}
+ if(i===1){if(!S.f.length)m.push(['추가할 기능',4]);if(S.f.includes('own')&&!t(S.own))m.push(['내 기능 설명',4]);if(rules().some(o=>!t(S.r[o.r[0]])))m.push(['기능 규칙',4])}
  return m}
 const pbox=i=>{const m=missing(i),free=i===2,v=S.edit[i]??(free?'':prompt(i));return`<div class="rule"><h3>${PT[i]}</h3>
  ${free?`<p>이번에는 처음부터 끝까지 내가 써요. 무엇을 어떻게 바꿀지, 무엇은 그대로 둘지 꼭 써 주세요.</p><p class="mut">떠올려 볼 것: ${UP.join(', ')}</p>`:`<div class="opts"><button class="opt" data-re="${i}">내 답으로 만들기</button><button class="opt" data-empty="${i}">빈칸에서 직접 쓰기</button></div>${m.length?`<p>아직 비어 있어요: ${m.map(x=>`<button class="opt" data-go="${x[1]}">${x[0]}</button>`).join(' ')}</p>`:''}`}
@@ -319,7 +303,7 @@ const LEARN=['내 코드에서 비서가 할 말을 정하는 부분을 찾아�
 const DAY='일월화수목금토';
 const M=()=>S.m||={day:0,hw:[],exam:null,qz:[],qi:0,qa:false,money:[],hb:{n:0,t:'',last:-1},bag:{},pack:{},menu:[],last:'',pick:'',mood:[]};
 let said='',T={on:false,left:0,rest:false,fast:false};
-const line=k=>{const v=t(S.r[k]);if(!v)return'이 상황에 할 말을 아직 정하지 않았어요. 6단계에서 정해 볼까요?';const q=/["“”‘’'「](.{2,}?)["“”‘’'」]/.exec(v);return q?q[1]:v};
+const line=k=>{const v=t(S.r[k]);if(!v)return'이 상황에 할 말을 아직 정하지 않았어요. 5단계에서 정해 볼까요?';const q=/["“”‘’'「](.{2,}?)["“”‘’'」]/.exec(v);return q?q[1]:v};
 const numIn=(k,re,d,n=0)=>{const a=[...t(S.r[k]).matchAll(re)];return a[n]?+a[n][1].replace(/,/g,''):d};
 const has=id=>S.f.includes(id);
 function status(){const m=M(),a=m.hw.filter(h=>!h.x).map(h=>h.d-m.day);
@@ -402,7 +386,7 @@ let sit='';
 const side=()=>`<aside class="card side" style="--c:${col()}"><div class="face" id="sface"></div><h3 id="sname"></h3><div class="bubble" id="sbub"></div><p class="mut" id="stxt"></p></aside>`;
 function drawSide(){if(!$('#sface'))return;$('.side').style.setProperty('--c',col());$('#sface').innerHTML=face(S.shape,col());$('#sname').textContent=nm();
  const x=rules().find(o=>o.r[0]===sit);
- if(S.step===5&&x){$('#sbub').textContent=t(S.r[sit])||'아직 규칙이 없어서 뭐라고 할지 모르겠어요.';$('#stxt').textContent='지금 상황: '+x.r[3]}
+ if(S.step===4&&x){$('#sbub').textContent=t(S.r[sit])||'아직 규칙이 없어서 뭐라고 할지 모르겠어요.';$('#stxt').textContent='지금 상황: '+x.r[3]}
  else{$('#sbub').textContent=t(S.hello)||'첫인사를 정해 주세요.';$('#stxt').textContent=[t(S.char),t(S.tone)].filter(Boolean).join(' / ')||'성격과 말투를 정하면 여기에 보여요.'}}
 const V=[
 ()=>`<section class="card"><h2>완성된 비서 '콩이'를 먼저 써 봐요</h2><p>날짜를 하루씩 넘기고 숙제를 체크하면서 콩이의 말이 <b>언제, 왜</b> 바뀌는지 찾아보세요.</p>
@@ -431,15 +415,7 @@ const V=[
  <label class="f" for="i-mood">화면 분위기</label>${inp('mood','직접 쓰거나 골라서 고쳐 쓰세요')}${pills('mood',MOODS,MOODS.indexOf(S.mood))}
  <div class="note">옆 친구에게 화면만 보여 주고 "무엇부터 누를 것 같아?"라고 물어보세요. 내 생각과 다르면 자리를 바꿔 볼까요?</div></section>`,
 ()=>`<section class="card"><h2>첫 프롬프트로 화면을 만들어요</h2><p>AI가 만든 화면을 내 구성과 비교하고, 다르면 "말풍선을 얼굴 오른쪽으로 옮겨 줘"처럼 다시 말해요.</p>${pbox(0)}</section>${runner()}`,
-()=>{const a=ASK[S.qi],q=myq(S.qi);return`<section class="card"><h2>AI에게 내 질문을 던져요</h2><p>여기에서 질문을 쓰고, <b>ChatGPT 같은 AI 창에 붙여 넣어</b> 물어봐요. 이 사이트가 대답하지는 않아요. 두 가지 방법으로 물어보고 답을 비교해 보세요.</p>
- <h3 class="no"><i>1</i>질문 방법을 하나 골라요</h3><div class="opts">${ASK.map((x,i)=>`<button class="opt" data-ask="${i}" aria-pressed="${i===S.qi}">${x[0]}${t(S.q[i]?.q)?' ✓':''}</button>`).join('')}</div>
- <p>${a[1]}</p><div class="note"><b>질문 예시</b> 마음에 드는 것을 누르면 2번 칸에 들어가요. 그다음 내 이야기로 바꿔 써요.<div class="exs">${a[3].map((x,i)=>`<button data-ex="${i}">${esc(x)}</button>`).join('')}</div></div>
- <h3 class="no"><i>2</i><label for="aq">${a[2]?'문장을 이어서 내 질문을 완성해요':'내 질문을 써요'}</label></h3><textarea id="aq" data-q="q" rows="4" maxlength="600" placeholder="예시를 따라 쓰지 말고 내 이야기로 써 보세요">${esc(q.q||a[2])}</textarea><p class="mut" id="atip" role="status"></p><button class="opt" id="aback" hidden>내가 쓰던 글로 되돌리기</button>
- <label class="chk"><input type="checkbox" id="ctx" ${S.ctx?'checked':''}><span>내 비서 소개와 화면 구성도 질문 뒤에 붙이기 (AI가 내 비서에 맞게 대답해요)</span></label>
- <h3 class="no"><i>3</i>복사해서 AI 창에 붙여 넣어요</h3><div class="btns" style="margin-top:0"><button class="big" id="askc">질문 복사하기</button></div><p id="acmsg" role="status">복사한 다음 AI 창을 열고, 글 쓰는 칸에 붙여넣기(Ctrl+V)를 해서 보내요.</p>
- <h3 class="no"><i>4</i>AI의 답을 읽고 골라 적어요</h3><p>AI의 답이 모두 맞거나 나에게 맞는 것은 아니에요.</p>
- <label class="f" for="aa">내 비서에 쓰기로 한 것</label><input type="text" id="aa" data-q="a" maxlength="150" placeholder="예: 자기 전에 가방 확인 목록 보여 주기" value="${esc(q.a)}"><label class="f" for="an">쓰지 않기로 한 것과 그 이유</label><input type="text" id="an" data-q="n" maxlength="150" placeholder="예: 새벽 알림은 잠을 깨워서 뺐다" value="${esc(q.n)}"></section>`},
-()=>`<div class="cols"><section class="card"><h2>기능을 고르고 규칙을 정해요</h2><p>내 불편함을 해결할 기능을 <b>1개나 2개</b> 골라요. AI에게 물어서 얻은 생각은 "내가 생각한 기능"에 써도 좋아요.</p>
+()=>`<div class="cols"><section class="card"><h2>기능을 고르고 규칙을 정해요</h2><p>내 불편함을 해결할 기능을 <b>1개나 2개</b> 골라요. 목록에 없는 것은 "내가 생각한 기능"에 직접 써요.</p>
  ${t(S.p[0])?`<div class="note">내 불편함: ${esc(t(S.p[0]))}</div>`:''}
  <div class="feats">${F.map(f=>`<button class="feat" data-feat="${f.id}" aria-pressed="${S.f.includes(f.id)}"><b>${f.n}</b>${f.d}</button>`).join('')}</div><p id="fmsg" class="warn" role="status"></p>
  ${S.f.includes('own')?`<label class="f" for="i-own">내가 생각한 기능</label>${inp('own','무엇을 하는 기능인지 한 문장으로',100)}`:''}
@@ -451,7 +427,7 @@ const V=[
 ()=>{const ai=meetTab()==='ai';return`<section class="card" ${ai?'id="runbox"':''}><h2>${esc(nm())} 미리 만나기</h2><p>내 비서를 진짜처럼 써 보세요. 숙제를 넣고, 버튼을 누르고, 하루를 보내면서 <b>내 규칙대로 말하는지</b> 확인해요.</p>
  <div class="opts"><button class="opt" data-tab="my" aria-pressed="${!ai}">내 설계로 만나기</button><button class="opt" data-tab="ai" aria-pressed="${ai}">AI가 만든 비서 만나기</button></div>
  ${ai?`<div class="btns"><button class="big" id="pickf">index.html 불러오기</button><input type="file" id="hf" accept=".html,.htm,.txt" hidden>${t(S.code)?'<button class="opt" id="run">처음부터 다시 켜기</button><button class="opt" id="dl">소스코드 다운로드 (index.html)</button>':''}</div><p id="cmsg" role="status">${t(S.code)?'':'AI가 만든 파일을 불러오면 여기에서 바로 써 볼 수 있어요.'}</p><button class="opt" id="tofix" hidden>이 오류를 고치기 단계로 가져가기</button><div id="pv" class="tall"></div>`
- :`<p class="mut">2, 3, 6단계에서 정한 모습, 화면, 규칙으로 움직이는 맛보기예요. AI가 만든 비서는 모양이 조금 다를 수 있어요.</p>${S.f.length?'':'<div class="note">아직 고른 기능이 없어요. <button class="opt" data-go="5">기능 고르러 가기</button></div>'}
+ :`<p class="mut">2, 3, 5단계에서 정한 모습, 화면, 규칙으로 움직이는 맛보기예요. AI가 만든 비서는 모양이 조금 다를 수 있어요.</p>${S.f.length?'':'<div class="note">아직 고른 기능이 없어요. <button class="opt" data-go="4">기능 고르러 가기</button></div>'}
  <div id="meet"></div><div class="btns" style="justify-content:center"><button class="big" data-m="day">하루 보내기</button><span class="d" id="mday"></span><button class="opt" data-m="clear">기록 모두 지우기</button></div>`}</section>
  <section class="card"><h2>써 보니 어때요?</h2><label class="f" for="i-fix">바꾸고 싶은 점</label>${inp('fix','예: 숙제가 많아지면 버튼이 아래로 밀려서 누르기 불편하다',200)}<div class="btns"><button class="big" id="fixc">AI에게 보낼 말 복사하기</button></div><p id="fmsg2" role="status" class="mut">옆 친구와 자리를 바꿔 서로의 비서를 써 보고, 친구가 헷갈린 곳도 적어 보세요.</p></section>`},
 ()=>`<section class="card"><h2>어디가 이상한가요?</h2><p>버그는 누구에게나 생겨요. "안 돼요"보다 <b>무엇을 했더니 어떻게 됐는지</b> 말하면 AI가 훨씬 잘 고쳐요.</p>${pills('bug',BUGS.map(b=>esc(b[0])),S.bug)}
@@ -472,12 +448,12 @@ const V=[
  <section class="card"><h2>컴퓨터에서 앱처럼 쓰기</h2><p>크롬이나 엣지 메뉴에서 이 사이트를 <b>앱으로 설치</b>하면 바탕 화면 아이콘으로 비서만 열 수 있어요. 비서 창이 켜져 있는 동안에는 화면이 저절로 꺼지지 않게 해요. 창을 닫으면 비서도 쉬어요.</p></section>`];
 function drawSheet(){const e=$('#sheet');if(!e)return;e.style.setProperty('--c',col());
  const mk=t($('#mk')?.value),R=rules().filter(o=>t(S.r[o.r[0]])).map(o=>`${o.r[3]}: ${t(S.r[o.r[0]])}`).join('\n');
- const row=[['내 불편함',t(S.p[0])],['성격과 말투',[t(S.char),t(S.tone)].filter(Boolean).join(' / ')],['기능',feats().map(fname).join(', ')],['내가 정한 규칙',R],['내가 AI에게 한 질문',Object.values(S.q).filter(q=>t(q.q)).slice(0,3).map(q=>t(q.q)+(t(q.a)?'\n→ 고른 것: '+t(q.a):'')).join('\n')],['특별한 규칙',t(S.cif)&&t(S.cthen)?`만약 ${t(S.cif)}\n그러면 ${t(S.cthen)}`:''],['써 보고 느낀 점',t(S.fix)],['고친 문제',t(S.diff)],['자랑스러운 점',t(S.proud)]];
+ const row=[['내 불편함',t(S.p[0])],['성격과 말투',[t(S.char),t(S.tone)].filter(Boolean).join(' / ')],['기능',feats().map(fname).join(', ')],['내가 정한 규칙',R],['특별한 규칙',t(S.cif)&&t(S.cthen)?`만약 ${t(S.cif)}\n그러면 ${t(S.cthen)}`:''],['써 보고 느낀 점',t(S.fix)],['고친 문제',t(S.diff)],['자랑스러운 점',t(S.proud)]];
  e.innerHTML=`<div class="top"><div class="face">${face(S.shape,col())}</div><div><h2>${esc(nm())}</h2><div>${esc(t(S.hello))}</div>${mk?`<div class="mut">만든 사람: ${esc(mk)}</div>`:''}</div></div><dl>${row.map(([a,b])=>`<dt>${a}</dt><dd>${b?esc(b):'<span class="mut">아직 쓰지 않았어요</span>'}</dd>`).join('')}<dt>화면 구성</dt><dd>${S.lay.length?`<div class="board mini">${board(1)}</div>${t(S.why)?esc(t(S.why)):''}`:'<span class="mut">아직 쓰지 않았어요</span>'}</dd></dl>`}
 function render(top){
  $('#steps').innerHTML=STEPS.map((s,i)=>`<button data-go="${i}" ${i===S.step?'aria-current="step"':''}><small>${i+1}단계</small>${s}</button>`).join('');
- $('#main').innerHTML=V[S.step]()+`<div class="nav">${S.step?`<button class="opt" data-go="${S.step-1}">이전</button>`:'<span></span>'}${S.step<10?`<button class="big" data-go="${S.step+1}">다음: ${STEPS[S.step+1]}</button>`:''}</div>`;
- if(S.step===0)drawKong();drawSide();drawSheet();drawLay();askTip();drawMeet();if(S.step===7&&meetTab()==='ai'&&t(S.code))$('#run').click();
+ $('#main').innerHTML=V[S.step]()+`<div class="nav">${S.step?`<button class="opt" data-go="${S.step-1}">이전</button>`:'<span></span>'}${S.step<9?`<button class="big" data-go="${S.step+1}">다음: ${STEPS[S.step+1]}</button>`:''}</div>`;
+ if(S.step===0)drawKong();drawSide();drawSheet();drawLay();drawMeet();if(S.step===6&&meetTab()==='ai'&&t(S.code))$('#run').click();
  if(top){scrollTo(0,0);const n=$('#steps'),b=$('[aria-current]',n);n.scrollLeft=b.offsetLeft-n.offsetLeft-20}}
 const go=n=>{S.step=n;save();render(true)};
 async function copy(s,btn){let ok=true;try{await navigator.clipboard.writeText(s)}catch{const a=document.createElement('textarea');a.value=s;document.body.append(a);a.select();ok=document.execCommand('copy');a.remove()}
@@ -498,7 +474,7 @@ async function loadFile(f){if(!f||!$('#runbox'))return;const m=$('#cmsg');m.clas
  if(!/\.(html?|txt)$/i.test(f.name)){m.textContent='index.html처럼 이름이 .html로 끝나는 파일을 골라 주세요. 압축 파일(zip)이면 먼저 압축을 풀어요.';return}
  if(f.size>3e6){m.textContent='파일이 너무 커요. AI가 만든 index.html이 맞는지 확인해 주세요.';return}
  try{S.code=await f.text()}catch{m.textContent='파일을 읽지 못했어요. 다시 골라 주세요.';return}
- save();if($('#code')){$('#code').value=S.code;$('#run').click()}else{render();}const m2=$('#cmsg');if(!m2.textContent){m2.className='';m2.textContent=f.name+(S.step===10?' 파일을 불러왔어요. 어디에 켤지 골라 주세요.':' 파일을 불러왔어요. 아래에서 써 보세요.')}}
+ save();if($('#code')){$('#code').value=S.code;$('#run').click()}else{render();}const m2=$('#cmsg');if(!m2.textContent){m2.className='';m2.textContent=f.name+(S.step===9?' 파일을 불러왔어요. 어디에 켤지 골라 주세요.':' 파일을 불러왔어요. 아래에서 써 보세요.')}}
 document.addEventListener('change',e=>{if(e.target.id==='hf'){loadFile(e.target.files[0]);e.target.value=''}});
 document.addEventListener('dragover',e=>{if($('#runbox')&&e.dataTransfer?.types.includes('Files'))e.preventDefault()});
 document.addEventListener('drop',e=>{if($('#runbox')&&e.dataTransfer?.files.length){e.preventDefault();loadFile(e.dataTransfer.files[0])}});
@@ -529,7 +505,7 @@ if(STAY){addEventListener('message',e=>{const f=$('#stay iframe');if(!f||e.sourc
   if(!/<[a-z!]/i.test(c)){const m=$('#serr')||$('#sbar');m.textContent='이름이 .html로 끝나는 비서 파일을 골라 주세요.';return}
   const n=/<title[^>]*>([^<]{1,40})/i.exec(c);if(setRec({code:c,name:n?new DOMParser().parseFromString(n[1],'text/html').body.textContent.trim():'내 비서'}))stayPage()})}
 /* ── 누르기, 쓰기 ── */
-let sure=0,oldq='';
+let sure=0;
 document.addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;const d=b.dataset;
  if(b.id==='reset'){if(!sure){sure=1;b.textContent='켜 둔 비서까지 모두 지울까요? 한 번 더 누르기';setTimeout(()=>{sure=0;b.textContent='처음부터 다시 하기'},4000);return}sure=0;b.textContent='처음부터 다시 하기';try{localStorage.removeItem(SK)}catch{}S=blank();sit='';sel='';said='';T={on:false,left:0,rest:false,fast:false};kReset();save();render(true);return}
  if(d.go!=null)return go(+d.go);
@@ -546,34 +522,28 @@ document.addEventListener('click',e=>{const b=e.target.closest('button');if(!b)r
  if(d.part){if(!dragged){sel=d.part;drawLay()}return}
  if(d.cell){if(!sel)return drawLay('먼저 부품을 골라 주세요.');const ok=put(sel,...d.cell.split(',').map(Number));save();return drawLay(ok?'':'그 자리에는 놓을 수 없어요.')}
  if(d.mv){let m='';if(d.mv==='X'){S.lay=S.lay.filter(o=>o.id!==sel);sel=''}else m=change(d.mv);save();return drawLay(m)}
- if(d.ex){const q=myq(S.qi),e=$('#aq'),old=q.q;if(t(old)&&!ASK[S.qi][3].includes(t(old))){oldq=old;$('#aback').hidden=false}
-  q.q=e.value=ASK[S.qi][3][d.ex];save();askTip();e.focus();return}
- if(b.id==='aback'){myq(S.qi).q=$('#aq').value=oldq;b.hidden=true;save();askTip();return}
- if(d.ask){S.qi=+d.ask;save();render();$(`[data-ask="${d.ask}"]`).focus();return}
  if(d.learn)return copy(LEARN[d.learn],b);
  switch(b.id){
  case'fixc':if(!t(S.fix)){$('#fmsg2').textContent='바꾸고 싶은 점을 먼저 써 주세요.';$('#i-fix').focus();break}copy(fixPrompt(),b);$('#fmsg2').textContent='AI 창에 붙여넣기(Ctrl+V)를 해서 보내고, 새로 받은 파일을 다시 불러와 만나 보세요.';break;
  case'staytop':openTop();break;case'spick':$('#sf').click();break;
  case'pickf':$('#hf').click();break;
  case'lclr':S.lay=[];sel='';save();drawLay();break;
- case'askc':{const v=t($('#aq').value),m=$('#acmsg'),bad=!v||v===t(ASK[S.qi][2])||/\(\s+\)/.test(v);m.className=bad?'warn':'';
-  m.textContent=!bad?'이제 AI 창을 열고, 글 쓰는 칸에 붙여넣기(Ctrl+V)를 해서 보내요. 휴대폰은 칸을 길게 눌러요.':/\(\s+\)/.test(v)?'2번으로 가서 괄호 안을 채워 주세요.':'2번으로 가서 질문을 먼저 완성해 주세요.';if(bad)$('#aq').focus();else copy(askText(S.qi),b);break}
  case'knext':K.day++;drawKong();break;case'kre':kReset();drawKong();break;
  case'kadd':{const v=t($('#kt').value);if(!v){$('#kt').focus();break}K.hw.push({t:v,d:K.day+ +$('#kd').value,x:0});$('#kt').value='';drawKong();break}
  case'ksay':if(window.speechSynthesis){speechSynthesis.cancel();const u=new SpeechSynthesisUtterance(kong()[0]);u.lang='ko-KR';speechSynthesis.speak(u)}break;
  case'run':{const c=codeCheck();if(!c)break;const f=document.createElement('iframe');f.className='pv';f.title='내 비서 미리보기';f.setAttribute('sandbox','allow-scripts allow-forms allow-modals');f.srcdoc=doc(c);$('#pv').replaceChildren(f);break}
  case'dl':{const c=codeCheck();if(!c)break;const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([c],{type:'text/html;charset=utf-8'}));a.download='index.html';a.click();setTimeout(()=>URL.revokeObjectURL(a.href),20000);if(!$('#cmsg').textContent){$('#cmsg').className='';$('#cmsg').textContent='index.html을 다운로드했어요! 다운로드 폴더에서 두 번 눌러 열어 보세요. 여러 번 받았다면 가장 최근 파일이 새것이에요.'}break}
- case'tofix':S.err=lastErr;S.bug=BUGS.findIndex(b=>b[0].startsWith('오류'));go(8);break;
+ case'tofix':S.err=lastErr;S.bug=BUGS.findIndex(b=>b[0].startsWith('오류'));go(7);break;
  case'bugc':copy(bugPrompt(),b);break;
  case'png':SavePage.run(b,()=>SavePage.png($('#sheet'),'비서설계서_'+nm()));break}});
 document.addEventListener('input',e=>{const x=e.target,d=x.dataset;
  if(d.k)S[d.k]=x.value;else if(d.p)S.p[d.p]=x.value;else if(d.r){S.r[d.r]=x.value;if(sit!==d.r){sit=d.r;$$('[data-sit]').forEach(y=>y.setAttribute('aria-pressed',y.dataset.sit===sit))}}
- else if(d.b)S.b[d.b]=x.value;else if(d.e){S.edit[d.e]=x.value}else if(d.q)myq(S.qi)[d.q]=d.q==='q'&&t(x.value)===t(ASK[S.qi][2])?'':x.value;else if(x.id==='ctx')S.ctx=x.checked;else if(d.c)S.chk[d.c]=x.checked;
+ else if(d.b)S.b[d.b]=x.value;else if(d.e){S.edit[d.e]=x.value}else if(d.c)S.chk[d.c]=x.checked;
  else if(x.id==='voice')S.voice=x.checked;else if(x.id==='code')S.code=x.value;
  else if(d.kx){K.hw[d.kx].x=x.checked?1:0;drawKong();return}
  for(const[k,a]of[['tone',TONES],['mood',MOODS]])if(d.k===k)$$(`[data-pick=${k}]`).forEach((y,i)=>y.setAttribute('aria-pressed',a[i]===S[k]));
  if(d.k==='mypart')drawLay();
- save();drawSide();drawSheet();askTip();if($('#bugp'))$('#bugp').value=bugPrompt()});
+ save();drawSide();drawSheet();if($('#bugp'))$('#bugp').value=bugPrompt()});
 /* 부품 끌어 옮기기 (손가락도 됨) */
 let drag=null,dragged=false;
 document.addEventListener('pointerdown',e=>{const b=e.target.closest('[data-part]');dragged=false;if(b)drag={id:b.dataset.part,x:e.clientX,y:e.clientY,b}});
@@ -584,15 +554,15 @@ document.addEventListener('pointerup',e=>{const g=drag;drag=null;if(!g||!dragged
 document.addEventListener('keydown',e=>{if(e.key==='Enter'&&e.target.closest?.('.mf')&&!e.isComposing){e.preventDefault();e.target.closest('.mf').querySelector('button')?.click();return}if(e.key==='Enter'&&e.target.id==='kt'&&!e.isComposing)$('#kadd').click()});
 /* 점검: 콘솔에서 checkAll() */
 function checkAll(){const keep=JSON.stringify(S),bad=[],ok=(c,m)=>c||bad.push(m);
- S=blank();for(let i=0;i<11;i++){S.step=i;render();ok($('#main h2'),'빈 상태 '+i)}
+ S=blank();for(let i=0;i<10;i++){S.step=i;render();ok($('#main h2'),'빈 상태 '+i)}
  for(const f of F){S=blank();S.f=[f.id];S.own='내 기능';rules().forEach(o=>S.r[o.r[0]]='규칙-'+o.r[0]);ok(rules().every(o=>prompt(1).includes('규칙-'+o.r[0])),'규칙 빠짐 '+f.id)}
  S.lay=[];for(const x of PARTS){const c=[];for(let y=0;y<6;y++)for(let a=0;a<4;a++)c.push([a,y]);c.some(z=>put(x[0],...z))}ok(S.lay.every(o=>fits(o)),'부품 겹침');ok(S.lay.every(o=>prompt(0).includes(pn(o.id)+': '+where(o))),'화면 구성 빠짐');
  for(let i=0;i<2;i++)ok(!/undefined|null|false/.test(prompt(i)),'프롬프트 '+i);
  for(let i=0;i<BUGS.length;i++){S.bug=i;ok(bugPrompt().includes(BUGS[i][0]),'버그 '+i)}
  const k=(day,x=0)=>kong({day,exam:9,hw:[{t:'가',d:1,x}]})[1];
  ok(/하루/.test(k(0)),'하루 전');ok(/오늘/.test(k(1)),'오늘');ok(/지난/.test(k(2)),'지남');ok(/연결/.test(k(3,1)),'연결');ok(/응원/.test(k(9,1)),'시험날');ok(/칭찬/.test(k(10,1)),'칭찬');
- ok(ASK.every(a=>a[3].length===3&&a[3].every(x=>x.length>20&&!/\(\s+\)/.test(x))),'질문 예시');ok([prompt(0),prompt(1),bugPrompt()].every(x=>x.includes(OUT)),'파일로 받기 부탁 빠짐');ok(pure('설명\n```html\n<p>1</p>\n```\n끝')==='<p>1</p>','코드 꺼내기');
- for(const f of F){S=blank();S.f=[f.id];rules().forEach(o=>S.r[o.r[0]]='이렇게 말해: "대사 '+o.r[0]+'"');S.step=7;S.tab='my';render();const w=(i,v)=>$('#m-'+i).value=v,sy=x=>ok($('#msay').textContent===x,'만나기 '+f.id+': '+$('#msay').textContent);
+ ok([prompt(0),prompt(1),bugPrompt()].every(x=>x.includes(OUT)),'파일로 받기 부탁 빠짐');ok(pure('설명\n```html\n<p>1</p>\n```\n끝')==='<p>1</p>','코드 꺼내기');
+ for(const f of F){S=blank();S.f=[f.id];rules().forEach(o=>S.r[o.r[0]]='이렇게 말해: "대사 '+o.r[0]+'"');S.step=6;S.tab='my';render();const w=(i,v)=>$('#m-'+i).value=v,sy=x=>ok($('#msay').textContent===x,'만나기 '+f.id+': '+$('#msay').textContent);
   ({hw(){w('hw','가');act('hw');sy('대사 hw1');act('day');act('day');sy('대사 hw2');act('hwx',0);sy('대사 hw3')},exam(){w('ex','가');act('ex');sy('대사 ex1')},quiz(){w('qq','1');w('qa','2');act('qadd');w('qt','3');act('qchk');sy('대사 qz1');w('qt','2');act('qchk');ok(!M().qz.length,'퀴즈 끝')},timer(){act('tgo');ok(T.on&&T.left===1500,'타이머');act('tre')},money(){w('mv','5000');act('mp');w('mv','4500');act('mm');sy('대사 mn1')},habit(){w('hb','가');act('hba');act('day');sy('대사 hb1')},bag(){w('bg','가');act('bga');act('bgc');sy('대사 bg1')},menu(){for(const x of'가나'){w('mn',x);act('mna')}act('mnp');sy('대사 me1')},mood(){act('md','2');sy('대사 md1')},own(){act('own');sy('대사 ow1')}})[f.id]()}
  said='';S=JSON.parse(keep);sel='';save();render();return bad.length?bad:'모두 통과'}
 if(STAY)stayPage();else render();
