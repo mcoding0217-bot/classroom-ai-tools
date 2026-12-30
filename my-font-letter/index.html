@@ -903,9 +903,14 @@ function askText() {
   const k = K(), says = k.ask.map(([q], i) => S.ans[i].trim() && `- ${q} ${S.ans[i].trim()}`).filter(Boolean);
   $('#tprompt').value = `나는 초등학생이야. 종이 한 장에 담을 ${k.name} 초안 3가지를 써 줘.\n\n내 생각\n${says.join('\n') || '- (위의 질문에 답을 쓰면 여기에 들어가요)'}\n- 느낌: ${S.mood} 느낌\n\n지킬 것\n- 길이는 ${k.len}로 써 줘. 한 장을 넘으면 안 돼.\n- 초등학생이 읽기 쉬운 말로 써 줘.\n${k.rule}\n- 세 가지는 서로 다르게: 1번은 ${k.styles[0]} 글, 2번은 ${k.styles[1]} 글, 3번은 ${k.styles[2]} 글.\n- 사람 이름, 학교 이름, 그림말(이모지)은 넣지 마.\n\n세 가지 모두 아래와 똑같은 모양(제목:, 글:)으로만 쓰고, 다른 설명은 쓰지 마.\n[1]\n제목: ${k.head}\n글:\n내용\n[2]\n제목: ${k.head}\n글:\n내용\n[3]\n제목: ${k.head}\n글:\n내용\n[끝]`;
 }
+const noSlash = t => t.replace(/\\r?\\n|\\n/g, '\n').replace(/[\\\uff3c]/g, '');   // AI 답을 복사할 때 섞이는 \[1\], 줄 끝의 \, 글자로 온 \n
+function cleanSaved(o) {                           // 전에 저장된 글에 남은 것도 지움
+  for (const k of ['to', 'body', 'from']) if (o[k]) o[k] = noSlash(o[k]);
+  for (const d of o.drafts || []) for (const k of ['to', 'body', 'first']) if (d[k]) d[k] = noSlash(d[k]);
+}
 function readDrafts(text) {                        // '제목:' 줄마다 새 초안. [1]·[끝] 같은 표시 줄에서 끊음
   const out = []; let d = null;
-  for (const raw of text.replace(/\r/g, '').split('\n')) {
+  for (const raw of noSlash(text).replace(/\r/g, '').split('\n')) {
     const l = raw.replace(/\*\*|__|`{3}\w*|^#+\s*|^>\s?/g, '').trim(), t = /^(?:[-•]\s*)?(?:\[?(?:초안\s*)?[1-9]\s*번?\]?[.):]?\s*)?제목\s*[:\uff1a]\s*(.*)$/.exec(l);
     if (t) { out.push(d = {to: t[1].trim(), body: []}); continue; }
     if (/^(\[\s*(초안\s*)?([1-9]\s*번?|끝)\s*\]|(초안\s*)?[1-9]\s*번?[.):]?|초안\s*[1-9].*|-{3,})$/.test(l)) { d = null; continue; }
@@ -940,7 +945,7 @@ $('#reply').oninput = e => {
 };
 $('#tdemo').onclick = () => { $('#reply').value = ''; gotDrafts(K().demo.map(([to, body]) => ({to, body, first: body})), '연습용 예시 초안이에요. AI가 지금 쓴 글이 아니에요.'); };
 $('#drafts').onclick = e => { const b = e.target.closest('button'); if (!b) return; const d = S.drafts[S.cur = +b.dataset.d]; for (const id of ['to', 'body']) $('#' + id).value = S[id] = d[id]; showDrafts(); showEdit(); save(); $('#edit').scrollIntoView({block: 'nearest'}); };
-for (const id of ['to', 'body', 'from']) $('#' + id).oninput = e => { S[id] = e.target.value; const d = S.drafts[S.cur]; if (d && id !== 'from') { d[id] = S[id]; showDrafts(); } showEdit(); save(); };   // 고친 글은 그 초안에 남음
+for (const id of ['to', 'body', 'from']) $('#' + id).oninput = e => { if (/[\\\uff3c]/.test(e.target.value)) e.target.value = noSlash(e.target.value); S[id] = e.target.value; const d = S.drafts[S.cur]; if (d && id !== 'from') { d[id] = S[id]; showDrafts(); } showEdit(); save(); };   // 고친 글은 그 초안에 남음
 
 /* 움직이는 편지: 글씨(fx) + 편지지 종이(pm) + 배경(bm). frame(t)가 t초일 때의 한 장면을 그림. t = Infinity면 멈춘 완성본 */
 let raf = 0, rec = null;
@@ -1089,7 +1094,7 @@ $('#video').onclick = () => {
 /* 시작 */
 (async () => {
   let old = null; try { old = JSON.parse(localStorage.getItem(KEY)); } catch (e) {}
-  if (old) { Object.assign(S, old, {masks: null}); if (!old.kind && S.step === 3) S.step = 4; if (!old.way) S.way = 'photo'; if (S.bg === 'mine') S.bg = 'snow'; }
+  if (old) { Object.assign(S, old, {masks: null}); if (!old.kind && S.step === 3) S.step = 4; if (!old.way) S.way = 'photo'; cleanSaved(S); Object.values(S.keep || {}).forEach(cleanSaved); if (S.bg === 'mine') S.bg = 'snow'; }
   for (const id of ['size', 'gap', 'color', 'veil', 'speed', 'hold', 'fname', 'extra']) $('#' + id).value = S[id];
   $('#penW').value = S.pw; showWay(); setMode(S.mode); showKind(); picks(); showFx(); ask(); nav(); const sheet = () => $('#sheetBox').replaceChildren(drawSheet(5)); sheet(); document.fonts.load('20px Jua', '나').then(() => document.fonts.load('20px "Gowun Dodum"', HF.CHARS.join(''))).then(sheet).catch(() => {});
   if (S.atlas) try { const im = await loadImg(S.atlas); S.masks = HF.CHARS.map((_, i) => { const c = mk(N, N); c.getContext('2d').drawImage(im, -(i % 14) * N, -(i / 14 | 0) * N); return readMask(c); }); const s = S.step; await rebuild(); go(s); } catch (e) { S.masks = null; go(0); } else go(S.step === 2 || S.step === 4 ? 0 : S.step);
