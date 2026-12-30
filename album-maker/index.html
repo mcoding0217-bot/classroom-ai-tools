@@ -1,0 +1,306 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8"><!--guard--><meta name="robots" content="noarchive,noimageindex,noai,noimageai"><meta name="tdm-reservation" content="1"><style>html{-webkit-user-select:none;user-select:none;-webkit-touch-callout:none}input,textarea,[contenteditable],[data-copy],[data-copy] *{-webkit-user-select:text;user-select:text}img{-webkit-user-drag:none}@media print{html{-webkit-user-select:auto;user-select:auto}}</style><script>(()=>{const el=t=>t&&t.nodeType===3?t.parentElement:t,free=t=>{t=el(t);return!!(t&&t.closest&&t.closest('input,textarea,select,[contenteditable]:not([contenteditable="false"]),[data-copy]'))},made=t=>t&&t.closest&&(t.closest('video,audio,canvas')||t.tagName==='IMG'&&/^blob:/.test(t.src));const cb=navigator.clipboard;if(cb&&cb.writeText){const w=cb.writeText.bind(cb);cb.writeText=t=>w(t).catch(e=>{document.documentElement.dataset.copy='';throw e})}addEventListener('contextmenu',e=>{if(!free(e.target)&&!made(e.target))e.preventDefault()});for(const n of['copy','cut'])addEventListener(n,e=>{if(!free(e.target)&&!free(document.activeElement))e.preventDefault()});addEventListener('dragstart',e=>{const t=el(e.target);if(t&&/^(IMG|A)$/.test(t.tagName)&&!t.closest('[draggable="true"]'))e.preventDefault()});addEventListener('keydown',e=>{if(!(e.ctrlKey||e.metaKey)||e.altKey)return;const c=e.code;if(c==='KeyU'||c==='KeyS'||c==='KeyP'||c==='KeyA'&&!free(e.target))e.preventDefault()})})()</script><!--/guard-->
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>나만의 앨범 만들기</title>
+<meta name="description" content="내 이야기로 가사를 쓰고, 음악 느낌을 정하고, 앨범 표지를 만들어 나만의 앨범을 완성해요.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Jua&family=Gowun+Dodum&display=swap" rel="stylesheet">
+<style>
+:root{--k:#b23c17;--c:#ffe8dc}
+:root{color-scheme:light;--ink:#2b3350;--mut:#596381;--line:#d5dbea;--y:#ffcf3d;--ok:#17713a;--no:#b3301d}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:#fff;color:var(--ink);font:18px/1.6 "Gowun Dodum","Malgun Gothic",sans-serif;word-break:keep-all;overflow-wrap:anywhere}
+h1,h2,h3,button,.btn,.logo,.jua,b,th,legend{font-family:Jua,"Malgun Gothic",sans-serif;font-weight:400;line-height:1.3}
+h1,h2,h3,p,ol,ul,figure{margin:0}ol,ul{padding:0;list-style:none}[hidden]{display:none!important}img{max-width:100%}
+h1{font-size:clamp(30px,4.4vw,46px);color:var(--k)}h2{font-size:26px;color:var(--k)}h3{font-size:21px}
+.w{max-width:1160px;margin:0 auto;padding-inline:max(16px,3vw)}main{padding-block:26px 56px}footer{padding-block:0 28px;color:var(--mut);font-size:16px}
+:focus-visible{outline:3px solid var(--k);outline-offset:3px}
+.bar{background:var(--c)}.bar .w{display:flex;flex-wrap:wrap;justify-content:space-between;align-items:center;gap:6px 16px;min-height:60px}.logo{font-size:24px;text-decoration:none;color:var(--k)}
+button,input,select,textarea{font:inherit;color:inherit}button{cursor:pointer;font-family:Jua,"Malgun Gothic",sans-serif}
+.btn{min-height:48px;padding:8px 20px;border-radius:12px;border:2px solid #98a3c0;background:#fff;font-size:18px}.btn:hover{background:var(--c)}.btn.go{background:var(--y);border-color:#dda900}.btn.go:hover{background:#ffdc70}.btn.big{font-size:24px;min-height:62px;padding:10px 30px}.btn:disabled{opacity:.45;cursor:default}button:active{transform:translateY(1px)}
+.row{display:flex;flex-wrap:wrap;gap:10px;align-items:center}.stack{display:grid;gap:18px}.mut{color:var(--mut)}.lead{font-size:20px;max-width:38em}
+.soft{background:var(--c);border-radius:22px;padding:clamp(16px,2.4vw,28px)}
+.tabs{display:flex;flex-wrap:wrap;gap:8px}.chip{min-height:46px;padding:6px 16px;border-radius:12px;border:2px solid var(--line);background:#fff;font-size:18px}.chip:hover{border-color:var(--k)}.chip[aria-pressed=true],.chip[aria-selected=true]{background:var(--k);border-color:var(--k);color:#fff}
+input[type=text],input[type=number],input[type=date],select,textarea{min-height:46px;padding:7px 12px;border:2px solid #98a3c0;border-radius:10px;background:#fff;max-width:100%}textarea{width:100%;line-height:1.5}input[type=number]{width:96px}
+label.f{display:grid;gap:4px;justify-items:start}label.f>span{font-family:Jua,sans-serif}
+.pick{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:14px}.pick button{text-align:left;background:var(--c);border:3px solid transparent;border-radius:20px;padding:18px;display:grid;gap:4px;align-content:start}.pick button:hover,.pick [aria-pressed=true]{border-color:var(--k)}.pick i{font-style:normal;font-size:44px;line-height:1.2}.pick b{font-size:22px}.pick span{font-family:"Gowun Dodum",sans-serif;font-size:17px;color:var(--mut)}
+.two{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:clamp(18px,3vw,36px);align-items:start}
+.say{border-radius:14px;padding:12px 16px;font-size:19px}.say.ok{background:#e1f5e6;color:var(--ok)}.say.no{background:#ffe7e0;color:var(--no)}
+.scroll{overflow-x:auto}table{border-collapse:collapse}
+.conf{position:fixed;inset:0;overflow:hidden;pointer-events:none;z-index:9}.conf i{position:absolute;top:-50px;font-size:34px;font-style:normal;animation:fall 2.2s ease-in forwards}@keyframes fall{to{transform:translateY(112vh) rotate(300deg)}}
+#sheet{display:none}
+@media(max-width:820px){.two{grid-template-columns:minmax(0,1fr)}}
+@media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}.conf{display:none}}
+@media print{@page{size:A4;margin:12mm}body{font-size:12pt}*{print-color-adjust:exact;-webkit-print-color-adjust:exact}body>*:not(#sheet){display:none!important}#sheet{display:block}}
+.hero{margin-bottom:22px}.hero .lead{margin-top:6px}
+.steps{display:flex;flex-wrap:wrap;gap:8px;margin-bottom:24px}.steps button{display:flex;align-items:center;gap:8px;min-height:48px;padding:6px 16px 6px 8px;border-radius:999px;border:2px solid var(--line);background:#fff;font-size:18px}.steps i{display:grid;place-items:center;width:32px;height:32px;border-radius:50%;background:var(--c);color:var(--k);font-style:normal}.steps [aria-current]{background:var(--k);border-color:var(--k);color:#fff}.steps button:hover{border-color:var(--k)}
+.lay{display:grid;grid-template-columns:minmax(0,1fr) 340px;gap:clamp(20px,3vw,44px);align-items:start}.lay aside{position:sticky;top:16px;display:grid;gap:10px;text-align:center}
+#pv{display:block;width:100%;aspect-ratio:1;border-radius:10px;background:var(--c);box-shadow:0 8px 24px rgba(178,60,23,.18)}
+.main{gap:32px}.sec{display:grid;gap:12px;justify-items:start}.sec>*{max-width:100%}.wide,.full,.copy,.sec details,.sec audio{width:100%}.sec>.wide{max-width:460px}
+.copy{display:grid;gap:8px;justify-items:start}.copy textarea{background:var(--c);border-color:transparent;font-size:16px}
+.file{display:inline-flex;align-items:center;cursor:pointer;font-family:Jua,"Malgun Gothic",sans-serif;position:relative}.file input{position:absolute;inset:0;width:100%;height:100%;opacity:0;cursor:pointer;font-size:0}.file:focus-within{outline:3px solid var(--k);outline-offset:3px}
+.back{display:block;width:min(100%,460px);aspect-ratio:1;border:1px solid var(--line);border-radius:10px}
+summary{cursor:pointer;font:18px Jua,"Malgun Gothic",sans-serif;padding:8px 0}details[open]{display:grid;gap:10px}
+.dots{list-style:disc;padding-left:1.3em;display:grid;gap:6px}.end{justify-content:space-between}.say:empty{display:none}
+.guide ol{list-style:decimal;padding-left:1.4em;display:grid;gap:8px}.guide section{display:grid;gap:10px}
+@media(max-width:900px){.lay{grid-template-columns:minmax(0,1fr)}.lay aside{position:static;order:-1;grid-template-columns:120px minmax(0,1fr);align-items:center;text-align:left}}
+</style>
+</head>
+<body><!--page-qr--><script src="../qr-page.js?v=9d775f0c"></script><!--/page-qr-->
+<header class="bar"><div class="w"><a class="logo" href="#">나만의 앨범 만들기</a><span id="bar"></span></div></header>
+<main id="app" class="w"></main>
+<footer class="w">만든 사람: 유지영 선생님 · 기록은 이 기기 브라우저에만 저장돼요.</footer>
+<div id="sheet"></div>
+<script>
+const IMG={};
+</script>
+<script>
+/* 7개 사이트가 함께 쓰는 도우미 */
+{const q=(s,r=document)=>r.querySelector(s);window.$1=q}
+const el=$1,els=(s,r=document)=>[...r.querySelectorAll(s)],app=el('#app');
+const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const SKEY='lesson-album-maker-v1';
+const load=d=>{try{return Object.assign(d,JSON.parse(localStorage.getItem(SKEY)||'{}'))}catch(e){return d}};
+const store=o=>{try{localStorage.setItem(SKEY,JSON.stringify(o))}catch(e){}};
+const shuffle=a=>{a=[...a];for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]]}return a};
+const chips=(name,list,v)=>`<div class="tabs" role="group">${list.map(([k,t])=>`<button type="button" class="chip" data-${name}="${esc(k)}" aria-pressed="${String(k)===String(v)}">${t}</button>`).join('')}</div>`;
+const today=()=>{const d=new Date();return `${d.getFullYear()}년 ${d.getMonth()+1}월 ${d.getDate()}일`};
+let actx=null;
+function tone(f,d=.15,at=0){try{actx=actx||new(window.AudioContext||window.webkitAudioContext)();if(actx.state==='suspended')actx.resume();const o=actx.createOscillator(),g=actx.createGain(),t=actx.currentTime+at;o.type='triangle';o.frequency.value=f;g.gain.setValueAtTime(.15,t);g.gain.exponentialRampToValueAtTime(.001,t+d);o.connect(g).connect(actx.destination);o.start(t);o.stop(t+d)}catch(e){}}
+const cheer=()=>[523,659,784,1047].forEach((f,i)=>tone(f,.25,i*.12));
+function confetti(){const c=document.createElement('div');c.className='conf';c.innerHTML=Array.from({length:26},()=>`<i style="left:${Math.random()*100}%;animation-delay:${Math.random()*.7}s">${['🎉','⭐','🎊','💛'][Math.floor(Math.random()*4)]}</i>`).join('');document.body.append(c);setTimeout(()=>c.remove(),3200)}
+/*<SAVE-PAGE>*/
+/* 화면을 그림(PNG)이나 PDF 파일로 바로 저장하는 공용 도구. 원본: save-page/save-page.js, 고친 뒤 save-page/apply.py 실행
+   인쇄용 모양(@media print)을 그대로 그림에 씁니다. */
+const SavePage=(()=>{
+ const memo={},b64=b=>new Promise((y,n)=>{const f=new FileReader();f.onload=()=>y(f.result);f.onerror=n;f.readAsDataURL(b)});
+ const get=u=>memo[u]??=fetch(u).then(r=>{if(!r.ok)throw 0;return r.blob()}).then(b64).catch(()=>{delete memo[u];return''});
+ /* 글자에 필요한 글꼴 조각만 담기 */
+ async function fonts(text){const cs=[...new Set(text)].map(c=>c.codePointAt(0));let out='';
+  const hit=r=>{const[a,b=a]=r.trim().replace(/^U\+/i,'').split('-').map(x=>parseInt(x,16));return cs.some(c=>c>=a&&c<=b)};
+  for(const l of document.querySelectorAll('link[href*="fonts.googleapis.com/css"]')){
+   const css=await(memo[l.href]??=fetch(l.href).then(r=>r.text()).catch(()=>{delete memo[l.href];return''}));
+   out+=(await Promise.all((css.match(/@font-face\s*{[^}]*}/g)||[]).map(async f=>{const r=/unicode-range:([^;}]+)/.exec(f),u=/url\(([^)]+)\)/.exec(f);
+    if(!u||r&&!r[1].split(',').some(hit))return'';const d=await get(u[1]);return d?f.replace(u[1],d):''}))).join('\n')}
+  return out}
+ async function copy(node){const c=node.cloneNode(true),Q='input,textarea,select,canvas,img,image',A=[...node.querySelectorAll(Q)],B=[...c.querySelectorAll(Q)];
+  await Promise.all(A.map(async(o,i)=>{const n=B[i],t=o.localName;
+   if(t==='input'){if(/checkbox|radio/.test(o.type))n.toggleAttribute('checked',o.checked);else n.setAttribute('value',o.value)}
+   else if(t==='textarea')n.textContent=o.value;
+   else if(t==='select')[...n.options].forEach((x,j)=>x.toggleAttribute('selected',j===o.selectedIndex));
+   else if(t==='canvas'){const m=document.createElement('img');m.className=o.className;m.style.cssText=o.style.cssText;m.src=o.toDataURL();n.replaceWith(m)}
+   else{const u=t==='img'?o.currentSrc||o.src:o.href.baseVal;if(u&&!u.startsWith('data:'))n.setAttribute(t==='img'?'src':'href',await get(new URL(u,location.href).href))}}));
+  c.querySelectorAll('script').forEach(s=>s.remove());let top=c;
+  if(node.isConnected)for(let p=node.parentElement;p&&p!==document.documentElement;p=p.parentElement){const s=p.cloneNode(false);s.append(top);top=s}
+  else{top=document.createElement('body');top.append(c)}
+  if(top.localName==='body')top.removeAttribute('style');return top}
+ async function canvas(node,{w=794,h=0,css='',scale=2}={}){
+  const body=await copy(node),mine=[...document.querySelectorAll('style')].map(s=>s.textContent).join('\n').replace(/@media\s+print/g,'@media all').replace(/\(\s*prefers-color-scheme\s*:\s*dark\s*\)/g,'(max-width:1px)');
+  const st=await fonts(body.textContent+[...body.querySelectorAll('[value]')].map(x=>x.getAttribute('value')).join('')+'0123456789')+mine+'\n:root{color-scheme:light!important}*,*::before,*::after{animation:none!important;transition:none!important}html,body{overflow:visible!important}'+css;
+  const f=document.createElement('iframe');f.setAttribute('aria-hidden','true');f.tabIndex=-1;f.style.cssText=`position:fixed;left:-20000px;top:0;border:0;width:${w}px;height:${h||10}px`;document.body.append(f);
+  try{const d=f.contentDocument;d.open();d.write('<!DOCTYPE html><html lang="ko"><head><meta charset="utf-8"></head><body></body></html>');d.close();
+   const s=d.createElement('style');s.textContent=st;d.head.append(s);d.body.replaceWith(d.adoptNode(body));
+   await Promise.all([...d.images].map(i=>i.decode().catch(()=>{})));d.body.offsetHeight;if(d.fonts)await d.fonts.ready;
+   const H=h||Math.ceil(Math.max(d.documentElement.scrollHeight,d.body.scrollHeight)),k=Math.min(scale,Math.sqrt(16e6/(w*H)),16000/H);
+   const svg=`<svg xmlns="http://www.w3.org/2000/svg" width="${w}" height="${H}"><foreignObject x="0" y="0" width="${w}" height="${H}">${new XMLSerializer().serializeToString(d.documentElement)}</foreignObject></svg>`.replace(/[\x00-\x08\x0b\x0c\x0e-\x1f]/g,'');
+   const im=new Image();im.src='data:image/svg+xml;charset=utf-8,'+encodeURIComponent(svg);await im.decode();
+   const c=document.createElement('canvas');c.width=Math.round(w*k);c.height=Math.round(H*k);const g=c.getContext('2d');
+   /* 사파리는 첫 번에 그림과 글꼴이 빠질 수 있어 한 번 더 그린다 */
+   for(let i=0;i<(/^((?!chrome|android).)*safari/i.test(navigator.userAgent)?3:1);i++){if(i)await new Promise(r=>setTimeout(r,250));g.fillStyle='#fff';g.fillRect(0,0,c.width,c.height);g.drawImage(im,0,0,c.width,c.height)}
+   return c}finally{f.remove()}}
+ const blob=(c,t,q)=>new Promise((y,n)=>c.toBlob(b=>b?y(b):n(Error('그림 만들기')),t,q));
+ const clean=s=>s.replace(/[\\/:*?"<>|.\s]+/g,' ').trim().replace(/ /g,'_');
+ function down(b,file){const a=document.createElement('a');a.href=URL.createObjectURL(b);a.download=file;document.body.append(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(a.href),20000)}
+ async function png(node,file,o){down(await blob(await canvas(node,o),'image/png'),clean(file)+'.png')}
+ /* 여러 장을 PDF 한 파일로. make(i)가 i번째 장의 요소를 준다. 단위는 화면 px(96dpi) */
+ async function pdf(n,make,file,{w,h,step=()=>{},...o}){const E=new TextEncoder(),P=[],off=[];let len=0;const put=x=>{x=typeof x==='string'?E.encode(x):x;P.push(x);len+=x.length},obj=(i,...x)=>{off[i]=len;put(i+' 0 obj\n');x.forEach(put);put('\nendobj\n')};
+  const W=+(w*.75).toFixed(2),H=+(h*.75).toFixed(2);put('%PDF-1.4\n');obj(1,'<</Type/Catalog/Pages 2 0 R>>');obj(2,`<</Type/Pages/Count ${n}/Kids[${Array.from({length:n},(_,i)=>3+i*3+' 0 R').join(' ')}]>>`);
+  for(let i=0;i<n;i++){step(i+1,n);const c=await canvas(make(i),{w,h,...o}),j=new Uint8Array(await(await blob(c,'image/jpeg',.92)).arrayBuffer()),a=3+i*3,s=`q ${W} 0 0 ${H} 0 0 cm /I Do Q`;
+   obj(a,`<</Type/Page/Parent 2 0 R/MediaBox[0 0 ${W} ${H}]/Resources<</XObject<</I ${a+1} 0 R>>>>/Contents ${a+2} 0 R>>`);
+   obj(a+1,`<</Type/XObject/Subtype/Image/Width ${c.width}/Height ${c.height}/ColorSpace/DeviceRGB/BitsPerComponent 8/Filter/DCTDecode/Length ${j.length}>>stream\n`,j,'\nendstream');obj(a+2,`<</Length ${s.length}>>stream\n${s}\nendstream`)}
+  const x=len;put(`xref\n0 ${off.length}\n0000000000 65535 f \n${off.slice(1).map(v=>String(v).padStart(10,'0')+' 00000 n \n').join('')}trailer<</Size ${off.length}/Root 1 0 R>>\nstartxref\n${x}\n%%EOF`);
+  down(new Blob(P,{type:'application/pdf'}),clean(file)+'.pdf')}
+ let box;function say(t){if(!box){box=document.createElement('div');box.setAttribute('role','status');box.style.cssText='position:fixed;left:50%;bottom:24px;transform:translateX(-50%);z-index:99;background:#fff;color:#17713a;border:3px solid #17713a;border-radius:16px;padding:12px 20px;font:18px/1.5 Jua,"Malgun Gothic",sans-serif;width:max-content;max-width:88vw;text-align:center;word-break:keep-all'}
+  if(!box.isConnected)document.body.append(box);box.textContent=t;clearTimeout(say.t);if(!t.endsWith('…'))say.t=setTimeout(()=>box.remove(),7000)}
+ /* 단추를 누르면: 만드는 중 → 저장 → 안내 */
+ async function run(btn,job){if(btn?.disabled)return;if(btn)btn.disabled=true;say('만드는 중이에요…');
+  try{await job();say('저장했어요! 다운로드 폴더에서 찾을 수 있어요.')}catch(e){console.error(e);say('저장하지 못했어요. 잠시 뒤 다시 눌러 주세요.')}finally{if(btn)btn.disabled=false}}
+ const today=()=>{const d=new Date();return`${d.getFullYear()}년 ${d.getMonth()+1}월 ${d.getDate()}일`};
+ return{canvas,png,pdf,run,say,today}})();
+/*</SAVE-PAGE>*/
+/* 표·안내장을 그림으로 저장 (A4 폭) */
+const saveSheet=(btn,html,file)=>SavePage.run(btn,async()=>{const s=el('#sheet');s.innerHTML=html;try{await SavePage.png(s,file,{css:'body{padding:12mm}'})}finally{s.innerHTML=''}});
+/* 위임: on('click','이름',fn) → data-이름 이 있는 요소 */
+const on=(ev,name,fn)=>document.addEventListener(ev,e=>{const t=e.target.closest&&e.target.closest(`[data-${name}]`);if(t&&!t.disabled)fn(t.getAttribute('data-'+name),t,e)});
+el('.logo').addEventListener('click',e=>{e.preventDefault();window.goHome?goHome():scrollTo(0,0)});
+/* ---------- 그림으로 저장하기 ---------- */
+/* 구글 한글 글꼴은 글자 묶음별로 나뉘어 있어서 쓸 글자를 알려 줘야 불러온다. 인터넷이 없으면 기본 글꼴로 그린다 */
+const needFonts=t=>Promise.race([Promise.all(['Jua','"Gowun Dodum"'].map(f=>document.fonts.load('40px '+f,t).catch(()=>{}))),new Promise(r=>setTimeout(r,2500))]);
+const JUA='Jua,"Malgun Gothic",sans-serif',DODUM='"Gowun Dodum","Malgun Gothic",sans-serif';
+/* 칸보다 길면 글자를 줄여서 한 줄로 쓴다 */
+function put1(g,t,x,y,size,max,font=DODUM,color='#2b3350',align='center'){g.fillStyle=color;g.textAlign=align;g.textBaseline='middle';do{g.font=`${size}px ${font}`}while(g.measureText(t).width>max&&(size-=1)>12);g.fillText(t,x,y);return g.measureText(t).width}
+const imgOf=src=>new Promise((ok,no)=>{const i=new Image();i.onload=()=>ok(i);i.onerror=no;i.src=src});
+const cleanName=s=>s.replace(/[\\/:*?"<>|.\s]+/g,' ').trim();
+function saveCanvas(c,file){return new Promise(ok=>c.toBlob(b=>{const a=document.createElement('a');a.href=URL.createObjectURL(b);a.download=file.replace(/ /g,'_')+'.png';document.body.append(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(a.href),20000);ok()},'image/png'))}
+const SAVED='저장했어요! 다운로드 폴더에서 찾을 수 있어요. 태블릿에서 안 보이면 그림을 길게 눌러 저장해요.';
+
+</script>
+<script>
+/* 나만의 앨범 만들기: 노래 재료 → 음악 느낌 → 가사 → 표지 → 완성.
+   가사·표지 부탁말은 AI 창작 스튜디오의 kindOf·shape가 알아보는 말("똑같은 모양(제목:", "그림을 한 장 그려 주세요", "1:1")을 쓴다. 바꾸지 말 것.
+   노래는 학생이 만들지 않고 선생님이 Suno로 만든다. */
+const STEP=['노래 재료','음악 느낌','가사','앨범 표지','완성'];
+const O={
+ who:['친구들','가족','선생님','미래의 나','반려동물','힘든 하루를 보낸 사람'],
+ topic:['졸업과 헤어짐','우정','나의 꿈','여름 방학','고마운 마음','다시 도전하기','우리 동네','지구 지키기'],
+ genre:[['K-pop','bright K-pop'],['발라드','emotional ballad'],['힙합','playful hip-hop'],['록','pop rock'],['동요','cheerful children song'],['트로트','modern Korean trot'],['재즈','light swing jazz'],['잔잔한 로파이','mellow lo-fi pop']],
+ mood:[['신나는','upbeat and joyful'],['따뜻한','warm and gentle'],['희망찬','hopeful and uplifting'],['그리운','nostalgic'],['장난스러운','playful and funny'],['씩씩한','brave and energetic']],
+ tempo:[['느리게','slow tempo, 75 BPM'],['보통으로','mid-tempo, 100 BPM'],['빠르게','fast tempo, 130 BPM']],
+ voice:[['여자 목소리','clear female vocal'],['남자 목소리','warm male vocal'],['둘이 함께','male and female duet'],['어린이 합창','children choir']],
+ inst:[['피아노','piano'],['통기타','acoustic guitar'],['전자 기타','electric guitar'],['드럼','drums'],['바이올린','strings'],['신시사이저','synthesizer'],['우쿨렐레','ukulele'],['트럼펫','trumpet']],
+ art:['수채화','색연필 그림','3D 만화','종이 오리기','픽셀 그림','사진 같은 그림'],
+ color:['노을빛 주황과 분홍','맑은 하늘색과 흰색','싱그러운 초록과 노랑','포근한 연보라','무지개처럼 알록달록'],
+ by:[['ai','AI가 그렸어요'],['me','내가 그리거나 찍었어요']],
+ pos:[['top','위'],['mid','가운데'],['bot','아래']],
+ tc:[['#ffffff','흰색'],['#2b3350','남색'],['#ffe15a','노란색'],['#e8435b','빨간색']]
+};
+const PART=[['v1','1절','Verse 1',4],['ch','후렴','Chorus',4],['v2','2절','Verse 2',4],['end','마무리','Outro',2]];
+const D=load({step:0,who:'',topic:'',msg:'',scene:'',genre:'',mood:'',tempo:'',voice:'',inst:[],hook:'',title:'',v1:'',ch:'',v2:'',end:'',ai:null,main:'',art:'',color:'',cover:'',by:'ai',pos:'bot',tc:'#ffffff',artist:''});
+if(!Array.isArray(D.inst))D.inst=[];
+const keep=()=>store(D),val=k=>(D[k]||'').trim(),lines=s=>String(s||'').split('\n').map(x=>x.trim()).filter(Boolean);
+const en=(k,v)=>(O[k].find(x=>x[0]===v)||[])[1]||'';
+let song='';// 노래 파일은 저장하지 않는다
+const need={0:()=>!val('who')?'누구에게 들려줄지 골라요.':!val('topic')?'무엇에 대한 노래인지 정해요.':!val('msg')?'꼭 전하고 싶은 말을 써요.':'',
+ 1:()=>!D.genre?'노래 종류를 골라요.':!D.mood?'분위기를 골라요.':!D.tempo?'빠르기를 골라요.':!D.voice?'목소리를 골라요.':'',
+ 2:()=>!val('title')?'노래 제목을 써요.':!val('v1')?'1절을 써요.':!val('ch')?'후렴을 써요.':'',
+ 3:()=>D.cover?'':'표지 그림을 넣어요. 그림이 없어도 색 표지로 완성할 수 있어요.',4:()=>''};
+/* ---------- AI에게 보낼 글 ---------- */
+const lyricAsk=()=>['나는 노래 가사를 쓰는 학생이에요. 내가 정한 재료로 한국어 노래 가사를 써 주세요.','',
+ `- 들려줄 사람: ${val('who')}`,`- 노래 주제: ${val('topic')}`,`- 꼭 전할 말: ${val('msg')}`,val('scene')&&`- 떠오르는 장면: ${val('scene')}`,
+ (D.genre||D.mood)&&`- 음악 느낌: ${[D.mood,D.genre,D.tempo].filter(Boolean).join(', ')}`,val('hook')&&`- 후렴에 꼭 넣을 내 문장: "${val('hook')}"`,'',
+ '이렇게 써 주세요.','- 쉬운 낱말을 쓰고, 한 줄은 15자 안쪽으로 짧게 써요.','- 1절, 후렴, 2절은 4줄씩, 마무리는 2줄이에요.','- 후렴은 따라 부르기 쉽게 써요.','- 이미 있는 노래의 가사나 가수 이름은 쓰지 않아요.','- 사람 이름, 학교 이름은 넣지 않아요.','',
+ '설명은 빼고, 아래와 똑같은 모양(제목: 부터 마무리: 까지)으로만 답해 주세요.','제목: ','1절:','후렴:','2절:','마무리:'].filter(x=>x!==false&&x!=='' || x==='').join('\n');
+const fixAsk=t=>`방금 쓴 가사를 고쳐 주세요. ${t} 나머지는 그대로 두고, 앞의 답과 똑같은 모양(제목: 부터 마무리: 까지)으로만 답해 주세요.`;
+const FIX=[['더 쉬운 말로','어려운 낱말을 초등학생도 아는 쉬운 말로 바꿔 주세요.'],['더 짧게','한 줄을 10자 안쪽으로 줄여 주세요.'],['후렴을 신나게','후렴을 더 신나고 따라 부르기 쉽게 바꿔 주세요.'],['장면이 보이게','1절에 눈에 보이는 장면을 더 넣어 주세요.']];
+const coverAsk=()=>['음악 앨범 표지에 쓸 그림을 한 장 그려 주세요. 정사각형 1:1 비율이에요.','',
+ `- 노래 주제: ${val('topic')||'나의 노래'}`,`- 그림에 나올 것: ${val('main')||val('scene')||val('topic')||'노래에 어울리는 풍경'}`,`- 분위기: ${D.mood||'밝은'} 느낌`,`- 그림 스타일: ${D.art||'수채화'}`,`- 색깔: ${D.color||'밝고 따뜻한 색'}`,'',
+ `- 제목은 내가 나중에 넣을 거예요. ${({top:'위쪽',mid:'가운데',bot:'아래쪽'})[D.pos]}은 제목이 잘 보이게 단순하게 비워 주세요.`,'- 그림 속에 글자, 숫자, 로고를 넣지 마세요.','- 실제 가수나 유명한 캐릭터를 닮지 않게 해 주세요.'].join('\n');
+const styleEn=()=>[en('genre',D.genre),en('mood',D.mood),en('tempo',D.tempo),en('voice',D.voice),...D.inst.map(i=>en('inst',i)),'Korean lyrics','catchy chorus','clean ending'].filter(Boolean).join(', ');
+const lyricTag=()=>{const b=k=>lines(D[k]).join('\n'),p=[];const add=(t,k)=>b(k)&&p.push(`[${t}]\n${b(k)}`);add('Verse 1','v1');add('Chorus','ch');if(b('v2')){add('Verse 2','v2');add('Chorus','ch')}add('Outro','end');return p.join('\n\n')};
+const order=()=>[`[노래 신청서]`,`만든 사람(별명): ${val('artist')||'안 씀'}`,'','Title',val('title'),'','Style',styleEn(),'','Lyrics',lyricTag()].join('\n');
+/* ---------- AI 답을 칸에 나눠 넣기 ---------- */
+function parse(t){const out={},K={'제목':'title','1절':'v1','후렴':'ch','2절':'v2','마무리':'end'};let now='';
+ for(let l of t.replace(/\r/g,'').split('\n')){l=l.replace(/[*#`]/g,'').trim();const m=l.match(/^[\[(]?\s*(제목|1절|후렴|2절|마무리)\s*[\])]?\s*(?:[:：]\s*(.*))?$/);
+  if(m){now=K[m[1]];if(out[now]){now='';continue}out[now]=m[2]?[m[2]]:[];continue}
+  if(now&&l){if(now==='title'&&out.title.length)continue;out[now].push(l)}}
+ if(!out.v1?.length||!out.ch?.length)return null;
+ return Object.fromEntries(Object.values(K).map(k=>[k,(out[k]||[]).slice(0,k==='title'?1:8).join('\n').replace(k==='title'?/^["'“]|["'”]$/g:/$^/,'')]))}
+const mine=()=>{if(!D.ai)return 0;const a=new Set(PART.flatMap(([k])=>lines(D.ai[k])));return PART.flatMap(([k])=>lines(D[k])).filter(l=>!a.has(l)).length};
+const priv=()=>/01\d[- ]?\d{3,4}[- ]?\d{4}|[가-힣]{2,}(초등|중|고등)학교|\d\s?학년\s?\d{1,2}\s?반/.test([D.title,D.v1,D.ch,D.v2,D.end,D.msg,D.scene,D.main,D.hook,D.artist].join('\n'));
+/* ---------- 앨범 그림 (1400×1400) ---------- */
+const N=1400;let pic=null,picSrc='',seq=0;
+const wrap2=(g,t,max)=>{if(g.measureText(t).width<=max)return[t];const w=t.split(' ');let best=null;for(let i=1;i<w.length;i++){const a=w.slice(0,i).join(' '),b=w.slice(i).join(' '),m=Math.max(g.measureText(a).width,g.measureText(b).width);if(!best||m<best[0])best=[m,[a,b]]}return best?best[1]:[t]};
+const mk=()=>{const c=document.createElement('canvas');c.width=c.height=N;return[c,c.getContext('2d')]};
+async function front(){const t=val('title')||'노래 제목',who=val('artist');await needFonts(t+who+'AI와 함께 만든 앨범');
+ if(D.cover!==picSrc){picSrc=D.cover;pic=picSrc?await imgOf(picSrc).catch(()=>null):null}
+ const[c,g]=mk();
+ if(pic){const s=Math.min(pic.width,pic.height);g.drawImage(pic,(pic.width-s)/2,(pic.height-s)/2,s,s,0,0,N,N)}
+ else{const P={'노을빛 주황과 분홍':['#ffb27a','#ff8fae'],'맑은 하늘색과 흰색':['#8fd3ff','#e8f7ff'],'싱그러운 초록과 노랑':['#9be08a','#ffe88a'],'포근한 연보라':['#cdb4ff','#f3e4ff'],'무지개처럼 알록달록':['#ffd166','#7ad7f0']}[D.color]||['#ffc49b','#ffe3a8'],q=g.createLinearGradient(0,0,N,N);q.addColorStop(0,P[0]);q.addColorStop(1,P[1]);g.fillStyle=q;g.fillRect(0,0,N,N);
+  g.fillStyle='rgba(255,255,255,.4)';[[300,330,190],[1080,420,260],[640,900,330]].forEach(([x,y,r])=>{g.beginPath();g.arc(x,y,r,0,7);g.fill()});put1(g,'🎵',N/2,D.pos==='mid'?330:D.pos==='top'?900:520,300,600)}
+ let z=150;g.font=`${z}px ${JUA}`;let L=wrap2(g,t,N-180);while(z>54&&L.some(x=>g.measureText(x).width>N-180)){z-=4;g.font=`${z}px ${JUA}`;L=wrap2(g,t,N-180)}
+ const h=L.length*z*1.12+(who?90:0),y0=D.pos==='top'?100:D.pos==='mid'?(N-h)/2:N-h-110,dark=D.tc==='#2b3350';
+ g.textAlign='center';g.textBaseline='middle';g.lineJoin='round';
+ const txt=(s,x,y,f)=>{g.font=f;g.lineWidth=parseFloat(f)*.1;g.strokeStyle=dark||D.tc==='#e8435b'?'#fff':'#2b3350';g.strokeText(s,x,y,N-140);g.fillStyle=D.tc;g.fillText(s,x,y,N-140)};
+ L.forEach((x,i)=>txt(x,N/2,y0+z*.56+i*z*1.12,`${z}px ${JUA}`));if(who)txt(who,N/2,y0+L.length*z*1.12+48,`62px ${JUA}`);
+ return c}
+async function back(){const[c,g]=mk(),t=val('title')||'노래 제목',cr=['작사 '+(val('artist')||'나')+(D.ai?' (AI 도움)':''),'표지 '+(!D.cover?'색 표지':D.by==='me'?(val('artist')||'나'):'AI로 만든 그림'),'노래 AI로 만든 음악'].join('  ·  ');
+ const secs=PART.filter(([k])=>lines(D[k]).length).map(([k,n])=>({n,l:lines(D[k])}));await needFonts(t+cr+secs.flatMap(s=>[s.n,...s.l]).join('')+[D.genre,D.mood,D.tempo].join(''));
+ g.fillStyle='#ffe8dc';g.fillRect(0,0,N,N);g.fillStyle='#fff';g.beginPath();g.roundRect(50,50,N-100,N-100,40);g.fill();
+ put1(g,t,N/2,150,88,N-220,JUA,'#b23c17');put1(g,[D.mood,D.genre,D.tempo].filter(Boolean).join(' · '),N/2,235,42,N-220,DODUM,'#596381');
+ const col=[[],[]],size=s=>s.l.length+2;let half=secs.reduce((a,s)=>a+size(s),0)/2,sum=0;secs.forEach(s=>{col[sum<half?0:1].push(s);sum+=size(s)});
+ const rows=Math.max(1,...col.map(k=>k.reduce((a,s)=>a+size(s),0))),lh=Math.min(66,900/rows);
+ col.forEach((k,i)=>{let y=330;const x=col[1].length?110+i*620:N/2-280;k.forEach(s=>{put1(g,s.n,x,y,lh*.66,560,JUA,'#b23c17','left');y+=lh;s.l.forEach(l=>{put1(g,l,x,y,lh*.62,560,DODUM,'#2b3350','left');y+=lh});y+=lh})});
+ put1(g,cr,N/2,1290,36,N-200,DODUM,'#596381');return c}
+async function paint(){const me=++seq,c=await front();if(me!==seq)return;const i=el('#pv');if(i){i.src=c.toDataURL('image/jpeg',.85);i.alt=`앨범 표지 미리보기. 제목 ${val('title')||'아직 없음'}`}
+ const b=el('#pb');if(b){const k=await back();if(me===seq&&b.isConnected)b.src=k.toDataURL('image/png')}}
+/* ---------- 화면 ---------- */
+const nm=x=>Array.isArray(x)?x[0]:x;
+const pickC=(k,own)=>{const l=O[k].map(nm);return chips('c',l.map(v=>[k+'|'+v,v]),k+'|'+D[k])+(own?`<input type="text" class="wide" maxlength="40" data-t="${k}" data-own="1" value="${esc(l.includes(D[k])?'':D[k])}" placeholder="${own}" aria-label="${own}">`:'')};
+const pickV=k=>chips('c',O[k].map(([v,t])=>[k+'|'+v,t]),k+'|'+D[k]);
+const line=(k,label,ph,max=60)=>`<label class="f full"><span>${label}</span><input type="text" class="wide" maxlength="${max}" data-t="${k}" value="${esc(D[k])}" placeholder="${ph}"></label>`;
+const copyBox=(id,label,text,rows=9)=>`<div class="copy"><textarea id="${id}" rows="${rows}" readonly aria-label="${label}">${esc(text)}</textarea><button class="btn go" data-copy="${id}">📋 ${label} 복사하기</button></div>`;
+const sec=(t,b,h='')=>`<section class="sec"><h2>${t}</h2>${h?`<p class="mut">${h}</p>`:''}${b}</section>`;
+const V=[
+()=>sec('누구에게 들려줄까요?',pickC('who','직접 쓰기: 들려줄 사람'))+sec('무엇에 대한 노래인가요?',pickC('topic','직접 쓰기: 노래 주제'))+sec('노래에 담을 이야기',line('msg','꼭 전하고 싶은 말','예: 헤어져도 우리는 계속 친구야')+line('scene','떠오르는 장면 (안 써도 돼요)','예: 해 질 무렵 텅 빈 운동장, 나란히 걷는 그림자'),'AI에게 묻기 전에 내 생각부터 써요. 진짜 이름과 학교 이름은 쓰지 않아요.'),
+()=>sec('노래 종류',pickC('genre'))+sec('분위기',pickC('mood'))+sec('빠르기',pickC('tempo')+'<div class="row"><button class="btn" data-act="beat">🥁 빠르기 들어 보기</button></div>')+sec('목소리',pickC('voice'))+sec('악기',`<div class="tabs" role="group">${O.inst.map(([v])=>`<button type="button" class="chip" data-i="${v}" aria-pressed="${D.inst.includes(v)}">${v}</button>`).join('')}</div><p class="mut" id="im" aria-live="polite">세 개까지 골라요. 적게 고를수록 느낌이 또렷해요.</p>`),
+()=>sec('1. 후렴 한 문장은 내가 써요',line('hook','노래에서 가장 기억에 남을 말','예: 내일도 우리는 같은 하늘 아래',40))
+ +sec('2. AI에게 가사를 부탁해요',`<p>복사해서 AI 창작 스튜디오의 <b>답변만 받기</b>에 붙여 넣어요. AI 없이 3번에 바로 써도 돼요.</p>${copyBox('ask','가사 부탁말',lyricAsk())}
+ <label class="f full"><span>AI가 쓴 가사 붙여 넣기</span><textarea id="paste" rows="4" placeholder="제목: …&#10;1절: …"></textarea></label><div class="row"><button class="btn go" data-act="paste">⬇️ 아래 칸에 나눠 넣기</button></div><p id="pm" aria-live="polite"></p>
+ <details><summary>가사가 마음에 안 들면</summary><p>누르면 고쳐 달라는 말이 복사돼요. 스튜디오의 같은 칸에 이어서 보내요.</p><div class="tabs">${FIX.map(([t],i)=>`<button type="button" class="chip" data-fix="${i}">${t}</button>`).join('')}</div></details>`)
+ +sec('3. 내 말로 고쳐요',line('title','노래 제목','예: 같은 하늘 아래',24)+PART.map(([k,n,,r])=>`<label class="f full"><span>${n}</span><textarea rows="${r}" maxlength="240" data-t="${k}" placeholder="${k==='end'?'안 써도 돼요':'한 줄에 한 마디씩 써요'}">${esc(D[k])}</textarea></label>`).join('')+'<p id="mine" class="say ok" aria-live="polite" hidden></p>','소리 내어 읽어 보고, 숨이 차는 줄은 짧게 줄여요.'),
+()=>sec('1. 표지 그림을 정해요',line('main','그림에 나올 것','예: 노을 진 운동장에 나란히 놓인 운동화 두 켤레')+'<h3>그림 스타일</h3>'+pickC('art')+'<h3>색깔</h3>'+pickC('color')+'<h3>제목 자리</h3>'+pickV('pos'))
+ +sec('2. AI에게 그림을 부탁해요',`<p>복사해서 AI 창작 스튜디오의 <b>그림만 만들기</b>에 붙여 넣어요.</p>${copyBox('ask','그림 부탁말',coverAsk())}`)
+ +sec('3. 받은 그림을 넣어요',`<div class="row"><label class="btn go file">🖼️ 그림 고르기<input type="file" accept="image/*" data-file="cover"></label><button class="btn" data-act="nopic" ${D.cover?'':'hidden'}>그림 빼기</button></div><p id="pm" aria-live="polite"></p><h3>누가 그렸나요?</h3>${pickV('by')}<h3>제목 색깔</h3>${pickV('tc')}`,'그림이 없으면 고른 색으로 표지를 만들어요.'),
+()=>{const miss=[0,1,2].filter(i=>need[i]());return (miss.length?`<div class="say no">아직 덜 정한 곳이 있어요. ${miss.map(i=>`<button class="btn" data-go="${i}">${i+1}. ${STEP[i]}</button>`).join(' ')}</div>`:'')
+ +(priv()?'<p class="say no">학교 이름이나 전화번호, 학년과 반이 들어 있는 것 같아요. 지우고 별명으로 바꿔요.</p>':'')
+ +sec('1. 노래 신청서를 내요',`<p>노래는 선생님이 AI로 만들어 줘요. 신청서를 복사해서 선생님이 알려 준 곳에 올려요.</p>${copyBox('ord','노래 신청서',order(),12)}
+ <details><summary>선생님용: Suno 칸마다 복사하기</summary><div class="stack"><div class="copy"><textarea id="s1" rows="1" readonly aria-label="Title">${esc(val('title'))}</textarea><button class="btn" data-copy="s1">Title 복사</button></div><div class="copy"><textarea id="s2" rows="3" readonly aria-label="Style">${esc(styleEn())}</textarea><button class="btn" data-copy="s2">Style 복사</button></div><div class="copy"><textarea id="s3" rows="7" readonly aria-label="Lyrics">${esc(lyricTag())}</textarea><button class="btn" data-copy="s3">Lyrics 복사</button></div></div></details>`)
+ +sec('2. 앨범을 저장해요',line('artist','가수 이름 (별명으로 써요)','예: 노을소년단',14)+`<img id="pb" class="back" alt="앨범 뒷면 미리보기: 가사와 만든 사람"><div class="row"><button class="btn go big" data-act="save1">💾 앞면 저장하기</button><button class="btn go big" data-act="save2">💾 뒷면(가사) 저장하기</button></div><p id="pm" aria-live="polite"></p>`)
+ +sec('3. 노래를 들어요',`<p>선생님이 준 링크로 듣거나, 노래 파일이 있으면 여기에서 내 표지를 보며 들어요.</p><div class="row"><label class="btn file">🎧 노래 파일 고르기<input type="file" accept="audio/*,.mp3,.m4a,.wav" data-file="song"></label></div>${song?`<audio controls src="${song}"></audio>`:''}
+ <ul class="dots"><li>내가 전하고 싶은 말이 잘 들리나요?</li><li>음악 느낌이 가사와 어울리나요?</li><li>한 가지만 바꾼다면 무엇을 바꿀까요?</li></ul>`)}
+];
+const GUIDE=()=>`<div class="stack guide"><div><h1>선생님 안내</h1><p class="lead">학생은 이야기, 음악 느낌, 가사, 표지를 정하고 노래 신청서를 냅니다. 노래는 선생님이 Suno로 만듭니다.</p></div>
+<section class="soft"><h2>수업 순서 (2차시)</h2><ol><li><b>1차시 앞부분</b> 노래 재료와 음악 느낌을 고릅니다. (15분)</li><li><b>1차시 뒷부분</b> AI에게 가사를 받아 내 말로 고치고 신청서를 냅니다. (25분)</li><li><b>쉬는 사이</b> 선생님이 신청서로 노래를 만듭니다. 반 전체가 어려우면 모둠마다 한 곡으로 합니다.</li><li><b>2차시</b> 표지를 만들고, 노래를 함께 듣고, 앨범을 저장해 소개합니다. (40분)</li></ol></section>
+<section class="soft"><h2>Suno를 쓰기 전에</h2><p class="mut">2026년 12월 30일에 Suno 약관과 공지에서 확인한 내용입니다. 수업 전에 다시 확인해 주세요.</p><ul class="dots"><li>만 13세 미만은 쓸 수 없고, 18세 미만은 보호자의 동의가 있어야 합니다. 그래서 학생은 Suno에 가입하거나 들어가지 않습니다.</li><li>무료로 쓰려고 계정을 여러 개 만드는 것은 약관에서 금지합니다.</li><li>내려받기에는 제한이 있습니다. Pro는 한 달에 20곡, Premier는 60곡입니다. 2026년 9월 3일 뒤에 가입한 무료 계정은 내려받기가 가끔씩만 주어집니다. 곡 공유 링크로 들으면 내려받지 않아도 됩니다.</li><li>유료 계정으로 내려받은 곡만 상업적으로 쓸 수 있습니다. 무료로 만든 곡은 수업에서 듣는 데만 써 주세요.</li><li>수업에서 쓰는 것을 따로 정한 내용은 약관에서 찾지 못했습니다.</li></ul></section>
+<section class="soft"><h2>노래 만들기</h2><ol><li>Suno에서 가사를 직접 넣는 상세 입력 화면을 엽니다.</li><li>신청서의 Title, Style, Lyrics를 같은 이름의 칸에 붙여 넣습니다.</li><li>학생에게 들려주기 전에 먼저 들어 봅니다. 가사가 잘못 들리면 그 낱말을 쉬운 말로 바꿉니다.</li></ol></section>
+<section class="soft"><h2>학생과 지킬 약속</h2><ul class="dots"><li>진짜 이름, 학교, 전화번호는 쓰지 않습니다.</li><li>실제 가수 이름이나 이미 있는 가사를 넣지 않습니다.</li><li>작품을 보여 줄 때 AI와 함께 만들었다고 알립니다. 앨범 뒷면에도 적혀 있습니다.</li></ul></section>
+<div class="row"><button class="btn go" data-go="${D.step}">← 앨범 만들기로 돌아가기</button></div></div>`;
+let guide=false;
+function show(top){guide=false;bar();app.innerHTML=`${D.step?'':'<div class="hero"><h1>내 이야기로 노래와 앨범을 만들어요</h1><p class="lead">노래 재료를 정하고, AI와 가사를 쓰고, 표지를 꾸며서 나만의 앨범을 완성해요.</p></div>'}
+<nav class="steps" aria-label="단계">${STEP.map((t,i)=>`<button data-go="${i}" ${i===D.step?'aria-current="step"':''}><i>${i<4&&!need[i]()?'✔':i+1}</i>${t}</button>`).join('')}</nav>
+<div class="lay"><div class="stack main">${V[D.step]()}<div class="row end">${D.step?`<button class="btn" data-go="${D.step-1}">← 이전</button>`:''}${D.step<4?`<button class="btn go big" data-act="next">다음 →</button>`:'<button class="btn" data-act="reset">처음부터 새로 만들기</button>'}</div><p id="nm" class="say no" aria-live="polite" hidden></p></div>
+<aside><img id="pv" alt=""><p class="mut" id="tag"></p></aside></div>`;tag();paint();if(top)scrollTo(0,0)}
+const bar=()=>{el('#bar').innerHTML=guide?'':'<button class="btn" data-act="guide">선생님 안내</button>'};
+const tag=()=>{const t=el('#tag');if(t)t.textContent=[D.mood,D.genre,D.tempo,D.voice,...D.inst].filter(Boolean).join(' · ')||'고르는 대로 앨범이 바뀌어요';const m=el('#mine');if(m){const n=mine();m.hidden=!D.ai;m.className='say '+(n?'ok':'no');m.textContent=n?`내가 고친 줄: ${n}줄. 이제 내 가사예요!`:'아직 AI가 쓴 그대로예요. 한 줄이라도 내 말로 바꿔 봐요.'}};
+function sync(){keep();const a=el('#ask');if(a)a.value=D.step===2?lyricAsk():coverAsk();const set=(i,v)=>{const x=el(i);if(x)x.value=v};set('#ord',order());set('#s1',val('title'));tag();paint();const n=el('#nm');if(n)n.hidden=true}
+const msg=(t,ok)=>{const p=el('#pm');if(p){p.className='say '+(ok?'ok':'no');p.textContent=t}};
+on('click','go',v=>{D.step=+v;keep();show(true)});
+on('click','c',v=>{const i=v.indexOf('|'),k=v.slice(0,i),x=v.slice(i+1);D[k]=D[k]===x&&!['pos','tc','by'].includes(k)?'':x;els(`[data-c^="${k}|"]`).forEach(b=>b.setAttribute('aria-pressed',b.dataset.c===k+'|'+D[k]));const own=el(`[data-own][data-t="${k}"]`);if(own)own.value='';sync()});
+on('click','i',(v,b)=>{const j=D.inst.indexOf(v);if(j>=0)D.inst.splice(j,1);else if(D.inst.length<3)D.inst.push(v);else{el('#im').textContent='세 개를 모두 골랐어요. 하나를 다시 눌러 빼고 골라요.';return}b.setAttribute('aria-pressed',D.inst.includes(v));el('#im').textContent=`${D.inst.length}개 골랐어요. 세 개까지 고를 수 있어요.`;sync()});
+on('input','t',(k,t)=>{D[k]=t.value;if(t.dataset.own)els(`[data-c^="${k}|"]`).forEach(b=>b.setAttribute('aria-pressed',b.dataset.c===k+'|'+D[k]));sync()});
+async function copy(text,b,box){let ok=true;try{await navigator.clipboard.writeText(text)}catch(e){if(box){box.focus();box.select()}try{ok=!!box&&document.execCommand('copy')}catch(x){ok=false}}
+ const o=b.dataset.o??=b.textContent;b.textContent=ok?'✅ 복사했어요':'글을 골라 두었어요. Ctrl+C를 눌러요';clearTimeout(b.tm);b.tm=setTimeout(()=>b.textContent=o,2500)}
+on('click','copy',(id,b)=>{const t=el('#'+id);copy(t.value,b,t)});on('click','fix',(i,b)=>copy(fixAsk(FIX[i][1]),b));
+on('change','file',async(k,t)=>{const f=t.files[0];if(!f)return;t.value='';
+ if(k==='song'){if(song)URL.revokeObjectURL(song);song=URL.createObjectURL(f);show();el('audio').scrollIntoView({block:'center'});return}
+ const u=URL.createObjectURL(f);try{const i=await imgOf(u),s=Math.min(i.width,i.height),c=document.createElement('canvas');c.width=c.height=Math.min(1200,s);c.getContext('2d').drawImage(i,(i.width-s)/2,(i.height-s)/2,s,s,0,0,c.width,c.height);D.cover=c.toDataURL('image/jpeg',.88);sync();el('[data-act=nopic]').hidden=false;msg('표지에 넣었어요. 제목이 잘 보이는지 확인해요.',true)}
+ catch(e){msg('이 그림은 열 수 없어요. PNG나 JPG 그림을 골라요.')}finally{URL.revokeObjectURL(u)}});
+let armed=0;
+const ACT={
+ next(){const w=need[D.step]();if(w&&D.step!==3){const n=el('#nm');n.hidden=false;n.textContent=w;return}D.step++;keep();show(true)},
+ guide(){guide=true;bar();app.innerHTML=GUIDE();scrollTo(0,0)},
+ paste(){const p=parse(el('#paste').value);if(!p)return msg('1절과 후렴을 찾지 못했어요. "1절:"과 "후렴:"이 들어 있는 답을 모두 복사해요.');if(PART.some(([k])=>val(k))&&!armed){armed=1;setTimeout(()=>armed=0,5000);return msg('아래에 쓴 가사가 새 가사로 바뀌어요. 괜찮으면 한 번 더 눌러요.')}
+  armed=0;Object.assign(D,p);D.ai=p;keep();show();msg('나눠 넣었어요. 이제 내 말로 고쳐요.',true)},
+ beat(){const b=+(en('tempo',D.tempo).match(/(\d+) BPM/)||[])[1];if(!b){el('#im').textContent='';const n=el('#nm');n.hidden=false;n.textContent='빠르기를 먼저 골라요.';return}for(let i=0;i<8;i++)tone(i%4?330:523,.12,i*60/b)},
+ nopic(){D.cover='';sync();show()},
+ async save1(){await saveCanvas(await front(),cleanName(`${val('title')||'나의 앨범'} 앞면`));msg(SAVED,true);cheer();confetti()},
+ async save2(){await saveCanvas(await back(),cleanName(`${val('title')||'나의 앨범'} 뒷면`));msg(SAVED,true);cheer()},
+ reset(b){if(!b.dataset.a){b.dataset.a=1;b.textContent='모두 지워져요. 한 번 더 눌러요';setTimeout(()=>{if(b.isConnected){delete b.dataset.a;b.textContent='처음부터 새로 만들기'}},4000);return}localStorage.removeItem(SKEY);location.reload()}};
+on('click','act',(a,b)=>ACT[a](b));
+window.goHome=()=>{D.step=0;keep();show(true)};
+show();
+function checkAll(){const bad=[],old=JSON.stringify(D);
+ for(const k of ['genre','mood','tempo','voice','inst'])for(const[a,b]of O[k])if(!/^[\w ,-]+$/.test(b))bad.push('영어 없음 '+a);
+ const p=parse('**제목:** "같은 하늘"\n1절:\n가\n나\n\n[후렴]\n다\n라\n2절: 마\n바\n후렴:\n다\n마무리:\n사');if(!p||p.title!=='같은 하늘'||p.v1!=='가\n나'||p.ch!=='다\n라'||p.v2!=='마\n바'||p.end!=='사')bad.push('가사 나누기 '+JSON.stringify(p));
+ if(parse('안녕하세요'))bad.push('가사 아닌 글');
+ Object.assign(D,p,{genre:'K-pop',mood:'신나는',tempo:'빠르게',voice:'둘이 함께',inst:['피아노'],ai:p});if(mine())bad.push('고친 줄');D.v1='가\n새 줄';if(mine()!==1)bad.push('고친 줄 1');
+ if((lyricTag().match(/\[Chorus\]/g)||[]).length!==2)bad.push('후렴 두 번');if(!/130 BPM/.test(styleEn()))bad.push('스타일');
+ if(!lyricAsk().includes('똑같은 모양(제목:')||!/그림을 한 장 그려 주세요/.test(coverAsk())||!/ 1:1 /.test(coverAsk()))bad.push('스튜디오가 알아보는 말');
+ D.v1='한빛초등학교';if(!priv())bad.push('개인정보');for(const k in D)delete D[k];Object.assign(D,JSON.parse(old));return bad}
+
+</script>
+</body>
+</html>

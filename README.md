@@ -32,6 +32,7 @@
 | 음악 | `music-lab/` | 뮤직랩 작곡 교실 |
 | 음악 | `music-art/` | 소리 미술관 |
 | 음악 | `music-bach/` | 바흐와 AI 음악실 |
+| 음악 | `album-maker/` | 나만의 앨범 만들기 |
 | 드론 | `drone-practice/` | 드론 조종기 연습장 |
 | 드론 | `drone-coding/` | 드론 블록 코딩 시뮬레이터 |
 | 드론 | `drone-mission/` | 드론 출동 미션 |
