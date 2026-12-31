@@ -4,7 +4,7 @@
 <meta charset="utf-8"><!--guard--><meta name="robots" content="noarchive,noimageindex,noai,noimageai"><meta name="tdm-reservation" content="1"><style>html{-webkit-user-select:none;user-select:none;-webkit-touch-callout:none}input,textarea,[contenteditable],[data-copy],[data-copy] *{-webkit-user-select:text;user-select:text}img{-webkit-user-drag:none}@media print{html{-webkit-user-select:auto;user-select:auto}}</style><script>(()=>{const el=t=>t&&t.nodeType===3?t.parentElement:t,free=t=>{t=el(t);return!!(t&&t.closest&&t.closest('input,textarea,select,[contenteditable]:not([contenteditable="false"]),[data-copy]'))},made=t=>t&&t.closest&&(t.closest('video,audio,canvas')||t.tagName==='IMG'&&/^blob:/.test(t.src));const cb=navigator.clipboard;if(cb&&cb.writeText){const w=cb.writeText.bind(cb);cb.writeText=t=>w(t).catch(e=>{document.documentElement.dataset.copy='';throw e})}addEventListener('contextmenu',e=>{if(!free(e.target)&&!made(e.target))e.preventDefault()});for(const n of['copy','cut'])addEventListener(n,e=>{if(!free(e.target)&&!free(document.activeElement))e.preventDefault()});addEventListener('dragstart',e=>{const t=el(e.target);if(t&&/^(IMG|A)$/.test(t.tagName)&&!t.closest('[draggable="true"]'))e.preventDefault()});addEventListener('keydown',e=>{if(!(e.ctrlKey||e.metaKey)||e.altKey)return;const c=e.code;if(c==='KeyU'||c==='KeyS'||c==='KeyP'||c==='KeyA'&&!free(e.target))e.preventDefault()})})()</script><!--/guard-->
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>AI와 바이브코딩: 나만의 비서 만들기</title>
-<meta name="description" content="내 불편함을 찾고 비서의 성격, 기능, 규칙을 직접 정해 프롬프트를 완성하는 중학생 바이브코딩 수업 도구">
+<meta name="description" content="내가 원하는 비서를 떠올리고 비서의 성격, 기능, 규칙을 직접 정해 프롬프트를 완성하는 중학생 바이브코딩 수업 도구">
 <link rel="manifest" href="app.webmanifest"><link rel="icon" href="icon-192.png"><link rel="apple-touch-icon" href="icon-192.png"><meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-title" content="내 비서"><meta name="theme-color" content="#e6f6ec">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -262,7 +262,7 @@ const F=[HW,
  {id:'menu',n:'메뉴 뽑기',d:'고민될 때 하나를 골라 줘요.',s:'고를 것을 여러 개 적어 두면 그중 하나를 무작위로 뽑아 주기',r:[['me1','방금 나온 것이 또 나와도 될까? 뽑고 나서 뭐라고 할까?','무작위로 뽑으면 같은 것이 연달아 나올 수도 있어요.','하나를 뽑음','뽑기 규칙은']]},
  {id:'mood',n:'기분 응원',d:'오늘 기분에 맞춰 말해 줘요.',s:'오늘 기분을 고르면 기분에 맞는 말을 해 주고 날짜별로 기록하기',r:[['md1','속상하다고 하면 비서가 뭐라고 할까?','힘내라는 말이 늘 도움이 될까요? 내가 듣고 싶은 말을 써요.','속상한 날','속상한 기분을 고르면']]},
  {id:'own',n:'내가 생각한 기능',d:'목록에 없는 기능을 직접 정해요.',s:'',r:[['ow1','이 기능은 언제, 어떻게 움직여야 할까?','무엇을 누르면 무엇이 나오는지 차례대로 써요.','내 기능을 씀','이 기능의 규칙은']]}];
-const blank=()=>({step:0,p:[''],main:0,wish:'',name:'',shape:0,color:0,tone:'',char:'',hello:'',voice:false,f:[],own:'',r:{},cif:'',cthen:'',edit:{},chk:{},lay:[],mypart:'',first:'',why:'',mood:'',m:null,fix:'',mode:{},more:{},wname:'',vers:[],vn:0,played:0,met:0,chg:0,on:0,got:0,look:{...LOOK},pl2:1,wa:'',wn:'',wd:'',wx:'',plan:'',plans:[],pk:[],pkw:'',give:'file',wk:'fix',adds:[],fixs:[],lk:'',wp:'',wt:'',wg:'',wf:0,free:'',loc:0,redo:0,re:['',''],wkn:0,fx:{k:1,font:0,bg:0},log:[],fixN:0,learn:'',cmp:-1,err:'',code:'',diff:'',proud:''});
+const blank=()=>({step:0,main:0,name:'',shape:0,color:0,tone:'',char:'',hello:'',voice:false,f:[],own:'',r:{},cif:'',cthen:'',edit:{},chk:{},lay:[],mypart:'',first:'',why:'',mood:'',m:null,fix:'',mode:{},more:{},wname:'',vers:[],vn:0,played:0,met:0,chg:0,on:0,got:0,look:{...LOOK},pl2:1,wa:'',wn:'',wd:'',wx:'',plan:'',plans:[],pk:[],pkw:'',give:'file',wk:'fix',adds:[],fixs:[],lk:'',wp:'',wt:'',wg:'',wf:0,free:'',loc:0,redo:0,re:['',''],wkn:0,fx:{k:1,font:0,bg:0},log:[],fixN:0,learn:'',cmp:-1,err:'',code:'',diff:'',proud:''});
 let S=blank();try{const o=JSON.parse(localStorage.getItem(KEY));if(o&&!o.pl2&&o.step>0)o.step++;if(o){S={...S,...o,pl2:1,look:{...LOOK,...o.look}};if(o.ad?.id>=0&&!o.adds)S.adds=[o.ad];if(o.bug>=0&&!o.fixs)S.fixs=[{id:o.bug,a:o.b||['','','']}];if(o.pt!==undefined&&typeof o.edit?.[2]==='string'&&o.edit[2].trim()&&!S.free)S.free=o.edit[2];for(const k of['ad','bug','b','pt','like','ask'])delete S[k]}}catch{}
 if(!(S.step>=0&&S.step<STEPS.length))S.step=STEPS.length-1;
 /* 자리가 모자라면 오래된 버전부터 지우고 다시 저장한다 */
@@ -337,7 +337,7 @@ function prompt(i){
  if(i===0)return`중학생이 쓰는 개인 비서 웹페이지를 만들어 줘. 지금은 첫 화면만 만들고, 기능은 다음에 추가할 거야.
 
 [누가, 왜 쓰나]
-${li(['쓰는 사람: 중학생인 나',t(S.p[0])&&'내 불편함: '+t(S.p[0]),t(S.wa)&&'내가 원하는 비서: '+t(S.wa),t(S.wn)&&'가장 필요한 때: '+t(S.wn),t(S.wish)&&'바라는 모습: '+t(S.wish),t(S.wx)&&'이렇게 되면 싫어: '+t(S.wx)])}
+${li(['쓰는 사람: 중학생인 나',t(S.wa)&&'내가 원하는 비서: '+t(S.wa),t(S.wd)&&'꼭 해 줬으면 하는 일(기능은 다음에 추가할 거야): '+t(S.wd),t(S.wn)&&'가장 필요한 때: '+t(S.wn),t(S.wx)&&'이렇게 되면 싫어: '+t(S.wx)])}
 
 [비서]
 ${li(['이름: '+nm(),'생김새: '+lookTxt()+' (아래 [비서 그림] 그대로)','버튼과 테두리 색: '+COLORS[S.color][0]+' ('+col()+')',t(S.char)&&'성격: '+t(S.char),t(S.tone)&&'말투: '+t(S.tone),t(S.hello)&&'첫인사: "'+t(S.hello)+'"',S.voice&&'"듣기" 버튼을 누르면 브라우저 음성 기능으로 말풍선 읽어 주기'])}
@@ -371,7 +371,7 @@ ${OUT()}
 
 const CH=[['내가 정한 자리에 부품이 있어요','말투가 내가 정한 것과 같아요','창을 좁게 줄여도 글자가 안 잘려요'],['기능이 내 규칙대로 움직여요','파일로 저장해 껐다 켜도 기록이 남아 있어요','빈칸이나 이상한 값을 넣어도 괜찮아요']];
 function missing(i){const m=[];
- if(i===0){if(!t(S.p[0]))m.push(['내 불편함',2]);if(!t(S.name))m.push(['비서 이름',2]);if(!t(S.tone))m.push(['말투',2]);if(S.lay.length<3)m.push(['화면 구성',3])}
+ if(i===0){if(!t(S.wa))m.push(['어떤 비서가 있으면 좋은지',1]);if(!t(S.name))m.push(['비서 이름',2]);if(!t(S.tone))m.push(['말투',2]);if(S.lay.length<3)m.push(['화면 구성',3])}
  if(i===1){if(!feats().length&&!t(S.more[1]))m.push(['추가할 기능',5]);if(S.f.includes('own')&&!t(S.own))m.push(['내 기능 설명',5]);if(rules().some(o=>!t(S.r[o.r[0]])))m.push(['기능 규칙',5])}
  return m}
 const TERMS=[['HTML','웹페이지의 뼈대를 만드는 글. 비서 파일 이름이 index.html인 까닭이에요.'],['CSS','색, 크기, 자리처럼 모양을 꾸미는 글이에요.'],['자바스크립트','버튼을 누르면 움직이게 하는 코드예요.'],['localStorage','브라우저 안의 작은 서랍. 껐다 켜도 기록이 남아요.'],['SVG','코드로 그리는 그림이에요. 그림 파일이 없어도 돼요.'],['라이브러리','남이 만들어 둔 코드 묶음이에요. 없어도 되니 빼 달라고 해요.'],['API 키','유료 서비스를 여는 비밀 열쇠예요. 파일에 넣으면 남이 볼 수 있어요.']];
@@ -414,7 +414,7 @@ const runner=i=>`<div id="runbox">${loader()}<p id="cmsg" role="status"></p><but
  <div class="after"><h3 style="margin-top:22px">내가 정한 대로 됐는지 확인해요</h3>${CH[i].map((c,j)=>`<label class="chk"><input type="checkbox" data-c="${i}-${j}" ${S.chk[i+'-'+j]?'checked':''}><span>${c}</span></label>`).join('')}<p class="mut">미리보기에서는 기록이 저장되지 않아요. 껐다 켜기 시험은 다운로드한 index.html을 두 번 눌러 열고 해 보세요.</p><p>안 되는 것이 있으면 <button class="opt" data-go="8">9단계에서 고치기</button></p></div>
  <div class="vers" id="vers" hidden></div></div>`;
 /* ── 바이브코딩 기술 ── [이름, 설명, 나오는 단계, 해냈는지] 인증서에는 실제로 해낸 것만 들어간다 */
-const SKILLS=[['무엇을 만들지 정하기','내 불편함에서 시작해 모습과 화면을 스스로 정해요.',[1,2,3],()=>!todo(2).length&&S.lay.length>2],
+const SKILLS=[['무엇을 만들지 정하기','내가 원하는 비서에서 시작해 모습과 화면을 스스로 정해요.',[1,2,3],()=>!todo(2).length&&S.lay.length>2],
  ['자세히 부탁하기','원하는 것을 AI가 알아듣게 프롬프트로 설명해요.',[4],()=>S.log.length>0],
  ['규칙으로 생각하기','"만약 이러면 이렇게 한다"를 숫자와 대사로 정해요.',[5],()=>!todo(5).length],
  ['나눠서 만들기','한꺼번에 시키지 않고 하나씩 더해 가요.',[6],()=>!!S.got],
@@ -428,7 +428,7 @@ function drawCert(){const e=$('#cert');if(!e)return;e.style.setProperty('--c',co
  <div class="nums"><div><b>${S.log.length}</b>AI에게 쓴 프롬프트</div><div><b>${S.vn}</b>만들어 본 버전</div><div><b>${S.fixN}</b>고쳐 달라고 한 일</div><div><b>${S.chg}</b>내 손으로 바꾼 코드</div></div>
  <ul class="got">${g.map(k=>`<li>✓ ${k[0]}</li>`).join('')}</ul>${t(S.learn)?`<p>"${esc(t(S.learn))}"</p>`:''}<p class="mut">${SavePage.today()}</p>`}
 /* ── 남은 할 일 ── 막지는 않고 알려 주기만 한다 */
-const todo=i=>[()=>[!S.played&&'하루 보내기를 눌러 콩이 말 바꿔 보기'],()=>[!S.plans.length&&!t(S.wa)&&'어떤 비서가 있으면 좋은지 쓰기',!S.plans.length&&!t(S.wd)&&'꼭 해 줬으면 하는 일 쓰기',!S.plans.length&&'AI가 준 기획안 넣기',S.plans.length&&!S.pk.length&&'내 비서에 넣을 기능 고르기'],()=>[!t(S.p[0])&&'불편한 일',!t(S.name)&&'비서 이름',!t(S.tone)&&'말투',!t(S.hello)&&'첫인사'],()=>[S.lay.length<3&&'부품 3개 넘게 놓기',!t(S.first)&&'가장 먼저 눈에 띄어야 하는 것'],
+const todo=i=>[()=>[!S.played&&'하루 보내기를 눌러 콩이 말 바꿔 보기'],()=>[!S.plans.length&&!t(S.wa)&&'어떤 비서가 있으면 좋은지 쓰기',!S.plans.length&&!t(S.wd)&&'꼭 해 줬으면 하는 일 쓰기',!S.plans.length&&'AI가 준 기획안 넣기',S.plans.length&&!S.pk.length&&'내 비서에 넣을 기능 고르기'],()=>[!t(S.name)&&'비서 이름',!t(S.tone)&&'말투',!t(S.hello)&&'첫인사'],()=>[S.lay.length<3&&'부품 3개 넘게 놓기',!t(S.first)&&'가장 먼저 눈에 띄어야 하는 것'],
  ()=>[!S.vn&&'AI가 만든 파일 불러오기'],()=>[!feats().length&&'기능 고르기',S.f.length&&rules().some(o=>!t(S.r[o.r[0]]))&&'규칙 쓰기'],()=>[!S.got&&'기능을 넣은 새 파일 불러오기'],()=>[!S.met&&'내 비서 써 보기'],()=>[!S.fixN&&!S.chg&&!S.wkn&&'하나 고치거나 더해 보기'],()=>[!t(S.proud)&&'자랑스러운 점',!t(S.learn)&&'바이브코딩을 배우고 알게 된 것'],()=>[!S.on&&'비서 켜 보기']][i]().filter(Boolean);
 function drawNav(){$$('#steps button').forEach((x,i)=>{const d=!todo(i).length;x.querySelector('small').textContent=`${i+1}${d?' ✓':''}`});const e=$('#todo'),l=todo(S.step);if(e)e.textContent=l.length?'남은 할 일: '+l.join(', '):'이 단계는 다 했어요!'}
 /* ── 고치기 ── */
@@ -447,7 +447,7 @@ const LEARN=['내 코드에서 비서가 할 말을 정하는 부분을 찾아�
 const planPrompt=()=>`나는 중학생이고, 나만의 개인 비서 웹페이지를 만들려고 해. 만들기 전에 서로 다른 비서 기획안 3개를 제안해 줘.
 
 [내가 원하는 비서]
-${li([t(S.wa)&&'있으면 좋겠는 비서: '+t(S.wa),t(S.wn)&&'가장 필요한 때: '+t(S.wn),t(S.wd)&&'꼭 해 줬으면 하는 일: '+t(S.wd),t(S.tone)&&'나를 대하는 모습: '+t(S.tone),t(S.wx)&&'이런 비서는 싫어: '+t(S.wx),t(S.p[0])&&'불편한 일: '+t(S.p[0])])||'- 아직 정하지 못했어'}
+${li([t(S.wa)&&'있으면 좋겠는 비서: '+t(S.wa),t(S.wn)&&'가장 필요한 때: '+t(S.wn),t(S.wd)&&'꼭 해 줬으면 하는 일: '+t(S.wd),t(S.tone)&&'나를 대하는 모습: '+t(S.tone),t(S.wx)&&'이런 비서는 싫어: '+t(S.wx)])||'- 아직 정하지 못했어'}
 
 [조건]
 - 기획안 1은 내가 말한 그대로, 기획안 2는 같은 일을 더 재미있게, 기획안 3은 내가 생각하지 못한 새로운 비서로 하기
@@ -579,7 +579,7 @@ function xgo(n,v){const e=$$('[data-xd]').find(x=>x.dataset.xd===n);if(!e)return
 /* 7단계: 고른 예시를 학생이 고쳐 쓸 수 있게 한 줄로 넣는다 */
 const xk=()=>S.step===4?0:1,XG=()=>xk()?ADD:FIRST,xline=a=>`${a[0]}: ${a[1]} ${a[2]}`,xhas=n=>(S.more[xk()]||'').split('\n').some(l=>l.trim().startsWith(n+':'));
 function drawX(){const e=$('#xbox');if(!e)return;const k=xk(),L=XG(),fun=S.step===2,j=fun?L.length-1:L[xg]?xg:0,G=L[j][1],a=G.find(x=>x[0]===xn)||G[0];xn=a[0];const on=xhas(xn);
- e.innerHTML=(fun?'':`<h3 style="margin-top:22px">${k?'어떤 기능을 더 넣을까?':'첫 화면에 무엇을 더 넣을까?'} 눌러서 먼저 해 봐요</h3><p>${k&&t(S.p[0])?`내 불편함 <b>"${esc(t(S.p[0]))}"</b>에 도움이 될 기능을 찾아봐요. `:''}<b>3개까지</b> 넣을 수 있고, 안 넣어도 괜찮아요.</p>
+ e.innerHTML=(fun?'':`<h3 style="margin-top:22px">${k?'어떤 기능을 더 넣을까?':'첫 화면에 무엇을 더 넣을까?'} 눌러서 먼저 해 봐요</h3><p>${k&&t(S.wa)?`내가 원하는 비서 <b>"${esc(t(S.wa))}"</b>에 어울리는 기능을 찾아봐요. `:''}<b>3개까지</b> 넣을 수 있고, 안 넣어도 괜찮아요.</p>
  <div class="tabs">${L.map((g,i)=>`<button data-xg="${i}" aria-pressed="${i===j}">${g[0]}</button>`).join('')}</div>`)+`
  <div class="xgrid"><div class="xlist">${G.map(x=>`<button class="feat" data-xn="${esc(x[0])}" aria-pressed="${x[0]===xn}"><b>${esc(x[0])}</b>${xhas(x[0])?'✓ 넣었어요':''}</button>`).join('')}</div>
  <div class="xpan"><h3>${esc(xn)}</h3><p><b>언제</b> ${esc(a[1])}<br><b>어떻게</b> ${esc(a[2])}</p>${demo(xn)}<div class="btns"><button class="big" id="xadd">${on?(fun?'내 비서에서 빼기':'프롬프트에서 빼기'):fun?'내 비서에 넣기':'내 프롬프트에 넣기'}</button></div><p id="xmsg" role="status"></p></div></div>`}
@@ -749,10 +749,10 @@ function drawSide(){if(!$('#sface'))return;$('.side').style.setProperty('--c',co
  else{$('#sbub').textContent=t(S.hello)||'첫인사를 정해 주세요.';$('#stxt').textContent=[t(S.char),t(S.tone)].filter(Boolean).join(' / ')||'성격과 말투를 정하면 여기에 보여요.'}}
 /* 예시 비서 2개: 이 사이트에서 고르고 쓴 답(st)과, 그 프롬프트로 만든 비서(sample/). 답을 고치면 sample-src/build.py */
 const SMP=[['choco','초코','숙제를 끝내면 폭죽이 터져요!','숙제를 하나 끝낼 때마다 별 스티커를 붙여 주는 강아지 코치예요.',
- {p:['집에 오면 놀다가 숙제를 자꾸 미룬다'],wa:'숙제를 신나게 끝내게 해 주는 비서',wn:'학교 끝나고 집에 왔을 때',wd:'급한 숙제부터 보여 주고, 끝내면 크게 칭찬하기',wx:'혼내거나 잔소리하는 비서',wish:'저녁 먹기 전에 숙제를 끝낸다',name:'초코',shape:6,color:2,look:{body:7,eyes:'happy',mouth:'tongue',hat:'cap',anim:'bounce'},tone:TONES[3],char:'늘 신나 있고, 작은 일도 크게 칭찬한다',hello:'왔구나, 선수! 오늘 숙제도 신나게 끝내 보자, 왈!',mood:MOODS[1],first:'숙제 관리',why:'집에 오자마자 봐야 하니까',lay:[['face',0,0,2,2],['talk',2,0,2,1],['name',2,1,2,1],['f1',0,2,4,3],['f2',0,5,4,1]],f:['hw','own'],own:'칭찬 스티커 모으기',
+ {wa:'숙제를 신나게 끝내게 해 주는 비서',wn:'학교 끝나고 집에 왔을 때',wd:'급한 숙제부터 보여 주고, 끝내면 크게 칭찬하기',wx:'혼내거나 잔소리하는 비서',name:'초코',shape:6,color:2,look:{body:7,eyes:'happy',mouth:'tongue',hat:'cap',anim:'bounce'},tone:TONES[3],char:'늘 신나 있고, 작은 일도 크게 칭찬한다',hello:'왔구나, 선수! 오늘 숙제도 신나게 끝내 보자, 왈!',mood:MOODS[1],first:'숙제 관리',why:'집에 오자마자 봐야 하니까',lay:[['face',0,0,2,2],['talk',2,0,2,1],['name',2,1,2,1],['f1',0,2,4,3],['f2',0,5,4,1]],f:['hw','own'],own:'칭찬 스티커 모으기',
  r:{hw1:'"내일이 마감이야! 딱 10분만 달려 보자, 출발!"',hw2:'맨 위에 빨갛게 두고 "늦어도 괜찮아. 지금부터 역전이야!"라고 말하기',hw3:'"전부 끝! 네가 이겼어, 왈왈!"',ow1:'숙제를 하나 끝낼 때마다 별 스티커가 하나씩 붙고, 10개를 모으면 왕관으로 바뀌기'},cif:'하루에 숙제를 세 개 끝내면',cthen:'비서가 빙글 돌면서 "오늘의 챔피언!"이라고 외치기'},['누르면 인사하기','뿅 나타나기','볼록한 버튼'],['폭죽 터지기','비서 쓰다듬기','효과음']],
  ['mongsil','몽실','내 기분을 고르면 하늘이 바뀌어요!','속상한 날에는 곁에 있어 주고, 못 고르겠는 메뉴는 대신 뽑아 줘요.',
- {p:['속상한 날에 말할 곳이 없고, 간식 하나도 잘 못 고른다'],wa:'내 기분을 알아주고 고민을 덜어 주는 비서',wn:'저녁에 방에서 쉴 때',wd:'오늘 기분을 물어보고 기분에 맞는 말 해 주기',wx:'무조건 힘내라고만 하는 비서',wish:'하루를 편안한 마음으로 마친다',name:'몽실',shape:3,color:4,look:{body:2,eyes:'big',mouth:'smile',acc:'hearts',anim:'float'},tone:TONES[1],char:'느긋하고, 내 말을 끝까지 들어 준다',hello:'왔어? 오늘 하루는 어땠는지 들려줄래?',mood:MOODS[4],first:'기분 응원',why:'켜자마자 내 기분을 물어봐 주면 좋아서',lay:[['talk',0,0,4,1],['face',0,1,2,2],['clock',2,1,2,1],['name',2,2,2,1],['f2',0,3,4,2],['f1',0,5,4,1]],f:['menu','mood'],
+ {wa:'내 기분을 알아주고 고민을 덜어 주는 비서',wn:'저녁에 방에서 쉴 때',wd:'오늘 기분을 물어보고 기분에 맞는 말 해 주기',wx:'무조건 힘내라고만 하는 비서',name:'몽실',shape:3,color:4,look:{body:2,eyes:'big',mouth:'smile',acc:'hearts',anim:'float'},tone:TONES[1],char:'느긋하고, 내 말을 끝까지 들어 준다',hello:'왔어? 오늘 하루는 어땠는지 들려줄래?',mood:MOODS[4],first:'기분 응원',why:'켜자마자 내 기분을 물어봐 주면 좋아서',lay:[['talk',0,0,4,1],['face',0,1,2,2],['clock',2,1,2,1],['name',2,2,2,1],['f2',0,3,4,2],['f1',0,5,4,1]],f:['menu','mood'],
  r:{md1:'"많이 속상했겠다. 말하고 싶어질 때까지 옆에 있을게."라고 말하고, 하늘에서 비를 내려 주기',me1:'방금 나온 것은 바로 또 나오지 않게 하고, "좋아, 오늘은 이걸로 정했다!"라고 말하기'},cif:'속상한 기분을 이틀 이어서 고르면',cthen:'"믿는 사람에게 이야기해 보는 건 어때?"라고 말하기'},['떠다니는 구름','때에 맞는 인사','뿅 나타나기'],['기분 달력','오늘의 뽑기','비서 쓰다듬기']]];
 const smpS=i=>{const x=SMP[i],st=x[4],pickX=(L,n)=>n.map(q=>xline(L.flatMap(g=>g[1]).find(a=>a[0]===q))).join('\n');return{...blank(),...st,look:{...LOOK,...st.look},lay:st.lay.map(([id,x,y,w,h])=>({id,x,y,w,h})),more:{0:pickX(FIRST,x[5]),1:pickX(ADD,x[6])}}};
 const withS=(i,f)=>{const o=S;S=smpS(i);try{return f()}finally{S=o}};let smp=-1;
@@ -791,10 +791,7 @@ button { background: gold; border-radius: 14px; }</pre><p class="mut">CSS를 더
  ${S.plans.length?`<div id="plcard"><h3 style="margin-top:20px">마음에 드는 기능을 골라요</h3><p>서로 다른 기획안에서 섞어 <b>3개까지</b> 골라요. 나머지는 9단계에서 더할 수 있어요.</p>${pickBar()}${planCards()}
  <label class="f" for="i-pkw">왜 이 기능을 골랐나요?</label>${inp('pkw','예: 숙제를 끝냈을 때 기분이 좋아야 계속 쓸 것 같아서',120)}</div>
  ${S.pk.length?`<h3 style="margin-top:24px">고른 기능을 나에게 맞게 고쳐요</h3><p>7단계 프롬프트에 저절로 들어가요.</p>${pkEdit()}`:''}`:''}`],['기획안 가져오기','받은 답을 이 사이트에 붙여 넣어요','AI가 준 기획안을 가져와요','스튜디오에서 받은 답을 여기에 붙여 넣어요.'])}`,
-()=>`<section class="card"><h2>내 불편함부터 찾아요</h2>
- <label class="f" for="p0">내 하루에서 비서가 해결해 줄 불편한 일</label><input type="text" id="p0" data-p="0" maxlength="100" placeholder="예: 자려고 누우면 그제야 내일 숙제가 생각난다" value="${esc(S.p[0])}">
- <label class="f" for="i-wish">비서가 도와주면 어떻게 달라질까?</label>${inp('wish','예: 저녁 먹기 전에 할 일을 알고 끝낸다',100)}</section>
- <section class="card"><h2>움직이는 비서를 만들어요</h2><p>여기서 만든 모습과 움직임이 AI가 만드는 비서에도 그대로 들어가요.</p>
+()=>`<section class="card"><h2>움직이는 비서를 만들어요</h2><p>여기서 만든 모습과 움직임이 AI가 만드는 비서에도 그대로 들어가요.</p>
  <div class="mk"><div class="mkv"><div class="stage" id="mkv"></div><div class="btns" style="justify-content:center"><button class="opt" id="lrand">무작위로 만들기</button><button class="opt" id="lundo">되돌리기</button></div></div>
  <div><label class="f" for="i-name" style="margin-top:0">비서 이름</label>${inp('name','비서 이름',12)}
  <div class="f">기분으로 시작하기</div><div class="opts">${FEEL.map((x,n)=>`<button class="opt" data-feel="${n}">${x[0]}</button>`).join('')}</div><div id="mkc"></div>
@@ -816,7 +813,7 @@ button { background: gold; border-radius: 14px; }</pre><p class="mut">CSS를 더
  <label class="f" for="i-mood">화면 분위기</label>${inp('mood','직접 쓰거나 골라서 고쳐 쓰세요')}${pills('mood',MOODS,MOODS.indexOf(S.mood))}
  <div class="note">옆 친구에게 화면만 보여 주고 "무엇부터 누를 것 같아?"라고 물어보세요. 내 생각과 다르면 자리를 바꿔 볼까요?</div></section>`,
 ()=>`<section class="card"><h2>첫 화면을 만들어요</h2><p>3단계와 4단계에서 정한 모습, 말투, 화면 구성은 프롬프트에 저절로 들어가요. 숙제 관리 같은 기능은 7단계에서 넣어요.</p></section>${zones([...pbox(0),runner(0)])}`,
-()=>`<div class="cols"><section class="card"><h2>기능을 고르고 규칙을 정해요</h2><p>${S.pk.length?'2단계에서 고른 기능에 더 넣고 싶은 것이 있으면 <b>2개까지</b> 골라요.':'내 불편함을 해결할 기능을 <b>1개나 2개</b> 골라요.'} 규칙은 <b>숫자</b>와 <b>"따옴표 안의 대사"</b>로 쓰면 정확해져요.${t(S.p[0])?'<br><span class="mut">내 불편함: '+esc(t(S.p[0]))+'</span>':''}</p>
+()=>`<div class="cols"><section class="card"><h2>기능을 고르고 규칙을 정해요</h2><p>${S.pk.length?'2단계에서 고른 기능에 더 넣고 싶은 것이 있으면 <b>2개까지</b> 골라요.':'내가 원하는 비서에 어울리는 기능을 <b>1개나 2개</b> 골라요.'} 규칙은 <b>숫자</b>와 <b>"따옴표 안의 대사"</b>로 쓰면 정확해져요.${t(S.wd)?'<br><span class="mut">꼭 해 줬으면 하는 일: '+esc(t(S.wd))+'</span>':''}</p>
  ${S.pk.length?`<div class="note"><b>기획안에서 고른 기능이 이미 들어 있어요:</b> ${S.pk.map(x=>esc(x.n)).join(', ')} <button class="opt" data-go="1">고치러 가기</button></div>`:''}
  
  <div class="feats">${F.map(f=>`<button class="feat" data-feat="${f.id}" aria-pressed="${S.f.includes(f.id)}"><b>${f.n}</b>${f.d}</button>`).join('')}</div><p id="fmsg" class="warn" role="status"></p>
@@ -844,7 +841,7 @@ button { background: gold; border-radius: 14px; }</pre><p class="mut">CSS를 더
  <label class="f" for="mk">만든 사람 별명 (안 써도 돼요, 저장되지 않아요)</label><input type="text" id="mk" maxlength="12"><div class="btns"><button class="big" id="cpng">인증서 저장하기</button><button class="big y" id="png">설계서 저장하기</button></div><p class="note" id="cwait">인증서는 AI가 만든 비서를 한 번이라도 불러와 실행하면 저장할 수 있어요. <button class="opt" data-go="4">5단계로 가기</button></p></section>
  <section class="card"><div class="cert" id="cert"></div><p class="mut">숫자와 기술은 이 사이트에서 실제로 한 것만 저절로 들어가요.</p></section>
  <section class="card"><div class="sheet" id="sheet"></div></section>
- ${fold('talk','발표는 이 순서로',`<p>1. 나는 이런 점이 불편해서 비서를 만들기로 했어요.<br>2. 바이브코딩을 배워서, AI에게 이렇게 부탁했어요. (내가 쓴 프롬프트 한 문장 읽기)<br>3. 처음에는 이렇게 나왔는데, 이렇게 고쳤어요. (버전 보관함에서 처음 것과 지금 것 보여 주기)<br>4. 이 규칙과 화면은 내가 이런 이유로 정했어요.<br>5. 바이브코딩을 해 보니 이런 것을 알게 됐어요.</p>`)}`,
+ ${fold('talk','발표는 이 순서로',`<p>1. 나는 이런 비서가 있으면 좋겠다고 생각했어요.<br>2. 바이브코딩을 배워서, AI에게 이렇게 부탁했어요. (내가 쓴 프롬프트 한 문장 읽기)<br>3. 처음에는 이렇게 나왔는데, 이렇게 고쳤어요. (버전 보관함에서 처음 것과 지금 것 보여 주기)<br>4. 이 규칙과 화면은 내가 이런 이유로 정했어요.<br>5. 바이브코딩을 해 보니 이런 것을 알게 됐어요.</p>`)}`,
 ()=>`<section class="card" id="runbox"><h2>완성한 ${esc(nm())}, 화면에 켜 둬요</h2><p>휴대폰만 한 비서 창을 화면 구석에 켜 두고, 다른 일을 하면서 함께 써요.</p>
  ${t(S.code)?'':'<div class="note">먼저 AI가 만든 비서 파일을 불러와 주세요.</div>'}<div class="btns"><button class="${t(S.code)?'opt':'big'}" id="pickf">${t(S.code)?'다른 index.html 불러오기':'index.html 불러오기'}</button><input type="file" id="hf" accept=".html,.htm,.txt" hidden></div><p id="cmsg" role="status"></p>
  ${t(S.code)?`<h3 class="no"><i>1</i>창 이름 정하기</h3><label class="f" for="i-wname">비서 창 맨 위에 나올 이름</label>${inp('wname',nm(),20)}<p class="mut">비워 두면 비서 이름(${esc(nm())})이 나와요.</p><div class="wprev" aria-hidden="true"><b id="wpn">${esc(wn())}</b><span>— □ ✕</span></div>
@@ -855,7 +852,7 @@ button { background: gold; border-radius: 14px; }</pre><p class="mut">CSS를 더
  ${fold('del','앱을 지우고 싶을 때',`<p>비서 창 위쪽의 점 세 개를 누르고 <b>제거</b>를 골라요. 함께 쓰는 컴퓨터라면 수업이 끝날 때 지워 주세요. 이름을 바꾸고 싶으면 앱을 지우고 새 이름으로 다시 만들어요. 비서 창이 켜져 있는 동안에는 화면이 저절로 꺼지지 않게 해요.</p>`)}`];
 function drawSheet(){const e=$('#sheet');if(!e)return;e.style.setProperty('--c',col());
  const mk=t($('#mk')?.value),R=rules().filter(o=>t(S.r[o.r[0]])).map(o=>`${o.r[3]}: ${t(S.r[o.r[0]])}`).join('\n');
- const row=[['내 불편함',t(S.p[0])],['성격과 말투',[t(S.char),t(S.tone)].filter(Boolean).join(' / ')],['기능',feats().map(fname).join(', ')],['내가 정한 규칙',R],['기획안에서 고른 기능',[S.pk.map(x=>x.n).join(', '),t(S.pkw)&&'고른 이유: '+t(S.pkw)].filter(Boolean).join('\n')],['특별한 규칙',t(S.cif)&&t(S.cthen)?`만약 ${t(S.cif)}\n그러면 ${t(S.cthen)}`:''],['써 보고 느낀 점',t(S.fix)],['만든 과정',S.vers.filter(v=>t(v.m)).map(v=>v.n+'번: '+t(v.m)).join('\n')],['고친 문제',t(S.diff)],['바이브코딩으로 배운 것',[SKILLS.filter(k=>k[3]()).map(k=>k[0]).join(', '),t(S.learn)].filter(Boolean).join('\n')],['자랑스러운 점',t(S.proud)]];
+ const row=[['내가 원하는 비서',[t(S.wa),t(S.wd)&&'꼭 해 줬으면 하는 일: '+t(S.wd)].filter(Boolean).join('\n')],['성격과 말투',[t(S.char),t(S.tone)].filter(Boolean).join(' / ')],['기능',feats().map(fname).join(', ')],['내가 정한 규칙',R],['기획안에서 고른 기능',[S.pk.map(x=>x.n).join(', '),t(S.pkw)&&'고른 이유: '+t(S.pkw)].filter(Boolean).join('\n')],['특별한 규칙',t(S.cif)&&t(S.cthen)?`만약 ${t(S.cif)}\n그러면 ${t(S.cthen)}`:''],['써 보고 느낀 점',t(S.fix)],['만든 과정',S.vers.filter(v=>t(v.m)).map(v=>v.n+'번: '+t(v.m)).join('\n')],['고친 문제',t(S.diff)],['바이브코딩으로 배운 것',[SKILLS.filter(k=>k[3]()).map(k=>k[0]).join(', '),t(S.learn)].filter(Boolean).join('\n')],['자랑스러운 점',t(S.proud)]];
  e.innerHTML=`<div class="top"><div class="face">${me(false)}</div><div><h2>${esc(nm())}</h2><div>${esc(t(S.hello))}</div>${mk?`<div class="mut">만든 사람: ${esc(mk)}</div>`:''}</div></div><dl>${row.map(([a,b])=>`<dt>${a}</dt><dd>${b?esc(b):'<span class="mut">아직 쓰지 않았어요</span>'}</dd>`).join('')}<dt>화면 구성</dt><dd>${S.lay.length?`<div class="board mini">${board(1)}</div>${t(S.why)?esc(t(S.why)):''}`:'<span class="mut">아직 쓰지 않았어요</span>'}</dd></dl>`;drawCert()}
 function render(top){
  /* 예전에 '처음부터 내가 쓰기'로 쓴 글은 버리지 않고 글 칸으로 옮긴다 */
@@ -911,7 +908,7 @@ function readWork(txt){let o;try{o=JSON.parse(txt)}catch{return null}if(o?.app!=
  B.step=int(w.step,0,STEPS.length-1,0);B.shape=int(w.shape,0,SHAPES.length-1,0);B.color=int(w.color,0,COLORS.length-1,0);B.voice=w.voice===true;B.pl2=1;
  if(!['file','code'].includes(B.give))B.give='file';if(!WK.some(x=>x[0]===B.wk))B.wk='fix';
  for(const k in LOOK){const v=w.look?.[k];if(LK[k]?LK[k][1].some((x,i)=>k==='body'?i===v:x[0]===v):typeof v===typeof LOOK[k]&&(typeof v!=='number'||v>0&&v<=5))B.look[k]=v}
- B.p=[st(arr(w.p)[0],100)];B.f=arr(w.f).filter((x,i,a)=>F.some(f=>f.id===x)&&a.indexOf(x)===i).slice(0,2);B.re=[0,1].map(i=>st(arr(w.re)[i],200));B.log=arr(w.log).filter(x=>typeof x==='string').slice(0,500);
+ B.f=arr(w.f).filter((x,i,a)=>F.some(f=>f.id===x)&&a.indexOf(x)===i).slice(0,2);B.re=[0,1].map(i=>st(arr(w.re)[i],200));B.log=arr(w.log).filter(x=>typeof x==='string').slice(0,500);
  for(const k of['r','edit','more'])B[k]=map(w[k],x=>st(x,20000));B.mode=map(w.mode,x=>x==='me'?'me':'auto');B.chk=map(w.chk,x=>x===true);
  const keep=S;S=B;try{for(const q of arr(w.lay)){const c={id:q?.id,x:q?.x,y:q?.y,w:q?.w,h:q?.h};if(PARTS.some(x=>x[0]===c.id)&&!B.lay.some(x=>x.id===c.id)&&[c.x,c.y,c.w,c.h].every(Number.isInteger)&&fits(c))B.lay.push(c)}}finally{S=keep}
  B.plans=arr(w.plans).slice(0,5).map(x=>({n:st(x?.n,60),i:st(x?.i,150),f:arr(x?.f).slice(0,6).map(ft)}));B.pk=arr(w.pk).slice(0,3).map(x=>({...ft(x),src:st(x?.src,600)}));
@@ -921,7 +918,7 @@ function readWork(txt){let o;try{o=JSON.parse(txt)}catch{return null}if(o?.app!=
  return{work:B,at:/^\d{4}-\d\d-\d\d$/.test(o.at)?o.at:''}}
 let pend=null;
 const wkMsg=(h,bad)=>{const m=$('#wkm');m.hidden=!h;m.className=bad?'warn':'';m.innerHTML=h||''};
-const begun=()=>S.played||S.code||S.log.length||S.lay.length||S.plans.length||['name','wa','wd','tone','hello','free'].some(k=>t(S[k]))||t(S.p[0]);
+const begun=()=>S.played||S.code||S.log.length||S.lay.length||S.plans.length||['name','wa','wd','tone','hello','free'].some(k=>t(S[k]));
 function putWork(){S=pend.work;zs={};pend=null;sit='';sel='';said='';hist.length=0;T={on:false,left:0,rest:false,fast:false};kReset();save();render(true);wkMsg(`작업을 불러왔어요! <b>${S.step+1}단계</b>부터 이어서 해요.`)}
 async function openWork(f){if(!f)return;let r=null;if(f.size<2e7)try{r=readWork(await f.text())}catch{}
  if(!r)return wkMsg('이 파일은 작업 파일이 아니에요. "작업 저장하기"로 만든, 이름이 "작업.json"으로 끝나는 파일을 골라 주세요. AI가 준 index.html은 5단계나 7단계에서 불러와요.',1);
@@ -992,7 +989,7 @@ document.addEventListener('click',e=>{const b=e.target.closest('button');if(!b)r
  if(d.side)return moveSide(d.side);
  if(d.stay)return openStay(d.stay);
  if(d.pick){const v=+d.v,k=d.pick;S[k]=k==='tone'?TONES[v]:k==='mood'?MOODS[v]:v;if(k==='tone'||k==='mood')$('#i-'+k).value=S[k];$$(`[data-pick=${k}]`).forEach(x=>x.setAttribute('aria-pressed',x===b));save();drawSide();return}
- if(d.feat){const i=S.f.indexOf(d.feat);if(i<0&&S.f.length>=2){$('#fmsg').textContent='2개까지 고를 수 있어요. 하나를 빼고 다시 골라 주세요. 어떤 기능이 내 불편함과 더 가까운가요?';return}i<0?S.f.push(d.feat):S.f.splice(i,1);save();render();$(`[data-feat=${d.feat}]`).focus();return}
+ if(d.feat){const i=S.f.indexOf(d.feat);if(i<0&&S.f.length>=2){$('#fmsg').textContent='2개까지 고를 수 있어요. 하나를 빼고 다시 골라 주세요. 어떤 기능이 내가 원하는 비서와 더 가까운가요?';return}i<0?S.f.push(d.feat):S.f.splice(i,1);save();render();$(`[data-feat=${d.feat}]`).focus();return}
  if(d.sit){sit=d.sit;$$('[data-sit]').forEach(x=>x.setAttribute('aria-pressed',x===b));drawSide();return}
  if(d.copyP){const i=+d.copyP,x=missing(i).map(a=>a[0]);return copySend(prompt(i),b,'#pmsg',x.length?` 비어 있는 것이 있어요: ${x.join(', ')}. 채운 다음 다시 복사하면 더 잘 만들어 줘요.`:'')}
  if(d.cmp){S.cmp=+d.cmp;save();render();$(`[data-cmp="${d.cmp}"]`).focus({preventScroll:true});return}
@@ -1049,7 +1046,7 @@ document.addEventListener('click',e=>{const b=e.target.closest('button');if(!b)r
  case'cpng':SavePage.run(b,()=>SavePage.png($('#cert'),'바이브코딩_인증서_'+nm(),{w:900}));break;
  case'png':SavePage.run(b,()=>SavePage.png($('#sheet'),'비서설계서_'+nm()));break}});
 document.addEventListener('input',e=>{const x=e.target,d=x.dataset;
- if(d.k)S[d.k]=x.value;else if(d.pk){const[i,q]=d.pk.split('-');S.pk[i][q]=x.value}else if(d.w){const[a,n,q]=d.w.split('-');if(a==='ad')S.adds[n][q]=x.value;else if(a==='fx')S.fixs[n].a[q]=x.value;else S.re[n]=x.value}else if(d.p)S.p[d.p]=x.value;else if(d.r){S.r[d.r]=x.value;if(sit!==d.r){sit=d.r;$$('[data-sit]').forEach(y=>y.setAttribute('aria-pressed',y.dataset.sit===sit))}}
+ if(d.k)S[d.k]=x.value;else if(d.pk){const[i,q]=d.pk.split('-');S.pk[i][q]=x.value}else if(d.w){const[a,n,q]=d.w.split('-');if(a==='ad')S.adds[n][q]=x.value;else if(a==='fx')S.fixs[n].a[q]=x.value;else S.re[n]=x.value}else if(d.r){S.r[d.r]=x.value;if(sit!==d.r){sit=d.r;$$('[data-sit]').forEach(y=>y.setAttribute('aria-pressed',y.dataset.sit===sit))}}
  else if(d.more){S.more[d.more]=x.value;$('#pv'+d.more).textContent=prompt(+d.more)}else if(d.vm)S.vers[d.vm].m=x.value;else if(d.c)S.chk[d.c]=x.checked;
  else if(x.id==='voice')S.voice=x.checked;else if(x.id==='wloc')S.loc=x.checked?1:0;else if(x.id==='lblink')setLook({blink:x.checked},S.shape,'#lblink');else if(x.id==='lblush')setLook({blush:x.checked},S.shape,'#lblush');else if(x.id==='code'){S.code=x.value;S.loc=0;drawCut()}
  else if(d.kx){K.hw[d.kx].x=x.checked?1:0;drawKong();return}
