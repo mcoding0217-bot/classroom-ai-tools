@@ -1,0 +1,65 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8"><!--guard--><meta name="robots" content="noarchive,noimageindex,noai,noimageai"><meta name="tdm-reservation" content="1"><style>html{-webkit-user-select:none;user-select:none;-webkit-touch-callout:none}input,textarea,[contenteditable],[data-copy],[data-copy] *{-webkit-user-select:text;user-select:text}img{-webkit-user-drag:none}@media print{html{-webkit-user-select:auto;user-select:auto}}</style><script>(()=>{const el=t=>t&&t.nodeType===3?t.parentElement:t,free=t=>{t=el(t);return!!(t&&t.closest&&t.closest('input,textarea,select,[contenteditable]:not([contenteditable="false"]),[data-copy]'))},made=t=>t&&t.closest&&(t.closest('video,audio,canvas')||t.tagName==='IMG'&&/^blob:/.test(t.src));const cb=navigator.clipboard;if(cb&&cb.writeText){const w=cb.writeText.bind(cb);cb.writeText=t=>w(t).catch(e=>{document.documentElement.dataset.copy='';throw e})}addEventListener('contextmenu',e=>{if(!free(e.target)&&!made(e.target))e.preventDefault()});for(const n of['copy','cut'])addEventListener(n,e=>{if(!free(e.target)&&!free(document.activeElement))e.preventDefault()});addEventListener('dragstart',e=>{const t=el(e.target);if(t&&/^(IMG|A)$/.test(t.tagName)&&!t.closest('[draggable="true"]'))e.preventDefault()});addEventListener('keydown',e=>{if(!(e.ctrlKey||e.metaKey)||e.altKey)return;const c=e.code;if(c==='KeyU'||c==='KeyS'||c==='KeyP'||c==='KeyA'&&!free(e.target))e.preventDefault()})})()</script><!--/guard--><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>초코: 숙제 코치 비서</title>
+<style>
+:root{--c:#c25a00}*{box-sizing:border-box;min-width:0}
+body{margin:0;background:#fff6ea;color:#3a2a1c;font:17px/1.5 "Malgun Gothic",sans-serif;word-break:keep-all;overflow-wrap:anywhere}
+/* 화면 구성: 가로 4칸 */
+main{max-width:460px;margin:auto;padding:12px;display:grid;grid-template-columns:repeat(4,1fr);gap:10px}
+#face{grid-area:1/1/3/3;border:0;background:none;padding:0;cursor:pointer;animation:pop .7s}#face svg{width:100%;height:auto;display:block}
+#talk{grid-area:1/3/2/5;background:#fff;border:3px solid var(--c);border-radius:20px;padding:10px 12px;font-weight:bold;min-height:104px;display:flex;align-items:center}
+#name{grid-area:2/3/3/5;align-self:center;text-align:center}#name h1{margin:0;font-size:28px;color:var(--c)}
+section{grid-column:1/5;background:#fff;border:2px solid #f3d2ac;border-radius:22px;padding:14px}h2{margin:0 0 8px;font-size:20px}
+form{display:grid;grid-template-columns:1fr 1fr;gap:8px}form input:first-child{grid-column:1/3}
+input{font:inherit;min-height:46px;border:2px solid #f3d2ac;border-radius:14px;padding:6px 12px;width:100%;color:inherit;background:#fff}
+.b{font:bold 17px "Malgun Gothic",sans-serif;min-height:46px;border:0;border-radius:14px;background:var(--c);color:#fff;box-shadow:0 5px 0 #8a3f00;cursor:pointer;padding:4px 12px}.b:active{transform:translateY(4px);box-shadow:0 1px 0 #8a3f00}
+.s{background:#ffe3c2;color:#5b2c00;box-shadow:0 4px 0 #e3b27c;font-size:15px;min-height:40px}
+ul{list-style:none;margin:10px 0 0;padding:0}li{display:flex;gap:8px;align-items:center;padding:7px 8px;border-radius:14px;margin-top:6px;background:#fff8ef}
+li label{flex:1;display:flex;gap:10px;align-items:center;cursor:pointer}li input{width:26px;height:26px;min-height:0;flex:none;accent-color:var(--c)}li b{white-space:nowrap;font-size:15px}
+li.late{background:#ffd9d2;color:#8f2015}li.x span{text-decoration:line-through;opacity:.65}
+#stars{font-size:clamp(20px,7vw,30px);line-height:1.2;white-space:nowrap;color:#f0a800}#stars i{font-style:normal;color:#e6ddd0}
+.hop{animation:hop .5s 2!important}.spin{animation:spin .8s 2!important}@keyframes hop{50%{transform:translateY(-18px) scale(1.06)}}@keyframes spin{to{transform:rotate(360deg)}}@keyframes pop{from{transform:translateY(120px) scale(.2);opacity:0}70%{transform:translateY(-12px) scale(1.08);opacity:1}}
+canvas{position:fixed;inset:0;pointer-events:none}footer{text-align:center;font-size:13px;color:#73583d;padding:4px 0 16px}
+:focus-visible{outline:3px solid #2468c9;outline-offset:2px}@media(prefers-reduced-motion:reduce){*{animation:none!important}}
+</style>
+<style>html.in #page-qr{display:none!important}</style><script>if(self!==top)document.documentElement.classList.add('in')</script>
+</head>
+<body><!--page-qr--><script src="../../qr-page.js?v=9d775f0c"></script><!--/page-qr-->
+<main>
+<button id="face" aria-label="초코 쓰다듬기"><svg viewBox="0 0 160 160" role="img" aria-label="강아지 모양 비서"><style>@keyframes va-bounce{0%,100%{transform:none}50%{transform:translateY(-10px) scale(.97,1.04)}}@keyframes va-blink{0%,94%,100%{transform:none}97%{transform:scaleY(.1)}}</style><g style="animation:va-bounce 0.8s ease-in-out infinite;transform-origin:80px 130px"><path d="M42 108L28 118" fill="none" stroke="#2a2438" stroke-width="14" stroke-linecap="round"/><path d="M42 108L28 118" fill="none" stroke="#d9a67c" stroke-width="7" stroke-linecap="round"/><path d="M118 108L132 118" fill="none" stroke="#2a2438" stroke-width="14" stroke-linecap="round"/><path d="M118 108L132 118" fill="none" stroke="#d9a67c" stroke-width="7" stroke-linecap="round"/><ellipse cx="80" cy="88" rx="47" ry="43" fill="#d9a67c" stroke="#2a2438" stroke-width="4" stroke-linejoin="round" stroke-linecap="round"/><path d="M46 54c-18-6-26 14-22 42c12 4 20-8 20-24zM114 54c18-6 26 14 22 42c-12 4-20-8-20-24z" fill="#b98258" stroke="#2a2438" stroke-width="4" stroke-linejoin="round" stroke-linecap="round"/><g fill="#ff8fa3" opacity=".6"><ellipse cx="50" cy="98" rx="8" ry="5"/><ellipse cx="110" cy="98" rx="8" ry="5"/></g><g style="animation:va-blink 3.500s infinite;transform-origin:80px 84px"><path d="M54 87q8-11 16 0" fill="none" stroke="#2a2438" stroke-width="4" stroke-linejoin="round" stroke-linecap="round"/><path d="M90 87q8-11 16 0" fill="none" stroke="#2a2438" stroke-width="4" stroke-linejoin="round" stroke-linecap="round"/></g><path d="M75 104v7a5 5 0 0 0 11 0v-7z" fill="#ff8fa3" stroke="#2a2438" stroke-width="4" stroke-linejoin="round" stroke-linecap="round"/><path d="M69 100q11 8 22 0" fill="none" stroke="#2a2438" stroke-width="4" stroke-linejoin="round" stroke-linecap="round"/><path d="M46 56a34 30 0 0 1 68 0z" fill="#4c8dff" stroke="#2a2438" stroke-width="4" stroke-linejoin="round" stroke-linecap="round"/><path d="M44 56h86" fill="none" stroke="#2a2438" stroke-width="4" stroke-linejoin="round" stroke-linecap="round"/></g></svg></button>
+<div id="talk" aria-live="polite"></div>
+<div id="name"><h1>초코</h1><button class="b s" id="snd"></button></div>
+<section><h2>숙제 관리</h2><form id="f"><input id="t" maxlength="30" placeholder="숙제 이름" aria-label="숙제 이름"><input id="d" type="date" aria-label="마감 날짜"><button class="b">추가</button></form><ul id="list"></ul></section>
+<section><h2>칭찬 스티커 모으기</h2><div id="stars"></div><div id="sn"></div></section>
+</main>
+<footer>바이브코딩으로 내가 만든 비서</footer><canvas id="cv"></canvas>
+<script>
+const $=q=>document.querySelector(q),KEY='va-sample-choco';
+// 한국 시간으로 오늘에서 n일 뒤 날짜
+const day=(n=0)=>new Date(Date.now()+n*864e5).toLocaleDateString('sv-SE',{timeZone:'Asia/Seoul'});
+const left=d=>Math.round((new Date(d)-new Date(day()))/864e5);
+let D={hw:[{t:'수학 문제집 2쪽',d:day(1)},{t:'영어 단어 20개',d:day(3)},{t:'과학 보고서',d:day(5)}],star:0,crown:0,day:day(),n:0,snd:false};
+try{D={...D,...JSON.parse(localStorage.getItem(KEY))}}catch{}
+const save=()=>{try{localStorage.setItem(KEY,JSON.stringify(D))}catch{}},say=x=>$('#talk').textContent=x;
+// 비서의 규칙: 마감에 따라 할 말 고르기
+function status(){const a=D.hw.filter(h=>!h.x).map(h=>left(h.d));if(!D.hw.length)return'숙제를 적어 줘. 같이 달려 보자, 왈!';if(!a.length)return'전부 끝! 네가 이겼어, 왈왈!';const m=Math.min(...a);return m<0?'늦어도 괜찮아. 지금부터 역전이야!':m===0?'오늘이 마감이야! 마지막 힘을 내자, 출발!':m===1?'내일이 마감이야! 딱 10분만 달려 보자, 출발!':`아직 ${m}일 남았어. 미리 하면 네가 1등이야!`}
+function draw(){D.hw.sort((a,b)=>!!a.x-!!b.x||a.d.localeCompare(b.d));$('#list').replaceChildren(...D.hw.map((h,i)=>{const l=left(h.d),e=document.createElement('li');e.className=h.x?'x':l<0?'late':'';e.innerHTML=`<label><input type="checkbox" data-c="${i}" ${h.x?'checked':''}><span></span></label><b>${h.x?'끝!':l<0?-l+'일 지남':l?l+'일 남음':'오늘'}</b><button class="b s" data-x="${i}">지우기</button>`;e.querySelector('span').textContent=h.t;return e}));
+ $('#stars').innerHTML='★'.repeat(D.star)+'<i>'+'★'.repeat(10-D.star)+'</i>';$('#sn').textContent=`별 ${D.star}개`+(D.crown?`, 왕관 ${'♛'.repeat(Math.min(D.crown,10))} ${D.crown}개`:'. 10개를 모으면 왕관이 돼요.');$('#snd').textContent=D.snd?'소리 켜짐':'소리 꺼짐'}
+function move(c){const f=$('#face');f.classList.remove('hop','spin');void f.offsetWidth;f.classList.add(c)}
+let ac;function ding(){if(!D.snd)return;try{ac||=new AudioContext;[880,1320].forEach((q,i)=>{const o=ac.createOscillator(),g=ac.createGain(),t=ac.currentTime+i*.15;o.frequency.value=q;g.gain.setValueAtTime(.15,t);g.gain.exponentialRampToValueAtTime(.001,t+.35);o.connect(g).connect(ac.destination);o.start(t);o.stop(t+.4)})}catch{}}
+// 색종이 폭죽 3초
+function boom(){if(matchMedia('(prefers-reduced-motion:reduce)').matches)return;const c=$('#cv'),x=c.getContext('2d'),W=c.width=innerWidth,H=c.height=innerHeight,P=Array.from({length:150},(_,i)=>({x:W*(i%3+1)/4,y:H*.45,a:(Math.random()-.5)*11,b:-Math.random()*13-3,c:['#ff7b7b','#ffd23c','#5fc46a','#4c8dff','#c08bff'][i%5]})),t0=Date.now();(function f(){x.clearRect(0,0,W,H);if(Date.now()-t0>3000)return;for(const p of P){p.x+=p.a;p.y+=p.b;p.b+=.28;x.fillStyle=p.c;x.fillRect(p.x,p.y,9,6)}requestAnimationFrame(f)})()}
+$('#f').onsubmit=e=>{e.preventDefault();const t=$('#t').value.trim(),d=$('#d').value;if(!t||!d){say('숙제 이름과 마감 날짜를 둘 다 알려 줘, 선수!');return}D.hw.push({t,d});$('#t').value='';save();draw();say(status());ding()};
+$('#list').onclick=e=>{const c=e.target.dataset;if(c.x){D.hw.splice(c.x,1);save();draw();say(status())}if(c.c){const h=D.hw[c.c];h.x=e.target.checked;let m=status();
+ if(h.x){ding();move('hop');if(!h.s){h.s=1;if(D.day!==day()){D.day=day();D.n=0}D.n++;D.star++;m='좋았어! 별 스티커 하나 추가!';if(D.star===10){D.star=0;D.crown++;m='별 10개! 왕관으로 바뀌었어!'}}
+  if(D.n===3&&h.s===1){h.s=2;move('spin');m='오늘의 챔피언!'}if(D.hw.every(q=>q.x)){boom();m=(m==='오늘의 챔피언!'?m+' ':'')+'전부 끝! 네가 이겼어, 왈왈! 다 했다! 최고야!'}}
+ save();draw();say(m)}};
+// 쓰다듬으면 다섯 가지 말 중 하나
+let k=0;const PET=['왔구나, 선수! 오늘 숙제도 신나게 끝내 보자, 왈!','왈! 거기 간지러워!','꼬리가 멈추지 않아!','간식은 숙제 끝나고, 알지?','너랑 있으면 나도 힘이 나!'];
+$('#face').onclick=()=>{move('hop');say(PET[k++%5]);ding()};$('#snd').onclick=()=>{D.snd=!D.snd;save();draw();ding()};
+$('#d').value=day(1);draw();say('왔구나, 선수! 오늘 숙제도 신나게 끝내 보자, 왈!');setTimeout(()=>{if(!k&&$('#talk').textContent.startsWith('왔구나'))say(status())},3500);
+</script>
+</body>
+</html>
