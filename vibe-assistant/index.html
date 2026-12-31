@@ -107,6 +107,11 @@ html.stay :is(header,footer,main,#steps,#page-qr){display:none!important}
 .part{border:2px solid var(--c);border-radius:10px;background:#fff5d2;color:var(--ink);font:15px/1.2 Jua,sans-serif;padding:2px;cursor:grab;touch-action:none;z-index:1;overflow:hidden}
 .part.on{background:var(--yel);outline:3px solid #e07a00}
 .board.mini{grid-template-rows:repeat(6,38px);max-width:240px;margin:0}.mini .part{font-size:12px;display:grid;place-items:center;text-align:center}.mini .cell{border-width:1px}
+/* 샘플 비서 */
+.smps{display:grid;grid-template-columns:1fr 1fr;gap:14px}@media(max-width:800px){.smps{grid-template-columns:1fr}}
+.smpb{display:grid;grid-template-columns:120px minmax(0,1fr);gap:12px;align-items:center;text-align:left;border:3px solid;border-radius:22px;padding:14px;color:var(--ink);font:16px/1.5 "Gowun Dodum","Malgun Gothic",sans-serif;cursor:pointer}.smpb .face{width:120px;height:120px}.smpb.s0{background:#e8f4ff;border-color:#9cc9f3;--k:#2468c9}.smpb.s1{background:#fff0f7;border-color:#f3b3d3;--k:#b83280}.smpb:hover,.smpb[aria-pressed=true]{border-color:var(--k)}
+.smpb b,.smpb strong,.smpb em{display:block;font:24px/1.3 Jua,sans-serif}.smpb b{color:var(--k)}.smpb strong{font-size:19px;margin-bottom:2px}.smpb em{width:fit-content;font-style:normal;background:var(--k);color:#fff;border-radius:12px;padding:7px 16px;font-size:18px;margin-top:8px}
+.smpv{max-width:430px;margin:18px auto 0}.smpv iframe{display:block;width:100%;height:700px;border:7px solid var(--main);border-radius:32px;background:#fff}.smpv .btns{justify-content:center}a.opt{display:inline-flex;align-items:center;text-decoration:none}@media(max-width:460px){.smpb{grid-template-columns:84px minmax(0,1fr);padding:12px}.smpb .face{width:84px;height:84px}.smpv iframe{height:82vh;border-width:4px;border-radius:22px}}
 /* 콩이 */
 .kong{display:grid;grid-template-columns:150px minmax(0,1fr);gap:16px;align-items:center}
 @media(max-width:560px){.kong{grid-template-columns:1fr;text-align:center}}
@@ -722,9 +727,13 @@ function drawSide(){if(!$('#sface'))return;$('.side').style.setProperty('--c',co
  const x=rules().find(o=>o.r[0]===sit);
  if(S.step===5&&x){$('#sbub').textContent=t(S.r[sit])||'아직 규칙이 없어서 뭐라고 할지 모르겠어요.';$('#stxt').textContent='지금 상황: '+x.r[3]}
  else{$('#sbub').textContent=t(S.hello)||'첫인사를 정해 주세요.';$('#stxt').textContent=[t(S.char),t(S.tone)].filter(Boolean).join(' / ')||'성격과 말투를 정하면 여기에 보여요.'}}
+/* 샘플 비서 2개: sample-src/ 를 고치고 build.py */
+const SMP=[['monster','번쩍이','할 일이 몬스터로 변해요!','집중하면 번개가 나가고, 무찌르면 몬스터가 친구가 돼요.','번쩍이 만나기',()=>draw(1,{...LOOK,body:0,hat:'cap',eyes:'star',anim:'jump',acc:'sparkle'})],['mood','말랑이','찌르면 삐지고, 쓰다듬으면 녹아요!','내 기분에 따라 날씨가 바뀌고, 고민은 룰렛으로 정해 줘요.','말랑이 만나기',()=>draw(8,{...LOOK,body:1,eyes:'heart',mouth:'cat',anim:'beat',acc:'hearts'})]];let smp=-1;
+const sampleCard=()=>`<section class="card" id="smp"><h2>이런 비서도 만들 수 있어요</h2><p>직접 써 보면서 <b>숨은 규칙</b>을 찾아보세요. 몇 개나 찾을 수 있을까요?</p><div class="smps">${SMP.map((x,i)=>`<button class="smpb s${i}" data-smp="${i}" aria-pressed="${smp===i}"><span class="face">${x[5]()}</span><span><b>${x[1]}</b><strong>${x[2]}</strong>${x[3]}<em>${smp===i?'아래에서 만나는 중':x[4]}</em></span></button>`).join('')}</div>${smp<0?'':`<div class="smpv" id="smpv"><iframe src="sample/${SMP[smp][0]}.html" title="샘플 비서 ${SMP[smp][1]}"></iframe><div class="btns"><a class="opt" href="sample/${SMP[smp][0]}.html" target="_blank" rel="noopener">새 창에서 크게 보기</a><button class="opt" data-smp="-1">닫기</button></div><p class="note">나라면 이 비서에 <b>어떤 규칙</b>을 하나 더 넣고 싶나요? 생각해 두었다가 내 비서를 만들 때 써 보세요.</p></div>`}</section>`;
 const V=[
 ()=>`<section class="card"><h2>바이브코딩은 이렇게 해요</h2><p>코드를 외워 쓰는 대신, 원하는 것을 말로 자세히 설명해서 AI와 함께 만들어요.</p><ol class="flow"><li><b>1. 생각하기</b>무엇이 불편한지, 비서가 어떻게 해야 하는지 내가 정해요.</li><li class="z0"><b>2. 프롬프트 작성하기</b>AI에게 부탁할 말을 이 사이트에서 써요.</li><li class="z1"><b>3. AI에게 요청하기</b>프롬프트를 복사해 AI 창작 스튜디오에 붙여 넣어요.</li><li class="z2"><b>4. 가져와서 고치기</b>만든 비서를 이 사이트로 가져와 써 보고 고쳐요.</li></ol><div class="note">2단계부터 <b>AI 창작 스튜디오를 새 탭에 열어</b> 함께 써요. 주소와 수업 코드는 선생님이 알려 줘요.</div></section>
- <section class="card"><h2>완성된 비서 '콩이'를 먼저 써 봐요</h2><p>날짜를 하루씩 넘기고 숙제를 체크하면서 콩이의 말이 <b>언제, 왜</b> 바뀌는지 찾아보세요.</p>
+ ${sampleCard()}
+ <section class="card"><h2>비서 '콩이'의 규칙을 찾아봐요</h2><p>날짜를 하루씩 넘기고 숙제를 체크하면서 콩이의 말이 <b>언제, 왜</b> 바뀌는지 찾아보세요.</p>
  <div class="kong"><div class="face">${draw(0,{...LOOK,body:3,anim:'float'})}</div><div><div class="bubble" id="kmsg" aria-live="polite"></div><p class="mut">지금 쓰인 규칙: <b id="krule"></b></p></div></div>
  <div class="btns"><button class="big" id="knext">하루 보내기</button><button class="opt" id="ksay">콩이 말 듣기</button><button class="opt" id="kre">처음으로</button><span class="d" id="kday"></span><span class="d" id="kexam"></span></div>
  <div class="note" id="kplan" hidden><b>오늘의 공부 계획</b><br>교과서 한 단원 읽기, 문제 10개 풀기, 틀린 것 다시 보기</div>
@@ -969,6 +978,7 @@ document.addEventListener('click',e=>{const b=e.target.closest('button');if(!b)r
  if(d.askx){const[a,i]=d.askx.split('-');a==='fix'?S.fixs.splice(+i,1)[0].id===EB&&(S.err=''):a==='add'?S.adds.splice(+i,1):S[a]='';save();render();return}
  if(d.fx){S.fx={...S.fx,[d.fx]:+d.v};S.code=applyLook(pure(S.code),S.fx);S.loc=1;quiet=true;runNow();quiet=false;$$(`[data-fx=${d.fx}]`).forEach(y=>y.setAttribute('aria-pressed',y===b));return}
  if(d.give){S.give=d.give;save();render();$(`[data-give=${d.give}]`).focus({preventScroll:true});return}
+ if(d.smp){smp=+d.smp;$('#smp').outerHTML=sampleCard();const e=$('#smpv')||$('[data-smp]');e.scrollIntoView({block:'start',behavior:'smooth'});return}
  if(d.ai){S.tab='ai';return go(7)}
  if(d.ver){S.code=S.vers[d.ver].c;save();if($('#code')){$('#code').value=S.code;$('#run').click()}else render();S.loc=1;save();return}
  if(d.word){$('#cf').value=d.word;$('#ct').value=d.word;$('#ct').focus();return}
