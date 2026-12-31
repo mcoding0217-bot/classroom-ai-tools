@@ -262,7 +262,7 @@ const F=[HW,
  {id:'menu',n:'메뉴 뽑기',d:'고민될 때 하나를 골라 줘요.',s:'고를 것을 여러 개 적어 두면 그중 하나를 무작위로 뽑아 주기',r:[['me1','방금 나온 것이 또 나와도 될까? 뽑고 나서 뭐라고 할까?','무작위로 뽑으면 같은 것이 연달아 나올 수도 있어요.','하나를 뽑음','뽑기 규칙은']]},
  {id:'mood',n:'기분 응원',d:'오늘 기분에 맞춰 말해 줘요.',s:'오늘 기분을 고르면 기분에 맞는 말을 해 주고 날짜별로 기록하기',r:[['md1','속상하다고 하면 비서가 뭐라고 할까?','힘내라는 말이 늘 도움이 될까요? 내가 듣고 싶은 말을 써요.','속상한 날','속상한 기분을 고르면']]},
  {id:'own',n:'내가 생각한 기능',d:'목록에 없는 기능을 직접 정해요.',s:'',r:[['ow1','이 기능은 언제, 어떻게 움직여야 할까?','무엇을 누르면 무엇이 나오는지 차례대로 써요.','내 기능을 씀','이 기능의 규칙은']]}];
-const blank=()=>({step:0,main:0,sv:0,fin:'',name:'',shape:0,color:0,tone:'',char:'',hello:'',voice:false,f:[],own:'',r:{},cif:'',cthen:'',edit:{},chk:{},lay:[],mypart:'',first:'',why:'',mood:'',m:null,fix:'',mode:{},more:{},wname:'',vers:[],vn:0,played:0,met:0,chg:0,on:0,got:0,look:{...LOOK},pl2:1,wa:'',wn:'',wd:'',wx:'',plan:'',plans:[],pk:[],pkw:'',give:'file',wk:'fix',adds:[],fixs:[],lk:'',wp:'',wt:'',wg:'',wf:0,free:'',loc:0,redo:0,re:['',''],wkn:0,fx:{k:1,font:0,bg:0},log:[],fixN:0,learn:'',cmp:-1,err:'',code:'',diff:'',proud:''});
+const blank=()=>({step:0,main:0,sv:0,fin:'',name:'',shape:0,color:0,tone:'',char:'',hello:'',voice:false,vk:0,vp:100,vr:100,f:[],own:'',r:{},cif:'',cthen:'',edit:{},chk:{},lay:[],mypart:'',first:'',why:'',mood:'',m:null,fix:'',mode:{},more:{},wname:'',vers:[],vn:0,played:0,met:0,chg:0,on:0,got:0,look:{...LOOK},pl2:1,wa:'',wn:'',wd:'',wx:'',plan:'',plans:[],pk:[],pkw:'',give:'file',wk:'fix',adds:[],fixs:[],lk:'',wp:'',wt:'',wg:'',wf:0,free:'',loc:0,redo:0,re:['',''],wkn:0,fx:{k:1,font:0,bg:0},log:[],fixN:0,learn:'',cmp:-1,err:'',code:'',diff:'',proud:''});
 let S=blank();try{const o=JSON.parse(localStorage.getItem(KEY));if(o&&!o.pl2&&o.step>0)o.step++;if(o){S={...S,...o,pl2:1,look:{...LOOK,...o.look}};if(o.ad?.id>=0&&!o.adds)S.adds=[o.ad];if(o.bug>=0&&!o.fixs)S.fixs=[{id:o.bug,a:o.b||['','','']}];if(o.pt!==undefined&&typeof o.edit?.[2]==='string'&&o.edit[2].trim()&&!S.free)S.free=o.edit[2];for(const k of['ad','bug','b','pt','like','ask'])delete S[k]}}catch{}
 if(!(S.step>=0&&S.step<STEPS.length))S.step=STEPS.length-1;
 /* 자리가 모자라면 오래된 버전부터 지우고 다시 저장한다 */
@@ -347,7 +347,7 @@ function prompt(i){
 ${li(['쓰는 사람: 중학생인 나',t(S.wa)&&'내가 원하는 비서: '+t(S.wa),t(S.wd)&&'꼭 해 줬으면 하는 일(기능은 다음에 추가할 거야): '+t(S.wd),t(S.wn)&&'가장 필요한 때: '+t(S.wn),t(S.wx)&&'이렇게 되면 싫어: '+t(S.wx)])}
 
 [비서]
-${li(['이름: '+nm(),'생김새: '+lookTxt()+' (아래 [비서 그림] 그대로)','버튼과 테두리 색: '+COLORS[S.color][0]+' ('+col()+')',t(S.char)&&'성격: '+t(S.char),t(S.tone)&&'말투: '+t(S.tone),t(S.hello)&&'첫인사: "'+t(S.hello)+'"',S.voice&&'"듣기" 버튼을 누르면 브라우저 음성 기능으로 말풍선 읽어 주기'])}
+${li(['이름: '+nm(),'생김새: '+lookTxt()+' (아래 [비서 그림] 그대로)','버튼과 테두리 색: '+COLORS[S.color][0]+' ('+col()+')',t(S.char)&&'성격: '+t(S.char),t(S.tone)&&'말투: '+t(S.tone),t(S.hello)&&'첫인사: "'+t(S.hello)+'"',S.voice&&voTxt()])}
 
 [화면 구성] 화면을 가로 4칸, 세로 6줄로 나눴을 때의 자리야. 이 배치를 꼭 지켜 줘.
 ${li(sortLay().map(o=>pn(o.id)+': '+where(o)))||'(4단계에서 화면을 구성해 주세요)'}
@@ -713,7 +713,7 @@ function act(k,v){const m=M(),g=i=>t($('#m-'+i)?.value),clr=(...a)=>a.forEach(i=
  case'pkt':{const x=S.pk[v],q=/["“]([^"”]{2,})["”]/.exec(x.h);said=q?q[1]:`${x.w?x.w+', ':''}${x.h||x.n}`;if(/폭죽/.test(x.n+x.h))pop();break}
  case'life':if(!g('l-'+v))return need('l-'+v);(m.life||={})[v]=g('l-'+v);clr('l-'+v);said=pn(v)+', 잘 적어 뒀어.';break;case'lifex':delete m.life[v];break;
  case'mine':said=`"${pn('mine')}" 부품을 누르면 무엇이 나오면 좋을까?`;break;
- case'voice':said=$('#msay').textContent;if(window.speechSynthesis){speechSynthesis.cancel();const u=new SpeechSynthesisUtterance(said);u.lang='ko-KR';speechSynthesis.speak(u)}break}
+ case'voice':said=$('#msay').textContent;speak(said,voSet());break}
  if(k!=='clear')M().used=S.met=1;save();drawMeet();drawNav()}
 /* 8단계: 만든 비서가 있으면 그 비서를, 없거나 코드가 끊겼으면 정한 대로 움직이는 비서를 보여 준다 */
 const ready=()=>{const c=pure(S.code);return/<[a-z!]/i.test(c)&&!isCut(c)};
@@ -810,7 +810,7 @@ button { background: gold; border-radius: 14px; }</pre><p class="mut">CSS를 더
  <section class="card"><h2>성격과 첫인사를 정해요</h2>
  <label class="f" for="i-char">성격</label>${inp('char','예: 걱정이 많지만 끝까지 챙겨 준다')}
  <label class="f" for="i-hello">첫인사</label>${inp('hello','비서의 성격이 드러나게 직접 써 보세요',100)}
- <label class="chk" style="margin-top:18px"><input type="checkbox" id="voice" ${S.voice?'checked':''}><span>소리 내어 읽어 주는 "듣기" 버튼도 넣기</span></label></section>`,
+ <label class="chk" style="margin-top:18px"><input type="checkbox" id="voice" ${S.voice?'checked':''}><span>소리 내어 읽어 주는 "듣기" 버튼도 넣기</span></label><div class="rule" id="vobox" hidden></div></section>`,
 ()=>`<section class="card"><h2>내 비서의 화면을 직접 구성해요</h2><p>정답은 없어요. <b>가장 자주 볼 것, 가장 자주 누를 것</b>이 어디에 있으면 편할지 생각하며 놓아 보세요.</p>
  <div class="lay"><div><h3>기본 부품</h3><div class="opts">${PARTS.filter(x=>!LIFE[x[0]]).map(x=>`<button class="opt" data-add="${x[0]}"></button>`).join('')}</div>
  <h3 style="margin-top:16px">내 하루 부품</h3><div class="opts">${PARTS.filter(x=>LIFE[x[0]]).map(x=>`<button class="opt" data-add="${x[0]}"></button>`).join('')}</div>
@@ -869,10 +869,23 @@ function render(top){
  for(const i of[0,1])if(S.mode[i]==='me'){if(t(S.edit[i]))S.more[i]=[t(S.more[i]),t(S.edit[i])].filter(Boolean).join('\n');S.edit[i]='';S.mode[i]='auto';save()}
  $('#steps').innerHTML=STEPS.map((s,i)=>`<button data-go="${i}" ${i===S.step?'aria-current="step"':''}><small>${i+1}</small>${s}</button>`).join('');
  $('#main').innerHTML=skillBar()+V[S.step]()+`<div class="nav">${S.step?`<button class="opt" data-go="${S.step-1}">이전</button>`:'<span></span>'}<span class="todo" id="todo"></span>${S.step<10?`<button class="big" data-go="${S.step+1}">다음: ${STEPS[S.step+1]}</button>`:''}</div>`;
- if(S.step===0)drawKong();drawSide();drawSheet();drawMk();drawLay();drawVer();drawMeet();drawAsk();drawX();if(S.step===10){setApp(wn());if(ready())keepMine()}if(S.step===8&&S.wk==='look')loadFonts();if((S.step===7&&ready()||[4,6,8].includes(S.step))&&t(S.code))runNow();drawCut();drawNav();
+ if(S.step===0)drawKong();drawSide();drawSheet();drawMk();drawVo();drawLay();drawVer();drawMeet();drawAsk();drawX();if(S.step===10){setApp(wn());if(ready())keepMine()}if(S.step===8&&S.wk==='look')loadFonts();if((S.step===7&&ready()||[4,6,8].includes(S.step))&&t(S.code))runNow();drawCut();drawNav();
  if(top){scrollTo(0,0);const n=$('#steps'),b=$('[aria-current]',n);n.scrollLeft=b.offsetLeft-n.offsetLeft-20}}
 /* 버튼이 없는 화면에서도 지금 코드를 실행한다 */
 function runNow(){const x=$('#run');if(x)return x.click();const b=document.createElement('button');b.id='run';b.hidden=true;$('#main').append(b);b.click();b.remove()}
+/* ── 비서 목소리 ── vk 종류, vp 높낮이(%), vr 빠르기(%). 남자 목소리는 기기에 있을 때만 나오고, 없으면 낮춰서 들려준다 */
+const VO=[['여자 목소리','f',100,100],['남자 목소리','m',100,100],['아기 목소리','f',170,110],['할아버지 목소리','m',65,75],['다람쥐 목소리','f',200,150],['느린 거인 목소리','m',35,65]],VP=[[-1,'더 낮게'],[1,'더 높게']],VR=[[-1,'더 느리게'],[1,'더 빠르게']];
+const MAN=/injoon|hyunsu|bongjin|gookmin|minsu|male(?<!female)|남자|남성/i,voK=()=>VO[S.vk]||VO[0],lim=(v,a,b)=>Math.min(b,Math.max(a,v));
+const koVo=()=>window.speechSynthesis?speechSynthesis.getVoices().filter(v=>/^ko/i.test(v.lang)):[],manVo=()=>koVo().find(v=>MAN.test(v.name));
+function voSet(){const m=voK()[1]==='m',L=koVo(),v=m?manVo():L.find(x=>!MAN.test(x.name)&&x.localService)||L.find(x=>!MAN.test(x.name));return{v:v||L[0],pitch:lim(S.vp/100*(m&&!v?.55:1),.1,2),rate:lim(S.vr/100,.5,2)}}
+function speak(x,o={}){if(!window.speechSynthesis)return;speechSynthesis.cancel();const u=new SpeechSynthesisUtterance(x);u.lang='ko-KR';if(o.v)u.voice=o.v;if(o.pitch)u.pitch=o.pitch;if(o.rate)u.rate=o.rate;speechSynthesis.speak(u)}
+const voTxt=()=>`"듣기" 버튼을 누르면 브라우저 음성 기능(speechSynthesis)으로 말풍선 읽어 주기. ${voK()[0]}처럼 들리게 한국어 ${voK()[1]==='m'?'남자':'여자'} 목소리를 골라 쓰고, pitch는 ${lim(S.vp/100,.1,2)}, rate는 ${lim(S.vr/100,.5,2)}로 하기${voK()[1]==='m'?`. 남자 목소리는 이름에 InJoon, Hyunsu, Male이 들어간 것을 찾고, 없으면 기본 한국어 목소리에 pitch를 ${+lim(S.vp/100*.55,.1,2).toFixed(2)}로 낮추기`:''}. 목소리 목록은 늦게 불러와지니 voiceschanged 때 다시 찾기`;
+function drawVo(){const e=$('#vobox');if(!e)return;e.hidden=!S.voice;if(!S.voice)return;
+ e.innerHTML=`<div class="f" style="margin-top:0">비서 목소리</div><div class="opts">${VO.map((x,i)=>`<button class="opt" data-vk="${i}" aria-pressed="${S.vk===i}">${x[0]}</button>`).join('')}</div>
+ <div class="f">높낮이와 빠르기</div><div class="opts">${VP.map(x=>`<button class="opt" data-vp="${x[0]}">${x[1]}</button>`).join('')}${VR.map(x=>`<button class="opt" data-vr="${x[0]}">${x[1]}</button>`).join('')}</div><p class="mut">높낮이 ${S.vp}, 빠르기 ${S.vr} (보통은 100)</p>
+ <div class="btns"><button class="big" id="votry">목소리 들어 보기</button></div><p class="mut" id="vonote" role="status">${!window.speechSynthesis||!koVo().length?'이 기기에서 한국어 목소리를 찾지 못했어요. 소리가 안 나올 수 있어요.':voK()[1]==='m'&&!manVo()?'이 기기에는 남자 목소리가 없어서 목소리를 낮춰 들려줘요. 기기나 브라우저가 바뀌면 다르게 들릴 수 있어요.':'기기나 브라우저가 바뀌면 목소리가 조금 다를 수 있어요.'}</p>`}
+const voTry=()=>speak(t(S.hello)||`안녕! 나는 ${nm()}. 오늘도 같이 해 보자!`,voSet());
+if(window.speechSynthesis){speechSynthesis.getVoices();speechSynthesis.addEventListener?.('voiceschanged',()=>drawVo())}
 /* 이름은 꼭 정한다: 비었거나 '내 비서' 그대로면 3단계 뒤로 넘어가지 않는다 */
 const NAMES=['척척박사 뭉치','잔소리 대장 콩','숙제요정 또또','번개비서 번쩍','깜빡방지 토토','칭찬폭격기 두두','하트부자 말랑','미루지마 곰','꾸벅이','간식탐정 냠냠'];
 const named=()=>t(S.name)&&t(S.name).replace(/\s/g,'')!=='내비서';
@@ -919,7 +932,7 @@ const workOf=()=>JSON.stringify({app:KEY,at:new Date().toISOString().slice(0,10)
 function readWork(txt){let o;try{o=JSON.parse(txt)}catch{return null}if(o?.app!==KEY||!o.work||typeof o.work!=='object')return null;const w=o.work,B=blank(),
  st=(v,n=2000)=>typeof v==='string'?v.slice(0,n):'',int=(v,a,b,d)=>Number.isInteger(v)&&v>=a&&v<=b?v:d,arr=v=>Array.isArray(v)?v:[],map=(v,f)=>Object.fromEntries(Object.entries(v&&typeof v==='object'?v:{}).filter(([k])=>/^\w[\w-]{0,20}$/.test(k)).slice(0,200).map(([k,x])=>[k,f(x)])),ft=f=>({n:st(f?.n,60),w:st(f?.w,200),h:st(f?.h,300)});
  for(const k in B)if(typeof B[k]==='string')B[k]=st(w[k],k==='code'?3e6:k==='plan'?20000:k==='wp'||k==='wg'?20000:2000);else if(typeof B[k]==='number')B[k]=int(w[k],0,1e5,B[k]);
- B.step=int(w.step,0,STEPS.length-1,0);B.shape=int(w.shape,0,SHAPES.length-1,0);B.color=int(w.color,0,COLORS.length-1,0);B.voice=w.voice===true;B.pl2=1;
+ B.step=int(w.step,0,STEPS.length-1,0);B.shape=int(w.shape,0,SHAPES.length-1,0);B.color=int(w.color,0,COLORS.length-1,0);B.voice=w.voice===true;B.vk=int(w.vk,0,VO.length-1,0);B.vp=int(w.vp,10,200,100);B.vr=int(w.vr,50,200,100);B.pl2=1;
  if(!['file','code'].includes(B.give))B.give='file';if(!WK.some(x=>x[0]===B.wk))B.wk='fix';
  for(const k in LOOK){const v=w.look?.[k];if(LK[k]?LK[k][1].some((x,i)=>k==='body'?i===v:x[0]===v):typeof v===typeof LOOK[k]&&(typeof v!=='number'||v>0&&v<=5))B.look[k]=v}
  B.f=arr(w.f).filter((x,i,a)=>F.some(f=>f.id===x)&&a.indexOf(x)===i).slice(0,2);B.re=[0,1].map(i=>st(arr(w.re)[i],200));B.log=arr(w.log).filter(x=>typeof x==='string').slice(0,500);
@@ -994,6 +1007,8 @@ document.addEventListener('click',e=>{const b=e.target.closest('button');if(!b)r
  if(b.id==='wkno'){pend=null;wkMsg('');return}
  if(b.id==='reset'){if(!sure){sure=1;b.textContent='켜 둔 비서까지 모두 지울까요? 한 번 더 누르기';setTimeout(()=>{sure=0;b.textContent='처음부터 다시 하기'},4000);return}sure=0;b.textContent='처음부터 다시 하기';try{localStorage.removeItem(SK)}catch{}S=blank();zs={};xq={};folds.clear();sit='';sel='';said='';T={on:false,left:0,rest:false,fast:false};kReset();save();render(true);return}
  if(d.go!=null)return +d.go>2&&!named()?needName():go(+d.go);
+ if(d.vk){S.vk=+d.vk;[,,S.vp,S.vr]=voK();save();drawVo();$(`[data-vk="${d.vk}"]`).focus({preventScroll:true});return voTry()}
+ if(d.vp||d.vr){const q=d.vp?'vp':'vr';S[q]=q==='vp'?lim(S.vp+d.vp*15,10,200):lim(S.vr+d.vr*15,50,200);save();drawVo();$(`[data-${q}="${d[q]}"]`).focus({preventScroll:true});return voTry()}
  if(d.nm){S.name=$('#i-name').value=d.nm;$('#nmsg').textContent='';save();drawNav();return}
  if(d.xv!=null){const n=b.closest('[data-xd]').dataset.xd,v=d.xv;xgo(n,v);$$('[data-xd]').find(x=>x.dataset.xd===n)?.querySelector(`[data-xv="${v}"]`)?.focus({preventScroll:true});return}
  if(d.xg){xg=+d.xg;xn='';drawX();$(`[data-xg="${xg}"]`).focus({preventScroll:true});return}
@@ -1038,10 +1053,11 @@ document.addEventListener('click',e=>{const b=e.target.closest('button');if(!b)r
  case'cgo':{const m=$('#chmsg'),e=swap(t($('#cf').value),t($('#ct').value));if(e){m.className='warn';m.textContent=e}else{render();$('#chmsg').textContent='바꿨어요! 내 비서에서 확인해 보세요.';$('#pv').scrollIntoView({block:'center'})}break}
  case'knext':S.played=1;save();K.day++;drawKong();break;case'kre':kReset();drawKong();break;
  case'kadd':{const v=t($('#kt').value);if(!v){$('#kt').focus();break}K.hw.push({t:v,d:K.day+ +$('#kd').value,x:0});$('#kt').value='';drawKong();break}
- case'ksay':if(window.speechSynthesis){speechSynthesis.cancel();const u=new SpeechSynthesisUtterance(kong()[0]);u.lang='ko-KR';speechSynthesis.speak(u)}break;
+ case'ksay':speak(kong()[0]);break;
  case'run':{const c=codeCheck();drawCut();if(!c)break;if(isCut(c)){$('#pv').replaceChildren();save();if(S.step===7&&!$('#meetbox'))render();else drawVer();break}$('#meetbox')?.remove();const f=document.createElement('iframe');f.className='pv';f.title='내 비서 미리보기';f.setAttribute('sandbox','allow-scripts allow-forms allow-modals');f.srcdoc=doc(c);$('#pv').replaceChildren(f);if(!quiet&&addVer(c)&&S.step===6)S.got=1;if(S.step===7)S.met=1;save();drawVer();drawNav();break}
  case'lrand':{const R=a=>a[Math.floor(Math.random()*a.length)];setLook({body:R(BODY.map((x,i)=>i)),...Object.fromEntries(['eyes','mouth','hat','acc','anim'].map(k=>[k,R(LK[k][1])[0]]))},R(LK.shape[1])[0]);break}
  case'lundo':if(hist.length){[S.shape,S.look]=hist.pop();save();drawMk();drawSide()}break;
+ case'votry':voTry();break;
  case'pastec':pasteCode();break;
  case'cclr':S.code='';save();render();$('#code')?.focus();break;
  case'cutc':copy(moreAsk(pure(S.code)),b);break;case'fullc':copy(FULL(),b);break;
@@ -1068,7 +1084,7 @@ document.addEventListener('click',e=>{const b=e.target.closest('button');if(!b)r
 document.addEventListener('input',e=>{const x=e.target,d=x.dataset;
  if(d.k)S[d.k]=x.value;else if(d.pk){const[i,q]=d.pk.split('-');S.pk[i][q]=x.value}else if(d.w){const[a,n,q]=d.w.split('-');if(a==='ad')S.adds[n][q]=x.value;else if(a==='fx')S.fixs[n].a[q]=x.value;else S.re[n]=x.value}else if(d.r){S.r[d.r]=x.value;if(sit!==d.r){sit=d.r;$$('[data-sit]').forEach(y=>y.setAttribute('aria-pressed',y.dataset.sit===sit))}}
  else if(d.more){S.more[d.more]=x.value;$('#pv'+d.more).textContent=prompt(+d.more)}else if(d.vm)S.vers[d.vm].m=x.value;else if(d.c)S.chk[d.c]=x.checked;
- else if(x.id==='voice')S.voice=x.checked;else if(x.id==='wloc')S.loc=x.checked?1:0;else if(x.id==='lblink')setLook({blink:x.checked},S.shape,'#lblink');else if(x.id==='lblush')setLook({blush:x.checked},S.shape,'#lblush');else if(x.id==='code'){S.code=x.value;S.loc=0;drawCut()}
+ else if(x.id==='voice'){S.voice=x.checked;drawVo()}else if(x.id==='wloc')S.loc=x.checked?1:0;else if(x.id==='lblink')setLook({blink:x.checked},S.shape,'#lblink');else if(x.id==='lblush')setLook({blush:x.checked},S.shape,'#lblush');else if(x.id==='code'){S.code=x.value;S.loc=0;drawCut()}
  else if(d.kx){K.hw[d.kx].x=x.checked?1:0;drawKong();return}
  for(const[k,a]of[['tone',TONES],['mood',MOODS]])if(d.k===k)$$(`[data-pick=${k}]`).forEach((y,i)=>y.setAttribute('aria-pressed',a[i]===S[k]));
  if(d.k==='mypart')drawLay();if(d.k==='name'&&named())$('#nmsg').textContent='';
@@ -1112,6 +1128,7 @@ function checkAll(){const keep=JSON.stringify(S),bad=[],ok=(c,m)=>c||bad.push(m)
  ok(/하루/.test(k(0)),'하루 전');ok(/오늘/.test(k(1)),'오늘');ok(/지난/.test(k(2)),'지남');ok(/연결/.test(k(3,1)),'연결');ok(/응원/.test(k(9,1)),'시험날');ok(/칭찬/.test(k(10,1)),'칭찬');
  {S=blank();S.code='<p>안녕 친구</p><b style="color:#112233">x</b>';ok(words().join()==='안녕 친구,#112233','바꿀 말 찾기');ok(swap('div','가')&&swap('안녕 친구','"')&&swap('없는 말','가'),'바꾸기 막기');ok(!swap('안녕 친구','반가워')&&S.code.includes('<p>반가워</p>')&&S.vers.length===2,'바꾸기');S.more[0]='눈 깜빡이기';ok(prompt(0).includes('- 눈 깜빡이기'),'더 부탁할 말');for(let i=0;i<9;i++)addVer('<i>'+i);ok(S.vers.length===6&&S.vn===11,'보관함');S=blank();ok(!prompt(0).includes('지어내지')&&put('lunch',0,0)&&prompt(0).includes('오늘 급식 메뉴: 이 칸은'),'내 하루 부품');S=blank();ok(!SKILLS.some(k=>k[3]()),'처음에는 해낸 기술 없음');sent('가'.repeat(300));sent('가'.repeat(300));ok(S.log.length===1&&S.fixN===0,'프롬프트 세기');S=blank();S.free='가'}ok([prompt(0),prompt(1),wkPrompt()].every(x=>x.includes(OUT())),'파일로 받기 부탁 빠짐');{const H='<!DOCTYPE html>\n<html>\n<script>\nlet a=1;\nlet bb=2;\n<\/script>\n</html>',cut=H.slice(0,H.indexOf('bb')+1),rest='let bb=2;\n<\/script>\n</html>';ok(isCut(cut)&&!isCut(H)&&!isCut('<p>1</p>'),'끊김 찾기');ok(join(cut,rest)===H&&join(cut,'b=2;\n<\/script>\n</html>')===H&&join(cut,H)===H,'이어 붙이기');ok(pure('1부\n```html\n'+cut+'\n```\n2부\n```html\n'+rest+'\n```\n끝')===H,'나뉜 상자');ok(pure('html\n'+H+'\n미안해요. 파일로 만들 수 없어요.')===H,'앞뒤 설명 빼기');S=blank();const fo=OUT();S.give='code';ok(OUT()!==fo&&prompt(1).includes(OUT())&&FULL().includes(OUT()),'코드로 받기');S=blank();ok(skipped('// 기존 코드는 그대로 유지')&&!skipped('// 남은 숙제는 그대로 둔다'),'생략 찾기')}
  {S=blank();let bad=[];for(const k in LK)LK[k][1].forEach((x,i)=>{const h=draw(k==='shape'?x[0]:0,k==='shape'?LOOK:{...LOOK,[k]:k==='body'?i:x[0]});if(/undefined|NaN/.test(h)||new DOMParser().parseFromString(h.replace('<svg','<svg xmlns="http://www.w3.org/2000/svg"'),'image/svg+xml').querySelector('parsererror'))bad.push(k+x[0])});ok(!bad.length,'비서 그림: '+bad);ok(prompt(0).includes(me().slice(5))&&me().includes('@keyframes va-bounce')&&!me(false).includes('animation'),'비서 그림 프롬프트');S.mode[0]='me';S.edit[0]='직접 쓴 글';S.step=4;render();ok(prompt(0).includes('직접 쓴 글')&&S.mode[0]==='auto','옛 글 옮기기')}
+ S=blank();ok(!prompt(0).includes('speechSynthesis'),'목소리 안 넣기');S.voice=true;VO.forEach((x,i)=>{[S.vk,S.vp,S.vr]=[i,x[2],x[3]];ok(prompt(0).includes(x[0]+'처럼')&&prompt(0).includes('pitch는 '+x[2]/100)&&!/undefined|NaN/.test(prompt(0)),'목소리 '+x[0])});
  ok(NAMES.every(x=>x.length<=12),'이름 예시 길이');S=blank();ok(!named(),'빈 이름');S.name=' 내 비서 ';ok(!named(),'내 비서 이름');S.name='뭉치';ok(named(),'이름');
  ok(pure('설명\n```html\n<p>1</p>\n```\n끝')==='<p>1</p>','코드 꺼내기');
  for(const f of F){S=blank();S.f=[f.id];rules().forEach(o=>S.r[o.r[0]]='이렇게 말해: "대사 '+o.r[0]+'"');S.step=7;render();const w=(i,v)=>$('#m-'+i).value=v,sy=x=>ok($('#msay').textContent===x,'만나기 '+f.id+': '+$('#msay').textContent);
