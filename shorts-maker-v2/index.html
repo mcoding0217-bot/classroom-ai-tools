@@ -582,7 +582,7 @@ function renderPanel(){
     ${TOOL}${STY}
     <p class="note">Canva가 만든 영상에는 소리가 없어요. 대사는 ⑥번에서 자막으로 보여 줘요.</p>
     <div class="howto"><h3>Canva에서 이렇게 만들어요</h3><ol class="flow">
-      <li><b>장면 그림 네 장 만들기</b>그림 프롬프트를 AI 창작 스튜디오의 "그림만 만들기"에 붙여 넣고, 나온 그림을 01.png ~ 04.png로 저장해요.</li>
+      <li><b>장면 그림 네 장 만들기</b>그림 프롬프트를 AI 창작 스튜디오에 붙여 넣고, 나온 그림을 01.png ~ 04.png로 저장해요.</li>
       <li><b>세로 디자인 열기</b>선생님 계정으로 Canva에 들어가 1080 × 1920 px 크기로 새 디자인을 만들어요. 그림을 올려 화면에 꽉 차게 놓아요.</li>
       <li><b>이미지로 동영상 생성</b>그림을 누르고 위쪽 "편집" → 도구의 "이미지로 동영상 생성"을 골라요.</li>
       <li><b>움직임 설명 붙여 넣기</b>"움직임 설명" 칸에 아래 움직임 설명을 붙여 넣고, 5초를 고른 다음 동영상을 생성해요. 마음에 들면 "완료"를 눌러요.</li>
@@ -838,7 +838,7 @@ function loadVid(i,file){
 
 function copyText(id,b){
   const ta=$('#p'+id),msg=$('#m'+id);
-  const where=id==='story'?'AI 창작 스튜디오의 "답변만 받기"에':id==='char'?'Flow의 이미지 만들기에':String(id)[0]==='g'?'AI 창작 스튜디오의 "그림만 만들기"에':isCanva()?'Canva의 "움직임 설명" 칸에':'Flow에';
+  const where=id==='story'?'AI 창작 스튜디오에':id==='char'?'Flow의 이미지 만들기에':String(id)[0]==='g'?'AI 창작 스튜디오에':isCanva()?'Canva의 "움직임 설명" 칸에':'Flow에';
   const done=ok=>{
     b.textContent=ok?'복사됨!':'Ctrl+C';
     if(msg)msg.textContent=ok?`복사했어요! ${where} 붙여 넣으세요.`:'글이 선택됐어요. 키보드에서 Ctrl+C를 눌러 복사하세요.';

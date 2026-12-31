@@ -455,7 +455,7 @@ function renderPanel(){
     <button class="b hot" type="button" id="gen">이 재료로 이야기 초안 만들기</button><p class="toast" id="mgen" aria-live="polite"></p></div>
     <div class="pbox"><div class="ih"><h3>방법 2 · AI에게 이야기 아이디어 부탁하기</h3><button class="copy" type="button" data-copy="story">복사</button></div>
     <textarea readonly id="pstory" aria-label="이야기 아이디어 프롬프트">${esc(storyPrompt())}</textarea><p class="toast" id="mstory" aria-live="polite"></p>
-    <p class="note">AI 창작 스튜디오의 <b>답변만 받기</b>에 붙여 넣고, 나온 답을 복사해 ③번 장면 쓰기의 "붙여 넣기" 칸에 넣으면, 마음에 드는 이야기를 골라 장면 칸에 자동으로 나눠 넣을 수 있어요.</p></div>`;
+    <p class="note">AI 창작 스튜디오에 붙여 넣고, 나온 답을 복사해 ③번 장면 쓰기의 "붙여 넣기" 칸에 넣으면, 마음에 드는 이야기를 골라 장면 칸에 자동으로 나눠 넣을 수 있어요.</p></div>`;
   }else if(tab===2){
     h=`<h2>네 장면을 다듬어요</h2><p class="help">시작 → 사건 → 반전 → 마무리 순서예요. 자막은 소리 내어 읽어 보며 짧고 재미있게 다듬어요.</p>
     <div class="pbox" style="margin:0 0 18px"><div class="ih"><h3>AI가 써 준 이야기 붙여 넣기</h3></div>
@@ -472,7 +472,7 @@ function renderPanel(){
       <input type="text" id="cp${i}" data-f="cap" data-i="${i}" maxlength="40" value="${esc(c.cap)}" aria-label="${i+1}번 자막" placeholder="영상에 나올 자막 (짧게!)">
       <div class="cnt${c.cap.length>18?' over':''}" id="cn${i}">${c.cap.length}/18자 ${c.cap.length>18?'· 조금 길어요':''}</div></div>`).join('')}</div>`;
   }else if(tab===3){
-    h=`<h2>그림 프롬프트를 복사해요</h2><p class="help">그림 스타일을 고르면 프롬프트가 바뀌어요. 복사해서 AI 창작 스튜디오의 <b>그림만 만들기</b>에 붙여 넣으세요.</p>
+    h=`<h2>그림 프롬프트를 복사해요</h2><p class="help">그림 스타일을 고르면 프롬프트가 바뀌어요. 복사해서 AI 창작 스튜디오에 붙여 넣으세요.</p>
     <div class="chips">${Object.keys(STYLES).map(n=>`<button class="chip" type="button" data-style="${esc(n)}" aria-pressed="${S.style===n}">${esc(n)}</button>`).join('')}</div>
     <div class="pbox"><header><h3>먼저 주인공 설정 그림 (선택)</h3><button class="copy" type="button" data-copy="sheet">복사</button></header>
     <p class="note" style="margin:6px 0 0">주인공의 앞·옆·뒤 모습과 표정을 먼저 그려 두면, 장면 그림 4장에서 주인공이 훨씬 똑같이 나와요. AI 창작 스튜디오에서 이 그림을 먼저 만들고, 이어서 아래 추천 프롬프트를 붙여 넣어요.</p>

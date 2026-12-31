@@ -146,7 +146,7 @@ footer p{margin:0 auto 4px;max-width:40em}
         <ol class="flow">
           <li><b>1차시 · 생각하기</b>굿즈 예시를 보고, "토끼 그려 줘"와 자세한 프롬프트로 만든 그림을 비교하며 프롬프트가 왜 중요한지 이야기해요.</li>
           <li><b>1차시 · 프롬프트 만들기</b>학생이 이 사이트에서 질문에 답해요(15~20분). 완성된 프롬프트를 복사해서 패들렛에 글로 올려요.</li>
-          <li><b>2차시 · 그림 만들기</b>학생이 프롬프트를 AI 창작 스튜디오의 <b>그림만 만들기</b>에 붙여 넣어 그림을 만들어요. 결과를 함께 보며 "더 귀엽게 바꿔 줘"처럼 고쳐 달라고 해 봐요.</li>
+          <li><b>2차시 · 그림 만들기</b>학생이 프롬프트를 AI 창작 스튜디오에 붙여 넣어 그림을 만들어요. 결과를 함께 보며 "더 귀엽게 바꿔 줘"처럼 고쳐 달라고 해 봐요.</li>
           <li><b>2차시 · 나누기</b>완성된 그림을 패들렛에 올리고, 친구 작품에서 숨은 그림을 찾거나 좋은 점을 댓글로 남겨요.</li>
         </ol>
       </div>
@@ -377,7 +377,7 @@ function render(){
 }
 function result(){
   Q.innerHTML=dots()+
-  `<div class="result"><p class="count">완성!</p><h2>나만의 굿즈 프롬프트</h2><p class="help">그림 그리기부터 600dpi 인쇄용 파일까지 한 번에 부탁하는 글이에요. 글을 고쳐도 괜찮아요. 다 됐으면 복사해서 AI 창작 스튜디오의 <b>그림만 만들기</b>에 붙여 넣으세요.</p>
+  `<div class="result"><p class="count">완성!</p><h2>나만의 굿즈 프롬프트</h2><p class="help">그림 그리기부터 600dpi 인쇄용 파일까지 한 번에 부탁하는 글이에요. 글을 고쳐도 괜찮아요. 다 됐으면 복사해서 AI 창작 스튜디오에 붙여 넣으세요.</p>
   <textarea class="prompt" id="out" aria-label="완성된 프롬프트">${esc(prompt())}</textarea>
   <p class="toast" id="toast-out" role="status"></p>
   <div class="nav"><button class="b ghost" data-nav="-1">이전으로</button><span style="display:flex;gap:10px;flex-wrap:wrap"><button class="b ghost" data-reset>처음부터</button><button class="b hot" data-copy="out">프롬프트 복사하기</button></span></div>
@@ -385,7 +385,7 @@ function result(){
   <textarea class="prompt" id="up" style="min-height:220px" aria-label="업스케일 프롬프트">${esc(up())}</textarea>
   <p class="toast" id="toast-up" role="status"></p>
   <div class="nav" style="justify-content:flex-end"><button class="b hot" data-copy="up">업스케일만 복사하기</button></div>
-  <div class="tips"><div><b>보내는 방법</b>AI 창작 스튜디오의 그림만 만들기에 붙여 넣고 버튼을 눌러요.</div><div><b>한 번에</b>스튜디오에서는 그림만 나와요. 600dpi 파일은 선생님이 ChatGPT에 보낼 때 함께 나와요. 그림을 고쳤다면 업스케일만 다시 보내요.</div><div><b>다시 고치기</b>마음에 안 들면 "더 귀엽게 바꿔 줘"처럼 이어서 말해요.</div><div><b>약속</b>친구 얼굴 사진, 이름, 주소 같은 개인정보는 넣지 않아요.</div><div><b>AI 그림 약속</b>포켓몬, 뽀로로처럼 유명한 캐릭터는 그려 달라고 하지 않아요. 저작권이 있어서 굿즈로 만들면 안 돼요.</div><div><b>AI 그림 표시</b>굿즈 뒷면이나 패들렛에 올릴 때 "AI로 만든 그림"이라고 적어요.</div></div></div>`;
+  <div class="tips"><div><b>보내는 방법</b>AI 창작 스튜디오에 붙여 넣고 버튼을 눌러요.</div><div><b>한 번에</b>스튜디오에서는 그림만 나와요. 600dpi 파일은 선생님이 ChatGPT에 보낼 때 함께 나와요. 그림을 고쳤다면 업스케일만 다시 보내요.</div><div><b>다시 고치기</b>마음에 안 들면 "더 귀엽게 바꿔 줘"처럼 이어서 말해요.</div><div><b>약속</b>친구 얼굴 사진, 이름, 주소 같은 개인정보는 넣지 않아요.</div><div><b>AI 그림 약속</b>포켓몬, 뽀로로처럼 유명한 캐릭터는 그려 달라고 하지 않아요. 저작권이 있어서 굿즈로 만들면 안 돼요.</div><div><b>AI 그림 표시</b>굿즈 뒷면이나 패들렛에 올릴 때 "AI로 만든 그림"이라고 적어요.</div></div></div>`;
   slip();
 }
 function slip(){
@@ -409,7 +409,7 @@ Q.addEventListener('click',e=>{
   }
   if(b.dataset.copy){
     const t=document.getElementById(b.dataset.copy),T=document.getElementById('toast-'+b.dataset.copy);
-    const ok=()=>T.textContent='복사했어요! AI 창작 스튜디오의 "그림만 만들기"에 붙여 넣으세요.';
+    const ok=()=>T.textContent='복사했어요! AI 창작 스튜디오에 붙여 넣으세요.';
     const no=()=>{t.select();T.textContent='글이 선택됐어요. Ctrl+C를 눌러 복사하세요.'};
     t.focus();t.select();t.setSelectionRange(0,t.value.length);
     let c=false;try{c=document.execCommand('copy')}catch(e){}

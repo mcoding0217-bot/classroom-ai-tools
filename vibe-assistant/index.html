@@ -377,7 +377,7 @@ const zones=(a,last)=>{const z=zoneOf(S.step),N=last?[ZN[0],ZN[1],last]:ZN;retur
 function toZone(i,top=true){zs[S.step]=i;$$('[data-zone]').forEach(e=>e.hidden=+e.dataset.zone!==i);$$('[data-z]').forEach(e=>e.getAttribute('aria-pressed')!==null&&e.setAttribute('aria-pressed',+e.dataset.z===i));if(top)$('.zbar')?.scrollIntoView({block:'start'})}
 const znext=(i,x)=>`<div class="znext"><button class="big" data-zgo="${i}">${x}</button></div>`;
 /* ② AI에게 요청하기: 복사 → 붙여넣기 → 답 받기. 프롬프트는 읽기만 하는 종이로 보여 준다 */
-const sendBox=(btn,msg,paper,o={})=>`<ol class="send"><li><b class="t">1. 여기서 복사해요</b>${btn}</li><li><b class="t">2. 스튜디오에 붙여 넣어요</b>AI 창작 스튜디오에서 <b>답변만 받기</b>를 고르고 붙여넣기(Ctrl+V)를 해요.</li><li><b class="t">3. 답 받기를 눌러요</b>${o.wait||'답이 끝까지 나올 때까지 스튜디오 화면을 열어 둬요.'}</li></ol>${msg}
+const sendBox=(btn,msg,paper,o={})=>`<ol class="send"><li><b class="t">1. 여기서 복사해요</b>${btn}</li><li><b class="t">2. 스튜디오에 붙여 넣어요</b>AI 창작 스튜디오의 프롬프트 칸에 붙여넣기(Ctrl+V)를 해요.</li><li><b class="t">3. 답 받기를 눌러요</b>${o.wait||'답이 끝까지 나올 때까지 스튜디오 화면을 열어 둬요.'}</li></ol>${msg}
  <h3>AI에게 보낼 프롬프트</h3>${paper}<div class="btns"><button class="opt" data-zgo="0">고치러 가기</button>${o.more||''}</div>${o.after||''}${znext(2,o.next||'답을 받았어요. 비서 가져오기')}`;
 /* 접어 두는 칸. 화면을 다시 그려도 펼친 것은 그대로 */
 const folds=new Set(),fold=(k,h,x)=>`<details class="card fold" data-fold="${k}" ${folds.has(k)?'open':''}><summary>${h}</summary>${x}</details>`;

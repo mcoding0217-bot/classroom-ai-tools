@@ -289,12 +289,12 @@ const V=[
 ()=>sec('누구에게 들려줄까요?',pickC('who','직접 쓰기: 들려줄 사람'))+sec('무엇에 대한 노래인가요?',pickC('topic','직접 쓰기: 노래 주제'))+sec('노래에 담을 이야기',line('msg','꼭 전하고 싶은 말','예: 헤어져도 우리는 계속 친구야')+line('scene','떠오르는 장면 (안 써도 돼요)','예: 해 질 무렵 텅 빈 운동장, 나란히 걷는 그림자'),'AI에게 묻기 전에 내 생각부터 써요. 진짜 이름과 학교 이름은 쓰지 않아요.'),
 ()=>sec('노래 종류',pickC('genre'))+sec('분위기',pickC('mood'))+sec('빠르기',pickC('tempo')+'<div class="row"><button class="btn" data-act="beat">🥁 빠르기 들어 보기</button></div>')+sec('목소리',pickC('voice'))+sec('악기',`<div class="tabs" role="group">${O.inst.map(([v])=>`<button type="button" class="chip" data-i="${v}" aria-pressed="${D.inst.includes(v)}">${v}</button>`).join('')}</div><p class="mut" id="im" aria-live="polite">세 개까지 골라요. 적게 고를수록 느낌이 또렷해요.</p>`),
 ()=>sec('1. 후렴 한 문장은 내가 써요',line('hook','노래에서 가장 기억에 남을 말','예: 내일도 우리는 같은 하늘 아래',40))
- +sec('2. AI에게 가사를 부탁해요',`<p>복사해서 AI 창작 스튜디오의 <b>답변만 받기</b>에 붙여 넣어요. AI 없이 3번에 바로 써도 돼요.</p>${copyBox('ask','가사 부탁말',lyricAsk())}
+ +sec('2. AI에게 가사를 부탁해요',`<p>복사해서 AI 창작 스튜디오에 붙여 넣어요. AI 없이 3번에 바로 써도 돼요.</p>${copyBox('ask','가사 부탁말',lyricAsk())}
  <label class="f full"><span>AI가 쓴 가사 붙여 넣기</span><textarea id="paste" rows="4" placeholder="제목: …&#10;1절: …"></textarea></label><div class="row"><button class="btn go" data-act="paste">⬇️ 아래 칸에 나눠 넣기</button></div><p id="pm" aria-live="polite"></p>
  <details><summary>가사가 마음에 안 들면</summary><p>누르면 고쳐 달라는 말이 복사돼요. 스튜디오의 같은 칸에 이어서 보내요.</p><div class="tabs">${FIX.map(([t],i)=>`<button type="button" class="chip" data-fix="${i}">${t}</button>`).join('')}</div></details>`)
  +sec('3. 내 말로 고쳐요',line('title','노래 제목','예: 같은 하늘 아래',24)+PART.map(([k,n,,r])=>`<label class="f full"><span>${n}</span><textarea rows="${r}" maxlength="240" data-t="${k}" placeholder="${k==='end'?'안 써도 돼요':'한 줄에 한 마디씩 써요'}">${esc(D[k])}</textarea></label>`).join('')+'<p id="mine" class="say ok" aria-live="polite" hidden></p>','소리 내어 읽어 보고, 숨이 차는 줄은 짧게 줄여요.'),
 ()=>sec('1. 표지 그림을 정해요',line('main','그림에 나올 것','예: 노을 진 운동장에 나란히 놓인 운동화 두 켤레')+'<h3>그림 스타일</h3>'+pickC('art')+'<h3>색깔</h3>'+pickC('color')+'<h3>제목 자리</h3>'+pickV('pos'))
- +sec('2. AI에게 그림을 부탁해요',`<p>복사해서 AI 창작 스튜디오의 <b>그림만 만들기</b>에 붙여 넣어요.</p>${copyBox('ask','그림 부탁말',coverAsk())}`)
+ +sec('2. AI에게 그림을 부탁해요',`<p>복사해서 AI 창작 스튜디오에 붙여 넣어요.</p>${copyBox('ask','그림 부탁말',coverAsk())}`)
  +sec('3. 받은 그림을 넣어요',`<div class="row"><label class="btn go file">🖼️ 그림 고르기<input type="file" accept="image/*" data-file="cover"></label><button class="btn" data-act="nopic" ${D.cover?'':'hidden'}>그림 빼기</button></div><p id="pm" aria-live="polite"></p><h3>누가 그렸나요?</h3>${pickV('by')}<h3>제목 색깔</h3>${pickV('tc')}`,'그림이 없으면 고른 색으로 표지를 만들어요.'),
 ()=>{const miss=[0,1,2].filter(i=>need[i]());return (miss.length?`<div class="say no">아직 덜 정한 곳이 있어요. ${miss.map(i=>`<button class="btn" data-go="${i}">${i+1}. ${STEP[i]}</button>`).join(' ')}</div>`:'')
  +sec('1. 노래 신청서를 내요',`<p>노래는 선생님이 AI로 만들어 줘요. 신청서를 복사해서 선생님이 알려 준 곳에 올려요.</p>${copyBox('ord','노래 신청서',order(),12)}
