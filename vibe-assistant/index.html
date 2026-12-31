@@ -320,7 +320,7 @@ const OUT=()=>byCode()?'파일은 만들지 않아도 돼. 완성된 전체 소�
 const giveBtns=()=>`<div class="opts" role="group" aria-label="AI에게 받은 것"><button class="opt" data-give="file" aria-pressed="${!byCode()}">index.html 파일을 받았어요</button><button class="opt" data-give="code" aria-pressed="${byCode()}">코드만 받았어요 (다운로드가 안 돼요)</button></div>`;
 /* 불러오는 칸: 파일 고르기 또는 코드 붙여 넣기 → 사이트가 index.html로 저장 */
 const loader=()=>giveBtns()+(byCode()?`<div class="note">파일을 못 만드는 AI도 괜찮아요. 코드만 있으면 <b>이 사이트가 index.html 파일로 만들어 줘요.</b></div>
- <p><b>1.</b> <b>AI 창작 스튜디오</b>에서 <b>답 복사</b>를 눌러요.<br><b>2.</b> 아래 칸을 누르고 붙여넣기(Ctrl+V)를 해요. 전에 넣은 코드가 있으면 먼저 비워요.</p>
+ <p><b>1.</b> <b>AI 창작 스튜디오</b>에서 <b>복사</b>를 눌러요.<br><b>2.</b> 아래 칸을 누르고 붙여넣기(Ctrl+V)를 해요. 전에 넣은 코드가 있으면 먼저 비워요.</p>
  <label class="f" for="code">AI가 준 코드</label><textarea class="code" id="code" rows="10" spellcheck="false" placeholder="여기에 붙여 넣어요">${esc(S.code)}</textarea>
  <div class="btns"><button class="big" id="run">비서 열기</button><button class="big y" id="dl">index.html 파일로 저장하기</button><button class="opt" id="cclr">칸 비우기</button></div>`
  :`<p><b>AI 창작 스튜디오</b>에서 <b>index.html로 저장하기</b>를 누른 다음, 아래 버튼을 눌러 그 파일을 골라요. 보통 <b>다운로드</b> 폴더의 가장 최근 파일이에요. 저장하기 단추가 없으면 위에서 <b>코드만 받았어요</b>를 눌러요.</p> <div class="btns"><button class="big" id="pickf">index.html 불러오기</button><input type="file" id="hf" accept=".html,.htm,.txt" hidden>${t(S.code)?'<button class="opt" id="run">처음부터 다시 켜기</button><button class="opt" id="dl">index.html 파일로 저장하기</button>':''}</div>`);
@@ -856,7 +856,7 @@ const doc=(c,init)=>{const m=/^\s*<!doctype[^>]*>/i.exec(c),h=shim(init);return 
 let lastErr='';
 function codeCheck(){const c=pure(S.code),m=$('#cmsg');m.className='warn';if($('#tofix'))$('#tofix').hidden=true;
  if(!c){m.textContent=byCode()?'먼저 AI가 준 코드를 붙여 넣어 주세요.':'먼저 index.html 파일을 불러와 주세요.';return''}
- if(!/<[a-z!]/i.test(c)){m.textContent='코드가 아니라 설명 글인 것 같아요. AI 창작 스튜디오에서 답 복사를 눌러 다시 복사해 주세요.';return''}
+ if(!/<[a-z!]/i.test(c)){m.textContent='코드가 아니라 설명 글인 것 같아요. AI 창작 스튜디오에서 복사를 눌러 다시 복사해 주세요.';return''}
  m.textContent=isCut(c)?'코드가 중간에 끊겼어요. 아래에서 다시 받는 방법을 봐요.':'';return c}
 addEventListener('message',e=>{const f=$('#pv iframe');if(!f||e.source!==f.contentWindow||typeof e.data?.vaErr!=='string')return;lastErr=e.data.vaErr;const m=$('#cmsg');m.className='warn';m.textContent='오류가 났어요: '+lastErr;$('#tofix').hidden=false});
 /* 받은 파일 불러오기: 고르거나 끌어다 놓기 */
