@@ -334,8 +334,8 @@ const COMMON=['코드가 길어 중간에 끊기지 않게, 되풀이되는 코�
 /* AI에게 결과를 달라고 하는 말: 파일을 못 주는 AI면 코드 상자 하나로 받는다(S.give) */
 const byCode=()=>S.give==='code';
 const OUT=()=>byCode()?'파일은 만들지 않아도 돼. 완성된 전체 소스코드를 처음 <!DOCTYPE html>부터 끝 </html>까지 코드 상자 하나에 보여 줘. 내가 복사해서 index.html로 저장할 거야. 코드를 여러 상자로 나누거나 "나머지는 그대로"처럼 생략하지 마.':'완성된 전체 소스코드는 index.html 파일 하나로 만들어서 내가 다운로드할 수 있게 줘. 파일을 만들 수 없으면 처음부터 끝까지 전체 코드를 코드 상자 하나에 보여 줘. "나머지는 그대로"처럼 생략한 부분이 없어야 해.';
-const giveBtns=()=>`<div class="opts" role="group" aria-label="AI에게 받은 것"><button class="opt" data-give="file" aria-pressed="${!byCode()}">index.html 파일을 받았어요</button><button class="opt" data-give="code" aria-pressed="${byCode()}">코드만 받았어요 (다운로드가 안 돼요)</button></div>`;
-/* 불러오는 칸: 파일 고르기 또는 코드 붙여 넣기 → 사이트가 index.html로 저장 */
+const giveBtns=()=>`<div class="opts" role="group" aria-label="AI에게 받은 것"><button class="opt" data-give="file" aria-pressed="${!byCode()}">파일로 받았어요</button><button class="opt" data-give="code" aria-pressed="${byCode()}">코드만 받았어요 (다운로드가 안 돼요)</button></div>`;
+/* 불러오는 칸: 파일 고르기 또는 코드 붙여 넣기 → 사이트가 index_NN.html로 저장 */
 /* 7단계는 확인까지 마친 뒤 맨 아래에서 저장하므로 불러오는 칸에는 저장 버튼을 넣지 않는다 */
 const dlIn=()=>S.step===6?'':`<button class="opt" id="dl">${svTxt()}</button>`;
 /* 중간 저장은 index_01.html, index_02.html…, 최종 저장(10단계)만 index.html. fin은 최종 저장한 코드의 표시라 그 뒤에 고치면 다시 저장하라고 알려 준다 */
@@ -347,7 +347,7 @@ const loader=()=>giveBtns()+(byCode()?`<div class="note">파일을 못 만드는
  <div class="btns"><button class="big" id="pastec">새로 복사한 코드 붙여넣기</button></div><p id="pastem" role="status"></p>
  <label class="f" for="code">지금 들어 있는 코드</label><textarea class="code" id="code" rows="7" spellcheck="false" placeholder="여기에 붙여 넣어요">${esc(S.code)}</textarea>
  <div class="btns"><button class="opt" id="run">비서 다시 열기</button>${dlIn()}<button class="opt" id="cclr">칸 비우기</button></div>`
- :`<p><b>AI 창작 스튜디오</b>에서 <b>index.html로 저장하기</b>를 누른 다음, 아래 버튼을 눌러 그 파일을 골라요. 보통 <b>다운로드</b> 폴더의 가장 최근 파일이에요. 저장하기 단추가 없으면 위에서 <b>코드만 받았어요</b>를 눌러요.</p> <div class="btns"><button class="big" id="pickf">index.html 불러오기</button><input type="file" id="hf" accept=".html,.htm,.txt" hidden>${t(S.code)?'<button class="opt" id="run">처음부터 다시 켜기</button>'+dlIn():''}</div>`);
+ :`<p><b>AI 창작 스튜디오</b>에서 <b>저장하기</b>를 누르면 <b>index_01.html</b>, <b>index_02.html</b>처럼 저장돼요. 아래 버튼을 눌러 <b>다운로드</b> 폴더에서 숫자가 가장 큰 파일을 골라요. 저장하기 단추가 없으면 위에서 <b>코드만 받았어요</b>를 눌러요.</p> <div class="btns"><button class="big" id="pickf">받은 파일 불러오기</button><input type="file" id="hf" accept=".html,.htm,.txt" hidden>${t(S.code)?'<button class="opt" id="run">처음부터 다시 켜기</button>'+dlIn():''}</div>`);
 const extra=i=>t(S.more[i])?(i?'\n\n[더 넣을 기능]\n':'\n\n[첫 화면에 더 넣을 것] 이것은 지금 함께 만들어 줘.\n')+li(t(S.more[i]).split('\n')):'';
 function prompt(i){
  if(i===0)return`중학생이 쓰는 개인 비서 웹페이지를 만들어 줘. 지금은 첫 화면만 만들고, 기능은 다음에 추가할 거야.
@@ -1008,7 +1008,7 @@ const skipped=c=>(/(?:\/\/|\/\*|<\!--)[^\n]{0,30}(?:기존|이전|나머지|앞�
 const moreAsk=c=>`코드가 중간에 끊겼어. 아래는 내가 받은 코드의 마지막 부분이야.\n\n${c.split('\n').slice(-4).join('\n').slice(-500)}\n\n맨 마지막 줄부터 다시 써서 </html>까지 이어서 보여 줘. 처음부터 다시 쓰지 말고, 설명 없이 코드 상자 하나에 이어지는 코드만 넣어 줘.`;
 const FULL=()=>'코드에 "나머지는 그대로"처럼 생략한 부분이 있어. 하나도 생략하지 말고 처음부터 끝까지 전체 코드로 다시 줘.\n'+OUT();
 function drawCut(){const e=$('#cut');if(!e)return;const c=pure(S.code),n=c?c.split('\n').length:0,k=isCut(c),z=!k&&skipped(c);
- e.innerHTML=!c?'':k?`<div class="rule"><h3>코드가 ${n}번째 줄에서 끊겼어요</h3><p>코드가 길면 AI가 쓰다가 멈출 때가 있어요. ${byCode()?'나머지만 이어서 받으면 돼요.</p><div>':`<b>index.html 파일로 다시 받으면</b> 돼요. 앞에서 보낸 프롬프트를 한 번 더 보내거나, 파일을 못 준다면 아래처럼 나머지만 이어서 받아요.</p><div>`}<p><b>1.</b> 이어서 달라고 할 말을 복사해 보내요.</p><button class="opt" id="cutc">이어서 달라고 할 말 복사하기</button>
+ e.innerHTML=!c?'':k?`<div class="rule"><h3>코드가 ${n}번째 줄에서 끊겼어요</h3><p>코드가 길면 AI가 쓰다가 멈출 때가 있어요. ${byCode()?'나머지만 이어서 받으면 돼요.</p><div>':`<b>파일로 다시 받으면</b> 돼요. 앞에서 보낸 프롬프트를 한 번 더 보내거나, 파일을 못 준다면 아래처럼 나머지만 이어서 받아요.</p><div>`}<p><b>1.</b> 이어서 달라고 할 말을 복사해 보내요.</p><button class="opt" id="cutc">이어서 달라고 할 말 복사하기</button>
  <label class="f" for="cutt">2. AI가 이어서 준 코드를 여기에 붙여 넣어요</label><textarea class="code" id="cutt" rows="5" spellcheck="false" placeholder="이어지는 코드만 붙여 넣어요"></textarea><div class="btns"><button class="big y" id="cutj">이어 붙이기</button></div><p class="mut">그래도 끊기면 한 번 더 하면 돼요.</p></div></div>`
  :z?`<div class="rule"><h3>AI가 코드를 줄여 쓴 것 같아요</h3><p>이런 줄이 있어요: <b>${esc(z.trim().slice(0,80))}</b><br>줄여 쓴 부분의 기능은 움직이지 않을 수 있어요.</p><button class="big" id="fullc">전체 코드를 달라고 할 말 복사하기</button></div>`
  :`<p class="mut">코드 ${n}줄이 끝까지 다 들어왔어요.</p>`}
@@ -1017,7 +1017,7 @@ const shim=init=>'<script>(()=>{const I='+(init?JSON.stringify(init).replace(/</
 const doc=(c,init)=>{const m=/^\s*<!doctype[^>]*>/i.exec(c),h=shim(init);return m?m[0]+h+c.slice(m[0].length):'<!DOCTYPE html>'+h+c};
 let lastErr='';
 function codeCheck(){const c=pure(S.code),m=$('#cmsg');m.className='warn';if($('#tofix'))$('#tofix').hidden=true;
- if(!c){m.textContent=byCode()?'먼저 AI가 준 코드를 붙여 넣어 주세요.':'먼저 index.html 파일을 불러와 주세요.';return''}
+ if(!c){m.textContent=byCode()?'먼저 AI가 준 코드를 붙여 넣어 주세요.':'먼저 받은 파일을 불러와 주세요.';return''}
  if(!/<[a-z!]/i.test(c)){m.textContent='코드가 아니라 설명 글인 것 같아요. AI 창작 스튜디오에서 복사를 눌러 다시 복사해 주세요.';return''}
  m.textContent=isCut(c)?'코드가 중간에 끊겼어요. 아래에서 다시 받는 방법을 봐요.':'';return c}
 addEventListener('message',e=>{const f=$('#pv iframe');if(!f||e.source!==f.contentWindow||typeof e.data?.vaErr!=='string')return;lastErr=e.data.vaErr;const m=$('#cmsg');m.className='warn';m.textContent='오류가 났어요: '+lastErr;$('#tofix').hidden=false});
@@ -1044,15 +1044,15 @@ const wkMsg=(h,bad)=>{const m=$('#wkm');m.hidden=!h;m.className=bad?'warn':'';m.
 const begun=()=>S.played||S.code||S.log.length||S.lay.length||S.plans.length||['name','wa','wd','tone','hello','free'].some(k=>t(S[k]));
 function putWork(){S=pend.work;zs={};pend=null;sit='';sel='';said='';hist.length=0;T={on:false,left:0,rest:false,fast:false};kReset();save();render(true);wkMsg(`작업을 불러왔어요! <b>${S.step+1}단계</b>부터 이어서 해요.`)}
 async function openWork(f){if(!f)return;let r=null;if(f.size<2e7)try{r=readWork(await f.text())}catch{}
- if(!r)return wkMsg('이 파일은 작업 파일이 아니에요. "작업 저장하기"로 만든, 이름이 "작업.json"으로 끝나는 파일을 골라 주세요. AI가 준 index.html은 5단계나 7단계에서 불러와요.',1);
+ if(!r)return wkMsg('이 파일은 작업 파일이 아니에요. "작업 저장하기"로 만든, 이름이 "작업.json"으로 끝나는 파일을 골라 주세요. AI에게 받은 비서 파일은 5단계나 7단계에서 불러와요.',1);
  pend=r;if(!begun())return putWork();
  wkMsg(`<b>${esc(t(r.work.name)||'이름 없는 비서')}</b> 작업을 불러올까요?${r.at?' ('+r.at+'에 저장)':''} 지금 화면에 있는 작업은 지워져요.<div class="btns"><button class="big" id="wkyes">불러오기</button><button class="opt" id="wkno">그만두기</button></div>`)}
 document.addEventListener('change',e=>{if(e.target.id==='i-wname')setApp(wn());if(e.target.id==='i-name')nameDone()});
 document.addEventListener('change',e=>{if(e.target.id==='wkf'){openWork(e.target.files[0]);e.target.value=''}});
 async function loadFile(f){if(!f||!$('#runbox'))return;const m=$('#cmsg');m.className='warn';if($('#tofix'))$('#tofix').hidden=true;
- if(!/\.(html?|txt)$/i.test(f.name)){m.textContent='index.html처럼 이름이 .html로 끝나는 파일을 골라 주세요. 압축 파일(zip)이면 먼저 압축을 풀어요.';return}
- if(f.size>3e6){m.textContent='파일이 너무 커요. AI가 만든 index.html이 맞는지 확인해 주세요.';return}
- try{S.code=await f.text();S.loc=0;syncName()}catch{m.textContent='파일을 읽지 못했어요. 다시 골라 주세요.';return}
+ if(!/\.(html?|txt)$/i.test(f.name)){m.textContent='index_01.html처럼 이름이 .html로 끝나는 파일을 골라 주세요. 압축 파일(zip)이면 먼저 압축을 풀어요.';return}
+ if(f.size>3e6){m.textContent='파일이 너무 커요. AI가 만든 파일이 맞는지 확인해 주세요.';return}
+ try{S.code=await f.text();S.loc=0;const no=/^index_(\d{1,3})(?!\d)/i.exec(f.name);if(no)S.sv=Math.max(S.sv||0,+no[1]);/* 불러온 번호 다음부터 중간 저장 */syncName()}catch{m.textContent='파일을 읽지 못했어요. 다시 골라 주세요.';return}
  save();if($('#code')){$('#code').value=S.code;$('#run').click()}else{render();}const m2=$('#cmsg');if(!m2.textContent){m2.className='';m2.textContent=f.name+(S.step===10&&isCut(pure(S.code))?' 파일은 중간에 끊겼어요. 7단계에서 이어서 받아 주세요.':S.step===10?' 파일을 불러왔어요. 어디에 켤지 골라 주세요.':' 파일을 불러왔어요. 아래에서 써 보세요.')}}
 document.addEventListener('change',e=>{if(e.target.id==='hf'){loadFile(e.target.files[0]);e.target.value=''}});
 document.addEventListener('dragover',e=>{if($('#runbox')&&e.dataTransfer?.types.includes('Files'))e.preventDefault()});
