@@ -371,7 +371,7 @@ ${OUT()}
 
 const CH=[['내가 정한 자리에 부품이 있어요','말투가 내가 정한 것과 같아요','창을 좁게 줄여도 글자가 안 잘려요'],['기능이 내 규칙대로 움직여요','파일로 저장해 껐다 켜도 기록이 남아 있어요','빈칸이나 이상한 값을 넣어도 괜찮아요']];
 function missing(i){const m=[];
- if(i===0){if(!t(S.wa))m.push(['어떤 비서가 있으면 좋은지',1]);if(!t(S.name))m.push(['비서 이름',2]);if(!t(S.tone))m.push(['말투',2]);if(S.lay.length<3)m.push(['화면 구성',3])}
+ if(i===0){if(!t(S.wa))m.push(['어떤 비서가 있으면 좋은지',1]);if(!t(S.name))m.push(['비서 이름',2]);if(!t(S.tone))m.push(['비서가 나를 대하는 모습',1]);if(S.lay.length<3)m.push(['화면 구성',3])}
  if(i===1){if(!feats().length&&!t(S.more[1]))m.push(['추가할 기능',5]);if(S.f.includes('own')&&!t(S.own))m.push(['내 기능 설명',5]);if(rules().some(o=>!t(S.r[o.r[0]])))m.push(['기능 규칙',5])}
  return m}
 const TERMS=[['HTML','웹페이지의 뼈대를 만드는 글. 비서 파일 이름이 index.html인 까닭이에요.'],['CSS','색, 크기, 자리처럼 모양을 꾸미는 글이에요.'],['자바스크립트','버튼을 누르면 움직이게 하는 코드예요.'],['localStorage','브라우저 안의 작은 서랍. 껐다 켜도 기록이 남아요.'],['SVG','코드로 그리는 그림이에요. 그림 파일이 없어도 돼요.'],['라이브러리','남이 만들어 둔 코드 묶음이에요. 없어도 되니 빼 달라고 해요.'],['API 키','유료 서비스를 여는 비밀 열쇠예요. 파일에 넣으면 남이 볼 수 있어요.']];
@@ -428,7 +428,7 @@ function drawCert(){const e=$('#cert');if(!e)return;e.style.setProperty('--c',co
  <div class="nums"><div><b>${S.log.length}</b>AI에게 쓴 프롬프트</div><div><b>${S.vn}</b>만들어 본 버전</div><div><b>${S.fixN}</b>고쳐 달라고 한 일</div><div><b>${S.chg}</b>내 손으로 바꾼 코드</div></div>
  <ul class="got">${g.map(k=>`<li>✓ ${k[0]}</li>`).join('')}</ul>${t(S.learn)?`<p>"${esc(t(S.learn))}"</p>`:''}<p class="mut">${SavePage.today()}</p>`}
 /* ── 남은 할 일 ── 막지는 않고 알려 주기만 한다 */
-const todo=i=>[()=>[!S.played&&'하루 보내기를 눌러 콩이 말 바꿔 보기'],()=>[!S.plans.length&&!t(S.wa)&&'어떤 비서가 있으면 좋은지 쓰기',!S.plans.length&&!t(S.wd)&&'꼭 해 줬으면 하는 일 쓰기',!S.plans.length&&'AI가 준 기획안 넣기',S.plans.length&&!S.pk.length&&'내 비서에 넣을 기능 고르기'],()=>[!t(S.name)&&'비서 이름',!t(S.tone)&&'말투',!t(S.hello)&&'첫인사'],()=>[S.lay.length<3&&'부품 3개 넘게 놓기',!t(S.first)&&'가장 먼저 눈에 띄어야 하는 것'],
+const todo=i=>[()=>[!S.played&&'하루 보내기를 눌러 콩이 말 바꿔 보기'],()=>[!S.plans.length&&!t(S.wa)&&'어떤 비서가 있으면 좋은지 쓰기',!S.plans.length&&!t(S.wd)&&'꼭 해 줬으면 하는 일 쓰기',!S.plans.length&&'AI가 준 기획안 넣기',S.plans.length&&!S.pk.length&&'내 비서에 넣을 기능 고르기',!t(S.tone)&&'비서가 나를 어떻게 대할지 쓰기'],()=>[!t(S.name)&&'비서 이름',!t(S.hello)&&'첫인사'],()=>[S.lay.length<3&&'부품 3개 넘게 놓기',!t(S.first)&&'가장 먼저 눈에 띄어야 하는 것'],
  ()=>[!S.vn&&'AI가 만든 파일 불러오기'],()=>[!feats().length&&'기능 고르기',S.f.length&&rules().some(o=>!t(S.r[o.r[0]]))&&'규칙 쓰기'],()=>[!S.got&&'기능을 넣은 새 파일 불러오기'],()=>[!S.met&&'내 비서 써 보기'],()=>[!S.fixN&&!S.chg&&!S.wkn&&'하나 고치거나 더해 보기'],()=>[!t(S.proud)&&'자랑스러운 점',!t(S.learn)&&'바이브코딩을 배우고 알게 된 것'],()=>[!S.on&&'비서 켜 보기']][i]().filter(Boolean);
 function drawNav(){$$('#steps button').forEach((x,i)=>{const d=!todo(i).length;x.querySelector('small').textContent=`${i+1}${d?' ✓':''}`});const e=$('#todo'),l=todo(S.step);if(e)e.textContent=l.length?'남은 할 일: '+l.join(', '):'이 단계는 다 했어요!'}
 /* ── 고치기 ── */
@@ -756,7 +756,7 @@ const SMP=[['choco','초코','숙제를 끝내면 폭죽이 터져요!','숙제�
  r:{md1:'"많이 속상했겠다. 말하고 싶어질 때까지 옆에 있을게."라고 말하고, 하늘에서 비를 내려 주기',me1:'방금 나온 것은 바로 또 나오지 않게 하고, "좋아, 오늘은 이걸로 정했다!"라고 말하기'},cif:'속상한 기분을 이틀 이어서 고르면',cthen:'"믿는 사람에게 이야기해 보는 건 어때?"라고 말하기'},['떠다니는 구름','때에 맞는 인사','뿅 나타나기'],['기분 달력','오늘의 뽑기','비서 쓰다듬기']]];
 const smpS=i=>{const x=SMP[i],st=x[4],pickX=(L,n)=>n.map(q=>xline(L.flatMap(g=>g[1]).find(a=>a[0]===q))).join('\n');return{...blank(),...st,look:{...LOOK,...st.look},lay:st.lay.map(([id,x,y,w,h])=>({id,x,y,w,h})),more:{0:pickX(FIRST,x[5]),1:pickX(ADD,x[6])}}};
 const withS=(i,f)=>{const o=S;S=smpS(i);try{return f()}finally{S=o}};let smp=-1;
-const smpHow=i=>withS(i,()=>`<h3>${S.name}, 이렇게 만들었어요</h3><p class="mut">모두 이 사이트에서 고르고 쓴 것이에요.</p><dl class="how"><dt>3단계 비서 정하기</dt><dd>${esc(lookTxt())}<br>${esc(S.tone)} 말하기</dd><dt>4단계 화면 구성</dt><dd style="--c:${col()}"><div class="board mini">${board(true)}</div></dd><dt>5단계 첫 화면</dt><dd>${SMP[i][5].join(', ')}</dd><dt>6단계 기능과 규칙</dt><dd>${feats().map(f=>`<b>${esc(fname(f))}</b>`).join(', ')}<ul>${rules().map(o=>`<li>${esc(o.r[4])}: ${esc(S.r[o.r[0]])}</li>`).join('')}<li>${esc(S.cif)}: ${esc(S.cthen)}</li></ul></dd><dt>7단계 기능 만들기</dt><dd>${SMP[i][6].join(', ')}</dd></dl>${[0,1].map(k=>`<details class="smpp"><summary>AI에게 보낸 ${k?'7단계':'5단계'} 프롬프트 보기</summary><div class="paper">${esc(prompt(k))}</div></details>`).join('')}`);
+const smpHow=i=>withS(i,()=>`<h3>${S.name}, 이렇게 만들었어요</h3><p class="mut">모두 이 사이트에서 고르고 쓴 것이에요.</p><dl class="how"><dt>2단계 기획안 받기</dt><dd>${esc(S.tone)} 말하기</dd><dt>3단계 비서 정하기</dt><dd>${esc(lookTxt())}</dd><dt>4단계 화면 구성</dt><dd style="--c:${col()}"><div class="board mini">${board(true)}</div></dd><dt>5단계 첫 화면</dt><dd>${SMP[i][5].join(', ')}</dd><dt>6단계 기능과 규칙</dt><dd>${feats().map(f=>`<b>${esc(fname(f))}</b>`).join(', ')}<ul>${rules().map(o=>`<li>${esc(o.r[4])}: ${esc(S.r[o.r[0]])}</li>`).join('')}<li>${esc(S.cif)}: ${esc(S.cthen)}</li></ul></dd><dt>7단계 기능 만들기</dt><dd>${SMP[i][6].join(', ')}</dd></dl>${[0,1].map(k=>`<details class="smpp"><summary>AI에게 보낸 ${k?'7단계':'5단계'} 프롬프트 보기</summary><div class="paper">${esc(prompt(k))}</div></details>`).join('')}`);
 const sampleCard=()=>`<section class="card" id="smp"><h2>이 사이트로 만든 비서를 만나 봐요</h2><p>직접 써 보면서 비서의 말과 모습이 <b>언제, 왜</b> 바뀌는지 찾아보세요.</p><div class="smps">${SMP.map((x,i)=>`<button class="smpb s${i}" data-smp="${i}" aria-pressed="${smp===i}"><span class="face">${withS(i,()=>me())}</span><span><b>${x[1]}</b><strong>${x[2]}</strong>${x[3]}<em>${smp===i?'아래에서 만나는 중':x[1]+' 만나기'}</em></span></button>`).join('')}</div>${smp<0?'':`<div class="smpv" id="smpv"><div><iframe src="sample/${SMP[smp][0]}.html" title="예시 비서 ${SMP[smp][1]}"></iframe><div class="btns"><a class="opt" href="sample/${SMP[smp][0]}.html" target="_blank" rel="noopener">새 창에서 크게 보기</a><button class="opt" data-smp="-1">닫기</button></div></div><div>${smpHow(smp)}<p class="note">나라면 <b>어떤 규칙</b>을 바꾸고 싶나요? 생각해 두었다가 내 비서를 만들 때 써 보세요.</p></div></div>`}</section>`;
 const V=[
 ()=>`<section class="card"><h2>바이브코딩은 이렇게 해요</h2><p>코드를 외워 쓰는 대신, 원하는 것을 말로 자세히 설명해서 AI와 함께 만들어요.</p><ol class="flow"><li><b>1. 생각하기</b>무엇이 불편한지, 비서가 어떻게 해야 하는지 내가 정해요.</li><li class="z0"><b>2. 프롬프트 작성하기</b>AI에게 부탁할 말을 이 사이트에서 써요.</li><li class="z1"><b>3. AI에게 요청하기</b>프롬프트를 복사해 AI 창작 스튜디오에 붙여 넣어요.</li><li class="z2"><b>4. 가져와서 고치기</b>만든 비서를 이 사이트로 가져와 써 보고 고쳐요.</li></ol><div class="note">2단계부터 <b>AI 창작 스튜디오를 새 탭에 열어</b> 함께 써요. 주소와 수업 코드는 선생님이 알려 줘요.</div></section>
@@ -798,10 +798,9 @@ button { background: gold; border-radius: 14px; }</pre><p class="mut">CSS를 더
  <div class="f">화면 색 (버튼과 테두리)</div>${pills('color',COLORS.map(c=>`<span class="sw" style="background:${c[1]}"></span>${c[0]}`),S.color)}</div></div></section>
  <section class="card"><h2>재미있는 능력을 넣어 줘요</h2><p>눌러서 먼저 해 보고, 마음에 드는 것을 <b>3개까지</b> 골라요. 고른 능력은 7단계 프롬프트에 들어가고, 거기서 내 생각대로 고쳐 쓸 수 있어요.</p><div id="xbox"></div>
  <p class="note">이런 능력을 모으면 어떤 비서가 될까요? <a class="opt" href="sample/monster.html" target="_blank" rel="noopener">번쩍이 만나기</a> <a class="opt" href="sample/mood.html" target="_blank" rel="noopener">말랑이 만나기</a></p></section>
- <section class="card"><h2>성격과 말투를 정해요</h2>
+ <section class="card"><h2>성격과 첫인사를 정해요</h2>
  <label class="f" for="i-char">성격</label>${inp('char','예: 걱정이 많지만 끝까지 챙겨 준다')}
- <label class="f" for="i-tone">말투</label>${inp('tone','직접 쓰거나 아래에서 골라 고쳐 쓰세요')}${pills('tone',TONES,TONES.indexOf(S.tone))}
- <label class="f" for="i-hello">첫인사</label>${inp('hello','정한 성격과 말투로 직접 써 보세요',100)}
+ <label class="f" for="i-hello">첫인사</label>${inp('hello','비서의 성격이 드러나게 직접 써 보세요',100)}
  <label class="chk" style="margin-top:18px"><input type="checkbox" id="voice" ${S.voice?'checked':''}><span>소리 내어 읽어 주는 "듣기" 버튼도 넣기</span></label></section>`,
 ()=>`<section class="card"><h2>내 비서의 화면을 직접 구성해요</h2><p>정답은 없어요. <b>가장 자주 볼 것, 가장 자주 누를 것</b>이 어디에 있으면 편할지 생각하며 놓아 보세요.</p>
  <div class="lay"><div><h3>기본 부품</h3><div class="opts">${PARTS.filter(x=>!LIFE[x[0]]).map(x=>`<button class="opt" data-add="${x[0]}"></button>`).join('')}</div>
@@ -812,7 +811,7 @@ button { background: gold; border-radius: 14px; }</pre><p class="mut">CSS를 더
  <label class="f" for="i-first">가장 먼저 눈에 띄어야 하는 것은?</label>${inp('first','부품 하나만 골라 써요',30)}<label class="f" for="i-why">왜 그렇게 정했나요?</label>${inp('why','내가 비서를 쓰는 순간을 떠올려 봐요',100)}
  <label class="f" for="i-mood">화면 분위기</label>${inp('mood','직접 쓰거나 골라서 고쳐 쓰세요')}${pills('mood',MOODS,MOODS.indexOf(S.mood))}
  <div class="note">옆 친구에게 화면만 보여 주고 "무엇부터 누를 것 같아?"라고 물어보세요. 내 생각과 다르면 자리를 바꿔 볼까요?</div></section>`,
-()=>`<section class="card"><h2>첫 화면을 만들어요</h2><p>3단계와 4단계에서 정한 모습, 말투, 화면 구성은 프롬프트에 저절로 들어가요. 숙제 관리 같은 기능은 7단계에서 넣어요.</p></section>${zones([...pbox(0),runner(0)])}`,
+()=>`<section class="card"><h2>첫 화면을 만들어요</h2><p>2단계부터 4단계까지 정한 모습, 말투, 화면 구성은 프롬프트에 저절로 들어가요. 숙제 관리 같은 기능은 7단계에서 넣어요.</p></section>${zones([...pbox(0),runner(0)])}`,
 ()=>`<div class="cols"><section class="card"><h2>기능을 고르고 규칙을 정해요</h2><p>${S.pk.length?'2단계에서 고른 기능에 더 넣고 싶은 것이 있으면 <b>2개까지</b> 골라요.':'내가 원하는 비서에 어울리는 기능을 <b>1개나 2개</b> 골라요.'} 규칙은 <b>숫자</b>와 <b>"따옴표 안의 대사"</b>로 쓰면 정확해져요.${t(S.wd)?'<br><span class="mut">꼭 해 줬으면 하는 일: '+esc(t(S.wd))+'</span>':''}</p>
  ${S.pk.length?`<div class="note"><b>기획안에서 고른 기능이 이미 들어 있어요:</b> ${S.pk.map(x=>esc(x.n)).join(', ')} <button class="opt" data-go="1">고치러 가기</button></div>`:''}
  
