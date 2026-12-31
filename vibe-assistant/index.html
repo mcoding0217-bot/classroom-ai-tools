@@ -432,8 +432,8 @@ const SKILLS=[['무엇을 만들지 정하기','내가 원하는 비서에서 �
 const skillBar=()=>{const i=SKILLS.findIndex(k=>k[2].includes(S.step));return i<0?'':`<p class="skill">바이브코딩 기술 <b>${SKILLS[i][0]}</b>${SKILLS[i][1]}</p>`};
 const sent=(v,fix)=>{const k=v.length+':'+v.slice(0,40)+v.slice(-160,-90);if(!S.log.includes(k)){S.log.push(k);if(fix)S.fixN++}save();drawNav()};
 const eul=w=>{const c=w.charCodeAt(w.length-1)-44032;return c>=0&&c<11172?(c%28?'을':'를'):'을(를)'};
-function drawCert(){const e=$('#cert');if(!e)return;e.style.setProperty('--c',col());const mk=t($('#mk')?.value),g=SKILLS.filter(k=>k[3]());$('#cpng').disabled=!S.vn;
- e.innerHTML=`<h2>바이브코딩 인증서</h2><div class="who">${esc(mk||'바이브코더')}</div><div class="face">${me(false)}</div><p style="font-size:20px">위 사람은 <b>바이브코딩을 배워서</b><br>나만의 비서 <b>${esc(nm())}</b>${eul(nm())} 직접 설계하고 AI와 함께 만들었습니다.</p>
+function drawCert(){const e=$('#cert');if(!e)return;e.style.setProperty('--c',col());const mk=t($('#mk')?.value),g=SKILLS.filter(k=>k[3]());
+ e.innerHTML=`<h2>바이브코딩 인증서</h2><div class="who">${esc(mk||'바이브코더')}</div><div class="face">${me(false)}</div><p style="font-size:20px">위 사람은 <b>바이브코딩을 배워서</b><br>나만의 비서 <b>${esc(nm())}</b>${eul(nm())} ${S.vn?'직접 설계하고 AI와 함께 만들었습니다.':'직접 설계했습니다.'}</p>
  <div class="nums"><div><b>${S.log.length}</b>AI에게 쓴 프롬프트</div><div><b>${S.vn}</b>만들어 본 버전</div><div><b>${S.fixN}</b>고쳐 달라고 한 일</div><div><b>${S.chg}</b>내 손으로 바꾼 코드</div></div>
  <ul class="got">${g.map(k=>`<li>✓ ${k[0]}</li>`).join('')}</ul>${t(S.learn)?`<p>"${esc(t(S.learn))}"</p>`:''}<p class="mut">${SavePage.today()}</p>`}
 /* ── 남은 할 일 ── 막지는 않고 알려 주기만 한다 */
