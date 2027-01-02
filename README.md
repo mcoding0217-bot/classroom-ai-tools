@@ -57,6 +57,7 @@
 | 큐브 | `cube-pair/` | 큐브 설명 놀이 |
 | AI 원리 | `ai-teach/` | AI 가르치기 놀이 |
 | AI 원리 | `ai-detective/` | AI 진짜일까? 탐정단 |
+| 자격증 준비 | `aice-future2/` | 에이스 퓨처 2급 모의고사 |
 | 수업 도움 | `help-desk/` | 왜 안 되지? 해결 도우미 |
 | 수업 도움 | `level-certificate/` | 수료증 만들기 |
 
